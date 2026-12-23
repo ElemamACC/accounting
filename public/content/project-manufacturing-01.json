@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "id": "manufacturing-01",
+  "version": "1.0.0",
+  "type": "manufacturing",
+  "title": {
+    "ar": "مشروع صناعي 01: مصنع الواحة للصناعات الغذائية",
+    "en": "Manufacturing Project 01: Al-Waha Food Industries"
+  },
+  "currency": {
+    "code": "LYD",
+    "minorUnit": 3
+  },
+  "period": {
+    "start": "2026-01-01",
+    "end": "2026-01-31"
+  },
+  "accounts": [
+    {
+      "code": "1010",
+      "name": { "ar": "النقدية بالبنك", "en": "Cash at Bank" },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "1210",
+      "name": { "ar": "مخزون المواد الخام", "en": "Raw Materials Inventory" },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "1220",
+      "name": { "ar": "إنتاج تحت التشغيل (WIP)", "en": "Work in Process Inventory" },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "1230",
+      "name": { "ar": "مخزون الإنتاج التام", "en": "Finished Goods Inventory" },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "3010",
+      "name": { "ar": "رأس المال", "en": "Share Capital" },
+      "class": "equity",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "equity",
+      "ifrs18Category": "none"
+    }
+  ],
+  "documents": [],
+  "steps": [
+    {
+      "id": "mfg-step-1",
+      "stage": "setup",
+      "prompt": {
+        "ar": "إيداع رأس مال المصنع في البنك بقيمة 100,000.000 د.ل.",
+        "en": "Deposit factory share capital of 100,000.000 LYD in the bank."
+      },
+      "rule": {
+        "ar": "البنك مدين ورأس المال دائن.",
+        "en": "Debit Bank and credit Share Capital."
+      },
+      "expected": {
+        "lines": [
+          { "account": "1010", "side": "debit", "amount": 100000000 },
+          { "account": "3010", "side": "credit", "amount": 100000000 }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "إثبات رأس المال النقدي للمصنع.",
+        "en": "Record initial factory cash capital."
+      }
+    },
+    {
+      "id": "mfg-step-2",
+      "stage": "journal",
+      "prompt": {
+        "ar": "شراء مواد خام نقداً من البنك بقيمة 30,000.000 د.ل.",
+        "en": "Purchase raw materials via bank transfer for 30,000.000 LYD."
+      },
+      "rule": {
+        "ar": "مخزون المواد الخام مدين والنقدية بالبنك دائنة.",
+        "en": "Debit Raw Materials Inventory and credit Cash at Bank."
+      },
+      "expected": {
+        "lines": [
+          { "account": "1210", "side": "debit", "amount": 30000000 },
+          { "account": "1010", "side": "credit", "amount": 30000000 }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "تحويل جزء من النقدية إلى مخزون مواد خام للإنتاج.",
+        "en": "Convert cash into raw materials inventory."
+      }
+    },
+    {
+      "id": "mfg-step-3",
+      "stage": "journal",
+      "prompt": {
+        "ar": "صرف مواد خام مباشرة لخطوط الإنتاج بقيمة 18,000.000 د.ل.",
+        "en": "Issue direct raw materials to production lines worth 18,000.000 LYD."
+      },
+      "rule": {
+        "ar": "يُحمّل حساب إنتاج تحت التشغيل (WIP) بتكلفة المواد المباشرة المنصرفة.",
+        "en": "Debit Work in Process (WIP) and credit Raw Materials Inventory."
+      },
+      "expected": {
+        "lines": [
+          { "account": "1220", "side": "debit", "amount": 18000000 },
+          { "account": "1210", "side": "credit", "amount": 18000000 }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "انتقال التكلفة من مخزون المواد الخام إلى مرحلة التصنيع تحت التشغيل.",
+        "en": "Cost transfers from raw materials to work in process."
+      }
+    },
+    {
+      "id": "mfg-step-4",
+      "stage": "statements",
+      "prompt": {
+        "ar": "اكتمال تصنيع وحدات بتكلفة 18,000.000 د.ل وتحويلها إلى مخزون الإنتاج التام.",
+        "en": "Complete manufacturing units costing 18,000.000 LYD and transfer to Finished Goods."
+      },
+      "rule": {
+        "ar": "يُقفل إنتاج تحت التشغيل في حساب مخزون الإنتاج التام.",
+        "en": "Debit Finished Goods Inventory and credit Work in Process."
+      },
+      "expected": {
+        "lines": [
+          { "account": "1230", "side": "debit", "amount": 18000000 },
+          { "account": "1220", "side": "credit", "amount": 18000000 }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "أصبحت الوحدات تامة الصنع وجاهزة للبيع.",
+        "en": "Units are completed and ready for sale."
+      }
+    }
+  ]
+}
