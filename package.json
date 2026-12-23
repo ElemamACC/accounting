@@ -12,10 +12,12 @@
     "check": "npm run typecheck && npm run test && npm run build"
   },
   "dependencies": {
-    "ajv": "^8.17.1"
+    "ajv": "^8.17.1",
+    "idb": "^8.0.4"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
+    "fake-indexeddb": "^6.2.9",
     "typescript": "^5.7.2",
     "vite": "^6.0.3",
     "vitest": "^2.1.8"
