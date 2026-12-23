@@ -1,0 +1,552 @@
+{
+  "schemaVersion": 1,
+  "id": "service-01",
+  "version": "1.0.0",
+  "type": "service",
+  "title": {
+    "ar": "شركة الأفق للخدمات الاستشارية — الدورة المحاسبية الكاملة",
+    "en": "Al-Ofoq Consulting Services — Complete Accounting Cycle"
+  },
+  "currency": {
+    "code": "LYD",
+    "minorUnit": 3
+  },
+  "period": {
+    "start": "2026-01-01",
+    "end": "2026-01-31"
+  },
+  "accounts": [
+    {
+      "code": "1010",
+      "name": { "ar": "النقدية بالصندوق", "en": "Cash on Hand" },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "1020",
+      "name": { "ar": "النقدية بالمصرف", "en": "Cash at Bank" },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "1110",
+      "name": { "ar": "العملاء (الذمم المدينة)", "en": "Accounts Receivable" },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "1210",
+      "name": { "ar": "مهمات ومستلزمات مكتبية", "en": "Office Supplies" },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "1220",
+      "name": { "ar": "إيجار مدفوع مقدماً", "en": "Prepaid Rent" },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "1510",
+      "name": { "ar": "أجهزة ومعدات مكتبية", "en": "Office Equipment" },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "non_current_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "1590",
+      "name": { "ar": "مجمع إهلاك الأجهزة والمعدات", "en": "Accumulated Depreciation - Equipment" },
+      "class": "asset",
+      "normalSide": "credit",
+      "contra": true,
+      "fsLine": "contra_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "2010",
+      "name": { "ar": "الموردون (الذمم الدائنة)", "en": "Accounts Payable" },
+      "class": "liability",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "current_liability",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "2110",
+      "name": { "ar": "رواتب مستحقة الدفع", "en": "Salaries Payable" },
+      "class": "liability",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "current_liability",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "2210",
+      "name": { "ar": "إيرادات خدمات مقدمة (غير مكتسبة)", "en": "Unearned Service Revenue" },
+      "class": "liability",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "current_liability",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "3010",
+      "name": { "ar": "رأس المال", "en": "Owner's Capital" },
+      "class": "equity",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "equity",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "3090",
+      "name": { "ar": "المسحوبات الشخصية", "en": "Owner's Drawings" },
+      "class": "equity",
+      "normalSide": "debit",
+      "contra": true,
+      "fsLine": "equity",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "4010",
+      "name": { "ar": "إيرادات الخدمات الاستشارية", "en": "Service Revenue" },
+      "class": "revenue",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "revenue",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "5010",
+      "name": { "ar": "مصروف الرواتب والأجور", "en": "Salaries Expense" },
+      "class": "expense",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "expense",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "5020",
+      "name": { "ar": "مصروف الإيجار", "en": "Rent Expense" },
+      "class": "expense",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "expense",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "5030",
+      "name": { "ar": "مصروف المهمات والمستلزمات", "en": "Supplies Expense" },
+      "class": "expense",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "expense",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "5040",
+      "name": { "ar": "مصروف الإهلاك", "en": "Depreciation Expense" },
+      "class": "expense",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "expense",
+      "ifrs18Category": "operating"
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc-01",
+      "type": { "ar": "إيصال إيداع مصرفي", "en": "Bank Deposit Slip" },
+      "date": "2026-01-01",
+      "party": { "ar": "المؤسس: طارق المنصوري", "en": "Founder: Tarek Al-Mansouri" },
+      "number": "DEP-2026-001",
+      "amount": 50000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "doc-02",
+      "type": { "ar": "فاتورة شراء أجهزة مكتبية", "en": "Office Equipment Invoice" },
+      "date": "2026-01-03",
+      "party": { "ar": "شركة التقنية الحديثة", "en": "Modern Tech Co." },
+      "number": "INV-8841",
+      "amount": 12000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": true,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "doc-03",
+      "type": { "ar": "فاتورة خدمات صيانة غير مستوفاة", "en": "Defective Maintenance Invoice" },
+      "date": "2025-11-15",
+      "party": { "ar": "مؤسسة النور", "en": "Al-Noor Est." },
+      "number": "INV-102",
+      "amount": 1500000,
+      "checks": {
+        "dateValid": false,
+        "addressedToCompany": false,
+        "stamped": false,
+        "taxNoApplicable": true,
+        "taxNoValid": false
+      },
+      "expected": "reject",
+      "rejectReasons": ["INVALID_DATE", "WRONG_RECIPIENT", "MISSING_STAMP", "INVALID_TAX_NO"]
+    },
+    {
+      "id": "doc-04",
+      "type": { "ar": "عقد وإيصال سداد إيجار", "en": "Rent Contract & Receipt" },
+      "date": "2026-01-05",
+      "party": { "ar": "شركة العقارات المتحدة", "en": "United Real Estate" },
+      "number": "RNT-2026-09",
+      "amount": 6000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": true,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "doc-05",
+      "type": { "ar": "فاتورة شراء مستلزمات مكتبية", "en": "Office Supplies Invoice" },
+      "date": "2026-01-08",
+      "party": { "ar": "مكتبة القرطاسية", "en": "Stationery House" },
+      "number": "SUP-412",
+      "amount": 2000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": true,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "doc-06",
+      "type": { "ar": "فاتورة خدمات استشارية صادرة", "en": "Issued Consulting Invoice" },
+      "date": "2026-01-15",
+      "party": { "ar": "شركة الواحة التجارية", "en": "Al-Waha Trading Co." },
+      "number": "SLS-2026-01",
+      "amount": 18000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": true,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "doc-07",
+      "type": { "ar": "إيصال قبض مقدم عقد استشاري", "en": "Advance Retainer Receipt" },
+      "date": "2026-01-20",
+      "party": { "ar": "مجموعة الساحل", "en": "Al-Sahel Group" },
+      "number": "RCV-2026-04",
+      "amount": 9000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": true,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "doc-08",
+      "type": { "ar": "كشف رواتب شهر يناير", "en": "January Payroll Sheet" },
+      "date": "2026-01-28",
+      "party": { "ar": "موظفو الشركة", "en": "Company Employees" },
+      "number": "PAY-2026-01",
+      "amount": 5000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    }
+  ],
+  "steps": [
+    {
+      "id": "step-01",
+      "stage": "journal",
+      "documentId": "doc-01",
+      "prompt": {
+        "ar": "في 1 يناير 2026، أودع المؤسس مبلغ 50,000.000 د.ل في الحساب المصرفي للشركة كرأس مال.",
+        "en": "On Jan 1, 2026, the founder deposited 50,000.000 LYD into the company bank account as capital."
+      },
+      "rule": {
+        "ar": "زيادة الأصول (النقدية بالمصرف) تُسجل في الجانب المدين، وزيادة حقوق الملكية (رأس المال) تُسجل في الجانب الدائن.",
+        "en": "Increase in assets (Cash at Bank) is debited; increase in equity (Owner's Capital) is credited."
+      },
+      "expected": {
+        "lines": [
+          { "account": "1020", "side": "debit", "amount": 50000000 },
+          { "account": "3010", "side": "credit", "amount": 50000000 }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "تأثر حساب النقدية بالمصرف (أصل زاد فجُعل مديناً) وحساب رأس المال (حقوق ملكية زادت فجُعلت دائنة).",
+        "en": "Cash at Bank (asset) increased and is debited; Owner's Capital (equity) increased and is credited."
+      }
+    },
+    {
+      "id": "step-02",
+      "stage": "journal",
+      "documentId": "doc-02",
+      "prompt": {
+        "ar": "في 3 يناير 2026، اشترت الشركة أجهزة ومعدات مكتبية بمبلغ 12,000.000 د.ل، سُدد نصفها بشيك مصرفي والباقي على الحساب.",
+        "en": "On Jan 3, 2026, the company purchased office equipment for 12,000.000 LYD, paying half by bank check and the rest on account."
+      },
+      "rule": {
+        "ar": "قيد مركب: يُجعل الأصل المقتنى مديناً بكامل التكلفة، ويُجعل كل من المصرف والموردين دائنين بقيمة السداد والالتزام.",
+        "en": "Compound entry: debit the acquired asset for full cost, credit Bank for payment and Accounts Payable for the unpaid balance."
+      },
+      "expected": {
+        "lines": [
+          { "account": "1510", "side": "debit", "amount": 12000000 },
+          { "account": "1020", "side": "credit", "amount": 6000000 },
+          { "account": "2010", "side": "credit", "amount": 6000000 }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "زادت الأجهزة بـ 12,000.000، ونقص المصرف بـ 6,000.000، ونشأ التزام للموردين بـ 6,000.000.",
+        "en": "Equipment increased by 12,000.000, Bank decreased by 6,000.000, and Accounts Payable increased by 6,000.000."
+      }
+    },
+    {
+      "id": "step-03",
+      "stage": "journal",
+      "documentId": "doc-04",
+      "prompt": {
+        "ar": "في 5 يناير 2026، سددت الشركة بشيك مصرفي مبلغ 6,000.000 د.ل قيمة إيجار مقر الشركة لمدة 3 أشهر مقدماً.",
+        "en": "On Jan 5, 2026, the company paid 6,000.000 LYD by bank check for 3 months of office rent in advance."
+      },
+      "rule": {
+        "ar": "المصروف المدفوع مقدماً عن فترات مستقبلية يُثبت كأصل متداول (إيجار مدفوع مقدماً) عند السداد.",
+        "en": "Rent paid in advance for future periods is recorded as a current asset (Prepaid Rent) upon payment."
+      },
+      "expected": {
+        "lines": [
+          { "account": "1220", "side": "debit", "amount": 6000000 },
+          { "account": "1020", "side": "credit", "amount": 6000000 }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "يمثل الإيجار المدفوع مقدماً منفعة اقتصادية مستقبلية لثلاثة أشهر لذا يُثبت أصلاً وليس مصروفاً فورياً.",
+        "en": "Prepaid rent provides future economic benefit over 3 months, so it is recorded as an asset rather than immediate expense."
+      }
+    },
+    {
+      "id": "step-04",
+      "stage": "journal",
+      "documentId": "doc-05",
+      "prompt": {
+        "ar": "في 8 يناير 2026، اشترت الشركة مهمات ومستلزمات مكتبية بمبلغ 2,000.000 د.ل على الحساب.",
+        "en": "On Jan 8, 2026, the company purchased office supplies for 2,000.000 LYD on account."
+      },
+      "rule": {
+        "ar": "تُثبت المهمات المكتبية المشتراة للاستخدام كأصل متداول لحين استهلاكها.",
+        "en": "Office supplies purchased for use are recorded as a current asset until consumed."
+      },
+      "expected": {
+        "lines": [
+          { "account": "1210", "side": "debit", "amount": 2000000 },
+          { "account": "2010", "side": "credit", "amount": 2000000 }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "زادت المهمات المكتبية (أصل مدين) وزاد رصيد الموردين (التزام دائن).",
+        "en": "Office Supplies (asset) increased and Accounts Payable (liability) increased."
+      }
+    },
+    {
+      "id": "step-05",
+      "stage": "journal",
+      "documentId": "doc-06",
+      "prompt": {
+        "ar": "في 15 يناير 2026، قدمت الشركة خدمات استشارية لشركة الواحة بمبلغ 18,000.000 د.ل، حُصّل منها 10,000.000 د.ل بشيك والباقي آجل.",
+        "en": "On Jan 15, 2026, the company provided consulting services to Al-Waha for 18,000.000 LYD, collecting 10,000.000 LYD by check and the rest on credit."
+      },
+      "rule": {
+        "ar": "بموجب أساس الاستحقاق، يُعترف بكامل الإيراد عند تقديم الخدمة بغض النظر عن توقيت التحصيل.",
+        "en": "Under accrual accounting, full revenue is recognized when the service is performed regardless of cash collection."
+      },
+      "expected": {
+        "lines": [
+          { "account": "1020", "side": "debit", "amount": 10000000 },
+          { "account": "1110", "side": "debit", "amount": 8000000 },
+          { "account": "4010", "side": "credit", "amount": 18000000 }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "تُجعل النقدية بالمصرف والعملاء مدينين بالمبالغ المحصلة والمستحقة، ويُجعل إيراد الخدمات دائناً بالإجمالي.",
+        "en": "Cash at Bank and Accounts Receivable are debited, and Service Revenue is credited for the total earned."
+      }
+    },
+    {
+      "id": "step-06",
+      "stage": "journal",
+      "documentId": "doc-07",
+      "prompt": {
+        "ar": "في 20 يناير 2026، استلمت الشركة مبلغ 9,000.000 د.ل بشيك مصرفي من مجموعة الساحل كدفعة مقدمة عن خدمات ستُنفذ في فبراير.",
+        "en": "On Jan 20, 2026, the company received 9,000.000 LYD by bank check from Al-Sahel Group as an advance for services to be performed in February."
+      },
+      "rule": {
+        "ar": "المبالغ المحصلة مقدماً قبل تقديم الخدمة تُثبت كالتزام (إيرادات خدمات مقدمة) لا كإيراد.",
+        "en": "Cash received before performing services is recorded as a liability (Unearned Service Revenue), not revenue."
+      },
+      "expected": {
+        "lines": [
+          { "account": "1020", "side": "debit", "amount": 9000000 },
+          { "account": "2210", "side": "credit", "amount": 9000000 }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "التزمت الشركة بتقديم خدمة مستقبلية مقابل المبلغ المقبوض، لذا ينشأ التزام دائن.",
+        "en": "The company owes future services for the cash collected, creating a liability."
+      }
+    },
+    {
+      "id": "step-07",
+      "stage": "journal",
+      "documentId": "doc-08",
+      "prompt": {
+        "ar": "في 28 يناير 2026، سددت الشركة رواتب الموظفين عن شهر يناير بمبلغ 5,000.000 د.ل بتحويل مصرفي.",
+        "en": "On Jan 28, 2026, the company paid January employee salaries of 5,000.000 LYD by bank transfer."
+      },
+      "rule": {
+        "ar": "المصروفات تخص الفترة التي استفادت من الخدمة وتُسجل في الجانب المدين.",
+        "en": "Expenses belong to the period benefiting from the service and are recorded on the debit side."
+      },
+      "expected": {
+        "lines": [
+          { "account": "5010", "side": "debit", "amount": 5000000 },
+          { "account": "1020", "side": "credit", "amount": 5000000 }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "زاد مصروف الرواتب (مدين) ونقص رصيد المصرف (دائن).",
+        "en": "Salaries Expense increased (debit) and Cash at Bank decreased (credit)."
+      }
+    },
+    {
+      "id": "step-08",
+      "stage": "adjustment",
+      "prompt": {
+        "ar": "تسوية نهاية الشهر (31 يناير 2026): تبين أن ما يخص شهر يناير من الإيجار المدفوع مقدماً هو 2,000.000 د.ل.",
+        "en": "Month-end adjustment (Jan 31, 2026): 2,000.000 LYD of prepaid rent expired during January."
+      },
+      "rule": {
+        "ar": "قيد تسوية المقدمات: يُحول الجزء المستنفد من الأصل إلى مصروف.",
+        "en": "Prepayment adjustment: transfer the expired portion from the asset to expense."
+      },
+      "expected": {
+        "lines": [
+          { "account": "5020", "side": "debit", "amount": 2000000 },
+          { "account": "1220", "side": "credit", "amount": 2000000 }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "استُنفد ثلث الإيجار المدفوع مقدماً (6,000 ÷ 3 = 2,000)، فيُثبت مصروف إيجار ويُخفض الأصل.",
+        "en": "One-third of prepaid rent (6,000 / 3 = 2,000) expired, increasing Rent Expense and reducing Prepaid Rent."
+      }
+    },
+    {
+      "id": "step-09",
+      "stage": "adjustment",
+      "prompt": {
+        "ar": "تسوية نهاية الشهر (31 يناير 2026): بالجرد الفعلي تبين أن المتبقي من المهمات المكتبية يساوي 1,200.000 د.ل (من أصل 2,000.000 د.ل).",
+        "en": "Month-end adjustment (Jan 31, 2026): Physical count shows 1,200.000 LYD of office supplies remaining (out of 2,000.000 LYD)."
+      },
+      "rule": {
+        "ar": "المستخدم من المهمات = الرصيد الدفتري − الرصيد الفعلي المتبقي في نهاية الفترة.",
+        "en": "Supplies used = Book balance minus physical ending inventory."
+      },
+      "expected": {
+        "lines": [
+          { "account": "5030", "side": "debit", "amount": 800000 },
+          { "account": "1210", "side": "credit", "amount": 800000 }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "قيمة المهمات المستهلكة خلال الشهر هي 800.000 د.ل (2,000 − 1,200) وتُحمل كمصروف مهمات.",
+        "en": "Consumed supplies equal 800.000 LYD (2,000 - 1,200), recognized as Supplies Expense."
+      }
+    },
+    {
+      "id": "step-10",
+      "stage": "adjustment",
+      "prompt": {
+        "ar": "تسوية نهاية الشهر (31 يناير 2026): يبلغ قسط إهلاك الأجهزة والمعدات المكتبية عن شهر يناير 250.000 د.ل.",
+        "en": "Month-end adjustment (Jan 31, 2026): Monthly depreciation on office equipment is 250.000 LYD."
+      },
+      "rule": {
+        "ar": "يُثبت مصروف الإهلاك مديناً ويُقفل في حساب مجمع الإهلاك (حساب مقابل للأصل) دون تخفيض تكلفة الأصل مباشرة.",
+        "en": "Debit Depreciation Expense and credit Accumulated Depreciation (contra-asset) without reducing asset cost directly."
+      },
+      "expected": {
+        "lines": [
+          { "account": "5040", "side": "debit", "amount": 250000 },
+          { "account": "1590", "side": "credit", "amount": 250000 }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "للحفاظ على التكلفة التاريخية للأصل الثابت، يُستخدم حساب مجمع الإهلاك الدائن.",
+        "en": "Accumulated Depreciation preserves historical cost on the balance sheet."
+      }
+    }
+  ]
+}
