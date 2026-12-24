@@ -1,5 +1,6 @@
 import { renderReferenceView } from './referenceView.js';
 import { renderArchiveLabView } from './archiveView.js';
+import { renderErpTaxZakatView } from './erpTaxZakatView.js';
 import type {
   AccountClass,
   AttemptMode,
@@ -111,7 +112,7 @@ interface AppState {
   setupDraft: Record<string, SetupDraftItem>;
   docDecision: 'accept' | 'reject';
   docReasons: Set<RejectReasonCode>;
-  activeView: 'dashboard' | 'reference' | 'archive';
+  activeView: 'dashboard' | 'reference' | 'archive' | 'erp_tax';
   lastFeedback: {
     score: number;
     passed: boolean;
@@ -586,6 +587,17 @@ function renderHeader(lang: Lang): HTMLElement {
     render();
   };
   actions.appendChild(archiveBtn);
+
+  const erpBtn = document.createElement('button');
+  erpBtn.className = `btn ${state.activeView === 'erp_tax' ? 'btn-primary' : ''}`;
+  erpBtn.setAttribute('data-tab', 'erp-tax');
+  erpBtn.textContent = lang === 'ar' ? 'ERP والضريبة والزكاة' : 'ERP, VAT & Zakat';
+  erpBtn.onclick = () => {
+    state.activeView = state.activeView === 'erp_tax' ? 'dashboard' : 'erp_tax';
+    state.activeAttempt = null;
+    render();
+  };
+  actions.appendChild(erpBtn);
 
   if (state.activeAttempt || state.activeView !== 'dashboard') {
     const homeBtn = document.createElement('button');
@@ -1358,6 +1370,16 @@ export function render(): void {
   if (state.activeView === 'archive') {
     root.appendChild(
       renderArchiveLabView(lang, () => {
+        state.activeView = 'dashboard';
+        render();
+      })
+    );
+    return;
+  }
+
+  if (state.activeView === 'erp_tax') {
+    root.appendChild(
+      renderErpTaxZakatView(lang, () => {
         state.activeView = 'dashboard';
         render();
       })
