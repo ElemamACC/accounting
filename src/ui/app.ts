@@ -1,4 +1,5 @@
 import { renderReferenceView } from './referenceView.js';
+import { renderArchiveLabView } from './archiveView.js';
 import type {
   AccountClass,
   AttemptMode,
@@ -110,7 +111,7 @@ interface AppState {
   setupDraft: Record<string, SetupDraftItem>;
   docDecision: 'accept' | 'reject';
   docReasons: Set<RejectReasonCode>;
-  showReference: boolean;
+  activeView: 'dashboard' | 'reference' | 'archive';
   lastFeedback: {
     score: number;
     passed: boolean;
@@ -135,7 +136,7 @@ const state: AppState = {
   setupDraft: {},
   docDecision: 'accept',
   docReasons: new Set(),
-  showReference: false,
+  activeView: 'dashboard',
   lastFeedback: null
 };
 
@@ -242,6 +243,7 @@ async function switchProject(path: string): Promise<void> {
   state.error = null;
   state.selectedProjectPath = path;
   state.activeAttempt = null;
+  state.activeView = 'dashboard';
   render();
 
   try {
@@ -282,6 +284,7 @@ async function startAttempt(mode: AttemptMode): Promise<void> {
   state.allAttempts = await listAttempts();
   state.attempts = state.allAttempts.filter((a) => a.projectId === state.project!.id);
   state.activeAttempt = attempt;
+  state.activeView = 'dashboard';
   state.currentStepIndex = 0;
   resetStepInputs();
   render();
@@ -290,6 +293,7 @@ async function startAttempt(mode: AttemptMode): Promise<void> {
 function resumeAttempt(attempt: AttemptRecord): void {
   if (!state.project) return;
   state.activeAttempt = attempt;
+  state.activeView = 'dashboard';
   const steps = getActiveSteps();
   const answeredIds = new Set(attempt.answers.map((a) => a.stepId));
   const nextIdx = steps.findIndex((s) => !answeredIds.has(s.id));
@@ -562,23 +566,34 @@ function renderHeader(lang: Lang): HTMLElement {
   actions.className = 'header-actions';
 
   const learnBtn = document.createElement('button');
-  learnBtn.className = `btn ${state.showReference ? 'btn-primary' : ''}`;
+  learnBtn.className = `btn ${state.activeView === 'reference' ? 'btn-primary' : ''}`;
   learnBtn.setAttribute('data-tab', 'learn');
   learnBtn.textContent = lang === 'ar' ? 'تعلّم (المرجع)' : 'Learn (Reference)';
   learnBtn.onclick = () => {
-    state.showReference = !state.showReference;
+    state.activeView = state.activeView === 'reference' ? 'dashboard' : 'reference';
     state.activeAttempt = null;
     render();
   };
   actions.appendChild(learnBtn);
 
-  if (state.activeAttempt || state.showReference) {
+  const archiveBtn = document.createElement('button');
+  archiveBtn.className = `btn ${state.activeView === 'archive' ? 'btn-primary' : ''}`;
+  archiveBtn.setAttribute('data-tab', 'archive');
+  archiveBtn.textContent = lang === 'ar' ? 'مختبر الأرشفة وقوالب Excel' : 'Archive Lab & Excel';
+  archiveBtn.onclick = () => {
+    state.activeView = state.activeView === 'archive' ? 'dashboard' : 'archive';
+    state.activeAttempt = null;
+    render();
+  };
+  actions.appendChild(archiveBtn);
+
+  if (state.activeAttempt || state.activeView !== 'dashboard') {
     const homeBtn = document.createElement('button');
     homeBtn.className = 'btn';
     homeBtn.textContent = lang === 'ar' ? 'الرئيسية' : 'Home';
     homeBtn.onclick = () => {
       state.activeAttempt = null;
-      state.showReference = false;
+      state.activeView = 'dashboard';
       render();
     };
     actions.appendChild(homeBtn);
@@ -1330,10 +1345,20 @@ export function render(): void {
   const lang = state.settings.lang;
   root.appendChild(renderHeader(lang));
 
-  if (state.showReference) {
+  if (state.activeView === 'reference') {
     root.appendChild(
       renderReferenceView(lang, () => {
-        state.showReference = false;
+        state.activeView = 'dashboard';
+        render();
+      })
+    );
+    return;
+  }
+
+  if (state.activeView === 'archive') {
+    root.appendChild(
+      renderArchiveLabView(lang, () => {
+        state.activeView = 'dashboard';
         render();
       })
     );
