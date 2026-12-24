@@ -1,6 +1,7 @@
 import { renderReferenceView } from './referenceView.js';
 import { renderArchiveLabView } from './archiveView.js';
 import { renderErpTaxZakatView } from './erpTaxZakatView.js';
+import { renderPackagesManagerView } from './packagesView.js';
 import type {
   AccountClass,
   AttemptMode,
@@ -46,6 +47,10 @@ import {
   saveAttempt,
   saveSettings
 } from '../storage/db.js';
+import {
+  loadLastValidRuntimeConfig,
+  refreshRuntimeConfig
+} from '../storage/packageStore.js';
 import { formatMoney, pickText, t, type UiKey } from '../i18n/strings.js';
 
 interface DraftLine {
@@ -112,7 +117,7 @@ interface AppState {
   setupDraft: Record<string, SetupDraftItem>;
   docDecision: 'accept' | 'reject';
   docReasons: Set<RejectReasonCode>;
-  activeView: 'dashboard' | 'reference' | 'archive' | 'erp_tax';
+  activeView: 'dashboard' | 'reference' | 'archive' | 'erp' | 'packages';
   lastFeedback: {
     score: number;
     passed: boolean;
@@ -589,15 +594,26 @@ function renderHeader(lang: Lang): HTMLElement {
   actions.appendChild(archiveBtn);
 
   const erpBtn = document.createElement('button');
-  erpBtn.className = `btn ${state.activeView === 'erp_tax' ? 'btn-primary' : ''}`;
-  erpBtn.setAttribute('data-tab', 'erp-tax');
+  erpBtn.className = `btn ${state.activeView === 'erp' ? 'btn-primary' : ''}`;
+  erpBtn.setAttribute('data-tab', 'erp');
   erpBtn.textContent = lang === 'ar' ? 'ERP والضريبة والزكاة' : 'ERP, VAT & Zakat';
   erpBtn.onclick = () => {
-    state.activeView = state.activeView === 'erp_tax' ? 'dashboard' : 'erp_tax';
+    state.activeView = state.activeView === 'erp' ? 'dashboard' : 'erp';
     state.activeAttempt = null;
     render();
   };
   actions.appendChild(erpBtn);
+
+  const packagesBtn = document.createElement('button');
+  packagesBtn.className = `btn ${state.activeView === 'packages' ? 'btn-primary' : ''}`;
+  packagesBtn.setAttribute('data-tab', 'packages');
+  packagesBtn.textContent = lang === 'ar' ? 'الحزم والتحديثات' : 'Packages & Updates';
+  packagesBtn.onclick = () => {
+    state.activeView = state.activeView === 'packages' ? 'dashboard' : 'packages';
+    state.activeAttempt = null;
+    render();
+  };
+  actions.appendChild(packagesBtn);
 
   if (state.activeAttempt || state.activeView !== 'dashboard') {
     const homeBtn = document.createElement('button');
@@ -643,7 +659,21 @@ function renderDashboard(lang: Lang): HTMLElement {
 
   if (!state.project) return container;
 
-  const overall = evaluateOverallProficiency(state.allAttempts, 3);
+  const runtimeCfg = loadLastValidRuntimeConfig();
+  for (const ann of runtimeCfg.announcements) {
+    if (!ann.active) continue;
+    const annBox = document.createElement('div');
+    annBox.className = 'feedback-box';
+    annBox.style.marginTop = '0';
+    annBox.style.marginBottom = '1rem';
+    annBox.innerHTML = `<strong>📢 ${ann.text[lang]}</strong> <small style="color:var(--muted);">(${ann.date})</small>`;
+    container.appendChild(annBox);
+  }
+
+  const overall = evaluateOverallProficiency(
+    state.allAttempts,
+    runtimeCfg.limits.requiredDistinctProjectsForLevel
+  );
   const overallCard = document.createElement('div');
   overallCard.className = 'card';
   overallCard.innerHTML = overall.eligible && overall.level
@@ -1377,12 +1407,27 @@ export function render(): void {
     return;
   }
 
-  if (state.activeView === 'erp_tax') {
+  if (state.activeView === 'erp') {
     root.appendChild(
       renderErpTaxZakatView(lang, () => {
         state.activeView = 'dashboard';
         render();
       })
+    );
+    return;
+  }
+
+  if (state.activeView === 'packages') {
+    root.appendChild(
+      renderPackagesManagerView(
+        lang,
+        state.allAttempts,
+        () => {
+          state.activeView = 'dashboard';
+          render();
+        },
+        (path) => void switchProject(path)
+      )
     );
     return;
   }
@@ -1414,6 +1459,9 @@ export async function initApp(): Promise<void> {
   try {
     state.settings = await getSettings();
     applyDirection(state.settings.lang);
+    void refreshRuntimeConfig().then((res) => {
+      if (res.updated) render();
+    });
 
     const res = await fetch(state.selectedProjectPath);
     if (!res.ok) throw new Error('Failed to load project file');

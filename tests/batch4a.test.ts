@@ -1,0 +1,158 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { beforeEach, describe, expect, it } from 'vitest';
+import {
+  DEFAULT_RUNTIME_CONFIG,
+  canDeletePackageVersion,
+  computeSha256Hex,
+  mergeRuntimeConfigSafely,
+  validateAppRuntimeConfig,
+  validatePackageCatalog
+} from '../src/domain/packagesConfig.js';
+import {
+  getTotalInstalledBytes,
+  installPackageAtomically,
+  listInstalledPackages,
+  removeInstalledPackage
+} from '../src/storage/packageStore.js';
+import type { AttemptRecord } from '../src/domain/types.js';
+
+const rawConfig = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'public/config.json'), 'utf-8')
+);
+const rawCatalog = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'public/catalog.json'), 'utf-8')
+);
+const rawServiceProjectText = readFileSync(
+  resolve(process.cwd(), 'public/content/project-service-01.json'),
+  'utf-8'
+);
+
+function createMemoryStorage() {
+  const store = new Map<string, string>();
+  return {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => {
+      store.set(k, v);
+    },
+    removeItem: (k: string) => {
+      store.delete(k);
+    },
+    clear: () => store.clear()
+  };
+}
+
+describe('Batch 4A: On-Demand Packages, Atomic Cache & Safe config.json', () => {
+  beforeEach(() => {
+    Object.defineProperty(globalThis, 'localStorage', {
+      value: createMemoryStorage(),
+      configurable: true
+    });
+  });
+
+  it('validates public/config.json and public/catalog.json against strict schema bounds', () => {
+    const cfgCheck = validateAppRuntimeConfig(rawConfig);
+    expect(cfgCheck.ok).toBe(true);
+
+    const catCheck = validatePackageCatalog(rawCatalog);
+    expect(catCheck.ok).toBe(true);
+    if (!catCheck.ok) return;
+    expect(catCheck.data.packages.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('rejects malformed or out-of-bounds config.json and preserves the last valid config', () => {
+    const validFirst = mergeRuntimeConfigSafely(DEFAULT_RUNTIME_CONFIG, rawConfig);
+    expect(validFirst.updated).toBe(true);
+
+    const brokenOutOfBounds = {
+      ...rawConfig,
+      limits: {
+        maxDecimalPlaces: 99,
+        minPassScore: -10,
+        requiredDistinctProjectsForLevel: 0
+      }
+    };
+    const rejected = mergeRuntimeConfigSafely(validFirst.config, brokenOutOfBounds);
+    expect(rejected.updated).toBe(false);
+    expect(rejected.config.contentVersion).toBe(validFirst.config.contentVersion);
+    expect(rejected.config.limits.maxDecimalPlaces).toBe(6);
+  });
+
+  it('installs a package atomically after SHA-256 and schema verification, and leaves no partial state when interrupted', async () => {
+    const realHash = await computeSha256Hex(rawServiceProjectText);
+    const pkgMeta = {
+      id: 'service-01',
+      version: '2.1.0',
+      type: 'service' as const,
+      path: './content/project-service-01.json',
+      sizeBytes: rawServiceProjectText.length,
+      sha256: realHash,
+      title: { ar: 'خدمي', en: 'Service' },
+      description: { ar: 'وصف', en: 'Desc' }
+    };
+
+    // Simulate interrupted/truncated download
+    const interruptedFetch = (async () =>
+      new Response(rawServiceProjectText.slice(0, 120), { status: 200 })) as unknown as typeof fetch;
+
+    const failRes = await installPackageAtomically(pkgMeta, interruptedFetch);
+    expect(failRes.ok).toBe(false);
+    expect(listInstalledPackages()).toHaveLength(0);
+    expect(getTotalInstalledBytes()).toBe(0);
+
+    // Simulate complete valid download
+    const okFetch = (async () =>
+      new Response(rawServiceProjectText, { status: 200 })) as unknown as typeof fetch;
+
+    const okRes = await installPackageAtomically(pkgMeta, okFetch);
+    expect(okRes.ok).toBe(true);
+    expect(listInstalledPackages()).toHaveLength(1);
+    expect(getTotalInstalledBytes()).toBeGreaterThan(0);
+  });
+
+  it('blocks deleting a package version linked to an in-progress attempt, and allows deleting once completed', async () => {
+    const realHash = await computeSha256Hex(rawServiceProjectText);
+    const pkgMeta = {
+      id: 'service-01',
+      version: '2.1.0',
+      type: 'service' as const,
+      path: './content/project-service-01.json',
+      sizeBytes: rawServiceProjectText.length,
+      sha256: realHash,
+      title: { ar: 'خدمي', en: 'Service' },
+      description: { ar: 'وصف', en: 'Desc' }
+    };
+
+    const okFetch = (async () =>
+      new Response(rawServiceProjectText, { status: 200 })) as unknown as typeof fetch;
+    await installPackageAtomically(pkgMeta, okFetch);
+
+    const activeAttempts: AttemptRecord[] = [
+      {
+        schemaVersion: 1,
+        attemptId: 'att-running',
+        projectId: 'service-01',
+        projectVersion: '2.1.0',
+        rubricVersion: '2.2.0',
+        mode: 'exam',
+        status: 'in_progress',
+        startedAt: '2026-12-24T10:00:00Z',
+        updatedAt: '2026-12-24T10:05:00Z',
+        answers: [],
+        finalScore: null
+      }
+    ];
+
+    expect(canDeletePackageVersion('service-01', '2.1.0', activeAttempts).allowed).toBe(false);
+    const blockedRemove = await removeInstalledPackage('service-01', '2.1.0', activeAttempts);
+    expect(blockedRemove.ok).toBe(false);
+    expect(listInstalledPackages()).toHaveLength(1);
+
+    const completedAttempts: AttemptRecord[] = [
+      { ...activeAttempts[0]!, status: 'completed', finalScore: 92 }
+    ];
+    const allowedRemove = await removeInstalledPackage('service-01', '2.1.0', completedAttempts);
+    expect(allowedRemove.ok).toBe(true);
+    expect(listInstalledPackages()).toHaveLength(0);
+  });
+});
