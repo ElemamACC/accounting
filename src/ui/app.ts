@@ -10,10 +10,8 @@ import type {
   ProficiencyLevel,
   ProjectPackage,
   RejectReasonCode,
-  SetupAccountClassification,
   SetupResponse,
   Side,
-  StatementBalanceClassification,
   StatementBucket,
   StatementsResponse,
   StepAnswer,
@@ -26,6 +24,8 @@ import {
   classifyProficiency,
   computeTrialBalance,
   computeWeightedAttemptScore,
+  evaluateOverallProficiency,
+  expectedBucketForAccount,
   gradeDocumentStep,
   gradeJournalStep,
   gradeSetupStep,
@@ -52,21 +52,64 @@ interface DraftLine {
   amountMajor: string;
 }
 
+interface SetupDraftItem {
+  class: AccountClass;
+  normalSide: Side;
+}
+
+interface ProjectOption {
+  id: string;
+  path: string;
+  typeLabel: { ar: string; en: string };
+  title: { ar: string; en: string };
+}
+
+const AVAILABLE_PROJECTS: ProjectOption[] = [
+  {
+    id: 'service-01',
+    path: './content/project-service-01.json',
+    typeLabel: { ar: 'خدمي', en: 'Service' },
+    title: {
+      ar: 'شركة الأفق للخدمات الاستشارية',
+      en: 'Al-Ofoq Consulting Services'
+    }
+  },
+  {
+    id: 'merchandising-01',
+    path: './content/project-merchandising-01.json',
+    typeLabel: { ar: 'تجاري', en: 'Merchandising' },
+    title: {
+      ar: 'شركة النور للتجارة والتوريدات',
+      en: 'Al-Noor Trading Co.'
+    }
+  },
+  {
+    id: 'manufacturing-01',
+    path: './content/project-manufacturing-01.json',
+    typeLabel: { ar: 'صناعي', en: 'Manufacturing' },
+    title: {
+      ar: 'مصنع الواحة للصناعات الغذائية',
+      en: 'Al-Waha Food Industries'
+    }
+  }
+];
+
 interface AppState {
   loading: boolean;
   error: string | null;
   settings: UserSettings;
+  selectedProjectPath: string;
   project: ProjectPackage | null;
   attempts: AttemptRecord[];
+  allAttempts: AttemptRecord[];
   activeAttempt: AttemptRecord | null;
   currentStepIndex: number;
   draftLines: DraftLine[];
+  closingLines: DraftLine[];
+  statementBuckets: Record<string, StatementBucket>;
+  setupDraft: Record<string, SetupDraftItem>;
   docDecision: 'accept' | 'reject';
   docReasons: Set<RejectReasonCode>;
-  setupDraft: Map<string, { class: AccountClass | null; normalSide: Side | null }>;
-  statementDraft: Map<string, StatementBucket | null>;
-  closingDraftLines: DraftLine[];
-  cashFlowMethod: 'direct' | 'indirect';
   showReference: boolean;
   lastFeedback: {
     score: number;
@@ -80,17 +123,18 @@ const state: AppState = {
   loading: true,
   error: null,
   settings: { lang: 'ar', displayCurrency: 'LYD', decimalPlaces: 3 },
+  selectedProjectPath: './content/project-service-01.json',
   project: null,
   attempts: [],
+  allAttempts: [],
   activeAttempt: null,
   currentStepIndex: 0,
   draftLines: [],
+  closingLines: [],
+  statementBuckets: {},
+  setupDraft: {},
   docDecision: 'accept',
   docReasons: new Set(),
-  setupDraft: new Map(),
-  statementDraft: new Map(),
-  closingDraftLines: [],
-  cashFlowMethod: 'direct',
   showReference: false,
   lastFeedback: null
 };
@@ -104,53 +148,35 @@ function makeEmptyLines(defaultAcc = ''): DraftLine[] {
 
 function getActiveSteps(): StepDef[] {
   if (!state.project) return [];
-  if (state.activeAttempt) {
-    if (state.activeAttempt.projectVersion === '1.0.0') {
-      const legacy = state.project.steps.filter(
-        (s) => s.stage !== 'setup' && s.stage !== 'document' && s.stage !== 'statements'
-      );
-      return legacy.length > 0 ? legacy : state.project.steps;
-    }
-    if (state.activeAttempt.projectVersion === '2.0.0') {
-      const v2 = state.project.steps.filter((s) => s.stage !== 'statements');
-      return v2.length > 0 ? v2 : state.project.steps;
-    }
+  if (state.activeAttempt && state.activeAttempt.projectVersion === '1.0.0') {
+    return state.project.steps.filter(
+      (s) => s.stage === 'journal' || s.stage === 'adjustment'
+    );
+  }
+  if (state.activeAttempt && state.activeAttempt.projectVersion === '2.0.0') {
+    return state.project.steps.filter((s) => s.stage !== 'statements');
   }
   return state.project.steps;
-}
-
-function collectPriorJournalEntries(): JournalLine[][] {
-  if (!state.project || !state.activeAttempt) return [];
-  const entries: JournalLine[][] = [];
-  for (const step of getActiveSteps()) {
-    if (step.stage === 'setup' || step.stage === 'document' || step.stage === 'statements') {
-      continue;
-    }
-    const ans = state.activeAttempt.answers.find((a) => a.stepId === step.id);
-    if (ans && ans.response.kind === 'journal' && ans.response.lines.length > 0) {
-      entries.push(ans.response.lines);
-    } else if (step.expected.lines.length > 0) {
-      entries.push(step.expected.lines);
-    }
-  }
-  return entries;
 }
 
 function resetStepInputs(): void {
   const firstAcc = state.project?.accounts[0]?.code ?? '';
   state.draftLines = makeEmptyLines(firstAcc);
-  state.closingDraftLines = makeEmptyLines(firstAcc);
+  state.closingLines = makeEmptyLines(firstAcc);
   state.docDecision = 'accept';
   state.docReasons = new Set();
-  state.setupDraft = new Map();
-  state.statementDraft = new Map();
+  state.lastFeedback = null;
+
+  const setupMap: Record<string, SetupDraftItem> = {};
+  const stmtMap: Record<string, StatementBucket> = {};
   if (state.project) {
     for (const acc of state.project.accounts) {
-      state.setupDraft.set(acc.code, { class: null, normalSide: null });
-      state.statementDraft.set(acc.code, null);
+      setupMap[acc.code] = { class: 'asset', normalSide: 'debit' };
+      stmtMap[acc.code] = 'current_asset';
     }
   }
-  state.lastFeedback = null;
+  state.setupDraft = setupMap;
+  state.statementBuckets = stmtMap;
 }
 
 function getStageLabel(stage: StepDef['stage'], lang: Lang): string {
@@ -180,9 +206,60 @@ function getLevelLabel(score: number, lang: Lang): string {
   return labels[level][lang];
 }
 
+function getLevelName(level: ProficiencyLevel, lang: Lang): string {
+  const labels: Record<ProficiencyLevel, { ar: string; en: string }> = {
+    beginner: { ar: 'مبتدئ', en: 'Beginner' },
+    intermediate: { ar: 'متوسط', en: 'Intermediate' },
+    good: { ar: 'جيد', en: 'Good' },
+    very_good: { ar: 'جيد جداً', en: 'Very Good' },
+    excellent: { ar: 'ممتاز', en: 'Excellent' }
+  };
+  return labels[level][lang];
+}
+
 function applyDirection(lang: Lang): void {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+}
+
+function getPriorJournalEntries(upToIndex: number): JournalLine[][] {
+  if (!state.project) return [];
+  const steps = getActiveSteps();
+  const entries: JournalLine[][] = [];
+  for (let i = 0; i < upToIndex; i++) {
+    const s = steps[i];
+    if (!s) continue;
+    if (s.stage === 'setup' || s.stage === 'document' || s.stage === 'statements') continue;
+    if (s.expected.lines.length > 0) {
+      entries.push(s.expected.lines);
+    }
+  }
+  return entries;
+}
+
+async function switchProject(path: string): Promise<void> {
+  state.loading = true;
+  state.error = null;
+  state.selectedProjectPath = path;
+  state.activeAttempt = null;
+  render();
+
+  try {
+    const res = await fetch(path);
+    if (!res.ok) throw new Error('Failed to load selected project file');
+    const json: unknown = await res.json();
+    const valid = validateProjectPackage(json);
+    if (!valid.ok) throw new Error(`Invalid project: ${valid.errors.join(', ')}`);
+
+    state.project = valid.data;
+    state.allAttempts = await listAttempts();
+    state.attempts = state.allAttempts.filter((a) => a.projectId === state.project!.id);
+    state.loading = false;
+  } catch (err) {
+    state.loading = false;
+    state.error = err instanceof Error ? err.message : 'Project load error';
+  }
+  render();
 }
 
 async function startAttempt(mode: AttemptMode): Promise<void> {
@@ -202,7 +279,8 @@ async function startAttempt(mode: AttemptMode): Promise<void> {
     finalScore: null
   };
   await saveAttempt(attempt);
-  state.attempts = await listAttempts(state.project.id);
+  state.allAttempts = await listAttempts();
+  state.attempts = state.allAttempts.filter((a) => a.projectId === state.project!.id);
   state.activeAttempt = attempt;
   state.currentStepIndex = 0;
   resetStepInputs();
@@ -220,6 +298,21 @@ function resumeAttempt(attempt: AttemptRecord): void {
   render();
 }
 
+function parseDraftLines(lines: DraftLine[], minorFactor: number): JournalLine[] {
+  const parsed: JournalLine[] = [];
+  for (const line of lines) {
+    const val = parseFloat(line.amountMajor);
+    if (line.account && Number.isFinite(val) && val > 0) {
+      parsed.push({
+        account: line.account,
+        side: line.side,
+        amount: Math.round(val * minorFactor)
+      });
+    }
+  }
+  return parsed;
+}
+
 async function handleSubmitStep(): Promise<void> {
   if (!state.project || !state.activeAttempt) return;
   const steps = getActiveSteps();
@@ -228,40 +321,19 @@ async function handleSubmitStep(): Promise<void> {
 
   const lang = state.settings.lang;
   const minorFactor = 10 ** state.project.currency.minorUnit;
+  const whyText = pickText(step.why, lang);
+  const prevTries = state.activeAttempt.answers.filter((a) => a.stepId === step.id).length;
 
   let answer: StepAnswer;
-  const whyText = pickText(step.why, lang);
 
   if (step.stage === 'setup') {
-    const classifications: SetupAccountClassification[] = [];
-    for (const acc of state.project.accounts) {
-      const entry = state.setupDraft.get(acc.code);
-      if (!entry || !entry.class || !entry.normalSide) {
-        state.lastFeedback = {
-          score: 0,
-          passed: false,
-          message:
-            lang === 'ar'
-              ? 'يرجى تحديد المجموعة المحاسبية والطبيعة (مدين/دائن) لجميع الحسابات قبل الاعتماد.'
-              : 'Please select both the accounting group and normal side for every account before submitting.',
-          why: whyText
-        };
-        render();
-        return;
-      }
-      classifications.push({
-        code: acc.code,
-        class: entry.class,
-        normalSide: entry.normalSide
-      });
-    }
-
-    const response: SetupResponse = {
-      kind: 'setup',
-      classifications
-    };
+    const classifications = state.project.accounts.map((acc) => ({
+      code: acc.code,
+      class: state.setupDraft[acc.code]?.class ?? 'asset',
+      normalSide: state.setupDraft[acc.code]?.normalSide ?? 'debit'
+    }));
+    const response: SetupResponse = { kind: 'setup', classifications };
     const evalRes = gradeSetupStep(state.project.accounts, response);
-    const prevTries = state.activeAttempt.answers.filter((a) => a.stepId === step.id).length;
 
     answer = {
       stepId: step.id,
@@ -272,15 +344,14 @@ async function handleSubmitStep(): Promise<void> {
 
     state.lastFeedback = {
       score: evalRes.score,
-      passed: evalRes.score === 100,
-      message:
-        evalRes.score === 100
-          ? lang === 'ar'
-            ? 'تصنيف دليل الحسابات وطبيعتها صحيح 100%!'
-            : '100% Correct chart of accounts classification!'
-          : lang === 'ar'
-            ? `الدرجة: ${evalRes.score}/100 — تم تسجيل تصنيفك ولن يؤثر على خطوات القيود اللاحقة.`
-            : `Score: ${evalRes.score}/100 — Classification recorded; subsequent journal steps remain unaffected.`,
+      passed: evalRes.passed,
+      message: evalRes.passed
+        ? lang === 'ar'
+          ? 'تم تأسيس دليل الحسابات وتصنيف جميع المجموعات بدقة 100%!'
+          : 'Chart of accounts setup classified 100% accurately!'
+        : lang === 'ar'
+          ? `الدرجة: ${evalRes.score}/100 — راجع تصنيف المجموعة أو الطبيعة (مدين/دائن) لبعض الحسابات.`
+          : `Score: ${evalRes.score}/100 — Review account group or normal side for some accounts.`,
       why: whyText
     };
   } else if (step.stage === 'document' && step.documentId) {
@@ -293,7 +364,6 @@ async function handleSubmitStep(): Promise<void> {
       reasons
     };
     const evalRes = gradeDocumentStep(doc, response);
-    const prevTries = state.activeAttempt.answers.filter((a) => a.stepId === step.id).length;
 
     answer = {
       stepId: step.id,
@@ -301,11 +371,6 @@ async function handleSubmitStep(): Promise<void> {
       response,
       score: evalRes.score
     };
-
-    const details = evalRes.feedback
-      .map((f) => f.detail ?? f.code)
-      .filter(Boolean)
-      .join(' • ');
 
     state.lastFeedback = {
       score: evalRes.score,
@@ -315,71 +380,43 @@ async function handleSubmitStep(): Promise<void> {
           ? lang === 'ar'
             ? 'قرار سليم ومطابق للرقابة المستندية!'
             : 'Correct document control decision!'
-          : details ||
-            (lang === 'ar'
-              ? `الدرجة: ${evalRes.score}/100 — راجع شروط اعتماد المستند.`
-              : `Score: ${evalRes.score}/100 — Review document validity checks.`),
+          : lang === 'ar'
+            ? `الدرجة: ${evalRes.score}/100 — راجع شروط اعتماد المستند وأسباب الرفض المرمزة.`
+            : `Score: ${evalRes.score}/100 — Review document validity checks and coded rejection reasons.`,
       why: whyText
     };
   } else if (step.stage === 'statements') {
-    const priorEntries = collectPriorJournalEntries();
-    const tb = computeTrialBalance(state.project.accounts, priorEntries);
-    const activeAccounts = tb.rows
-      .map((r) => r.account)
-      .filter((a) => a.fsLine !== 'income_summary');
-
-    const classifications: StatementBalanceClassification[] = [];
-    for (const acc of activeAccounts) {
-      const bucket = state.statementDraft.get(acc.code);
-      if (!bucket) {
-        state.lastFeedback = {
-          score: 0,
-          passed: false,
-          message:
-            lang === 'ar'
-              ? 'يرجى تصنيف جميع الأرصدة الظاهرة في ميزان المراجعة إلى بنود القوائم المالية قبل الاعتماد.'
-              : 'Please classify all active trial balance accounts into financial statement lines before submitting.',
-          why: whyText
-        };
-        render();
-        return;
-      }
-      classifications.push({ code: acc.code, bucket });
-    }
-
-    const closingLines: JournalLine[] = [];
-    for (const line of state.closingDraftLines) {
-      const val = parseFloat(line.amountMajor);
-      if (line.account && Number.isFinite(val) && val > 0) {
-        closingLines.push({
-          account: line.account,
-          side: line.side,
-          amount: Math.round(val * minorFactor)
-        });
-      }
-    }
-
-    if (!isBalanced(closingLines)) {
+    const parsedClosing = parseDraftLines(state.closingLines, minorFactor);
+    if (parsedClosing.length > 0 && !isBalanced(parsedClosing)) {
       state.lastFeedback = {
         score: 0,
         passed: false,
         message:
           lang === 'ar'
-            ? 'قيود الإقفال غير متوازنة أو فارغة — يجب تساوي إجمالي المدين مع إجمالي الدائن.'
-            : 'Closing entries are empty or unbalanced — Total Debit must equal Total Credit.',
+            ? 'قيد الإقفال غير متوازن! يجب أن يتساوى مجموع المدين مع الدائن قبل الإرسال.'
+            : 'Closing entry is unbalanced! Total debits must equal total credits before submission.',
         why: whyText
       };
       render();
       return;
     }
 
+    const priorEntries = getPriorJournalEntries(state.currentStepIndex);
+    const tb = computeTrialBalance(state.project.accounts, priorEntries);
+    const activeAccounts = tb.rows
+      .map((r) => r.account)
+      .filter((a) => a.fsLine !== 'income_summary');
+
     const response: StatementsResponse = {
       kind: 'statements',
-      classifications,
-      closingLines
+      classifications: activeAccounts.map((acc) => ({
+        code: acc.code,
+        bucket: state.statementBuckets[acc.code] ?? 'current_asset'
+      })),
+      closingLines: parsedClosing
     };
+
     const evalRes = gradeStatementsStep(state.project.accounts, priorEntries, response);
-    const prevTries = state.activeAttempt.answers.filter((a) => a.stepId === step.id).length;
 
     answer = {
       stepId: step.id,
@@ -390,38 +427,27 @@ async function handleSubmitStep(): Promise<void> {
 
     state.lastFeedback = {
       score: evalRes.score,
-      passed: evalRes.score === 100,
-      message:
-        evalRes.score === 100
-          ? lang === 'ar'
-            ? 'إعداد القوائم المالية وقيود الإقفال صحيح 100% وتصفرت الحسابات المؤقتة!'
-            : '100% Accurate financial statement classification and closing entries!'
-          : lang === 'ar'
-            ? `الدرجة: ${evalRes.score}/100 — راجع تصنيف الأرصدة أو إقفال الحسابات المؤقتة في 3900 و 3200.`
-            : `Score: ${evalRes.score}/100 — Review balance classification or temporary account closing to 3900 & 3200.`,
+      passed: evalRes.passed,
+      message: evalRes.passed
+        ? lang === 'ar'
+          ? 'تصنيف القوائم المالية وقيود الإقفال صحيحة 100%!'
+          : 'Financial statements classification and closing entries 100% correct!'
+        : lang === 'ar'
+          ? `الدرجة: ${evalRes.score}/100 — راجع تصنيف بنود IFRS 18 / المركز المالي أو إقفال الحسابات المؤقتة في 3900 ثم 3200.`
+          : `Score: ${evalRes.score}/100 — Review IFRS 18 / Balance Sheet buckets or closing temporary accounts via 3900 to 3200.`,
       why: whyText
     };
   } else {
-    const parsedLines: JournalLine[] = [];
-    for (const line of state.draftLines) {
-      const val = parseFloat(line.amountMajor);
-      if (line.account && Number.isFinite(val) && val > 0) {
-        parsedLines.push({
-          account: line.account,
-          side: line.side,
-          amount: Math.round(val * minorFactor)
-        });
-      }
-    }
+    const parsedLines = parseDraftLines(state.draftLines, minorFactor);
 
-    if (!isBalanced(parsedLines)) {
+    if (parsedLines.length > 0 && !isBalanced(parsedLines)) {
       state.lastFeedback = {
         score: 0,
         passed: false,
         message:
           lang === 'ar'
-            ? 'لا يمكن اعتماد قيد غير متوازن أو فارغ — يجب أن يتساوى إجمالي المدين مع إجمالي الدائن.'
-            : 'Cannot submit an empty or unbalanced entry — Total Debit must equal Total Credit.',
+            ? 'القيد غير متوازن! لا يُقبل إرسال قيد غير متوازن ولا يُحتسب محاولة.'
+            : 'Unbalanced entry! An unbalanced journal entry cannot be submitted.',
         why: whyText
       };
       render();
@@ -433,7 +459,6 @@ async function handleSubmitStep(): Promise<void> {
       lines: parsedLines
     };
     const evalRes = gradeJournalStep(step, response);
-    const prevTries = state.activeAttempt.answers.filter((a) => a.stepId === step.id).length;
 
     answer = {
       stepId: step.id,
@@ -441,11 +466,6 @@ async function handleSubmitStep(): Promise<void> {
       response,
       score: evalRes.score
     };
-
-    const details = evalRes.feedback
-      .map((f) => f.detail ?? f.code)
-      .filter(Boolean)
-      .join(' • ');
 
     state.lastFeedback = {
       score: evalRes.score,
@@ -455,21 +475,20 @@ async function handleSubmitStep(): Promise<void> {
           ? lang === 'ar'
             ? 'قيد محاسبي صحيح ومتوازن 100%!'
             : '100% Correct and balanced journal entry!'
-          : details ||
-            (lang === 'ar'
-              ? `الدرجة: ${evalRes.score}/100 — راجع أطراف القيد والمبالغ.`
-              : `Score: ${evalRes.score}/100 — Review accounts, sides, and amounts.`),
+          : lang === 'ar'
+            ? `الدرجة: ${evalRes.score}/100 — راجع أطراف القيد والمبالغ.`
+            : `Score: ${evalRes.score}/100 — Review accounts, sides, and amounts.`,
       why: whyText
     };
   }
 
-  const existingForStep = state.activeAttempt.answers.find((a) => a.stepId === step.id);
-  const filtered = state.activeAttempt.answers.filter((a) => a.stepId !== step.id);
-  if (state.activeAttempt.mode === 'exam' && existingForStep) {
-    filtered.push(existingForStep);
-  } else {
-    filtered.push(answer);
+  if (state.activeAttempt.mode === 'exam' && prevTries > 0) {
+    goNextStep();
+    return;
   }
+
+  const filtered = state.activeAttempt.answers.filter((a) => a.stepId !== step.id);
+  filtered.push(answer);
   state.activeAttempt.answers = filtered;
   state.activeAttempt.updatedAt = new Date().toISOString();
 
@@ -479,7 +498,8 @@ async function handleSubmitStep(): Promise<void> {
   }
 
   await saveAttempt(state.activeAttempt);
-  state.attempts = await listAttempts(state.project.id);
+  state.allAttempts = await listAttempts();
+  state.attempts = state.allAttempts.filter((a) => a.projectId === state.project!.id);
   render();
 }
 
@@ -518,8 +538,9 @@ function handleImportClick(): void {
       await importBackup(parsed, 'merge');
       state.settings = await getSettings();
       applyDirection(state.settings.lang);
+      state.allAttempts = await listAttempts();
       if (state.project) {
-        state.attempts = await listAttempts(state.project.id);
+        state.attempts = state.allAttempts.filter((a) => a.projectId === state.project!.id);
       }
       render();
     } catch (err) {
@@ -535,7 +556,7 @@ function renderHeader(lang: Lang): HTMLElement {
 
   const brand = document.createElement('div');
   brand.className = 'brand';
-  brand.innerHTML = `<h1>${t('appName', lang)}</h1><p>${t('tagline', lang)}</p>`;
+  brand.innerHTML = `<h1>ElemamACC • ${t('appName', lang)}</h1><p>${t('tagline', lang)}</p>`;
 
   const actions = document.createElement('div');
   actions.className = 'header-actions';
@@ -546,7 +567,7 @@ function renderHeader(lang: Lang): HTMLElement {
   learnBtn.textContent = lang === 'ar' ? 'تعلّم (المرجع)' : 'Learn (Reference)';
   learnBtn.onclick = () => {
     state.showReference = !state.showReference;
-    if (state.showReference) state.activeAttempt = null;
+    state.activeAttempt = null;
     render();
   };
   actions.appendChild(learnBtn);
@@ -595,10 +616,58 @@ function renderDashboard(lang: Lang): HTMLElement {
 
   if (!state.project) return container;
 
+  const overall = evaluateOverallProficiency(state.allAttempts, 3);
+  const overallCard = document.createElement('div');
+  overallCard.className = 'card';
+  overallCard.innerHTML = overall.eligible && overall.level
+    ? `
+      <span class="badge badge-success">${lang === 'ar' ? 'التقييم الذاتي الشامل (3 مشاريع)' : 'Overall Self-Assessment (3 Projects)'}</span>
+      <h3 style="margin:0.5rem 0 0.25rem;">${lang === 'ar' ? 'المستوى التقديري:' : 'Estimated Level:'} ${getLevelName(overall.level, lang)} (${overall.averageScore}%)</h3>
+      <p style="margin:0; font-size:0.85rem; color:var(--muted);">
+        ${lang === 'ar' ? 'تنويه: هذه النتيجة تقييم ذاتي تدريبي وليست شهادة مهنية معتمدة.' : 'Note: This result is a training self-assessment, not a formal certification.'}
+      </p>
+    `
+    : `
+      <span class="badge badge-info">${lang === 'ar' ? 'تقدم التقييم الشامل' : 'Overall Assessment Progress'}</span>
+      <p style="margin:0.5rem 0 0; font-size:0.9rem;">
+        ${
+          lang === 'ar'
+            ? `أكملت ${overall.completedDistinctProjects} من أصل ${overall.requiredDistinctProjects} مشاريع مختلفة (خدمي، تجاري، صناعي) في وضع الاختبار لتحديد مستواك النهائي.`
+            : `Completed ${overall.completedDistinctProjects} of ${overall.requiredDistinctProjects} distinct projects (Service, Merchandising, Manufacturing) in Exam mode to unlock your overall level.`
+        }
+      </p>
+    `;
+  container.appendChild(overallCard);
+
+  const switcherCard = document.createElement('div');
+  switcherCard.className = 'card';
+  switcherCard.innerHTML = `<h3 style="margin:0 0 0.75rem;">${lang === 'ar' ? 'اختر نوع المنشأة للتدريب' : 'Select Entity Type to Practice'}</h3>`;
+
+  const projGrid = document.createElement('div');
+  projGrid.className = 'grid-2';
+
+  for (const opt of AVAILABLE_PROJECTS) {
+    const isSelected = opt.path === state.selectedProjectPath;
+    const optBtn = document.createElement('button');
+    optBtn.className = `btn ${isSelected ? 'btn-primary' : ''}`;
+    optBtn.style.minHeight = '54px';
+    optBtn.style.flexDirection = 'column';
+    optBtn.style.alignItems = 'flex-start';
+    optBtn.style.textAlign = 'start';
+    optBtn.innerHTML = `
+      <span style="font-size:0.78rem; opacity:0.85;">${opt.typeLabel[lang]}</span>
+      <strong>${opt.title[lang]}</strong>
+    `;
+    optBtn.onclick = () => void switchProject(opt.path);
+    projGrid.appendChild(optBtn);
+  }
+  switcherCard.appendChild(projGrid);
+  container.appendChild(switcherCard);
+
   const card = document.createElement('div');
   card.className = 'card';
   card.innerHTML = `
-    <span class="badge badge-info">${state.project.type.toUpperCase()} • v${state.project.version} • ${state.project.currency.code}</span>
+    <span class="badge badge-info">${state.project.type.toUpperCase()} • ${state.project.currency.code} • v${state.project.version}</span>
     <h2 style="margin: 0.6rem 0 0.3rem;">${pickText(state.project.title, lang)}</h2>
     <p style="color: var(--muted); margin-top: 0;">
       ${lang === 'ar' ? 'الفترة المالية:' : 'Fiscal Period:'} ${state.project.period.start} → ${state.project.period.end}
@@ -614,11 +683,13 @@ function renderDashboard(lang: Lang): HTMLElement {
 
   const practiceBtn = document.createElement('button');
   practiceBtn.className = 'btn btn-primary';
+  practiceBtn.style.minHeight = '44px';
   practiceBtn.textContent = `${t('startNewAttempt', lang)} (${t('modePractice', lang)})`;
   practiceBtn.onclick = () => void startAttempt('practice');
 
   const examBtn = document.createElement('button');
   examBtn.className = 'btn';
+  examBtn.style.minHeight = '44px';
   examBtn.textContent = `${t('startNewAttempt', lang)} (${t('modeExam', lang)})`;
   examBtn.onclick = () => void startAttempt('exam');
 
@@ -631,7 +702,7 @@ function renderDashboard(lang: Lang): HTMLElement {
     historyCard.className = 'card';
     const title = document.createElement('h3');
     title.style.marginTop = '0';
-    title.textContent = lang === 'ar' ? 'سجل المحاولات السابقة' : 'Previous Attempts';
+    title.textContent = lang === 'ar' ? 'سجل محاولات هذا المشروع' : 'Attempts for this Project';
     historyCard.appendChild(title);
 
     for (const att of state.attempts) {
@@ -644,23 +715,16 @@ function renderDashboard(lang: Lang): HTMLElement {
 
       const info = document.createElement('div');
       const modeName = att.mode === 'practice' ? t('modePractice', lang) : t('modeExam', lang);
-      let totalForVersion = state.project.steps.length;
-      if (att.projectVersion === '1.0.0') {
-        totalForVersion = state.project.steps.filter(
-          (s) => s.stage !== 'setup' && s.stage !== 'document' && s.stage !== 'statements'
-        ).length;
-      } else if (att.projectVersion === '2.0.0') {
-        totalForVersion = state.project.steps.filter((s) => s.stage !== 'statements').length;
-      }
       const scoreBadge =
         att.finalScore !== null
           ? `<span class="badge badge-success">${att.finalScore}% (${getLevelLabel(att.finalScore, lang)})</span>`
-          : `<span class="badge badge-info">${att.answers.length}/${totalForVersion}</span>`;
+          : `<span class="badge badge-info">${att.answers.length}</span>`;
 
-      info.innerHTML = `<strong>${modeName}</strong> <small style="color:var(--muted)">(v${att.projectVersion})</small> • <small style="color:var(--muted)">${att.updatedAt.slice(0, 16).replace('T', ' ')}</small> ${scoreBadge}`;
+      info.innerHTML = `<strong>${modeName}</strong> • <small style="color:var(--muted)">v${att.projectVersion} • ${att.updatedAt.slice(0, 16).replace('T', ' ')}</small> ${scoreBadge}`;
 
       const actBtn = document.createElement('button');
       actBtn.className = 'btn';
+      actBtn.style.minHeight = '44px';
       actBtn.textContent =
         att.status === 'in_progress'
           ? t('resumeAttempt', lang)
@@ -689,38 +753,20 @@ function renderSummary(lang: Lang): HTMLElement {
     state.activeAttempt.finalScore ??
     computeWeightedAttemptScore(steps, state.activeAttempt.answers);
 
-  const priorEntries = collectPriorJournalEntries();
-  const fs = buildFinancialStatementsFromEntries(state.project.accounts, priorEntries);
-  const cur = state.project.currency.code;
-  const digits = state.project.currency.minorUnit;
-
   const card = document.createElement('div');
   card.className = 'card';
   card.innerHTML = `
     <span class="badge badge-success">${lang === 'ar' ? 'اكتمل المشروع!' : 'Project Completed!'}</span>
     <h2 style="margin: 0.6rem 0;">${t('scoreLabel', lang)}: ${finalScore}% — ${getLevelLabel(finalScore, lang)}</h2>
     <p style="color: var(--muted);">${pickText(state.project.title, lang)}</p>
-    <div class="feedback-box" style="margin: 1rem 0;">
-      <small>${IFRS18_AND_SMES_NOTE[lang]}</small>
-    </div>
-    <div class="grid-2" style="margin: 1rem 0;">
-      <div class="doc-box" style="margin:0;">
-        <strong>${lang === 'ar' ? 'ملخص قائمة الربح أو الخسارة (IFRS 18)' : 'Profit or Loss Summary (IFRS 18)'}</strong>
-        <p style="margin:0.4rem 0 0;">${lang === 'ar' ? 'ربح التشغيل:' : 'Operating Profit:'} <strong>${formatMoney(fs.incomeStatement.operatingProfit, digits, cur, lang)}</strong></p>
-        <p style="margin:0.25rem 0 0;">${lang === 'ar' ? 'الربح قبل التمويل والضرائب:' : 'Profit Before Financing & Tax:'} <strong>${formatMoney(fs.incomeStatement.profitBeforeFinancingAndTax, digits, cur, lang)}</strong></p>
-        <p style="margin:0.25rem 0 0;">${lang === 'ar' ? 'صافي الربح:' : 'Net Profit:'} <strong>${formatMoney(fs.incomeStatement.netIncome, digits, cur, lang)}</strong></p>
-      </div>
-      <div class="doc-box" style="margin:0;">
-        <strong>${lang === 'ar' ? 'ملخص المركز المالي وحقوق الملكية' : 'Financial Position & Equity'}</strong>
-        <p style="margin:0.4rem 0 0;">${lang === 'ar' ? 'إجمالي الأصول:' : 'Total Assets:'} <strong>${formatMoney(fs.balanceSheet.totalAssets, digits, cur, lang)}</strong></p>
-        <p style="margin:0.25rem 0 0;">${lang === 'ar' ? 'الالتزامات + حقوق الملكية:' : 'Liabilities + Equity:'} <strong>${formatMoney(fs.balanceSheet.totalLiabilitiesAndEquity, digits, cur, lang)}</strong></p>
-        <p style="margin:0.25rem 0 0;">${lang === 'ar' ? 'صافي التدفق النقدي:' : 'Net Cash Flow:'} <strong>${formatMoney(fs.cashFlowStatement.direct.netCashChange, digits, cur, lang)}</strong></p>
-      </div>
-    </div>
+    <p style="font-size:0.85rem; color:var(--muted);">
+      ${lang === 'ar' ? 'هذه النتيجة تقييم ذاتي تدريبي وليست شهادة مهنية.' : 'This score is a self-assessment result, not a formal certificate.'}
+    </p>
   `;
 
   const backBtn = document.createElement('button');
   backBtn.className = 'btn btn-primary';
+  backBtn.style.minHeight = '44px';
   backBtn.textContent = lang === 'ar' ? 'العودة للوحة الرئيسية' : 'Back to Dashboard';
   backBtn.onclick = () => {
     state.activeAttempt = null;
@@ -736,28 +782,28 @@ function renderSetupBoard(lang: Lang): HTMLElement {
   const wrap = document.createElement('div');
   if (!state.project) return wrap;
 
-  const groups: { id: AccountClass; label: string }[] = [
-    { id: 'asset', label: t('groupAsset', lang) },
-    { id: 'liability', label: t('groupLiability', lang) },
-    { id: 'equity', label: t('groupEquity', lang) },
-    { id: 'revenue', label: t('groupRevenue', lang) },
-    { id: 'expense', label: t('groupExpense', lang) }
+  const groups: { id: AccountClass; key: UiKey }[] = [
+    { id: 'asset', key: 'groupAsset' },
+    { id: 'liability', key: 'groupLiability' },
+    { id: 'equity', key: 'groupEquity' },
+    { id: 'revenue', key: 'groupRevenue' },
+    { id: 'expense', key: 'groupExpense' }
   ];
 
   for (const acc of state.project.accounts) {
-    const current = state.setupDraft.get(acc.code) ?? { class: null, normalSide: null };
-    const rowCard = document.createElement('div');
-    rowCard.style.border = '1px solid var(--border)';
-    rowCard.style.borderRadius = '10px';
-    rowCard.style.padding = '0.85rem';
-    rowCard.style.marginBottom = '0.75rem';
-    rowCard.style.background = '#f8fafc';
+    const current = state.setupDraft[acc.code] ?? { class: 'asset', normalSide: 'debit' };
+    const itemCard = document.createElement('div');
+    itemCard.style.border = '1px solid var(--border)';
+    itemCard.style.borderRadius = '8px';
+    itemCard.style.padding = '0.85rem';
+    itemCard.style.marginBottom = '0.75rem';
+    itemCard.style.background = '#f8fafc';
 
     const header = document.createElement('div');
     header.style.fontWeight = '700';
-    header.style.marginBottom = '0.55rem';
+    header.style.marginBottom = '0.5rem';
     header.textContent = `${acc.code} — ${pickText(acc.name, lang)}`;
-    rowCard.appendChild(header);
+    itemCard.appendChild(header);
 
     const groupRow = document.createElement('div');
     groupRow.style.display = 'flex';
@@ -770,212 +816,45 @@ function renderSetupBoard(lang: Lang): HTMLElement {
       btn.type = 'button';
       btn.className = `btn ${current.class === g.id ? 'btn-primary' : ''}`;
       btn.style.minHeight = '44px';
-      btn.style.padding = '0.4rem 0.7rem';
-      btn.style.fontSize = '0.85rem';
-      btn.textContent = g.label;
+      btn.textContent = t(g.key, lang);
       btn.onclick = () => {
-        const nextSide: Side =
-          current.normalSide ?? (g.id === 'asset' || g.id === 'expense' ? 'debit' : 'credit');
-        state.setupDraft.set(acc.code, { class: g.id, normalSide: nextSide });
+        state.setupDraft[acc.code] = { ...current, class: g.id };
         render();
       };
       groupRow.appendChild(btn);
     }
+    itemCard.appendChild(groupRow);
 
     const sideRow = document.createElement('div');
     sideRow.style.display = 'flex';
     sideRow.style.gap = '0.5rem';
-    sideRow.style.alignItems = 'center';
 
-    const sideLabel = document.createElement('span');
-    sideLabel.style.fontSize = '0.85rem';
-    sideLabel.style.color = 'var(--muted)';
-    sideLabel.textContent = lang === 'ar' ? 'الطبيعة:' : 'Normal Side:';
-    sideRow.appendChild(sideLabel);
-
-    for (const s of ['debit', 'credit'] as Side[]) {
+    for (const side of ['debit', 'credit'] as Side[]) {
       const sBtn = document.createElement('button');
       sBtn.type = 'button';
-      sBtn.className = `btn ${current.normalSide === s ? 'btn-primary' : ''}`;
+      sBtn.className = `btn ${current.normalSide === side ? 'btn-primary' : ''}`;
       sBtn.style.minHeight = '44px';
-      sBtn.style.padding = '0.35rem 0.85rem';
-      sBtn.style.fontSize = '0.85rem';
-      sBtn.textContent = t(s, lang);
+      sBtn.textContent = `${lang === 'ar' ? 'الطبيعة:' : 'Normal:'} ${t(side, lang)}`;
       sBtn.onclick = () => {
-        state.setupDraft.set(acc.code, { class: current.class, normalSide: s });
+        state.setupDraft[acc.code] = { ...current, normalSide: side };
         render();
       };
       sideRow.appendChild(sBtn);
     }
-
-    rowCard.append(groupRow, sideRow);
-    wrap.appendChild(rowCard);
+    itemCard.appendChild(sideRow);
+    wrap.appendChild(itemCard);
   }
 
   return wrap;
 }
 
-function renderStatementsWorkspace(lang: Lang): HTMLElement {
+function renderJournalEditor(
+  linesList: DraftLine[],
+  lang: Lang,
+  onMutate: () => void
+): HTMLElement {
   const wrap = document.createElement('div');
   if (!state.project) return wrap;
-
-  const priorEntries = collectPriorJournalEntries();
-  const tb = computeTrialBalance(state.project.accounts, priorEntries);
-  const fs = buildFinancialStatementsFromEntries(state.project.accounts, priorEntries);
-  const cur = state.project.currency.code;
-  const digits = state.project.currency.minorUnit;
-  const minorFactor = 10 ** digits;
-
-  const noteBox = document.createElement('div');
-  noteBox.className = 'feedback-box';
-  noteBox.style.marginTop = '0';
-  noteBox.style.marginBottom = '1rem';
-  noteBox.innerHTML = `<small>${IFRS18_AND_SMES_NOTE[lang]}</small>`;
-  wrap.appendChild(noteBox);
-
-  const buckets: { id: StatementBucket; key: UiKey }[] = [
-    { id: 'operating', key: 'bucketOperating' },
-    { id: 'investing', key: 'bucketInvesting' },
-    { id: 'financing', key: 'bucketFinancing' },
-    { id: 'income_tax', key: 'bucketIncomeTax' },
-    { id: 'discontinued', key: 'bucketDiscontinued' },
-    { id: 'current_asset', key: 'bucketCurrentAsset' },
-    { id: 'non_current_asset', key: 'bucketNonCurrentAsset' },
-    { id: 'contra_asset', key: 'bucketContraAsset' },
-    { id: 'current_liability', key: 'bucketCurrentLiability' },
-    { id: 'non_current_liability', key: 'bucketNonCurrentLiability' },
-    { id: 'equity', key: 'bucketEquity' }
-  ];
-
-  const classifyTitle = document.createElement('h4');
-  classifyTitle.style.margin = '0.5rem 0';
-  classifyTitle.textContent =
-    lang === 'ar'
-      ? '1. تصنيف أرصدة الحسابات في القوائم المالية (بالنقر):'
-      : '1. Classify Account Balances into Financial Statements (Tap):';
-  wrap.appendChild(classifyTitle);
-
-  let userAssets = 0;
-  let userLiabEquity = 0;
-  let userNetIncome = 0;
-
-  for (const row of tb.rows) {
-    if (row.account.fsLine === 'income_summary') continue;
-    const netAmount =
-      row.account.normalSide === 'debit'
-        ? row.debitTotal - row.creditTotal
-        : row.creditTotal - row.debitTotal;
-    const selectedBucket = state.statementDraft.get(row.account.code) ?? null;
-
-    if (selectedBucket) {
-      if (selectedBucket === 'current_asset' || selectedBucket === 'non_current_asset') {
-        userAssets += netAmount;
-      } else if (selectedBucket === 'contra_asset') {
-        userAssets -= netAmount;
-      } else if (
-        selectedBucket === 'current_liability' ||
-        selectedBucket === 'non_current_liability' ||
-        selectedBucket === 'equity'
-      ) {
-        if (row.account.contra) userLiabEquity -= netAmount;
-        else userLiabEquity += netAmount;
-      } else if (
-        selectedBucket === 'operating' ||
-        selectedBucket === 'investing' ||
-        selectedBucket === 'financing' ||
-        selectedBucket === 'discontinued'
-      ) {
-        userNetIncome += row.account.class === 'revenue' ? netAmount : -netAmount;
-      } else if (selectedBucket === 'income_tax') {
-        userNetIncome -= netAmount;
-      }
-    }
-
-    const card = document.createElement('div');
-    card.style.border = '1px solid var(--border)';
-    card.style.borderRadius = '10px';
-    card.style.padding = '0.85rem';
-    card.style.marginBottom = '0.65rem';
-    card.style.background = '#f8fafc';
-
-    const top = document.createElement('div');
-    top.style.display = 'flex';
-    top.style.justifyContent = 'space-between';
-    top.style.alignItems = 'center';
-    top.style.marginBottom = '0.5rem';
-    top.innerHTML = `<strong>${row.account.code} — ${pickText(row.account.name, lang)}</strong><span class="badge badge-info">${formatMoney(netAmount, digits, cur, lang)}</span>`;
-    card.appendChild(top);
-
-    const btnGrid = document.createElement('div');
-    btnGrid.style.display = 'flex';
-    btnGrid.style.flexWrap = 'wrap';
-    btnGrid.style.gap = '0.35rem';
-
-    for (const b of buckets) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `btn ${selectedBucket === b.id ? 'btn-primary' : ''}`;
-      btn.style.minHeight = '44px';
-      btn.style.padding = '0.35rem 0.65rem';
-      btn.style.fontSize = '0.8rem';
-      btn.textContent = t(b.key, lang);
-      btn.onclick = () => {
-        state.statementDraft.set(row.account.code, b.id);
-        render();
-      };
-      btnGrid.appendChild(btn);
-    }
-
-    card.appendChild(btnGrid);
-    wrap.appendChild(card);
-  }
-
-  const totalUserRightSide = userLiabEquity + userNetIncome;
-  const equationBalanced = userAssets > 0 && userAssets === totalUserRightSide;
-
-  const liveBar = document.createElement('div');
-  liveBar.className = 'totals-bar';
-  liveBar.style.position = 'sticky';
-  liveBar.style.bottom = '0.5rem';
-  liveBar.style.zIndex = '5';
-  liveBar.style.border = '1px solid var(--border)';
-  liveBar.innerHTML = `
-    <div>
-      <div>${lang === 'ar' ? 'الأصول المصنفة:' : 'Classified Assets:'} <strong>${formatMoney(userAssets, digits, cur, lang)}</strong> = ${lang === 'ar' ? 'الالتزامات وحقوق الملكية:' : 'Liabilities & Equity:'} <strong>${formatMoney(totalUserRightSide, digits, cur, lang)}</strong></div>
-      <small style="color:var(--warning); display:block; margin-top:0.2rem;">⚠️ ${t('balanceCautionNote', lang)}</small>
-    </div>
-    <span class="badge ${equationBalanced ? 'badge-success' : 'badge-danger'}">
-      ${equationBalanced ? t('balancedLabel', lang) : t('unbalancedLabel', lang)}
-    </span>
-  `;
-  wrap.appendChild(liveBar);
-
-  const previewGrid = document.createElement('div');
-  previewGrid.className = 'grid-2';
-  previewGrid.style.margin = '1rem 0';
-  previewGrid.innerHTML = `
-    <div class="doc-box" style="margin:0;">
-      <strong>${lang === 'ar' ? 'قائمة التغيرات في حقوق الملكية' : 'Statement of Changes in Equity'}</strong>
-      <p style="margin:0.35rem 0 0; font-size:0.9rem;">${lang === 'ar' ? 'رأس المال:' : 'Share Capital:'} ${formatMoney(fs.equityStatement.openingCapital, digits, cur, lang)}</p>
-      <p style="margin:0.2rem 0 0; font-size:0.9rem;">${lang === 'ar' ? 'صافي الربح:' : 'Net Profit:'} ${formatMoney(fs.equityStatement.netIncome, digits, cur, lang)}</p>
-      <p style="margin:0.2rem 0 0; font-size:0.9rem;">${lang === 'ar' ? 'إجمالي حقوق الملكية الختامية:' : 'Ending Equity:'} <strong>${formatMoney(fs.equityStatement.endingTotalEquity, digits, cur, lang)}</strong></p>
-    </div>
-    <div class="doc-box" style="margin:0;">
-      <strong>${lang === 'ar' ? 'التدفقات النقدية (IAS 7 المعدل)' : 'Cash Flows (Amended IAS 7)'}</strong>
-      <p style="margin:0.35rem 0 0; font-size:0.9rem;">${lang === 'ar' ? 'تشغيلية:' : 'Operating:'} ${formatMoney(fs.cashFlowStatement.direct.operatingCashFlow, digits, cur, lang)} | ${lang === 'ar' ? 'استثمارية:' : 'Investing:'} ${formatMoney(fs.cashFlowStatement.direct.investingCashFlow, digits, cur, lang)}</p>
-      <p style="margin:0.2rem 0 0; font-size:0.9rem;">${lang === 'ar' ? 'تمويلية:' : 'Financing:'} ${formatMoney(fs.cashFlowStatement.direct.financingCashFlow, digits, cur, lang)}</p>
-      <p style="margin:0.2rem 0 0; font-size:0.9rem;">${lang === 'ar' ? 'الطريقة غير المباشرة تبدأ من ربح التشغيل:' : 'Indirect starts from Operating Profit:'} <strong>${formatMoney(fs.cashFlowStatement.indirect.operatingProfit, digits, cur, lang)}</strong></p>
-    </div>
-  `;
-  wrap.appendChild(previewGrid);
-
-  const closingTitle = document.createElement('h4');
-  closingTitle.style.margin = '1rem 0 0.5rem';
-  closingTitle.textContent =
-    lang === 'ar'
-      ? '2. قيود الإقفال عبر ملخص الدخل (3900) إلى الأرباح المبقاة (3200):'
-      : '2. Closing Entries via Income Summary (3900) to Retained Earnings (3200):';
-  wrap.appendChild(closingTitle);
 
   const table = document.createElement('table');
   table.className = 'journal-table';
@@ -984,31 +863,34 @@ function renderStatementsWorkspace(lang: Lang): HTMLElement {
       <tr>
         <th style="width:45%">${t('account', lang)}</th>
         <th style="width:20%">${lang === 'ar' ? 'الطرف' : 'Side'}</th>
-        <th style="width:25%">${t('amount', lang)} (${cur})</th>
+        <th style="width:25%">${t('amount', lang)} (${state.project.currency.code})</th>
         <th style="width:10%"></th>
       </tr>
     </thead>
   `;
   const tbody = document.createElement('tbody');
 
-  let closingDebit = 0;
-  let closingCredit = 0;
-  const validClosing: JournalLine[] = [];
+  const minorFactor = 10 ** state.project.currency.minorUnit;
+  let totalDebitMinor = 0;
+  let totalCreditMinor = 0;
+  const validLines: JournalLine[] = [];
 
-  state.closingDraftLines.forEach((line, idx) => {
+  linesList.forEach((line, idx) => {
     const val = parseFloat(line.amountMajor);
     if (Number.isFinite(val) && val > 0) {
       const minor = Math.round(val * minorFactor);
-      if (line.side === 'debit') closingDebit += minor;
-      else closingCredit += minor;
+      if (line.side === 'debit') totalDebitMinor += minor;
+      else totalCreditMinor += minor;
       if (line.account) {
-        validClosing.push({ account: line.account, side: line.side, amount: minor });
+        validLines.push({ account: line.account, side: line.side, amount: minor });
       }
     }
 
     const tr = document.createElement('tr');
+
     const tdAcc = document.createElement('td');
     const selAcc = document.createElement('select');
+    selAcc.style.minHeight = '44px';
     for (const acc of state.project!.accounts) {
       const opt = document.createElement('option');
       opt.value = acc.code;
@@ -1023,6 +905,7 @@ function renderStatementsWorkspace(lang: Lang): HTMLElement {
 
     const tdSide = document.createElement('td');
     const selSide = document.createElement('select');
+    selSide.style.minHeight = '44px';
     for (const s of ['debit', 'credit'] as Side[]) {
       const opt = document.createElement('option');
       opt.value = s;
@@ -1032,31 +915,35 @@ function renderStatementsWorkspace(lang: Lang): HTMLElement {
     }
     selSide.onchange = () => {
       line.side = selSide.value as Side;
-      render();
+      onMutate();
     };
     tdSide.appendChild(selSide);
 
     const tdAmt = document.createElement('td');
     const inpAmt = document.createElement('input');
     inpAmt.type = 'number';
+    inpAmt.inputMode = 'decimal';
     inpAmt.min = '0';
     inpAmt.step = 'any';
+    inpAmt.style.minHeight = '44px';
     inpAmt.value = line.amountMajor;
     inpAmt.placeholder = '0.000';
     inpAmt.oninput = () => {
       line.amountMajor = inpAmt.value;
     };
-    inpAmt.onchange = () => render();
+    inpAmt.onchange = () => onMutate();
     tdAmt.appendChild(inpAmt);
 
     const tdDel = document.createElement('td');
-    if (state.closingDraftLines.length > 2) {
+    if (linesList.length > 2) {
       const delBtn = document.createElement('button');
       delBtn.className = 'btn btn-danger';
+      delBtn.style.minWidth = '44px';
+      delBtn.style.minHeight = '44px';
       delBtn.textContent = '×';
       delBtn.onclick = () => {
-        state.closingDraftLines.splice(idx, 1);
-        render();
+        linesList.splice(idx, 1);
+        onMutate();
       };
       tdDel.appendChild(delBtn);
     }
@@ -1068,32 +955,185 @@ function renderStatementsWorkspace(lang: Lang): HTMLElement {
   table.appendChild(tbody);
   wrap.appendChild(table);
 
-  const addCloseBtn = document.createElement('button');
-  addCloseBtn.className = 'btn';
-  addCloseBtn.style.marginBottom = '1rem';
-  addCloseBtn.textContent = `+ ${t('addLine', lang)}`;
-  addCloseBtn.onclick = () => {
-    state.closingDraftLines.push({
+  const addLineBtn = document.createElement('button');
+  addLineBtn.className = 'btn';
+  addLineBtn.style.minHeight = '44px';
+  addLineBtn.style.marginBottom = '1rem';
+  addLineBtn.textContent = `+ ${t('addLine', lang)}`;
+  addLineBtn.onclick = () => {
+    linesList.push({
       account: state.project!.accounts[0]?.code ?? '',
       side: 'debit',
       amountMajor: ''
     });
-    render();
+    onMutate();
   };
-  wrap.appendChild(addCloseBtn);
+  wrap.appendChild(addLineBtn);
 
-  const closeBalanced = isBalanced(validClosing);
-  const closeTotals = document.createElement('div');
-  closeTotals.className = 'totals-bar';
-  closeTotals.innerHTML = `
-    <span>${t('debit', lang)}: ${formatMoney(closingDebit, digits, cur, lang)}</span>
-    <span>${t('credit', lang)}: ${formatMoney(closingCredit, digits, cur, lang)}</span>
-    <span class="badge ${closeBalanced ? 'badge-success' : 'badge-danger'}">
-      ${closeBalanced ? t('balancedLabel', lang) : t('unbalancedLabel', lang)}
+  const balanced = isBalanced(validLines);
+  const totalsBar = document.createElement('div');
+  totalsBar.className = 'totals-bar';
+  totalsBar.innerHTML = `
+    <span>${t('debit', lang)}: ${formatMoney(totalDebitMinor, state.project.currency.minorUnit, state.project.currency.code, lang)}</span>
+    <span>${t('credit', lang)}: ${formatMoney(totalCreditMinor, state.project.currency.minorUnit, state.project.currency.code, lang)}</span>
+    <span class="badge ${balanced ? 'badge-success' : 'badge-danger'}">
+      ${balanced ? t('balancedLabel', lang) : t('unbalancedLabel', lang)}
     </span>
   `;
-  wrap.appendChild(closeTotals);
+  wrap.appendChild(totalsBar);
+  return wrap;
+}
 
+function renderStatementsWorkspace(lang: Lang): HTMLElement {
+  const wrap = document.createElement('div');
+  if (!state.project) return wrap;
+
+  const priorEntries = getPriorJournalEntries(state.currentStepIndex);
+  const tb = computeTrialBalance(state.project.accounts, priorEntries);
+  const fs = buildFinancialStatementsFromEntries(state.project.accounts, priorEntries);
+  const minor = state.project.currency.minorUnit;
+  const code = state.project.currency.code;
+
+  const noteBox = document.createElement('div');
+  noteBox.className = 'feedback-box';
+  noteBox.style.marginBottom = '1rem';
+  noteBox.innerHTML = `<strong>${IFRS18_AND_SMES_NOTE[lang]}</strong>`;
+  wrap.appendChild(noteBox);
+
+  const summaryGrid = document.createElement('div');
+  summaryGrid.className = 'grid-2';
+  summaryGrid.style.marginBottom = '1rem';
+  summaryGrid.innerHTML = `
+    <div class="doc-box" style="margin:0;">
+      <strong>${lang === 'ar' ? 'قائمة الربح أو الخسارة (IFRS 18)' : 'Statement of Profit or Loss (IFRS 18)'}</strong>
+      <p style="margin:0.4rem 0 0; font-size:0.9rem;">
+        ${lang === 'ar' ? 'ربح التشغيل:' : 'Operating Profit:'} <strong>${formatMoney(fs.incomeStatement.operatingProfit, minor, code, lang)}</strong><br/>
+        ${lang === 'ar' ? 'الربح قبل التمويل والضرائب:' : 'Profit Before Financing & Tax:'} <strong>${formatMoney(fs.incomeStatement.profitBeforeFinancingAndTax, minor, code, lang)}</strong><br/>
+        ${lang === 'ar' ? 'صافي الربح:' : 'Net Profit:'} <strong>${formatMoney(fs.incomeStatement.netIncome, minor, code, lang)}</strong>
+      </p>
+    </div>
+    <div class="doc-box" style="margin:0;">
+      <strong>${lang === 'ar' ? 'التدفقات النقدية (IAS 7) وحقوق الملكية' : 'Cash Flows (IAS 7) & Equity'}</strong>
+      <p style="margin:0.4rem 0 0; font-size:0.9rem;">
+        ${lang === 'ar' ? 'التدفقات التشغيلية:' : 'Operating Cash Flow:'} <strong>${formatMoney(fs.cashFlowStatement.indirect.operatingCashFlow, minor, code, lang)}</strong><br/>
+        ${lang === 'ar' ? 'التدفقات الاستثمارية:' : 'Investing Cash Flow:'} <strong>${formatMoney(fs.cashFlowStatement.indirect.investingCashFlow, minor, code, lang)}</strong><br/>
+        ${lang === 'ar' ? 'التدفقات التمويلية:' : 'Financing Cash Flow:'} <strong>${formatMoney(fs.cashFlowStatement.indirect.financingCashFlow, minor, code, lang)}</strong><br/>
+        ${lang === 'ar' ? 'حقوق الملكية الختامية:' : 'Ending Equity:'} <strong>${formatMoney(fs.equityStatement.endingTotalEquity, minor, code, lang)}</strong>
+      </p>
+    </div>
+  `;
+  wrap.appendChild(summaryGrid);
+
+  const activeRows = tb.rows.filter((r) => r.account.fsLine !== 'income_summary');
+  const bucketOptions: { id: StatementBucket; key: UiKey }[] = [
+    { id: 'operating', key: 'bucketOperating' },
+    { id: 'investing', key: 'bucketInvesting' },
+    { id: 'financing', key: 'bucketFinancing' },
+    { id: 'income_tax', key: 'bucketIncomeTax' },
+    { id: 'discontinued', key: 'bucketDiscontinued' },
+    { id: 'current_asset', key: 'bucketCurrentAsset' },
+    { id: 'non_current_asset', key: 'bucketNonCurrentAsset' },
+    { id: 'contra_asset', key: 'bucketContraAsset' },
+    { id: 'current_liability', key: 'bucketCurrentLiability' },
+    { id: 'non_current_liability', key: 'bucketNonCurrentLiability' },
+    { id: 'equity', key: 'bucketEquity' }
+  ];
+
+  const classifyTitle = document.createElement('h4');
+  classifyTitle.textContent =
+    lang === 'ar'
+      ? '1. صنّف أرصدة الحسابات في بنود IFRS 18 وقائمة المركز المالي:'
+      : '1. Classify Account Balances into IFRS 18 & Balance Sheet Buckets:';
+  wrap.appendChild(classifyTitle);
+
+  let classifiedAssets = 0;
+  let classifiedLiabEq = fs.incomeStatement.netIncome;
+
+  for (const row of activeRows) {
+    const acc = row.account;
+    const netAmt =
+      acc.normalSide === 'debit'
+        ? row.netDebit - row.netCredit
+        : row.netCredit - row.netDebit;
+    const selectedBucket =
+      state.statementBuckets[acc.code] ?? expectedBucketForAccount(acc);
+
+    if (selectedBucket === 'current_asset' || selectedBucket === 'non_current_asset') {
+      classifiedAssets += netAmt;
+    } else if (selectedBucket === 'contra_asset') {
+      classifiedAssets -= netAmt;
+    } else if (
+      selectedBucket === 'current_liability' ||
+      selectedBucket === 'non_current_liability' ||
+      selectedBucket === 'equity'
+    ) {
+      classifiedLiabEq += acc.contra ? -netAmt : netAmt;
+    }
+
+    const card = document.createElement('div');
+    card.style.border = '1px solid var(--border)';
+    card.style.borderRadius = '8px';
+    card.style.padding = '0.75rem';
+    card.style.marginBottom = '0.6rem';
+    card.style.background = '#f8fafc';
+
+    const top = document.createElement('div');
+    top.style.display = 'flex';
+    top.style.justifyContent = 'space-between';
+    top.style.marginBottom = '0.45rem';
+    top.innerHTML = `<strong>${acc.code} — ${pickText(acc.name, lang)}</strong><span>${formatMoney(netAmt, minor, code, lang)}</span>`;
+    card.appendChild(top);
+
+    const btnWrap = document.createElement('div');
+    btnWrap.style.display = 'flex';
+    btnWrap.style.flexWrap = 'wrap';
+    btnWrap.style.gap = '0.35rem';
+
+    for (const b of bucketOptions) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `btn ${selectedBucket === b.id ? 'btn-primary' : ''}`;
+      btn.style.minHeight = '44px';
+      btn.style.fontSize = '0.8rem';
+      btn.textContent = t(b.key, lang);
+      btn.onclick = () => {
+        state.statementBuckets[acc.code] = b.id;
+        render();
+      };
+      btnWrap.appendChild(btn);
+    }
+
+    card.appendChild(btnWrap);
+    wrap.appendChild(card);
+  }
+
+  const eqBar = document.createElement('div');
+  eqBar.className = 'totals-bar';
+  const isEqBalanced = classifiedAssets === classifiedLiabEq;
+  eqBar.innerHTML = `
+    <span>${lang === 'ar' ? 'الأصول المصنفة:' : 'Classified Assets:'} ${formatMoney(classifiedAssets, minor, code, lang)}</span>
+    <span>${lang === 'ar' ? 'الالتزامات + حقوق الملكية:' : 'Liabilities + Equity:'} ${formatMoney(classifiedLiabEq, minor, code, lang)}</span>
+    <span class="badge ${isEqBalanced ? 'badge-success' : 'badge-danger'}">
+      ${isEqBalanced ? t('balancedLabel', lang) : t('unbalancedLabel', lang)}
+    </span>
+  `;
+  wrap.appendChild(eqBar);
+
+  const caution = document.createElement('p');
+  caution.style.fontSize = '0.85rem';
+  caution.style.color = 'var(--warning)';
+  caution.style.fontWeight = '600';
+  caution.textContent = `⚠️ ${t('balanceCautionNote', lang)}`;
+  wrap.appendChild(caution);
+
+  const closeTitle = document.createElement('h4');
+  closeTitle.textContent =
+    lang === 'ar'
+      ? '2. قيود الإقفال (إقفال الحسابات المؤقتة في ملخص الدخل 3900 ثم الأرباح المبقاة 3200):'
+      : '2. Closing Entries (Close Temporary Accounts via Income Summary 3900 to Retained Earnings 3200):';
+  wrap.appendChild(closeTitle);
+
+  wrap.appendChild(renderJournalEditor(state.closingLines, lang, () => render()));
   return wrap;
 }
 
@@ -1150,16 +1190,18 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
       const stampText = doc.checks.stamped
         ? lang === 'ar'
           ? 'مختوم ومعتمد ✓'
-          : 'Officially Stamped ✓'
+          : 'Stamped & Signed ✓'
         : lang === 'ar'
-          ? 'بدون ختم رسمي ✗'
-          : 'Missing Official Stamp ✗';
-      const taxRow = doc.checks.taxNoApplicable
-        ? `<div class="doc-field"><span>${lang === 'ar' ? 'الرقم الضريبي' : 'Tax ID'}</span><strong>${doc.taxNumber ?? (lang === 'ar' ? 'غير مدرج' : 'Missing')}</strong></div>`
-        : '';
+          ? 'بدون ختم ✗'
+          : 'Missing Stamp ✗';
+      const taxDisplay = doc.checks.taxNoApplicable
+        ? doc.taxNumber ?? (lang === 'ar' ? 'غير مدرج' : 'Missing')
+        : lang === 'ar'
+          ? 'غير منطبق'
+          : 'N/A';
 
       docBox.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.5rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
           <strong>📄 ${pickText(doc.type, lang)} (#${doc.number})</strong>
           <span class="badge badge-info">${t('trainingWatermark', lang)}</span>
         </div>
@@ -1167,8 +1209,8 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
           <div class="doc-field"><span>${lang === 'ar' ? 'الجهة' : 'Party'}</span><strong>${pickText(doc.party, lang)}</strong></div>
           <div class="doc-field"><span>${lang === 'ar' ? 'التاريخ' : 'Date'}</span><strong>${doc.date}</strong></div>
           <div class="doc-field"><span>${t('amount', lang)}</span><strong>${formatMoney(doc.amount, state.project.currency.minorUnit, state.project.currency.code, lang)}</strong></div>
-          <div class="doc-field"><span>${lang === 'ar' ? 'الختم والاعتماد' : 'Official Stamp'}</span><strong>${stampText}</strong></div>
-          ${taxRow}
+          <div class="doc-field"><span>${lang === 'ar' ? 'الختم الرسمي' : 'Official Stamp'}</span><strong>${stampText}</strong></div>
+          <div class="doc-field"><span>${lang === 'ar' ? 'الرقم الضريبي' : 'Tax Number'}</span><strong>${taxDisplay}</strong></div>
         </div>
       `;
       card.appendChild(docBox);
@@ -1186,8 +1228,8 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
 
     const acceptBtn = document.createElement('button');
     acceptBtn.className = `btn ${state.docDecision === 'accept' ? 'btn-primary' : ''}`;
-    acceptBtn.style.marginInlineEnd = '0.5rem';
     acceptBtn.style.minHeight = '44px';
+    acceptBtn.style.marginInlineEnd = '0.5rem';
     acceptBtn.textContent = lang === 'ar' ? 'قبول واعتماد المستند' : 'Accept Document';
     acceptBtn.onclick = () => {
       state.docDecision = 'accept';
@@ -1198,7 +1240,7 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
     const rejectBtn = document.createElement('button');
     rejectBtn.className = `btn ${state.docDecision === 'reject' ? 'btn-danger' : ''}`;
     rejectBtn.style.minHeight = '44px';
-    rejectBtn.textContent = lang === 'ar' ? 'رفض المستند' : 'Reject Document';
+    rejectBtn.textContent = lang === 'ar' ? 'رفض المستند (بلا قيد)' : 'Reject Document (No Entry)';
     rejectBtn.onclick = () => {
       state.docDecision = 'reject';
       render();
@@ -1209,22 +1251,10 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
 
     if (state.docDecision === 'reject') {
       const reasonsList: { code: RejectReasonCode; label: { ar: string; en: string } }[] = [
-        {
-          code: 'INVALID_DATE',
-          label: { ar: 'تاريخ خارج الفترة المالية', en: 'Date outside fiscal period' }
-        },
-        {
-          code: 'WRONG_RECIPIENT',
-          label: { ar: 'المستند غير موجه باسم الشركة', en: 'Not addressed to the company' }
-        },
-        {
-          code: 'MISSING_STAMP',
-          label: { ar: 'نقص الختم أو الاعتماد الرسمي', en: 'Missing official stamp/signature' }
-        },
-        {
-          code: 'INVALID_TAX_NO',
-          label: { ar: 'الرقم الضريبي غير صحيح أو مفقود', en: 'Invalid or missing tax number' }
-        }
+        { code: 'INVALID_DATE', label: { ar: 'تاريخ خارج الفترة المالية', en: 'Date outside fiscal period' } },
+        { code: 'WRONG_RECIPIENT', label: { ar: 'المستند غير موجه باسم الشركة', en: 'Not addressed to the company' } },
+        { code: 'MISSING_STAMP', label: { ar: 'نقص الختم أو الاعتماد الرسمي', en: 'Missing official stamp/signature' } },
+        { code: 'INVALID_TAX_NO', label: { ar: 'الرقم الضريبي غير صحيح أو مفقود', en: 'Invalid or missing tax number' } }
       ];
 
       const box = document.createElement('div');
@@ -1253,124 +1283,7 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
       card.appendChild(box);
     }
   } else {
-    const table = document.createElement('table');
-    table.className = 'journal-table';
-    table.innerHTML = `
-      <thead>
-        <tr>
-          <th style="width:45%">${t('account', lang)}</th>
-          <th style="width:20%">${lang === 'ar' ? 'الطرف' : 'Side'}</th>
-          <th style="width:25%">${t('amount', lang)} (${state.project.currency.code})</th>
-          <th style="width:10%"></th>
-        </tr>
-      </thead>
-    `;
-    const tbody = document.createElement('tbody');
-
-    const minorFactor = 10 ** state.project.currency.minorUnit;
-    let totalDebitMinor = 0;
-    let totalCreditMinor = 0;
-    const validLines: JournalLine[] = [];
-
-    state.draftLines.forEach((line, idx) => {
-      const val = parseFloat(line.amountMajor);
-      if (Number.isFinite(val) && val > 0) {
-        const minor = Math.round(val * minorFactor);
-        if (line.side === 'debit') totalDebitMinor += minor;
-        else totalCreditMinor += minor;
-        if (line.account) {
-          validLines.push({ account: line.account, side: line.side, amount: minor });
-        }
-      }
-
-      const tr = document.createElement('tr');
-
-      const tdAcc = document.createElement('td');
-      const selAcc = document.createElement('select');
-      for (const acc of state.project!.accounts) {
-        const opt = document.createElement('option');
-        opt.value = acc.code;
-        opt.textContent = `${acc.code} - ${pickText(acc.name, lang)}`;
-        if (acc.code === line.account) opt.selected = true;
-        selAcc.appendChild(opt);
-      }
-      selAcc.onchange = () => {
-        line.account = selAcc.value;
-      };
-      tdAcc.appendChild(selAcc);
-
-      const tdSide = document.createElement('td');
-      const selSide = document.createElement('select');
-      for (const s of ['debit', 'credit'] as Side[]) {
-        const opt = document.createElement('option');
-        opt.value = s;
-        opt.textContent = t(s, lang);
-        if (s === line.side) opt.selected = true;
-        selSide.appendChild(opt);
-      }
-      selSide.onchange = () => {
-        line.side = selSide.value as Side;
-        render();
-      };
-      tdSide.appendChild(selSide);
-
-      const tdAmt = document.createElement('td');
-      const inpAmt = document.createElement('input');
-      inpAmt.type = 'number';
-      inpAmt.min = '0';
-      inpAmt.step = 'any';
-      inpAmt.value = line.amountMajor;
-      inpAmt.placeholder = '0.000';
-      inpAmt.oninput = () => {
-        line.amountMajor = inpAmt.value;
-      };
-      inpAmt.onchange = () => render();
-      tdAmt.appendChild(inpAmt);
-
-      const tdDel = document.createElement('td');
-      if (state.draftLines.length > 2) {
-        const delBtn = document.createElement('button');
-        delBtn.className = 'btn btn-danger';
-        delBtn.textContent = '×';
-        delBtn.onclick = () => {
-          state.draftLines.splice(idx, 1);
-          render();
-        };
-        tdDel.appendChild(delBtn);
-      }
-
-      tr.append(tdAcc, tdSide, tdAmt, tdDel);
-      tbody.appendChild(tr);
-    });
-
-    table.appendChild(tbody);
-    card.appendChild(table);
-
-    const addLineBtn = document.createElement('button');
-    addLineBtn.className = 'btn';
-    addLineBtn.style.marginBottom = '1rem';
-    addLineBtn.textContent = `+ ${t('addLine', lang)}`;
-    addLineBtn.onclick = () => {
-      state.draftLines.push({
-        account: state.project!.accounts[0]?.code ?? '',
-        side: 'debit',
-        amountMajor: ''
-      });
-      render();
-    };
-    card.appendChild(addLineBtn);
-
-    const balanced = isBalanced(validLines);
-    const totalsBar = document.createElement('div');
-    totalsBar.className = 'totals-bar';
-    totalsBar.innerHTML = `
-      <span>${t('debit', lang)}: ${formatMoney(totalDebitMinor, state.project.currency.minorUnit, state.project.currency.code, lang)}</span>
-      <span>${t('credit', lang)}: ${formatMoney(totalCreditMinor, state.project.currency.minorUnit, state.project.currency.code, lang)}</span>
-      <span class="badge ${balanced ? 'badge-success' : 'badge-danger'}">
-        ${balanced ? t('balancedLabel', lang) : t('unbalancedLabel', lang)}
-      </span>
-    `;
-    card.appendChild(totalsBar);
+    card.appendChild(renderJournalEditor(state.draftLines, lang, () => render()));
   }
 
   const actionRow = document.createElement('div');
@@ -1384,7 +1297,7 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
   submitBtn.onclick = () => void handleSubmitStep();
   actionRow.appendChild(submitBtn);
 
-  if (state.lastFeedback) {
+  if (state.lastFeedback && state.lastFeedback.message.indexOf('غير متوازن') === -1 && state.lastFeedback.message.indexOf('unbalanced') === -1) {
     const nextBtn = document.createElement('button');
     nextBtn.className = 'btn';
     nextBtn.style.minHeight = '44px';
@@ -1417,6 +1330,16 @@ export function render(): void {
   const lang = state.settings.lang;
   root.appendChild(renderHeader(lang));
 
+  if (state.showReference) {
+    root.appendChild(
+      renderReferenceView(lang, () => {
+        state.showReference = false;
+        render();
+      })
+    );
+    return;
+  }
+
   if (state.loading) {
     const msg = document.createElement('div');
     msg.className = 'container';
@@ -1433,16 +1356,6 @@ export function render(): void {
     return;
   }
 
-  if (state.showReference) {
-    root.appendChild(
-      renderReferenceView(lang, () => {
-        state.showReference = false;
-        render();
-      })
-    );
-    return;
-  }
-
   if (state.activeAttempt) {
     root.appendChild(renderStepWorkspace(lang));
   } else {
@@ -1455,14 +1368,15 @@ export async function initApp(): Promise<void> {
     state.settings = await getSettings();
     applyDirection(state.settings.lang);
 
-    const res = await fetch('./content/project-service-01.json');
+    const res = await fetch(state.selectedProjectPath);
     if (!res.ok) throw new Error('Failed to load project file');
     const json: unknown = await res.json();
     const valid = validateProjectPackage(json);
     if (!valid.ok) throw new Error(`Invalid project: ${valid.errors.join(', ')}`);
 
     state.project = valid.data;
-    state.attempts = await listAttempts(state.project.id);
+    state.allAttempts = await listAttempts();
+    state.attempts = state.allAttempts.filter((a) => a.projectId === state.project!.id);
     state.loading = false;
   } catch (err) {
     state.loading = false;

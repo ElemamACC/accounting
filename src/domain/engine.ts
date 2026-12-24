@@ -1,5 +1,6 @@
 import type {
   AccountDef,
+  AttemptRecord,
   DocumentDef,
   DocumentResponse,
   JournalExpected,
@@ -14,7 +15,7 @@ import type {
   StepResponse
 } from './types.js';
 
-export const RUBRIC_VERSION = '2.1.0';
+export const RUBRIC_VERSION = '2.2.0';
 
 export const STAGE_WEIGHTS: Record<StepDef['stage'], number> = {
   setup: 10,
@@ -290,12 +291,18 @@ export function generateExpectedClosingLines(
       if (bal > 0) {
         lines.push({ account: row.account.code, side: 'debit', amount: bal });
         totalRevClosed += bal;
+      } else if (bal < 0) {
+        lines.push({ account: row.account.code, side: 'credit', amount: -bal });
+        totalExpClosed += -bal;
       }
     } else if (row.account.class === 'expense') {
       const bal = row.netDebit - row.netCredit;
       if (bal > 0) {
         lines.push({ account: row.account.code, side: 'credit', amount: bal });
         totalExpClosed += bal;
+      } else if (bal < 0) {
+        lines.push({ account: row.account.code, side: 'debit', amount: -bal });
+        totalRevClosed += -bal;
       }
     }
   }
@@ -576,6 +583,54 @@ export function classifyProficiency(score: number): ProficiencyLevel {
   if (score >= 65) return 'good';
   if (score >= 50) return 'intermediate';
   return 'beginner';
+}
+
+export interface OverallProficiencySummary {
+  eligible: boolean;
+  completedDistinctProjects: number;
+  requiredDistinctProjects: number;
+  averageScore: number | null;
+  level: ProficiencyLevel | null;
+}
+
+export function evaluateOverallProficiency(
+  attempts: AttemptRecord[],
+  requiredDistinctProjects = 3
+): OverallProficiencySummary {
+  const bestByProject = new Map<string, number>();
+
+  for (const att of attempts) {
+    if (att.mode !== 'exam' || att.status !== 'completed' || att.finalScore === null) {
+      continue;
+    }
+    const prev = bestByProject.get(att.projectId);
+    if (prev === undefined || att.finalScore > prev) {
+      bestByProject.set(att.projectId, att.finalScore);
+    }
+  }
+
+  const completedDistinctProjects = bestByProject.size;
+  if (completedDistinctProjects < requiredDistinctProjects) {
+    return {
+      eligible: false,
+      completedDistinctProjects,
+      requiredDistinctProjects,
+      averageScore: null,
+      level: null
+    };
+  }
+
+  const scores = Array.from(bestByProject.values());
+  const avg =
+    Math.round((scores.reduce((sum, s) => sum + s, 0) / scores.length) * 100) / 100;
+
+  return {
+    eligible: true,
+    completedDistinctProjects,
+    requiredDistinctProjects,
+    averageScore: avg,
+    level: classifyProficiency(avg)
+  };
 }
 
 export function gradeStepResponse(

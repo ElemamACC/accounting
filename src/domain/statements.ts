@@ -1,13 +1,19 @@
-import type { AccountDef, JournalLine, LocalizedText, ProjectPackage, StepAnswer } from './types.js';
+import type { AccountDef, JournalLine, ProjectPackage, StepAnswer } from './types.js';
+import { computeTrialBalance } from './engine.js';
+
+export const IFRS18_AND_SMES_NOTE = {
+  ar: 'تُعدّ قائمة الربح أو الخسارة وفق معيار IFRS 18 (الساري للفترات التي تبدأ في أو بعد 1 يناير 2027)، مع التنويه بأن معيار IFRS للمنشآت الصغيرة والمتوسطة (IFRS for SMEs) معيار مستقل ومنفصل.',
+  en: 'The Statement of Profit or Loss is prepared under IFRS 18 (effective for annual periods beginning on or after 1 January 2027). Note that IFRS for SMEs is a separate, standalone standard.'
+} as const;
 
 export interface LedgerEntry {
   account: AccountDef;
   debit: number;
   credit: number;
-  netBalance: number; // positive in normal side
+  netBalance: number;
 }
 
-export interface FinancialStatements {
+export interface FullFinancialStatements {
   trialBalance: LedgerEntry[];
   totalTrialDebit: number;
   totalTrialCredit: number;
@@ -16,11 +22,25 @@ export interface FinancialStatements {
     operatingExpenses: number;
     operatingProfit: number;
     investingNet: number;
-    profitBeforeFinancingAndTax: number;
     financingNet: number;
+    profitBeforeFinancingAndTax: number;
     incomeTax: number;
     discontinuedNet: number;
     netIncome: number;
+  };
+  balanceSheet: {
+    currentAssets: number;
+    nonCurrentAssets: number;
+    contraAssets: number;
+    totalAssets: number;
+    currentLiabilities: number;
+    nonCurrentLiabilities: number;
+    openingEquity: number;
+    drawings: number;
+    netIncome: number;
+    endingEquity: number;
+    totalLiabilitiesAndEquity: number;
+    isBalanced: boolean;
   };
   equityStatement: {
     openingCapital: number;
@@ -31,119 +51,33 @@ export interface FinancialStatements {
   };
   cashFlowStatement: {
     direct: {
+      operatingCashInflows: number;
+      operatingCashOutflows: number;
       operatingCashFlow: number;
       investingCashFlow: number;
       financingCashFlow: number;
       netCashChange: number;
-      endingCash: number;
     };
     indirect: {
       operatingProfit: number;
-      nonCashAdjustments: number;
-      workingCapitalChanges: number;
+      nonCashDepreciation: number;
+      workingCapitalAdjustments: number;
       operatingCashFlow: number;
       investingCashFlow: number;
       financingCashFlow: number;
       netCashChange: number;
-      endingCash: number;
     };
   };
-  balanceSheet: {
-    currentAssets: number;
-    nonCurrentAssets: number;
-    contraAssets: number;
-    totalAssets: number;
-    currentLiabilities: number;
-    nonCurrentLiabilities: number;
-    equityBeforeIncome: number;
-    netIncome: number;
-    totalLiabilitiesAndEquity: number;
-    isBalanced: boolean;
-  };
-}
-
-export const IFRS18_AND_SMES_NOTE: LocalizedText = {
-  ar: 'تُعرض قائمة الربح أو الخسارة وفق معيار IFRS 18 (للفترات التي تبدأ في أو بعد 1 يناير 2027) وتبدأ التدفقات النقدية غير المباشرة من ربح التشغيل وفق تعديل IAS 7. تنبيه: معيار IFRS للمنشآت الصغيرة والمتوسطة (IFRS for SMEs) هو معيار مستقل ومنفصل.',
-  en: 'Profit or Loss follows IFRS 18 (effective for periods beginning on or after 1 January 2027), and indirect cash flows start from Operating Profit per amended IAS 7. Note: IFRS for SMEs is a separate standalone standard.'
-};
-
-function isCashAccount(acc: AccountDef): boolean {
-  if (acc.class !== 'asset' || acc.fsLine !== 'current_asset') return false;
-  const text = `${acc.code} ${acc.name.en} ${acc.name.ar}`.toLowerCase();
-  return (
-    acc.code === '1010' ||
-    acc.code === '1020' ||
-    acc.code === '1110' && text.includes('cash') ||
-    text.includes('cash') ||
-    text.includes('bank') ||
-    text.includes('نقدية') ||
-    text.includes('صندوق') ||
-    text.includes('مصرف') ||
-    text.includes('بنك')
-  );
 }
 
 export function buildFinancialStatementsFromEntries(
   accounts: AccountDef[],
   entries: JournalLine[][]
-): FinancialStatements {
-  const accountMap = new Map<string, AccountDef>();
-  for (const acc of accounts) {
-    accountMap.set(acc.code, acc);
-  }
-
-  const totals = new Map<string, { debit: number; credit: number }>();
-  for (const acc of accounts) {
-    totals.set(acc.code, { debit: 0, credit: 0 });
-  }
-
-  let directOperating = 0;
-  let directInvesting = 0;
-  let directFinancing = 0;
-
-  for (const entry of entries) {
-    let entryCashDelta = 0;
-    const counterparts: AccountDef[] = [];
-
-    for (const line of entry) {
-      const acc = accountMap.get(line.account);
-      if (!acc) continue;
-      const current = totals.get(line.account)!;
-      if (line.side === 'debit') current.debit += line.amount;
-      else current.credit += line.amount;
-
-      if (isCashAccount(acc)) {
-        entryCashDelta += line.side === 'debit' ? line.amount : -line.amount;
-      } else {
-        counterparts.push(acc);
-      }
-    }
-
-    if (entryCashDelta !== 0) {
-      const hasNonCurrent = counterparts.some(
-        (c) => c.fsLine === 'non_current_asset' || c.ifrs18Category === 'investing'
-      );
-      const hasFinancing = counterparts.some(
-        (c) =>
-          c.fsLine === 'equity' ||
-          c.fsLine === 'non_current_liability' ||
-          c.ifrs18Category === 'financing'
-      );
-
-      if (hasNonCurrent) {
-        directInvesting += entryCashDelta;
-      } else if (hasFinancing) {
-        directFinancing += entryCashDelta;
-      } else {
-        directOperating += entryCashDelta;
-      }
-    }
-  }
+): FullFinancialStatements {
+  const tb = computeTrialBalance(accounts, entries);
+  const accMap = new Map<string, AccountDef>(accounts.map((a) => [a.code, a]));
 
   const trialBalance: LedgerEntry[] = [];
-  let totalTrialDebit = 0;
-  let totalTrialCredit = 0;
-
   let operatingRevenue = 0;
   let operatingExpenses = 0;
   let investingNet = 0;
@@ -156,38 +90,39 @@ export function buildFinancialStatementsFromEntries(
   let contraAssets = 0;
   let currentLiabilities = 0;
   let nonCurrentLiabilities = 0;
-  let capitalBalance = 0;
-  let drawingsBalance = 0;
-  let retainedEarningsBeforeIncome = 0;
-  let endingCash = 0;
+  let openingCapital = 0;
+  let existingRetainedEarnings = 0;
+  let drawings = 0;
+  let nonCashDepreciation = 0;
 
-  let nonCashAdjustments = 0;
-  let workingCapitalChanges = 0;
+  for (const row of tb.rows) {
+    const acc = row.account;
+    const netBalance =
+      acc.normalSide === 'debit'
+        ? row.netDebit - row.netCredit
+        : row.netCredit - row.netDebit;
 
-  for (const acc of accounts) {
-    const t = totals.get(acc.code) ?? { debit: 0, credit: 0 };
-    if (t.debit === 0 && t.credit === 0) continue;
-
-    const rawDiff = t.debit - t.credit;
-    const tbDebit = rawDiff > 0 ? rawDiff : 0;
-    const tbCredit = rawDiff < 0 ? -rawDiff : 0;
-    totalTrialDebit += tbDebit;
-    totalTrialCredit += tbCredit;
-
-    const netBalance = acc.normalSide === 'debit' ? t.debit - t.credit : t.credit - t.debit;
     trialBalance.push({
       account: acc,
-      debit: tbDebit,
-      credit: tbCredit,
+      debit: row.netDebit,
+      credit: row.netCredit,
       netBalance
     });
 
     if (acc.class === 'revenue' || acc.class === 'expense') {
-      const signedEffect = acc.class === 'revenue' ? netBalance : -netBalance;
+      const signedEffect =
+        acc.class === 'revenue'
+          ? (acc.contra ? -netBalance : netBalance)
+          : (acc.contra ? netBalance : -netBalance);
       switch (acc.ifrs18Category) {
         case 'operating':
-          if (acc.class === 'revenue') operatingRevenue += netBalance;
-          else operatingExpenses += netBalance;
+          if (acc.class === 'revenue') {
+            if (acc.contra) operatingExpenses += netBalance;
+            else operatingRevenue += netBalance;
+          } else {
+            if (acc.contra) operatingRevenue += netBalance;
+            else operatingExpenses += netBalance;
+          }
           break;
         case 'investing':
           investingNet += signedEffect;
@@ -202,40 +137,41 @@ export function buildFinancialStatementsFromEntries(
           discontinuedNet += signedEffect;
           break;
         default:
-          if (acc.class === 'revenue') operatingRevenue += netBalance;
-          else operatingExpenses += netBalance;
+          if (acc.class === 'revenue') {
+            if (acc.contra) operatingExpenses += netBalance;
+            else operatingRevenue += netBalance;
+          } else {
+            if (acc.contra) operatingRevenue += netBalance;
+            else operatingExpenses += netBalance;
+          }
+      }
+      if (acc.class === 'expense' && (acc.code === '5040' || acc.code === '5300')) {
+        nonCashDepreciation += netBalance;
       }
     } else {
       switch (acc.fsLine) {
         case 'current_asset':
           currentAssets += netBalance;
-          if (isCashAccount(acc)) {
-            endingCash += netBalance;
-          } else {
-            workingCapitalChanges -= netBalance;
-          }
           break;
         case 'non_current_asset':
           nonCurrentAssets += netBalance;
           break;
         case 'contra_asset':
           contraAssets += netBalance;
-          nonCashAdjustments += netBalance;
           break;
         case 'current_liability':
           currentLiabilities += netBalance;
-          workingCapitalChanges += netBalance;
           break;
         case 'non_current_liability':
           nonCurrentLiabilities += netBalance;
           break;
         case 'equity':
-          if (acc.contra || acc.normalSide === 'debit') {
-            drawingsBalance += netBalance;
+          if (acc.contra) {
+            drawings += netBalance;
           } else if (acc.code === '3200') {
-            retainedEarningsBeforeIncome += netBalance;
+            existingRetainedEarnings += netBalance;
           } else {
-            capitalBalance += netBalance;
+            openingCapital += netBalance;
           }
           break;
         default:
@@ -248,58 +184,85 @@ export function buildFinancialStatementsFromEntries(
   const profitBeforeFinancingAndTax = operatingProfit + investingNet;
   const netIncome = profitBeforeFinancingAndTax + financingNet - incomeTax + discontinuedNet;
 
-  const equityBeforeIncome = capitalBalance + retainedEarningsBeforeIncome - drawingsBalance;
-  const endingRetainedEarnings = retainedEarningsBeforeIncome + netIncome - drawingsBalance;
-  const endingTotalEquity = capitalBalance + endingRetainedEarnings;
+  const openingEquity = openingCapital + existingRetainedEarnings;
+  const endingRetainedEarnings = existingRetainedEarnings + netIncome - drawings;
+  const endingEquity = openingCapital + endingRetainedEarnings;
 
   const totalAssets = currentAssets + nonCurrentAssets - contraAssets;
   const totalLiabilitiesAndEquity =
-    currentLiabilities + nonCurrentLiabilities + endingTotalEquity;
+    currentLiabilities + nonCurrentLiabilities + endingEquity;
 
-  const indirectOperatingCashFlow = operatingProfit + nonCashAdjustments + workingCapitalChanges;
-  const directNetCash = directOperating + directInvesting + directFinancing;
-  const indirectNetCash = indirectOperatingCashFlow + directInvesting + directFinancing;
+  let operatingCashInflows = 0;
+  let operatingCashOutflows = 0;
+  let investingCashFlow = 0;
+  let financingCashFlow = 0;
+
+  const cashCodes = new Set(
+    accounts
+      .filter((a) => a.fsLine === 'current_asset' && (a.code === '1010' || a.code === '1020' || (a.code === '1110' && !accounts.some((x) => x.code === '1020'))))
+      .map((a) => a.code)
+  );
+
+  for (const entry of entries) {
+    let entryCashDelta = 0;
+    const counterClasses = new Set<AccountDef['class']>();
+    const counterFsLines = new Set<AccountDef['fsLine']>();
+
+    for (const line of entry) {
+      if (cashCodes.has(line.account)) {
+        entryCashDelta += line.side === 'debit' ? line.amount : -line.amount;
+      } else {
+        const def = accMap.get(line.account);
+        if (def) {
+          counterClasses.add(def.class);
+          counterFsLines.add(def.fsLine);
+        }
+      }
+    }
+
+    if (entryCashDelta === 0) continue;
+
+    if (counterClasses.has('equity') || counterFsLines.has('non_current_liability')) {
+      financingCashFlow += entryCashDelta;
+    } else if (counterFsLines.has('non_current_asset')) {
+      investingCashFlow += entryCashDelta;
+    } else {
+      if (entryCashDelta > 0) operatingCashInflows += entryCashDelta;
+      else operatingCashOutflows += -entryCashDelta;
+    }
+  }
+
+  const directOperatingCF = operatingCashInflows - operatingCashOutflows;
+  const directNetCashChange = directOperatingCF + investingCashFlow + financingCashFlow;
+
+  let nonCashCurrentAssetsNet = 0;
+  for (const row of tb.rows) {
+    if (row.account.fsLine === 'current_asset' && !cashCodes.has(row.account.code)) {
+      nonCashCurrentAssetsNet += row.netDebit - row.netCredit;
+    }
+  }
+  const indirectOperatingCF =
+    operatingProfit +
+    nonCashDepreciation -
+    nonCashCurrentAssetsNet +
+    currentLiabilities;
+
+  const indirectNetCashChange = indirectOperatingCF + investingCashFlow + financingCashFlow;
 
   return {
     trialBalance,
-    totalTrialDebit,
-    totalTrialCredit,
+    totalTrialDebit: tb.totalDebit,
+    totalTrialCredit: tb.totalCredit,
     incomeStatement: {
       operatingRevenue,
       operatingExpenses,
       operatingProfit,
       investingNet,
-      profitBeforeFinancingAndTax,
       financingNet,
+      profitBeforeFinancingAndTax,
       incomeTax,
       discontinuedNet,
       netIncome
-    },
-    equityStatement: {
-      openingCapital: capitalBalance,
-      netIncome,
-      drawings: drawingsBalance,
-      endingRetainedEarnings,
-      endingTotalEquity
-    },
-    cashFlowStatement: {
-      direct: {
-        operatingCashFlow: directOperating,
-        investingCashFlow: directInvesting,
-        financingCashFlow: directFinancing,
-        netCashChange: directNetCash,
-        endingCash
-      },
-      indirect: {
-        operatingProfit,
-        nonCashAdjustments,
-        workingCapitalChanges,
-        operatingCashFlow: indirectOperatingCashFlow,
-        investingCashFlow: directInvesting,
-        financingCashFlow: directFinancing,
-        netCashChange: indirectNetCash,
-        endingCash
-      }
     },
     balanceSheet: {
       currentAssets,
@@ -308,10 +271,38 @@ export function buildFinancialStatementsFromEntries(
       totalAssets,
       currentLiabilities,
       nonCurrentLiabilities,
-      equityBeforeIncome,
+      openingEquity,
+      drawings,
       netIncome,
+      endingEquity,
       totalLiabilitiesAndEquity,
       isBalanced: totalAssets === totalLiabilitiesAndEquity
+    },
+    equityStatement: {
+      openingCapital,
+      netIncome,
+      drawings,
+      endingRetainedEarnings,
+      endingTotalEquity: endingEquity
+    },
+    cashFlowStatement: {
+      direct: {
+        operatingCashInflows,
+        operatingCashOutflows,
+        operatingCashFlow: directOperatingCF,
+        investingCashFlow,
+        financingCashFlow,
+        netCashChange: directNetCashChange
+      },
+      indirect: {
+        operatingProfit,
+        nonCashDepreciation,
+        workingCapitalAdjustments: -nonCashCurrentAssetsNet + currentLiabilities,
+        operatingCashFlow: indirectOperatingCF,
+        investingCashFlow,
+        financingCashFlow,
+        netCashChange: indirectNetCashChange
+      }
     }
   };
 }
@@ -319,7 +310,7 @@ export function buildFinancialStatementsFromEntries(
 export function buildFinancialStatements(
   project: ProjectPackage,
   answers: StepAnswer[]
-): FinancialStatements {
+): FullFinancialStatements {
   const entries: JournalLine[][] = [];
   for (const ans of answers) {
     if (ans.response.kind === 'journal') {
