@@ -108,6 +108,7 @@ export const projectSchema = {
           party: localizedTextSchema,
           number: { type: 'string', minLength: 1 },
           amount: { type: 'integer', minimum: 1 },
+          taxNumber: { type: 'string' },
           checks: {
             type: 'object',
             required: ['dateValid', 'addressedToCompany', 'stamped', 'taxNoApplicable', 'taxNoValid'],
@@ -149,7 +150,7 @@ export const projectSchema = {
             required: ['lines'],
             additionalProperties: false,
             properties: {
-              lines: { type: 'array', minItems: 2, items: journalLineSchema }
+              lines: { type: 'array', items: journalLineSchema }
             }
           },
           accept: {
@@ -159,7 +160,7 @@ export const projectSchema = {
               required: ['lines'],
               additionalProperties: false,
               properties: {
-                lines: { type: 'array', minItems: 2, items: journalLineSchema }
+                lines: { type: 'array', items: journalLineSchema }
               }
             }
           },
@@ -231,6 +232,27 @@ export const attemptSchema = {
                     }
                   }
                 }
+              },
+              {
+                type: 'object',
+                required: ['kind', 'classifications'],
+                additionalProperties: false,
+                properties: {
+                  kind: { const: 'setup' },
+                  classifications: {
+                    type: 'array',
+                    items: {
+                      type: 'object',
+                      required: ['code', 'class', 'normalSide'],
+                      additionalProperties: false,
+                      properties: {
+                        code: { type: 'string', minLength: 1 },
+                        class: { type: 'string', enum: ['asset', 'liability', 'equity', 'revenue', 'expense'] },
+                        normalSide: { type: 'string', enum: ['debit', 'credit'] }
+                      }
+                    }
+                  }
+                }
               }
             ]
           },
@@ -298,6 +320,12 @@ export function validateProjectPackage(input: unknown): ValidationResult<Project
     }
     const candidates = [step.expected, ...step.accept];
     for (const candidate of candidates) {
+      if ((step.stage === 'setup' || step.stage === 'document') && candidate.lines.length === 0) {
+        continue;
+      }
+      if (candidate.lines.length < 2) {
+        return { ok: false, errors: [`Step ${step.id} must have at least 2 journal lines`] };
+      }
       let debit = 0;
       let credit = 0;
       for (const line of candidate.lines) {

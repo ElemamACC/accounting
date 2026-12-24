@@ -25,6 +25,10 @@ export const UI_STRINGS = {
     ar: 'استكمال المحاولة السابقة',
     en: 'Resume Previous Attempt'
   },
+  stageSetup: {
+    ar: 'تأسيس دليل الحسابات',
+    en: 'Chart of Accounts Setup'
+  },
   stageDocument: {
     ar: 'فحص المستندات',
     en: 'Document Inspection'
@@ -40,6 +44,30 @@ export const UI_STRINGS = {
   stageStatements: {
     ar: 'القوائم المالية',
     en: 'Financial Statements'
+  },
+  trainingWatermark: {
+    ar: 'مستند وهمي للتدريب فقط',
+    en: 'SAMPLE DOCUMENT FOR TRAINING ONLY'
+  },
+  groupAsset: {
+    ar: 'أصول',
+    en: 'Assets'
+  },
+  groupLiability: {
+    ar: 'التزامات',
+    en: 'Liabilities'
+  },
+  groupEquity: {
+    ar: 'حقوق ملكية',
+    en: 'Equity'
+  },
+  groupRevenue: {
+    ar: 'إيرادات',
+    en: 'Revenue'
+  },
+  groupExpense: {
+    ar: 'مصروفات',
+    en: 'Expenses'
   },
   debit: {
     ar: 'مدين',

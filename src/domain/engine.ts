@@ -7,10 +7,21 @@ import type {
   JournalResponse,
   ProficiencyLevel,
   RejectReasonCode,
+  SetupResponse,
+  Stage,
+  StepAnswer,
   StepDef
 } from './types.js';
 
-export const RUBRIC_VERSION = '1.0.0';
+export const RUBRIC_VERSION = '2.0.0';
+
+export const STAGE_WEIGHTS: Record<Stage, number> = {
+  setup: 10,
+  document: 15,
+  journal: 35,
+  adjustment: 20,
+  statements: 20
+};
 
 export interface GradeFeedback {
   code:
@@ -21,7 +32,9 @@ export interface GradeFeedback {
     | 'WRONG_SIDE'
     | 'WRONG_AMOUNT'
     | 'DOC_WRONG_DECISION'
-    | 'DOC_WRONG_REASONS';
+    | 'DOC_WRONG_REASONS'
+    | 'SETUP_WRONG_CLASS'
+    | 'SETUP_WRONG_SIDE';
   detail?: string;
 }
 
@@ -179,13 +192,84 @@ export function gradeDocumentStep(doc: DocumentDef, response: DocumentResponse):
     if (userSet.has(r)) matched++;
   }
   const extraPenalty = [...userSet].filter((r) => !expSet.has(r)).length;
-  const raw = Math.round(((matched - extraPenalty * 0.5) / Math.max(1, expSet.size)) * 60) + 40;
+  const raw = Math.round(((matched - extraPenalty * 0.5) / Math.max(1, expSet.size)) * 50) + 50;
 
   return {
-    score: Math.min(95, Math.max(40, raw)),
+    score: Math.min(95, Math.max(50, raw)),
     passed: false,
     feedback: [{ code: 'DOC_WRONG_REASONS' }]
   };
+}
+
+export function gradeSetupStep(accounts: AccountDef[], response: SetupResponse): GradeResult {
+  if (accounts.length === 0) {
+    return { score: 100, passed: true, feedback: [{ code: 'CORRECT' }] };
+  }
+
+  const userMap = new Map(response.classifications.map((c) => [c.code, c]));
+  const feedback: GradeFeedback[] = [];
+  let classMatches = 0;
+  let sideMatches = 0;
+
+  for (const acc of accounts) {
+    const item = userMap.get(acc.code);
+    if (!item) {
+      feedback.push({ code: 'SETUP_WRONG_CLASS', detail: acc.code });
+      continue;
+    }
+    if (item.class === acc.class) {
+      classMatches++;
+    } else {
+      feedback.push({ code: 'SETUP_WRONG_CLASS', detail: acc.code });
+    }
+    if (item.normalSide === acc.normalSide) {
+      sideMatches++;
+    } else {
+      feedback.push({ code: 'SETUP_WRONG_SIDE', detail: acc.code });
+    }
+  }
+
+  if (classMatches === accounts.length && sideMatches === accounts.length) {
+    return { score: 100, passed: true, feedback: [{ code: 'CORRECT' }] };
+  }
+
+  const score = Math.round(
+    (classMatches / accounts.length) * 60 + (sideMatches / accounts.length) * 40
+  );
+
+  return {
+    score: Math.min(99, Math.max(0, score)),
+    passed: false,
+    feedback
+  };
+}
+
+export function computeWeightedAttemptScore(steps: StepDef[], answers: StepAnswer[]): number {
+  if (steps.length === 0 || answers.length === 0) return 0;
+
+  const answerMap = new Map<string, number>();
+  for (const ans of answers) {
+    answerMap.set(ans.stepId, ans.score);
+  }
+
+  const presentStages = new Set<Stage>(steps.map((s) => s.stage));
+  let totalWeight = 0;
+  for (const st of presentStages) {
+    totalWeight += STAGE_WEIGHTS[st];
+  }
+  if (totalWeight <= 0) return 0;
+
+  let weightedSum = 0;
+  for (const stage of presentStages) {
+    const stageSteps = steps.filter((s) => s.stage === stage);
+    if (stageSteps.length === 0) continue;
+    const stageAvg =
+      stageSteps.reduce((sum, s) => sum + (answerMap.get(s.id) ?? 0), 0) / stageSteps.length;
+    const normalizedWeight = STAGE_WEIGHTS[stage] / totalWeight;
+    weightedSum += stageAvg * normalizedWeight;
+  }
+
+  return Math.round(weightedSum * 100) / 100;
 }
 
 export interface LedgerBalance {
@@ -310,8 +394,8 @@ export function computeFinancialStatements(
 
 export function classifyProficiency(score: number): ProficiencyLevel {
   if (score >= 90) return 'excellent';
-  if (score >= 80) return 'very_good';
-  if (score >= 70) return 'good';
-  if (score >= 60) return 'intermediate';
+  if (score >= 75) return 'very_good';
+  if (score >= 65) return 'good';
+  if (score >= 50) return 'intermediate';
   return 'beginner';
 }

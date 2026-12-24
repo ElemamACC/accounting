@@ -1,5 +1,6 @@
-import { renderReferenceView } from "./referenceView.js";
+import { renderReferenceView } from './referenceView.js';
 import type {
+  AccountClass,
   AttemptMode,
   AttemptRecord,
   DocumentResponse,
@@ -9,20 +10,21 @@ import type {
   ProficiencyLevel,
   ProjectPackage,
   RejectReasonCode,
+  SetupAccountClassification,
+  SetupResponse,
   Side,
   StepAnswer,
   StepDef,
   UserSettings
 } from '../domain/types.js';
-type Account = ProjectPackage["accounts"][number];
-type StepItem = ProjectPackage["steps"][number];
-type DocumentItem = any;
 import { validateProjectPackage } from '../domain/schemas.js';
 import {
   RUBRIC_VERSION,
   classifyProficiency,
+  computeWeightedAttemptScore,
   gradeDocumentStep,
   gradeJournalStep,
+  gradeSetupStep,
   isBalanced
 } from '../domain/engine.js';
 import {
@@ -52,7 +54,8 @@ interface AppState {
   draftLines: DraftLine[];
   docDecision: 'accept' | 'reject';
   docReasons: Set<RejectReasonCode>;
-  showReference?: boolean;
+  setupDraft: Map<string, { class: AccountClass | null; normalSide: Side | null }>;
+  showReference: boolean;
   lastFeedback: {
     score: number;
     passed: boolean;
@@ -72,8 +75,9 @@ const state: AppState = {
   draftLines: [],
   docDecision: 'accept',
   docReasons: new Set(),
-  lastFeedback: null,
-  showReference: false
+  setupDraft: new Map(),
+  showReference: false,
+  lastFeedback: null
 };
 
 function makeEmptyLines(defaultAcc = ''): DraftLine[] {
@@ -83,16 +87,35 @@ function makeEmptyLines(defaultAcc = ''): DraftLine[] {
   ];
 }
 
+function getActiveSteps(): StepDef[] {
+  if (!state.project) return [];
+  if (state.activeAttempt && state.activeAttempt.projectVersion === '1.0.0') {
+    const legacy = state.project.steps.filter(
+      (s) => s.stage !== 'setup' && s.stage !== 'document'
+    );
+    return legacy.length > 0 ? legacy : state.project.steps;
+  }
+  return state.project.steps;
+}
+
 function resetStepInputs(): void {
   const firstAcc = state.project?.accounts[0]?.code ?? '';
   state.draftLines = makeEmptyLines(firstAcc);
   state.docDecision = 'accept';
   state.docReasons = new Set();
+  state.setupDraft = new Map();
+  if (state.project) {
+    for (const acc of state.project.accounts) {
+      state.setupDraft.set(acc.code, { class: null, normalSide: null });
+    }
+  }
   state.lastFeedback = null;
 }
 
 function getStageLabel(stage: StepDef['stage'], lang: Lang): string {
   switch (stage) {
+    case 'setup':
+      return t('stageSetup', lang);
     case 'document':
       return t('stageDocument', lang);
     case 'adjustment':
@@ -114,12 +137,6 @@ function getLevelLabel(score: number, lang: Lang): string {
     excellent: { ar: 'ممتاز', en: 'Excellent' }
   };
   return labels[level][lang];
-}
-
-function calcAttemptAverage(answers: StepAnswer[]): number {
-  if (answers.length === 0) return 0;
-  const total = answers.reduce((sum, a) => sum + a.score, 0);
-  return Math.round((total / answers.length) * 100) / 100;
 }
 
 function applyDirection(lang: Lang): void {
@@ -154,16 +171,18 @@ async function startAttempt(mode: AttemptMode): Promise<void> {
 function resumeAttempt(attempt: AttemptRecord): void {
   if (!state.project) return;
   state.activeAttempt = attempt;
+  const steps = getActiveSteps();
   const answeredIds = new Set(attempt.answers.map((a) => a.stepId));
-  const nextIdx = state.project.steps.findIndex((s) => !answeredIds.has(s.id));
-  state.currentStepIndex = nextIdx === -1 ? state.project.steps.length : nextIdx;
+  const nextIdx = steps.findIndex((s) => !answeredIds.has(s.id));
+  state.currentStepIndex = nextIdx === -1 ? steps.length : nextIdx;
   resetStepInputs();
   render();
 }
 
 async function handleSubmitStep(): Promise<void> {
   if (!state.project || !state.activeAttempt) return;
-  const step = state.project.steps[state.currentStepIndex];
+  const steps = getActiveSteps();
+  const step = steps[state.currentStepIndex];
   if (!step) return;
 
   const lang = state.settings.lang;
@@ -172,7 +191,58 @@ async function handleSubmitStep(): Promise<void> {
   let answer: StepAnswer;
   const whyText = pickText(step.why, lang);
 
-  if (step.stage === 'document' && step.documentId) {
+  if (step.stage === 'setup') {
+    const classifications: SetupAccountClassification[] = [];
+    for (const acc of state.project.accounts) {
+      const entry = state.setupDraft.get(acc.code);
+      if (!entry || !entry.class || !entry.normalSide) {
+        state.lastFeedback = {
+          score: 0,
+          passed: false,
+          message:
+            lang === 'ar'
+              ? 'يرجى تحديد المجموعة المحاسبية والطبيعة (مدين/دائن) لجميع الحسابات قبل الاعتماد.'
+              : 'Please select both the accounting group and normal side for every account before submitting.',
+          why: whyText
+        };
+        render();
+        return;
+      }
+      classifications.push({
+        code: acc.code,
+        class: entry.class,
+        normalSide: entry.normalSide
+      });
+    }
+
+    const response: SetupResponse = {
+      kind: 'setup',
+      classifications
+    };
+    const evalRes = gradeSetupStep(state.project.accounts, response);
+    const prevTries = state.activeAttempt.answers.filter((a) => a.stepId === step.id).length;
+
+    answer = {
+      stepId: step.id,
+      tryNo: prevTries + 1,
+      response,
+      score: evalRes.score
+    };
+
+    state.lastFeedback = {
+      score: evalRes.score,
+      passed: evalRes.score === 100,
+      message:
+        evalRes.score === 100
+          ? lang === 'ar'
+            ? 'تصنيف دليل الحسابات وطبيعتها صحيح 100%!'
+            : '100% Correct chart of accounts classification!'
+          : lang === 'ar'
+            ? `الدرجة: ${evalRes.score}/100 — تم تسجيل تصنيفك ولن يؤثر على خطوات القيود اللاحقة.`
+            : `Score: ${evalRes.score}/100 — Classification recorded; subsequent journal steps remain unaffected.`,
+      why: whyText
+    };
+  } else if (step.stage === 'document' && step.documentId) {
     const doc = state.project.documents.find((d) => d.id === step.documentId);
     if (!doc) return;
     const reasons = Array.from(state.docReasons);
@@ -192,7 +262,7 @@ async function handleSubmitStep(): Promise<void> {
     };
 
     const details = evalRes.feedback
-      .map((f) => (f.detail ?? f.code))
+      .map((f) => f.detail ?? f.code)
       .filter(Boolean)
       .join(' • ');
 
@@ -223,6 +293,20 @@ async function handleSubmitStep(): Promise<void> {
       }
     }
 
+    if (!isBalanced(parsedLines)) {
+      state.lastFeedback = {
+        score: 0,
+        passed: false,
+        message:
+          lang === 'ar'
+            ? 'لا يمكن اعتماد قيد غير متوازن أو فارغ — يجب أن يتساوى إجمالي المدين مع إجمالي الدائن.'
+            : 'Cannot submit an empty or unbalanced entry — Total Debit must equal Total Credit.',
+        why: whyText
+      };
+      render();
+      return;
+    }
+
     const response: JournalResponse = {
       kind: 'journal',
       lines: parsedLines
@@ -238,7 +322,7 @@ async function handleSubmitStep(): Promise<void> {
     };
 
     const details = evalRes.feedback
-      .map((f) => (f.detail ?? f.code))
+      .map((f) => f.detail ?? f.code)
       .filter(Boolean)
       .join(' • ');
 
@@ -258,14 +342,19 @@ async function handleSubmitStep(): Promise<void> {
     };
   }
 
+  const existingForStep = state.activeAttempt.answers.find((a) => a.stepId === step.id);
   const filtered = state.activeAttempt.answers.filter((a) => a.stepId !== step.id);
-  filtered.push(answer);
+  if (state.activeAttempt.mode === 'exam' && existingForStep) {
+    filtered.push(existingForStep);
+  } else {
+    filtered.push(answer);
+  }
   state.activeAttempt.answers = filtered;
   state.activeAttempt.updatedAt = new Date().toISOString();
 
-  if (filtered.length >= state.project.steps.length) {
+  if (filtered.length >= steps.length) {
     state.activeAttempt.status = 'completed';
-    state.activeAttempt.finalScore = calcAttemptAverage(filtered);
+    state.activeAttempt.finalScore = computeWeightedAttemptScore(steps, filtered);
   }
 
   await saveAttempt(state.activeAttempt);
@@ -274,12 +363,12 @@ async function handleSubmitStep(): Promise<void> {
 }
 
 function goNextStep(): void {
-  if (!state.project) return;
-  if (state.currentStepIndex < state.project.steps.length - 1) {
+  const steps = getActiveSteps();
+  if (state.currentStepIndex < steps.length - 1) {
     state.currentStepIndex++;
     resetStepInputs();
   } else {
-    state.currentStepIndex = state.project.steps.length;
+    state.currentStepIndex = steps.length;
   }
   render();
 }
@@ -327,23 +416,27 @@ function renderHeader(lang: Lang): HTMLElement {
   brand.className = 'brand';
   brand.innerHTML = `<h1>${t('appName', lang)}</h1><p>${t('tagline', lang)}</p>`;
 
-  const actions = document.createElement("div");
-  actions.className = "header-actions";
-  const learnBtn = document.createElement("button");
-  learnBtn.className = "btn";
-  learnBtn.setAttribute("data-tab", "learn");
-  learnBtn.textContent = lang === "ar" ? "تعلّم (المرجع)" : "Learn (Reference)";
-  learnBtn.onclick = () => { (state as any).showReference = !(state as any).showReference; state.activeAttempt = null; render(); };
+  const actions = document.createElement('div');
+  actions.className = 'header-actions';
+
+  const learnBtn = document.createElement('button');
+  learnBtn.className = `btn ${state.showReference ? 'btn-primary' : ''}`;
+  learnBtn.setAttribute('data-tab', 'learn');
+  learnBtn.textContent = lang === 'ar' ? 'تعلّم (المرجع)' : 'Learn (Reference)';
+  learnBtn.onclick = () => {
+    state.showReference = !state.showReference;
+    if (state.showReference) state.activeAttempt = null;
+    render();
+  };
   actions.appendChild(learnBtn);
 
-  const hostEl = header.parentElement ?? document.getElementById("app") ?? document.body;
-  if ((state as any).showReference) { hostEl.appendChild(renderReferenceView(lang, () => { (state as any).showReference = false; render(); })); return hostEl; }
-  if (state.activeAttempt) {
+  if (state.activeAttempt || state.showReference) {
     const homeBtn = document.createElement('button');
     homeBtn.className = 'btn';
     homeBtn.textContent = lang === 'ar' ? 'الرئيسية' : 'Home';
     homeBtn.onclick = () => {
       state.activeAttempt = null;
+      state.showReference = false;
       render();
     };
     actions.appendChild(homeBtn);
@@ -360,6 +453,7 @@ function renderHeader(lang: Lang): HTMLElement {
   importBtn.onclick = () => handleImportClick();
 
   const langBtn = document.createElement('button');
+  langBtn.id = 'btn-toggle-lang';
   langBtn.className = 'btn';
   langBtn.textContent = t('languageToggle', lang);
   langBtn.onclick = async () => {
@@ -383,7 +477,7 @@ function renderDashboard(lang: Lang): HTMLElement {
   const card = document.createElement('div');
   card.className = 'card';
   card.innerHTML = `
-    <span class="badge badge-info">${state.project.type.toUpperCase()} • ${state.project.currency.code}</span>
+    <span class="badge badge-info">${state.project.type.toUpperCase()} • v${state.project.version} • ${state.project.currency.code}</span>
     <h2 style="margin: 0.6rem 0 0.3rem;">${pickText(state.project.title, lang)}</h2>
     <p style="color: var(--muted); margin-top: 0;">
       ${lang === 'ar' ? 'الفترة المالية:' : 'Fiscal Period:'} ${state.project.period.start} → ${state.project.period.end}
@@ -429,16 +523,25 @@ function renderDashboard(lang: Lang): HTMLElement {
 
       const info = document.createElement('div');
       const modeName = att.mode === 'practice' ? t('modePractice', lang) : t('modeExam', lang);
+      const totalForVersion =
+        att.projectVersion === '1.0.0'
+          ? state.project.steps.filter((s) => s.stage !== 'setup' && s.stage !== 'document').length
+          : state.project.steps.length;
       const scoreBadge =
         att.finalScore !== null
           ? `<span class="badge badge-success">${att.finalScore}% (${getLevelLabel(att.finalScore, lang)})</span>`
-          : `<span class="badge badge-info">${att.answers.length}/${state.project.steps.length}</span>`;
+          : `<span class="badge badge-info">${att.answers.length}/${totalForVersion}</span>`;
 
-      info.innerHTML = `<strong>${modeName}</strong> • <small style="color:var(--muted)">${att.updatedAt.slice(0, 16).replace('T', ' ')}</small> ${scoreBadge}`;
+      info.innerHTML = `<strong>${modeName}</strong> <small style="color:var(--muted)">(v${att.projectVersion})</small> • <small style="color:var(--muted)">${att.updatedAt.slice(0, 16).replace('T', ' ')}</small> ${scoreBadge}`;
 
       const actBtn = document.createElement('button');
       actBtn.className = 'btn';
-      actBtn.textContent = att.status === 'in_progress' ? t('resumeAttempt', lang) : lang === 'ar' ? 'مراجعة' : 'Review';
+      actBtn.textContent =
+        att.status === 'in_progress'
+          ? t('resumeAttempt', lang)
+          : lang === 'ar'
+            ? 'مراجعة'
+            : 'Review';
       actBtn.onclick = () => resumeAttempt(att);
 
       row.append(info, actBtn);
@@ -456,7 +559,10 @@ function renderSummary(lang: Lang): HTMLElement {
   container.className = 'container';
   if (!state.project || !state.activeAttempt) return container;
 
-  const finalScore = state.activeAttempt.finalScore ?? calcAttemptAverage(state.activeAttempt.answers);
+  const steps = getActiveSteps();
+  const finalScore =
+    state.activeAttempt.finalScore ??
+    computeWeightedAttemptScore(steps, state.activeAttempt.answers);
 
   const card = document.createElement('div');
   card.className = 'card';
@@ -479,12 +585,95 @@ function renderSummary(lang: Lang): HTMLElement {
   return container;
 }
 
+function renderSetupBoard(lang: Lang): HTMLElement {
+  const wrap = document.createElement('div');
+  if (!state.project) return wrap;
+
+  const groups: { id: AccountClass; label: string }[] = [
+    { id: 'asset', label: t('groupAsset', lang) },
+    { id: 'liability', label: t('groupLiability', lang) },
+    { id: 'equity', label: t('groupEquity', lang) },
+    { id: 'revenue', label: t('groupRevenue', lang) },
+    { id: 'expense', label: t('groupExpense', lang) }
+  ];
+
+  for (const acc of state.project.accounts) {
+    const current = state.setupDraft.get(acc.code) ?? { class: null, normalSide: null };
+    const rowCard = document.createElement('div');
+    rowCard.style.border = '1px solid var(--border)';
+    rowCard.style.borderRadius = '10px';
+    rowCard.style.padding = '0.85rem';
+    rowCard.style.marginBottom = '0.75rem';
+    rowCard.style.background = '#f8fafc';
+
+    const header = document.createElement('div');
+    header.style.fontWeight = '700';
+    header.style.marginBottom = '0.55rem';
+    header.textContent = `${acc.code} — ${pickText(acc.name, lang)}`;
+    rowCard.appendChild(header);
+
+    const groupRow = document.createElement('div');
+    groupRow.style.display = 'flex';
+    groupRow.style.flexWrap = 'wrap';
+    groupRow.style.gap = '0.4rem';
+    groupRow.style.marginBottom = '0.5rem';
+
+    for (const g of groups) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `btn ${current.class === g.id ? 'btn-primary' : ''}`;
+      btn.style.minHeight = '44px';
+      btn.style.padding = '0.4rem 0.7rem';
+      btn.style.fontSize = '0.85rem';
+      btn.textContent = g.label;
+      btn.onclick = () => {
+        const nextSide: Side =
+          current.normalSide ?? (g.id === 'asset' || g.id === 'expense' ? 'debit' : 'credit');
+        state.setupDraft.set(acc.code, { class: g.id, normalSide: nextSide });
+        render();
+      };
+      groupRow.appendChild(btn);
+    }
+
+    const sideRow = document.createElement('div');
+    sideRow.style.display = 'flex';
+    sideRow.style.gap = '0.5rem';
+    sideRow.style.alignItems = 'center';
+
+    const sideLabel = document.createElement('span');
+    sideLabel.style.fontSize = '0.85rem';
+    sideLabel.style.color = 'var(--muted)';
+    sideLabel.textContent = lang === 'ar' ? 'الطبيعة:' : 'Normal Side:';
+    sideRow.appendChild(sideLabel);
+
+    for (const s of ['debit', 'credit'] as Side[]) {
+      const sBtn = document.createElement('button');
+      sBtn.type = 'button';
+      sBtn.className = `btn ${current.normalSide === s ? 'btn-primary' : ''}`;
+      sBtn.style.minHeight = '44px';
+      sBtn.style.padding = '0.35rem 0.85rem';
+      sBtn.style.fontSize = '0.85rem';
+      sBtn.textContent = t(s, lang);
+      sBtn.onclick = () => {
+        state.setupDraft.set(acc.code, { class: current.class, normalSide: s });
+        render();
+      };
+      sideRow.appendChild(sBtn);
+    }
+
+    rowCard.append(groupRow, sideRow);
+    wrap.appendChild(rowCard);
+  }
+
+  return wrap;
+}
+
 function renderStepWorkspace(lang: Lang): HTMLElement {
   const container = document.createElement('div');
   container.className = 'container';
   if (!state.project || !state.activeAttempt) return container;
 
-  const steps = state.project.steps;
+  const steps = getActiveSteps();
   if (state.currentStepIndex >= steps.length) {
     return renderSummary(lang);
   }
@@ -529,19 +718,37 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
     if (doc) {
       const docBox = document.createElement('div');
       docBox.className = 'doc-box';
+      const stampText = doc.checks.stamped
+        ? lang === 'ar'
+          ? 'مختوم ومعتمد ✓'
+          : 'Officially Stamped ✓'
+        : lang === 'ar'
+          ? 'بدون ختم رسمي ✗'
+          : 'Missing Official Stamp ✗';
+      const taxRow = doc.checks.taxNoApplicable
+        ? `<div class="doc-field"><span>${lang === 'ar' ? 'الرقم الضريبي' : 'Tax ID'}</span><strong>${doc.taxNumber ?? (lang === 'ar' ? 'غير مدرج' : 'Missing')}</strong></div>`
+        : '';
+
       docBox.innerHTML = `
-        <strong>📄 ${pickText(doc.type, lang)} (#${doc.number})</strong>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.5rem;">
+          <strong>📄 ${pickText(doc.type, lang)} (#${doc.number})</strong>
+          <span class="badge badge-info">${t('trainingWatermark', lang)}</span>
+        </div>
         <div class="doc-grid">
           <div class="doc-field"><span>${lang === 'ar' ? 'الجهة' : 'Party'}</span><strong>${pickText(doc.party, lang)}</strong></div>
           <div class="doc-field"><span>${lang === 'ar' ? 'التاريخ' : 'Date'}</span><strong>${doc.date}</strong></div>
           <div class="doc-field"><span>${t('amount', lang)}</span><strong>${formatMoney(doc.amount, state.project.currency.minorUnit, state.project.currency.code, lang)}</strong></div>
+          <div class="doc-field"><span>${lang === 'ar' ? 'الختم والاعتماد' : 'Official Stamp'}</span><strong>${stampText}</strong></div>
+          ${taxRow}
         </div>
       `;
       card.appendChild(docBox);
     }
   }
 
-  if (step.stage === 'document') {
+  if (step.stage === 'setup') {
+    card.appendChild(renderSetupBoard(lang));
+  } else if (step.stage === 'document') {
     const decisionWrap = document.createElement('div');
     decisionWrap.style.margin = '1rem 0';
     decisionWrap.innerHTML = `<label style="font-weight:600; display:block; margin-bottom:0.5rem;">${lang === 'ar' ? 'القرار المحاسبي للمستند:' : 'Document Decision:'}</label>`;
@@ -549,6 +756,7 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
     const acceptBtn = document.createElement('button');
     acceptBtn.className = `btn ${state.docDecision === 'accept' ? 'btn-primary' : ''}`;
     acceptBtn.style.marginInlineEnd = '0.5rem';
+    acceptBtn.style.minHeight = '44px';
     acceptBtn.textContent = lang === 'ar' ? 'قبول واعتماد المستند' : 'Accept Document';
     acceptBtn.onclick = () => {
       state.docDecision = 'accept';
@@ -558,6 +766,7 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
 
     const rejectBtn = document.createElement('button');
     rejectBtn.className = `btn ${state.docDecision === 'reject' ? 'btn-danger' : ''}`;
+    rejectBtn.style.minHeight = '44px';
     rejectBtn.textContent = lang === 'ar' ? 'رفض المستند' : 'Reject Document';
     rejectBtn.onclick = () => {
       state.docDecision = 'reject';
@@ -569,10 +778,22 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
 
     if (state.docDecision === 'reject') {
       const reasonsList: { code: RejectReasonCode; label: { ar: string; en: string } }[] = [
-        { code: 'INVALID_DATE', label: { ar: 'تاريخ خارج الفترة المالية', en: 'Date outside fiscal period' } },
-        { code: 'WRONG_RECIPIENT', label: { ar: 'المستند غير موجه باسم الشركة', en: 'Not addressed to the company' } },
-        { code: 'MISSING_STAMP', label: { ar: 'نقص الختم أو الاعتماد الرسمي', en: 'Missing official stamp/signature' } },
-        { code: 'INVALID_TAX_NO', label: { ar: 'الرقم الضريبي غير صحيح أو مفقود', en: 'Invalid or missing tax number' } }
+        {
+          code: 'INVALID_DATE',
+          label: { ar: 'تاريخ خارج الفترة المالية', en: 'Date outside fiscal period' }
+        },
+        {
+          code: 'WRONG_RECIPIENT',
+          label: { ar: 'المستند غير موجه باسم الشركة', en: 'Not addressed to the company' }
+        },
+        {
+          code: 'MISSING_STAMP',
+          label: { ar: 'نقص الختم أو الاعتماد الرسمي', en: 'Missing official stamp/signature' }
+        },
+        {
+          code: 'INVALID_TAX_NO',
+          label: { ar: 'الرقم الضريبي غير صحيح أو مفقود', en: 'Invalid or missing tax number' }
+        }
       ];
 
       const box = document.createElement('div');
@@ -582,10 +803,13 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
         lbl.style.display = 'flex';
         lbl.style.alignItems = 'center';
         lbl.style.gap = '0.5rem';
+        lbl.style.minHeight = '44px';
         lbl.style.marginBottom = '0.4rem';
 
         const cb = document.createElement('input');
         cb.type = 'checkbox';
+        cb.style.width = '20px';
+        cb.style.height = '20px';
         cb.checked = state.docReasons.has(r.code);
         cb.onchange = () => {
           if (cb.checked) state.docReasons.add(r.code);
@@ -724,6 +948,7 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
 
   const submitBtn = document.createElement('button');
   submitBtn.className = 'btn btn-primary';
+  submitBtn.style.minHeight = '44px';
   submitBtn.textContent = t('submitStep', lang);
   submitBtn.onclick = () => void handleSubmitStep();
   actionRow.appendChild(submitBtn);
@@ -731,6 +956,7 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
   if (state.lastFeedback) {
     const nextBtn = document.createElement('button');
     nextBtn.className = 'btn';
+    nextBtn.style.minHeight = '44px';
     nextBtn.textContent = t('nextStep', lang);
     nextBtn.onclick = () => goNextStep();
     actionRow.appendChild(nextBtn);
@@ -773,6 +999,16 @@ export function render(): void {
     err.className = 'container';
     err.innerHTML = `<div class="card" style="color:var(--danger)">${state.error}</div>`;
     root.appendChild(err);
+    return;
+  }
+
+  if (state.showReference) {
+    root.appendChild(
+      renderReferenceView(lang, () => {
+        state.showReference = false;
+        render();
+      })
+    );
     return;
   }
 

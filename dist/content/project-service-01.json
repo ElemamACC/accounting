@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "service-01",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "service",
   "title": {
     "ar": "شركة الأفق للخدمات الاستشارية — الدورة المحاسبية الكاملة",
@@ -18,7 +18,10 @@
   "accounts": [
     {
       "code": "1010",
-      "name": { "ar": "النقدية بالصندوق", "en": "Cash on Hand" },
+      "name": {
+        "ar": "النقدية بالصندوق",
+        "en": "Cash on Hand"
+      },
       "class": "asset",
       "normalSide": "debit",
       "contra": false,
@@ -27,7 +30,10 @@
     },
     {
       "code": "1020",
-      "name": { "ar": "النقدية بالمصرف", "en": "Cash at Bank" },
+      "name": {
+        "ar": "النقدية بالمصرف",
+        "en": "Cash at Bank"
+      },
       "class": "asset",
       "normalSide": "debit",
       "contra": false,
@@ -36,7 +42,10 @@
     },
     {
       "code": "1110",
-      "name": { "ar": "العملاء (الذمم المدينة)", "en": "Accounts Receivable" },
+      "name": {
+        "ar": "العملاء (الذمم المدينة)",
+        "en": "Accounts Receivable"
+      },
       "class": "asset",
       "normalSide": "debit",
       "contra": false,
@@ -45,7 +54,10 @@
     },
     {
       "code": "1210",
-      "name": { "ar": "مهمات ومستلزمات مكتبية", "en": "Office Supplies" },
+      "name": {
+        "ar": "مهمات ومستلزمات مكتبية",
+        "en": "Office Supplies"
+      },
       "class": "asset",
       "normalSide": "debit",
       "contra": false,
@@ -54,7 +66,10 @@
     },
     {
       "code": "1220",
-      "name": { "ar": "إيجار مدفوع مقدماً", "en": "Prepaid Rent" },
+      "name": {
+        "ar": "إيجار مدفوع مقدماً",
+        "en": "Prepaid Rent"
+      },
       "class": "asset",
       "normalSide": "debit",
       "contra": false,
@@ -63,7 +78,10 @@
     },
     {
       "code": "1510",
-      "name": { "ar": "أجهزة ومعدات مكتبية", "en": "Office Equipment" },
+      "name": {
+        "ar": "أجهزة ومعدات مكتبية",
+        "en": "Office Equipment"
+      },
       "class": "asset",
       "normalSide": "debit",
       "contra": false,
@@ -72,7 +90,10 @@
     },
     {
       "code": "1590",
-      "name": { "ar": "مجمع إهلاك الأجهزة والمعدات", "en": "Accumulated Depreciation - Equipment" },
+      "name": {
+        "ar": "مجمع إهلاك الأجهزة والمعدات",
+        "en": "Accumulated Depreciation - Equipment"
+      },
       "class": "asset",
       "normalSide": "credit",
       "contra": true,
@@ -81,7 +102,10 @@
     },
     {
       "code": "2010",
-      "name": { "ar": "الموردون (الذمم الدائنة)", "en": "Accounts Payable" },
+      "name": {
+        "ar": "الموردون (الذمم الدائنة)",
+        "en": "Accounts Payable"
+      },
       "class": "liability",
       "normalSide": "credit",
       "contra": false,
@@ -90,7 +114,10 @@
     },
     {
       "code": "2110",
-      "name": { "ar": "رواتب مستحقة الدفع", "en": "Salaries Payable" },
+      "name": {
+        "ar": "رواتب مستحقة الدفع",
+        "en": "Salaries Payable"
+      },
       "class": "liability",
       "normalSide": "credit",
       "contra": false,
@@ -99,7 +126,10 @@
     },
     {
       "code": "2210",
-      "name": { "ar": "إيرادات خدمات مقدمة (غير مكتسبة)", "en": "Unearned Service Revenue" },
+      "name": {
+        "ar": "إيرادات خدمات مقدمة (غير مكتسبة)",
+        "en": "Unearned Service Revenue"
+      },
       "class": "liability",
       "normalSide": "credit",
       "contra": false,
@@ -108,7 +138,10 @@
     },
     {
       "code": "3010",
-      "name": { "ar": "رأس المال", "en": "Owner's Capital" },
+      "name": {
+        "ar": "رأس المال",
+        "en": "Owner's Capital"
+      },
       "class": "equity",
       "normalSide": "credit",
       "contra": false,
@@ -117,7 +150,10 @@
     },
     {
       "code": "3090",
-      "name": { "ar": "المسحوبات الشخصية", "en": "Owner's Drawings" },
+      "name": {
+        "ar": "المسحوبات الشخصية",
+        "en": "Owner's Drawings"
+      },
       "class": "equity",
       "normalSide": "debit",
       "contra": true,
@@ -126,7 +162,10 @@
     },
     {
       "code": "4010",
-      "name": { "ar": "إيرادات الخدمات الاستشارية", "en": "Service Revenue" },
+      "name": {
+        "ar": "إيرادات الخدمات الاستشارية",
+        "en": "Service Revenue"
+      },
       "class": "revenue",
       "normalSide": "credit",
       "contra": false,
@@ -135,7 +174,10 @@
     },
     {
       "code": "5010",
-      "name": { "ar": "مصروف الرواتب والأجور", "en": "Salaries Expense" },
+      "name": {
+        "ar": "مصروف الرواتب والأجور",
+        "en": "Salaries Expense"
+      },
       "class": "expense",
       "normalSide": "debit",
       "contra": false,
@@ -144,7 +186,10 @@
     },
     {
       "code": "5020",
-      "name": { "ar": "مصروف الإيجار", "en": "Rent Expense" },
+      "name": {
+        "ar": "مصروف الإيجار",
+        "en": "Rent Expense"
+      },
       "class": "expense",
       "normalSide": "debit",
       "contra": false,
@@ -153,7 +198,10 @@
     },
     {
       "code": "5030",
-      "name": { "ar": "مصروف المهمات والمستلزمات", "en": "Supplies Expense" },
+      "name": {
+        "ar": "مصروف المهمات والمستلزمات",
+        "en": "Supplies Expense"
+      },
       "class": "expense",
       "normalSide": "debit",
       "contra": false,
@@ -162,7 +210,10 @@
     },
     {
       "code": "5040",
-      "name": { "ar": "مصروف الإهلاك", "en": "Depreciation Expense" },
+      "name": {
+        "ar": "مصروف الإهلاك",
+        "en": "Depreciation Expense"
+      },
       "class": "expense",
       "normalSide": "debit",
       "contra": false,
@@ -173,9 +224,15 @@
   "documents": [
     {
       "id": "doc-01",
-      "type": { "ar": "إيصال إيداع مصرفي", "en": "Bank Deposit Slip" },
+      "type": {
+        "ar": "إيصال إيداع مصرفي",
+        "en": "Bank Deposit Slip"
+      },
       "date": "2026-01-01",
-      "party": { "ar": "المؤسس: طارق المنصوري", "en": "Founder: Tarek Al-Mansouri" },
+      "party": {
+        "ar": "المؤسس: طارق المنصوري",
+        "en": "Founder: Tarek Al-Mansouri"
+      },
       "number": "DEP-2026-001",
       "amount": 50000000,
       "checks": {
@@ -190,11 +247,18 @@
     },
     {
       "id": "doc-02",
-      "type": { "ar": "فاتورة شراء أجهزة مكتبية", "en": "Office Equipment Invoice" },
+      "type": {
+        "ar": "فاتورة شراء أجهزة مكتبية",
+        "en": "Office Equipment Invoice"
+      },
       "date": "2026-01-03",
-      "party": { "ar": "شركة التقنية الحديثة", "en": "Modern Tech Co." },
+      "party": {
+        "ar": "شركة التقنية الحديثة",
+        "en": "Modern Tech Co."
+      },
       "number": "INV-8841",
       "amount": 12000000,
+      "taxNumber": "TAX-2026-9941",
       "checks": {
         "dateValid": true,
         "addressedToCompany": true,
@@ -207,11 +271,18 @@
     },
     {
       "id": "doc-03",
-      "type": { "ar": "فاتورة خدمات صيانة غير مستوفاة", "en": "Defective Maintenance Invoice" },
+      "type": {
+        "ar": "فاتورة خدمات صيانة غير مستوفاة",
+        "en": "Defective Maintenance Invoice"
+      },
       "date": "2025-11-15",
-      "party": { "ar": "مؤسسة النور", "en": "Al-Noor Est." },
+      "party": {
+        "ar": "مؤسسة النور",
+        "en": "Al-Noor Est."
+      },
       "number": "INV-102",
       "amount": 1500000,
+      "taxNumber": "000-INVALID",
       "checks": {
         "dateValid": false,
         "addressedToCompany": false,
@@ -220,15 +291,27 @@
         "taxNoValid": false
       },
       "expected": "reject",
-      "rejectReasons": ["INVALID_DATE", "WRONG_RECIPIENT", "MISSING_STAMP", "INVALID_TAX_NO"]
+      "rejectReasons": [
+        "INVALID_DATE",
+        "WRONG_RECIPIENT",
+        "MISSING_STAMP",
+        "INVALID_TAX_NO"
+      ]
     },
     {
       "id": "doc-04",
-      "type": { "ar": "عقد وإيصال سداد إيجار", "en": "Rent Contract & Receipt" },
+      "type": {
+        "ar": "عقد وإيصال سداد إيجار",
+        "en": "Rent Contract & Receipt"
+      },
       "date": "2026-01-05",
-      "party": { "ar": "شركة العقارات المتحدة", "en": "United Real Estate" },
+      "party": {
+        "ar": "شركة العقارات المتحدة",
+        "en": "United Real Estate"
+      },
       "number": "RNT-2026-09",
       "amount": 6000000,
+      "taxNumber": "TAX-2026-3310",
       "checks": {
         "dateValid": true,
         "addressedToCompany": true,
@@ -241,11 +324,18 @@
     },
     {
       "id": "doc-05",
-      "type": { "ar": "فاتورة شراء مستلزمات مكتبية", "en": "Office Supplies Invoice" },
+      "type": {
+        "ar": "فاتورة شراء مستلزمات مكتبية",
+        "en": "Office Supplies Invoice"
+      },
       "date": "2026-01-08",
-      "party": { "ar": "مكتبة القرطاسية", "en": "Stationery House" },
+      "party": {
+        "ar": "مكتبة القرطاسية",
+        "en": "Stationery House"
+      },
       "number": "SUP-412",
       "amount": 2000000,
+      "taxNumber": "TAX-2026-7712",
       "checks": {
         "dateValid": true,
         "addressedToCompany": true,
@@ -258,11 +348,18 @@
     },
     {
       "id": "doc-06",
-      "type": { "ar": "فاتورة خدمات استشارية صادرة", "en": "Issued Consulting Invoice" },
+      "type": {
+        "ar": "فاتورة خدمات استشارية صادرة",
+        "en": "Issued Consulting Invoice"
+      },
       "date": "2026-01-15",
-      "party": { "ar": "شركة الواحة التجارية", "en": "Al-Waha Trading Co." },
+      "party": {
+        "ar": "شركة الواحة التجارية",
+        "en": "Al-Waha Trading Co."
+      },
       "number": "SLS-2026-01",
       "amount": 18000000,
+      "taxNumber": "TAX-2026-5501",
       "checks": {
         "dateValid": true,
         "addressedToCompany": true,
@@ -275,11 +372,18 @@
     },
     {
       "id": "doc-07",
-      "type": { "ar": "إيصال قبض مقدم عقد استشاري", "en": "Advance Retainer Receipt" },
+      "type": {
+        "ar": "إيصال قبض مقدم عقد استشاري",
+        "en": "Advance Retainer Receipt"
+      },
       "date": "2026-01-20",
-      "party": { "ar": "مجموعة الساحل", "en": "Al-Sahel Group" },
+      "party": {
+        "ar": "مجموعة الساحل",
+        "en": "Al-Sahel Group"
+      },
       "number": "RCV-2026-04",
       "amount": 9000000,
+      "taxNumber": "TAX-2026-8820",
       "checks": {
         "dateValid": true,
         "addressedToCompany": true,
@@ -292,9 +396,15 @@
     },
     {
       "id": "doc-08",
-      "type": { "ar": "كشف رواتب شهر يناير", "en": "January Payroll Sheet" },
+      "type": {
+        "ar": "كشف رواتب شهر يناير",
+        "en": "January Payroll Sheet"
+      },
       "date": "2026-01-28",
-      "party": { "ar": "موظفو الشركة", "en": "Company Employees" },
+      "party": {
+        "ar": "موظفو الشركة",
+        "en": "Company Employees"
+      },
       "number": "PAY-2026-01",
       "amount": 5000000,
       "checks": {
@@ -306,9 +416,144 @@
       },
       "expected": "accept",
       "rejectReasons": []
+    },
+    {
+      "id": "doc-09",
+      "type": {
+        "ar": "فاتورة ضيافة واستقبال غير مختومة",
+        "en": "Unstamped Hospitality Invoice"
+      },
+      "date": "2026-01-12",
+      "party": {
+        "ar": "فندق المتوسط",
+        "en": "Mediterranean Hotel"
+      },
+      "number": "HTL-2026-55",
+      "amount": 750000,
+      "taxNumber": "TAX-2026-4419",
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": false,
+        "taxNoApplicable": true,
+        "taxNoValid": true
+      },
+      "expected": "reject",
+      "rejectReasons": [
+        "MISSING_STAMP"
+      ]
+    },
+    {
+      "id": "doc-10",
+      "type": {
+        "ar": "فاتورة اشتراك برمجيات برقم ضريبي غير صالح",
+        "en": "Software Subscription Invoice with Invalid Tax ID"
+      },
+      "date": "2026-01-18",
+      "party": {
+        "ar": "شركة السحابة الرقمية",
+        "en": "Digital Cloud Co."
+      },
+      "number": "CLD-2026-19",
+      "amount": 1100000,
+      "taxNumber": "INVALID-99",
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": true,
+        "taxNoValid": false
+      },
+      "expected": "reject",
+      "rejectReasons": [
+        "INVALID_TAX_NO"
+      ]
     }
   ],
   "steps": [
+    {
+      "id": "step-00",
+      "stage": "setup",
+      "prompt": {
+        "ar": "تأسيس دليل الحسابات: صنّف حسابات الشركة الـ 17 إلى المجموعات المحاسبية الخمس وحدد الطبيعة المحاسبية (مدين / دائن) لكل حساب.",
+        "en": "Chart of Accounts Setup: Classify the company's 17 accounts into the 5 accounting groups and select each account's normal balance side (Debit / Credit)."
+      },
+      "rule": {
+        "ar": "الأصول والمصروفات طبيعتها مدينة (Debit)، بينما الالتزامات وحقوق الملكية والإيرادات طبيعتها دائنة (Credit)، مع الانتباه للحسابات المقابلة (Contra) مثل مجمع الإهلاك والمسحوبات الشخصية.",
+        "en": "Assets and Expenses have a normal Debit balance; Liabilities, Equity, and Revenues have a normal Credit balance—watch for contra accounts such as Accumulated Depreciation and Drawings."
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "التصنيف الصحيح للحسابات وطبيعتها هو الأساس لضمان توازن القيود وإعداد القوائم المالية بدقة.",
+        "en": "Properly classifying accounts and their normal sides is foundational for accurate journal entries and financial statements."
+      }
+    },
+    {
+      "id": "step-doc-02",
+      "stage": "document",
+      "documentId": "doc-02",
+      "prompt": {
+        "ar": "فحص مستند: راجع فاتورة شراء الأجهزة المكتبية رقم INV-8841 وتحقق من استيفائها لشروط الرقابة المستندية قبل إثباتها.",
+        "en": "Document Inspection: Review Office Equipment Invoice #INV-8841 and verify all documentary control checks before recording."
+      },
+      "rule": {
+        "ar": "يُعتمد المستند إذا كان تاريخه ضمن الفترة المالية، وموجهاً باسم الشركة، ومختوماً، ويحمل رقماً ضريبياً صحيحاً عند انطباقه.",
+        "en": "Accept the document if its date is within the fiscal period, addressed to the company, officially stamped, and carries a valid tax ID when applicable."
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "الفاتورة INV-8841 مستوفية للتاريخ واسم الشركة والختم والرقم الضريبي الصحيح، لذا تُعتمد تمهيداً لإثبات قيد الشراء.",
+        "en": "Invoice INV-8841 satisfies date, recipient, stamp, and valid tax number checks, so it is accepted for recording."
+      }
+    },
+    {
+      "id": "step-doc-09",
+      "stage": "document",
+      "documentId": "doc-09",
+      "prompt": {
+        "ar": "فحص مستند: راجع فاتورة الضيافة رقم HTL-2026-55 وحدد قرار الاعتماد أو الرفض مع بيان السبب.",
+        "en": "Document Inspection: Review Hospitality Invoice #HTL-2026-55 and decide whether to accept or reject it with reason codes."
+      },
+      "rule": {
+        "ar": "أي مستند خارجي يفتقد الختم أو الاعتماد الرسمي يُرفض ولا يُنشأ له قيد محاسبي.",
+        "en": "Any external document missing an official stamp or authorization must be rejected and no journal entry is recorded."
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "تُرفض الفاتورة بسبب نقص الختم الرسمي (MISSING_STAMP)، وبالتالي لا يُطلب لها قيد محاسبي.",
+        "en": "The invoice is rejected due to missing official stamp (MISSING_STAMP), so no journal entry is required."
+      }
+    },
+    {
+      "id": "step-doc-10",
+      "stage": "document",
+      "documentId": "doc-10",
+      "prompt": {
+        "ar": "فحص مستند: راجع فاتورة اشتراك البرمجيات رقم CLD-2026-19 وحدد مدى نظاميتها الضريبية والمستندية.",
+        "en": "Document Inspection: Review Software Subscription Invoice #CLD-2026-19 and verify its tax and documentary validity."
+      },
+      "rule": {
+        "ar": "عند انطباق الرقم الضريبي على المورد، يجب أن يكون الرقم الضريبي صحيحاً ومطابقاً وإلا يُرفض المستند.",
+        "en": "When a tax number is applicable to the vendor, it must be valid; otherwise the document is rejected."
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "تُرفض الفاتورة بسبب عدم صحة الرقم الضريبي (INVALID_TAX_NO)، ولا يُسجل لها قيد محاسبي.",
+        "en": "The invoice is rejected due to an invalid tax number (INVALID_TAX_NO), and no journal entry is recorded."
+      }
+    },
     {
       "id": "step-01",
       "stage": "journal",
@@ -323,8 +568,16 @@
       },
       "expected": {
         "lines": [
-          { "account": "1020", "side": "debit", "amount": 50000000 },
-          { "account": "3010", "side": "credit", "amount": 50000000 }
+          {
+            "account": "1020",
+            "side": "debit",
+            "amount": 50000000
+          },
+          {
+            "account": "3010",
+            "side": "credit",
+            "amount": 50000000
+          }
         ]
       },
       "accept": [],
@@ -347,9 +600,21 @@
       },
       "expected": {
         "lines": [
-          { "account": "1510", "side": "debit", "amount": 12000000 },
-          { "account": "1020", "side": "credit", "amount": 6000000 },
-          { "account": "2010", "side": "credit", "amount": 6000000 }
+          {
+            "account": "1510",
+            "side": "debit",
+            "amount": 12000000
+          },
+          {
+            "account": "1020",
+            "side": "credit",
+            "amount": 6000000
+          },
+          {
+            "account": "2010",
+            "side": "credit",
+            "amount": 6000000
+          }
         ]
       },
       "accept": [],
@@ -372,8 +637,16 @@
       },
       "expected": {
         "lines": [
-          { "account": "1220", "side": "debit", "amount": 6000000 },
-          { "account": "1020", "side": "credit", "amount": 6000000 }
+          {
+            "account": "1220",
+            "side": "debit",
+            "amount": 6000000
+          },
+          {
+            "account": "1020",
+            "side": "credit",
+            "amount": 6000000
+          }
         ]
       },
       "accept": [],
@@ -396,8 +669,16 @@
       },
       "expected": {
         "lines": [
-          { "account": "1210", "side": "debit", "amount": 2000000 },
-          { "account": "2010", "side": "credit", "amount": 2000000 }
+          {
+            "account": "1210",
+            "side": "debit",
+            "amount": 2000000
+          },
+          {
+            "account": "2010",
+            "side": "credit",
+            "amount": 2000000
+          }
         ]
       },
       "accept": [],
@@ -420,9 +701,21 @@
       },
       "expected": {
         "lines": [
-          { "account": "1020", "side": "debit", "amount": 10000000 },
-          { "account": "1110", "side": "debit", "amount": 8000000 },
-          { "account": "4010", "side": "credit", "amount": 18000000 }
+          {
+            "account": "1020",
+            "side": "debit",
+            "amount": 10000000
+          },
+          {
+            "account": "1110",
+            "side": "debit",
+            "amount": 8000000
+          },
+          {
+            "account": "4010",
+            "side": "credit",
+            "amount": 18000000
+          }
         ]
       },
       "accept": [],
@@ -445,8 +738,16 @@
       },
       "expected": {
         "lines": [
-          { "account": "1020", "side": "debit", "amount": 9000000 },
-          { "account": "2210", "side": "credit", "amount": 9000000 }
+          {
+            "account": "1020",
+            "side": "debit",
+            "amount": 9000000
+          },
+          {
+            "account": "2210",
+            "side": "credit",
+            "amount": 9000000
+          }
         ]
       },
       "accept": [],
@@ -469,8 +770,16 @@
       },
       "expected": {
         "lines": [
-          { "account": "5010", "side": "debit", "amount": 5000000 },
-          { "account": "1020", "side": "credit", "amount": 5000000 }
+          {
+            "account": "5010",
+            "side": "debit",
+            "amount": 5000000
+          },
+          {
+            "account": "1020",
+            "side": "credit",
+            "amount": 5000000
+          }
         ]
       },
       "accept": [],
@@ -492,8 +801,16 @@
       },
       "expected": {
         "lines": [
-          { "account": "5020", "side": "debit", "amount": 2000000 },
-          { "account": "1220", "side": "credit", "amount": 2000000 }
+          {
+            "account": "5020",
+            "side": "debit",
+            "amount": 2000000
+          },
+          {
+            "account": "1220",
+            "side": "credit",
+            "amount": 2000000
+          }
         ]
       },
       "accept": [],
@@ -515,8 +832,16 @@
       },
       "expected": {
         "lines": [
-          { "account": "5030", "side": "debit", "amount": 800000 },
-          { "account": "1210", "side": "credit", "amount": 800000 }
+          {
+            "account": "5030",
+            "side": "debit",
+            "amount": 800000
+          },
+          {
+            "account": "1210",
+            "side": "credit",
+            "amount": 800000
+          }
         ]
       },
       "accept": [],
@@ -538,8 +863,16 @@
       },
       "expected": {
         "lines": [
-          { "account": "5040", "side": "debit", "amount": 250000 },
-          { "account": "1590", "side": "credit", "amount": 250000 }
+          {
+            "account": "5040",
+            "side": "debit",
+            "amount": 250000
+          },
+          {
+            "account": "1590",
+            "side": "credit",
+            "amount": 250000
+          }
         ]
       },
       "accept": [],

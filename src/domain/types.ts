@@ -60,6 +60,7 @@ export interface DocumentDef {
   party: LocalizedText;
   number: string;
   amount: number; // integer in minor units
+  taxNumber?: string;
   checks: DocumentChecks;
   expected: 'accept' | 'reject';
   rejectReasons: RejectReasonCode[];
@@ -119,7 +120,18 @@ export interface DocumentResponse {
   reasons: RejectReasonCode[];
 }
 
-export type StepResponse = JournalResponse | DocumentResponse;
+export interface SetupAccountClassification {
+  code: string;
+  class: AccountClass;
+  normalSide: Side;
+}
+
+export interface SetupResponse {
+  kind: 'setup';
+  classifications: SetupAccountClassification[];
+}
+
+export type StepResponse = JournalResponse | DocumentResponse | SetupResponse;
 
 export interface StepAnswer {
   stepId: string;

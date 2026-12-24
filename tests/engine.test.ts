@@ -27,14 +27,17 @@ describe('Batch 1A: Project Schema & Accounting Engine', () => {
 
   it('rejects malformed or unbalanced project data', () => {
     const broken = structuredClone(rawProject);
-    broken.steps[0].expected.lines[0].amount = 999;
+    const firstJournalStep = broken.steps.find(
+      (s: { stage: string }) => s.stage === 'journal'
+    );
+    firstJournalStep.expected.lines[0].amount = 999;
     const res = validateProjectPackage(broken);
     expect(res.ok).toBe(false);
   });
 
   it('grades exact and reversed-order journal lines as 100%', () => {
     const project = rawProject as ProjectPackage;
-    const step2 = project.steps[1]!;
+    const step2 = project.steps.find((s) => s.id === 'step-02')!;
 
     const exact = gradeJournalStep(step2, {
       kind: 'journal',
@@ -53,7 +56,7 @@ describe('Batch 1A: Project Schema & Accounting Engine', () => {
 
   it('gives partial score for partially correct entries and 0 for empty', () => {
     const project = rawProject as ProjectPackage;
-    const step1 = project.steps[0]!;
+    const step1 = project.steps.find((s) => s.id === 'step-01')!;
 
     const empty = gradeJournalStep(step1, { kind: 'journal', lines: [] });
     expect(empty.score).toBe(0);
@@ -133,6 +136,6 @@ describe('Batch 1A: Project Schema & Accounting Engine', () => {
     expect(backupRes.ok).toBe(true);
 
     expect(classifyProficiency(92)).toBe('excellent');
-    expect(classifyProficiency(55)).toBe('beginner');
+    expect(classifyProficiency(45)).toBe('beginner');
   });
 });
