@@ -13,6 +13,9 @@ import type {
   StepDef,
   UserSettings
 } from '../domain/types.js';
+type Account = ProjectPackage["accounts"][number];
+type StepItem = ProjectPackage["steps"][number];
+type DocumentItem = any;
 import { validateProjectPackage } from '../domain/schemas.js';
 import {
   RUBRIC_VERSION,

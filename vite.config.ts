@@ -3,34 +3,62 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
   base: './',
+  test: { exclude: ["**/node_modules/**", "**/dist/**", "**/e2e/**"] },
   plugins: [
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
+      includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png', 'content/*.json'],
       manifest: {
-        name: 'المدرب المحاسبي التفاعلي | Accounting Trainer',
-        short_name: 'AccountingPWA',
-        description: 'Interactive Accounting Cycle & IFRS 18 Trainer',
+        name: 'ElemamACC - المدرب المحاسبي التفاعلي',
+        short_name: 'ElemamACC',
+        description: 'منصة تدريب وتقييم ذاتي للمحاسبين وفق معايير IFRS 18',
         theme_color: '#0f766e',
         background_color: '#f8fafc',
         display: 'standalone',
         start_url: './',
         scope: './',
+        lang: 'ar',
+        dir: 'rtl',
         icons: [
+          {
+            src: './icon-192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'any maskable'
+          },
+          {
+            src: './icon-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any maskable'
+          },
           {
             src: './icon.svg',
             sizes: 'any',
-            type: 'image/svg+xml',
-            purpose: 'any maskable'
+            type: 'image/svg+xml'
           }
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,json,woff2}']
+        globPatterns: ['**/*.{js,css,html,svg,png,json}'],
+        runtimeCaching: [
+          {
+            urlPattern: /\/config\.json$/,
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'config-cache-v1',
+              networkTimeoutSeconds: 5
+            }
+          },
+          {
+            urlPattern: /\/content\/.*\.json$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'content-cache-v1'
+            }
+          }
+        ]
       }
     })
-  ],
-  build: {
-    target: 'es2022',
-    outDir: 'dist'
-  }
+  ]
 });
