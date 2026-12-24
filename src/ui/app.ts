@@ -1,3 +1,4 @@
+import { renderReferenceView } from "./referenceView.js";
 import type {
   AttemptMode,
   AttemptRecord,
@@ -51,6 +52,7 @@ interface AppState {
   draftLines: DraftLine[];
   docDecision: 'accept' | 'reject';
   docReasons: Set<RejectReasonCode>;
+  showReference?: boolean;
   lastFeedback: {
     score: number;
     passed: boolean;
@@ -70,7 +72,8 @@ const state: AppState = {
   draftLines: [],
   docDecision: 'accept',
   docReasons: new Set(),
-  lastFeedback: null
+  lastFeedback: null,
+  showReference: false
 };
 
 function makeEmptyLines(defaultAcc = ''): DraftLine[] {
@@ -324,9 +327,17 @@ function renderHeader(lang: Lang): HTMLElement {
   brand.className = 'brand';
   brand.innerHTML = `<h1>${t('appName', lang)}</h1><p>${t('tagline', lang)}</p>`;
 
-  const actions = document.createElement('div');
-  actions.className = 'header-actions';
+  const actions = document.createElement("div");
+  actions.className = "header-actions";
+  const learnBtn = document.createElement("button");
+  learnBtn.className = "btn";
+  learnBtn.setAttribute("data-tab", "learn");
+  learnBtn.textContent = lang === "ar" ? "تعلّم (المرجع)" : "Learn (Reference)";
+  learnBtn.onclick = () => { (state as any).showReference = !(state as any).showReference; state.activeAttempt = null; render(); };
+  actions.appendChild(learnBtn);
 
+  const hostEl = header.parentElement ?? document.getElementById("app") ?? document.body;
+  if ((state as any).showReference) { hostEl.appendChild(renderReferenceView(lang, () => { (state as any).showReference = false; render(); })); return hostEl; }
   if (state.activeAttempt) {
     const homeBtn = document.createElement('button');
     homeBtn.className = 'btn';
