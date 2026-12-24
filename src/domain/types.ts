@@ -29,6 +29,19 @@ export type FsLine =
   | 'revenue'
   | 'expense';
 
+export type StatementBucket =
+  | 'operating'
+  | 'investing'
+  | 'financing'
+  | 'income_tax'
+  | 'discontinued'
+  | 'current_asset'
+  | 'non_current_asset'
+  | 'contra_asset'
+  | 'current_liability'
+  | 'non_current_liability'
+  | 'equity';
+
 export interface AccountDef {
   code: string;
   name: LocalizedText;
@@ -131,7 +144,22 @@ export interface SetupResponse {
   classifications: SetupAccountClassification[];
 }
 
-export type StepResponse = JournalResponse | DocumentResponse | SetupResponse;
+export interface StatementBalanceClassification {
+  code: string;
+  bucket: StatementBucket;
+}
+
+export interface StatementsResponse {
+  kind: 'statements';
+  classifications: StatementBalanceClassification[];
+  closingLines: JournalLine[];
+}
+
+export type StepResponse =
+  | JournalResponse
+  | DocumentResponse
+  | SetupResponse
+  | StatementsResponse;
 
 export interface StepAnswer {
   stepId: string;

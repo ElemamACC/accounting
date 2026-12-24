@@ -13,6 +13,9 @@ import type {
   SetupAccountClassification,
   SetupResponse,
   Side,
+  StatementBalanceClassification,
+  StatementBucket,
+  StatementsResponse,
   StepAnswer,
   StepDef,
   UserSettings
@@ -21,12 +24,18 @@ import { validateProjectPackage } from '../domain/schemas.js';
 import {
   RUBRIC_VERSION,
   classifyProficiency,
+  computeTrialBalance,
   computeWeightedAttemptScore,
   gradeDocumentStep,
   gradeJournalStep,
   gradeSetupStep,
+  gradeStatementsStep,
   isBalanced
 } from '../domain/engine.js';
+import {
+  IFRS18_AND_SMES_NOTE,
+  buildFinancialStatementsFromEntries
+} from '../domain/statements.js';
 import {
   exportBackup,
   getSettings,
@@ -35,7 +44,7 @@ import {
   saveAttempt,
   saveSettings
 } from '../storage/db.js';
-import { formatMoney, pickText, t } from '../i18n/strings.js';
+import { formatMoney, pickText, t, type UiKey } from '../i18n/strings.js';
 
 interface DraftLine {
   account: string;
@@ -55,6 +64,9 @@ interface AppState {
   docDecision: 'accept' | 'reject';
   docReasons: Set<RejectReasonCode>;
   setupDraft: Map<string, { class: AccountClass | null; normalSide: Side | null }>;
+  statementDraft: Map<string, StatementBucket | null>;
+  closingDraftLines: DraftLine[];
+  cashFlowMethod: 'direct' | 'indirect';
   showReference: boolean;
   lastFeedback: {
     score: number;
@@ -76,6 +88,9 @@ const state: AppState = {
   docDecision: 'accept',
   docReasons: new Set(),
   setupDraft: new Map(),
+  statementDraft: new Map(),
+  closingDraftLines: [],
+  cashFlowMethod: 'direct',
   showReference: false,
   lastFeedback: null
 };
@@ -89,24 +104,50 @@ function makeEmptyLines(defaultAcc = ''): DraftLine[] {
 
 function getActiveSteps(): StepDef[] {
   if (!state.project) return [];
-  if (state.activeAttempt && state.activeAttempt.projectVersion === '1.0.0') {
-    const legacy = state.project.steps.filter(
-      (s) => s.stage !== 'setup' && s.stage !== 'document'
-    );
-    return legacy.length > 0 ? legacy : state.project.steps;
+  if (state.activeAttempt) {
+    if (state.activeAttempt.projectVersion === '1.0.0') {
+      const legacy = state.project.steps.filter(
+        (s) => s.stage !== 'setup' && s.stage !== 'document' && s.stage !== 'statements'
+      );
+      return legacy.length > 0 ? legacy : state.project.steps;
+    }
+    if (state.activeAttempt.projectVersion === '2.0.0') {
+      const v2 = state.project.steps.filter((s) => s.stage !== 'statements');
+      return v2.length > 0 ? v2 : state.project.steps;
+    }
   }
   return state.project.steps;
+}
+
+function collectPriorJournalEntries(): JournalLine[][] {
+  if (!state.project || !state.activeAttempt) return [];
+  const entries: JournalLine[][] = [];
+  for (const step of getActiveSteps()) {
+    if (step.stage === 'setup' || step.stage === 'document' || step.stage === 'statements') {
+      continue;
+    }
+    const ans = state.activeAttempt.answers.find((a) => a.stepId === step.id);
+    if (ans && ans.response.kind === 'journal' && ans.response.lines.length > 0) {
+      entries.push(ans.response.lines);
+    } else if (step.expected.lines.length > 0) {
+      entries.push(step.expected.lines);
+    }
+  }
+  return entries;
 }
 
 function resetStepInputs(): void {
   const firstAcc = state.project?.accounts[0]?.code ?? '';
   state.draftLines = makeEmptyLines(firstAcc);
+  state.closingDraftLines = makeEmptyLines(firstAcc);
   state.docDecision = 'accept';
   state.docReasons = new Set();
   state.setupDraft = new Map();
+  state.statementDraft = new Map();
   if (state.project) {
     for (const acc of state.project.accounts) {
       state.setupDraft.set(acc.code, { class: null, normalSide: null });
+      state.statementDraft.set(acc.code, null);
     }
   }
   state.lastFeedback = null;
@@ -278,6 +319,86 @@ async function handleSubmitStep(): Promise<void> {
             (lang === 'ar'
               ? `الدرجة: ${evalRes.score}/100 — راجع شروط اعتماد المستند.`
               : `Score: ${evalRes.score}/100 — Review document validity checks.`),
+      why: whyText
+    };
+  } else if (step.stage === 'statements') {
+    const priorEntries = collectPriorJournalEntries();
+    const tb = computeTrialBalance(state.project.accounts, priorEntries);
+    const activeAccounts = tb.rows
+      .map((r) => r.account)
+      .filter((a) => a.fsLine !== 'income_summary');
+
+    const classifications: StatementBalanceClassification[] = [];
+    for (const acc of activeAccounts) {
+      const bucket = state.statementDraft.get(acc.code);
+      if (!bucket) {
+        state.lastFeedback = {
+          score: 0,
+          passed: false,
+          message:
+            lang === 'ar'
+              ? 'يرجى تصنيف جميع الأرصدة الظاهرة في ميزان المراجعة إلى بنود القوائم المالية قبل الاعتماد.'
+              : 'Please classify all active trial balance accounts into financial statement lines before submitting.',
+          why: whyText
+        };
+        render();
+        return;
+      }
+      classifications.push({ code: acc.code, bucket });
+    }
+
+    const closingLines: JournalLine[] = [];
+    for (const line of state.closingDraftLines) {
+      const val = parseFloat(line.amountMajor);
+      if (line.account && Number.isFinite(val) && val > 0) {
+        closingLines.push({
+          account: line.account,
+          side: line.side,
+          amount: Math.round(val * minorFactor)
+        });
+      }
+    }
+
+    if (!isBalanced(closingLines)) {
+      state.lastFeedback = {
+        score: 0,
+        passed: false,
+        message:
+          lang === 'ar'
+            ? 'قيود الإقفال غير متوازنة أو فارغة — يجب تساوي إجمالي المدين مع إجمالي الدائن.'
+            : 'Closing entries are empty or unbalanced — Total Debit must equal Total Credit.',
+        why: whyText
+      };
+      render();
+      return;
+    }
+
+    const response: StatementsResponse = {
+      kind: 'statements',
+      classifications,
+      closingLines
+    };
+    const evalRes = gradeStatementsStep(state.project.accounts, priorEntries, response);
+    const prevTries = state.activeAttempt.answers.filter((a) => a.stepId === step.id).length;
+
+    answer = {
+      stepId: step.id,
+      tryNo: prevTries + 1,
+      response,
+      score: evalRes.score
+    };
+
+    state.lastFeedback = {
+      score: evalRes.score,
+      passed: evalRes.score === 100,
+      message:
+        evalRes.score === 100
+          ? lang === 'ar'
+            ? 'إعداد القوائم المالية وقيود الإقفال صحيح 100% وتصفرت الحسابات المؤقتة!'
+            : '100% Accurate financial statement classification and closing entries!'
+          : lang === 'ar'
+            ? `الدرجة: ${evalRes.score}/100 — راجع تصنيف الأرصدة أو إقفال الحسابات المؤقتة في 3900 و 3200.`
+            : `Score: ${evalRes.score}/100 — Review balance classification or temporary account closing to 3900 & 3200.`,
       why: whyText
     };
   } else {
@@ -523,10 +644,14 @@ function renderDashboard(lang: Lang): HTMLElement {
 
       const info = document.createElement('div');
       const modeName = att.mode === 'practice' ? t('modePractice', lang) : t('modeExam', lang);
-      const totalForVersion =
-        att.projectVersion === '1.0.0'
-          ? state.project.steps.filter((s) => s.stage !== 'setup' && s.stage !== 'document').length
-          : state.project.steps.length;
+      let totalForVersion = state.project.steps.length;
+      if (att.projectVersion === '1.0.0') {
+        totalForVersion = state.project.steps.filter(
+          (s) => s.stage !== 'setup' && s.stage !== 'document' && s.stage !== 'statements'
+        ).length;
+      } else if (att.projectVersion === '2.0.0') {
+        totalForVersion = state.project.steps.filter((s) => s.stage !== 'statements').length;
+      }
       const scoreBadge =
         att.finalScore !== null
           ? `<span class="badge badge-success">${att.finalScore}% (${getLevelLabel(att.finalScore, lang)})</span>`
@@ -564,12 +689,34 @@ function renderSummary(lang: Lang): HTMLElement {
     state.activeAttempt.finalScore ??
     computeWeightedAttemptScore(steps, state.activeAttempt.answers);
 
+  const priorEntries = collectPriorJournalEntries();
+  const fs = buildFinancialStatementsFromEntries(state.project.accounts, priorEntries);
+  const cur = state.project.currency.code;
+  const digits = state.project.currency.minorUnit;
+
   const card = document.createElement('div');
   card.className = 'card';
   card.innerHTML = `
     <span class="badge badge-success">${lang === 'ar' ? 'اكتمل المشروع!' : 'Project Completed!'}</span>
     <h2 style="margin: 0.6rem 0;">${t('scoreLabel', lang)}: ${finalScore}% — ${getLevelLabel(finalScore, lang)}</h2>
     <p style="color: var(--muted);">${pickText(state.project.title, lang)}</p>
+    <div class="feedback-box" style="margin: 1rem 0;">
+      <small>${IFRS18_AND_SMES_NOTE[lang]}</small>
+    </div>
+    <div class="grid-2" style="margin: 1rem 0;">
+      <div class="doc-box" style="margin:0;">
+        <strong>${lang === 'ar' ? 'ملخص قائمة الربح أو الخسارة (IFRS 18)' : 'Profit or Loss Summary (IFRS 18)'}</strong>
+        <p style="margin:0.4rem 0 0;">${lang === 'ar' ? 'ربح التشغيل:' : 'Operating Profit:'} <strong>${formatMoney(fs.incomeStatement.operatingProfit, digits, cur, lang)}</strong></p>
+        <p style="margin:0.25rem 0 0;">${lang === 'ar' ? 'الربح قبل التمويل والضرائب:' : 'Profit Before Financing & Tax:'} <strong>${formatMoney(fs.incomeStatement.profitBeforeFinancingAndTax, digits, cur, lang)}</strong></p>
+        <p style="margin:0.25rem 0 0;">${lang === 'ar' ? 'صافي الربح:' : 'Net Profit:'} <strong>${formatMoney(fs.incomeStatement.netIncome, digits, cur, lang)}</strong></p>
+      </div>
+      <div class="doc-box" style="margin:0;">
+        <strong>${lang === 'ar' ? 'ملخص المركز المالي وحقوق الملكية' : 'Financial Position & Equity'}</strong>
+        <p style="margin:0.4rem 0 0;">${lang === 'ar' ? 'إجمالي الأصول:' : 'Total Assets:'} <strong>${formatMoney(fs.balanceSheet.totalAssets, digits, cur, lang)}</strong></p>
+        <p style="margin:0.25rem 0 0;">${lang === 'ar' ? 'الالتزامات + حقوق الملكية:' : 'Liabilities + Equity:'} <strong>${formatMoney(fs.balanceSheet.totalLiabilitiesAndEquity, digits, cur, lang)}</strong></p>
+        <p style="margin:0.25rem 0 0;">${lang === 'ar' ? 'صافي التدفق النقدي:' : 'Net Cash Flow:'} <strong>${formatMoney(fs.cashFlowStatement.direct.netCashChange, digits, cur, lang)}</strong></p>
+      </div>
+    </div>
   `;
 
   const backBtn = document.createElement('button');
@@ -668,6 +815,288 @@ function renderSetupBoard(lang: Lang): HTMLElement {
   return wrap;
 }
 
+function renderStatementsWorkspace(lang: Lang): HTMLElement {
+  const wrap = document.createElement('div');
+  if (!state.project) return wrap;
+
+  const priorEntries = collectPriorJournalEntries();
+  const tb = computeTrialBalance(state.project.accounts, priorEntries);
+  const fs = buildFinancialStatementsFromEntries(state.project.accounts, priorEntries);
+  const cur = state.project.currency.code;
+  const digits = state.project.currency.minorUnit;
+  const minorFactor = 10 ** digits;
+
+  const noteBox = document.createElement('div');
+  noteBox.className = 'feedback-box';
+  noteBox.style.marginTop = '0';
+  noteBox.style.marginBottom = '1rem';
+  noteBox.innerHTML = `<small>${IFRS18_AND_SMES_NOTE[lang]}</small>`;
+  wrap.appendChild(noteBox);
+
+  const buckets: { id: StatementBucket; key: UiKey }[] = [
+    { id: 'operating', key: 'bucketOperating' },
+    { id: 'investing', key: 'bucketInvesting' },
+    { id: 'financing', key: 'bucketFinancing' },
+    { id: 'income_tax', key: 'bucketIncomeTax' },
+    { id: 'discontinued', key: 'bucketDiscontinued' },
+    { id: 'current_asset', key: 'bucketCurrentAsset' },
+    { id: 'non_current_asset', key: 'bucketNonCurrentAsset' },
+    { id: 'contra_asset', key: 'bucketContraAsset' },
+    { id: 'current_liability', key: 'bucketCurrentLiability' },
+    { id: 'non_current_liability', key: 'bucketNonCurrentLiability' },
+    { id: 'equity', key: 'bucketEquity' }
+  ];
+
+  const classifyTitle = document.createElement('h4');
+  classifyTitle.style.margin = '0.5rem 0';
+  classifyTitle.textContent =
+    lang === 'ar'
+      ? '1. تصنيف أرصدة الحسابات في القوائم المالية (بالنقر):'
+      : '1. Classify Account Balances into Financial Statements (Tap):';
+  wrap.appendChild(classifyTitle);
+
+  let userAssets = 0;
+  let userLiabEquity = 0;
+  let userNetIncome = 0;
+
+  for (const row of tb.rows) {
+    if (row.account.fsLine === 'income_summary') continue;
+    const netAmount =
+      row.account.normalSide === 'debit'
+        ? row.debitTotal - row.creditTotal
+        : row.creditTotal - row.debitTotal;
+    const selectedBucket = state.statementDraft.get(row.account.code) ?? null;
+
+    if (selectedBucket) {
+      if (selectedBucket === 'current_asset' || selectedBucket === 'non_current_asset') {
+        userAssets += netAmount;
+      } else if (selectedBucket === 'contra_asset') {
+        userAssets -= netAmount;
+      } else if (
+        selectedBucket === 'current_liability' ||
+        selectedBucket === 'non_current_liability' ||
+        selectedBucket === 'equity'
+      ) {
+        if (row.account.contra) userLiabEquity -= netAmount;
+        else userLiabEquity += netAmount;
+      } else if (
+        selectedBucket === 'operating' ||
+        selectedBucket === 'investing' ||
+        selectedBucket === 'financing' ||
+        selectedBucket === 'discontinued'
+      ) {
+        userNetIncome += row.account.class === 'revenue' ? netAmount : -netAmount;
+      } else if (selectedBucket === 'income_tax') {
+        userNetIncome -= netAmount;
+      }
+    }
+
+    const card = document.createElement('div');
+    card.style.border = '1px solid var(--border)';
+    card.style.borderRadius = '10px';
+    card.style.padding = '0.85rem';
+    card.style.marginBottom = '0.65rem';
+    card.style.background = '#f8fafc';
+
+    const top = document.createElement('div');
+    top.style.display = 'flex';
+    top.style.justifyContent = 'space-between';
+    top.style.alignItems = 'center';
+    top.style.marginBottom = '0.5rem';
+    top.innerHTML = `<strong>${row.account.code} — ${pickText(row.account.name, lang)}</strong><span class="badge badge-info">${formatMoney(netAmount, digits, cur, lang)}</span>`;
+    card.appendChild(top);
+
+    const btnGrid = document.createElement('div');
+    btnGrid.style.display = 'flex';
+    btnGrid.style.flexWrap = 'wrap';
+    btnGrid.style.gap = '0.35rem';
+
+    for (const b of buckets) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `btn ${selectedBucket === b.id ? 'btn-primary' : ''}`;
+      btn.style.minHeight = '44px';
+      btn.style.padding = '0.35rem 0.65rem';
+      btn.style.fontSize = '0.8rem';
+      btn.textContent = t(b.key, lang);
+      btn.onclick = () => {
+        state.statementDraft.set(row.account.code, b.id);
+        render();
+      };
+      btnGrid.appendChild(btn);
+    }
+
+    card.appendChild(btnGrid);
+    wrap.appendChild(card);
+  }
+
+  const totalUserRightSide = userLiabEquity + userNetIncome;
+  const equationBalanced = userAssets > 0 && userAssets === totalUserRightSide;
+
+  const liveBar = document.createElement('div');
+  liveBar.className = 'totals-bar';
+  liveBar.style.position = 'sticky';
+  liveBar.style.bottom = '0.5rem';
+  liveBar.style.zIndex = '5';
+  liveBar.style.border = '1px solid var(--border)';
+  liveBar.innerHTML = `
+    <div>
+      <div>${lang === 'ar' ? 'الأصول المصنفة:' : 'Classified Assets:'} <strong>${formatMoney(userAssets, digits, cur, lang)}</strong> = ${lang === 'ar' ? 'الالتزامات وحقوق الملكية:' : 'Liabilities & Equity:'} <strong>${formatMoney(totalUserRightSide, digits, cur, lang)}</strong></div>
+      <small style="color:var(--warning); display:block; margin-top:0.2rem;">⚠️ ${t('balanceCautionNote', lang)}</small>
+    </div>
+    <span class="badge ${equationBalanced ? 'badge-success' : 'badge-danger'}">
+      ${equationBalanced ? t('balancedLabel', lang) : t('unbalancedLabel', lang)}
+    </span>
+  `;
+  wrap.appendChild(liveBar);
+
+  const previewGrid = document.createElement('div');
+  previewGrid.className = 'grid-2';
+  previewGrid.style.margin = '1rem 0';
+  previewGrid.innerHTML = `
+    <div class="doc-box" style="margin:0;">
+      <strong>${lang === 'ar' ? 'قائمة التغيرات في حقوق الملكية' : 'Statement of Changes in Equity'}</strong>
+      <p style="margin:0.35rem 0 0; font-size:0.9rem;">${lang === 'ar' ? 'رأس المال:' : 'Share Capital:'} ${formatMoney(fs.equityStatement.openingCapital, digits, cur, lang)}</p>
+      <p style="margin:0.2rem 0 0; font-size:0.9rem;">${lang === 'ar' ? 'صافي الربح:' : 'Net Profit:'} ${formatMoney(fs.equityStatement.netIncome, digits, cur, lang)}</p>
+      <p style="margin:0.2rem 0 0; font-size:0.9rem;">${lang === 'ar' ? 'إجمالي حقوق الملكية الختامية:' : 'Ending Equity:'} <strong>${formatMoney(fs.equityStatement.endingTotalEquity, digits, cur, lang)}</strong></p>
+    </div>
+    <div class="doc-box" style="margin:0;">
+      <strong>${lang === 'ar' ? 'التدفقات النقدية (IAS 7 المعدل)' : 'Cash Flows (Amended IAS 7)'}</strong>
+      <p style="margin:0.35rem 0 0; font-size:0.9rem;">${lang === 'ar' ? 'تشغيلية:' : 'Operating:'} ${formatMoney(fs.cashFlowStatement.direct.operatingCashFlow, digits, cur, lang)} | ${lang === 'ar' ? 'استثمارية:' : 'Investing:'} ${formatMoney(fs.cashFlowStatement.direct.investingCashFlow, digits, cur, lang)}</p>
+      <p style="margin:0.2rem 0 0; font-size:0.9rem;">${lang === 'ar' ? 'تمويلية:' : 'Financing:'} ${formatMoney(fs.cashFlowStatement.direct.financingCashFlow, digits, cur, lang)}</p>
+      <p style="margin:0.2rem 0 0; font-size:0.9rem;">${lang === 'ar' ? 'الطريقة غير المباشرة تبدأ من ربح التشغيل:' : 'Indirect starts from Operating Profit:'} <strong>${formatMoney(fs.cashFlowStatement.indirect.operatingProfit, digits, cur, lang)}</strong></p>
+    </div>
+  `;
+  wrap.appendChild(previewGrid);
+
+  const closingTitle = document.createElement('h4');
+  closingTitle.style.margin = '1rem 0 0.5rem';
+  closingTitle.textContent =
+    lang === 'ar'
+      ? '2. قيود الإقفال عبر ملخص الدخل (3900) إلى الأرباح المبقاة (3200):'
+      : '2. Closing Entries via Income Summary (3900) to Retained Earnings (3200):';
+  wrap.appendChild(closingTitle);
+
+  const table = document.createElement('table');
+  table.className = 'journal-table';
+  table.innerHTML = `
+    <thead>
+      <tr>
+        <th style="width:45%">${t('account', lang)}</th>
+        <th style="width:20%">${lang === 'ar' ? 'الطرف' : 'Side'}</th>
+        <th style="width:25%">${t('amount', lang)} (${cur})</th>
+        <th style="width:10%"></th>
+      </tr>
+    </thead>
+  `;
+  const tbody = document.createElement('tbody');
+
+  let closingDebit = 0;
+  let closingCredit = 0;
+  const validClosing: JournalLine[] = [];
+
+  state.closingDraftLines.forEach((line, idx) => {
+    const val = parseFloat(line.amountMajor);
+    if (Number.isFinite(val) && val > 0) {
+      const minor = Math.round(val * minorFactor);
+      if (line.side === 'debit') closingDebit += minor;
+      else closingCredit += minor;
+      if (line.account) {
+        validClosing.push({ account: line.account, side: line.side, amount: minor });
+      }
+    }
+
+    const tr = document.createElement('tr');
+    const tdAcc = document.createElement('td');
+    const selAcc = document.createElement('select');
+    for (const acc of state.project!.accounts) {
+      const opt = document.createElement('option');
+      opt.value = acc.code;
+      opt.textContent = `${acc.code} - ${pickText(acc.name, lang)}`;
+      if (acc.code === line.account) opt.selected = true;
+      selAcc.appendChild(opt);
+    }
+    selAcc.onchange = () => {
+      line.account = selAcc.value;
+    };
+    tdAcc.appendChild(selAcc);
+
+    const tdSide = document.createElement('td');
+    const selSide = document.createElement('select');
+    for (const s of ['debit', 'credit'] as Side[]) {
+      const opt = document.createElement('option');
+      opt.value = s;
+      opt.textContent = t(s, lang);
+      if (s === line.side) opt.selected = true;
+      selSide.appendChild(opt);
+    }
+    selSide.onchange = () => {
+      line.side = selSide.value as Side;
+      render();
+    };
+    tdSide.appendChild(selSide);
+
+    const tdAmt = document.createElement('td');
+    const inpAmt = document.createElement('input');
+    inpAmt.type = 'number';
+    inpAmt.min = '0';
+    inpAmt.step = 'any';
+    inpAmt.value = line.amountMajor;
+    inpAmt.placeholder = '0.000';
+    inpAmt.oninput = () => {
+      line.amountMajor = inpAmt.value;
+    };
+    inpAmt.onchange = () => render();
+    tdAmt.appendChild(inpAmt);
+
+    const tdDel = document.createElement('td');
+    if (state.closingDraftLines.length > 2) {
+      const delBtn = document.createElement('button');
+      delBtn.className = 'btn btn-danger';
+      delBtn.textContent = '×';
+      delBtn.onclick = () => {
+        state.closingDraftLines.splice(idx, 1);
+        render();
+      };
+      tdDel.appendChild(delBtn);
+    }
+
+    tr.append(tdAcc, tdSide, tdAmt, tdDel);
+    tbody.appendChild(tr);
+  });
+
+  table.appendChild(tbody);
+  wrap.appendChild(table);
+
+  const addCloseBtn = document.createElement('button');
+  addCloseBtn.className = 'btn';
+  addCloseBtn.style.marginBottom = '1rem';
+  addCloseBtn.textContent = `+ ${t('addLine', lang)}`;
+  addCloseBtn.onclick = () => {
+    state.closingDraftLines.push({
+      account: state.project!.accounts[0]?.code ?? '',
+      side: 'debit',
+      amountMajor: ''
+    });
+    render();
+  };
+  wrap.appendChild(addCloseBtn);
+
+  const closeBalanced = isBalanced(validClosing);
+  const closeTotals = document.createElement('div');
+  closeTotals.className = 'totals-bar';
+  closeTotals.innerHTML = `
+    <span>${t('debit', lang)}: ${formatMoney(closingDebit, digits, cur, lang)}</span>
+    <span>${t('credit', lang)}: ${formatMoney(closingCredit, digits, cur, lang)}</span>
+    <span class="badge ${closeBalanced ? 'badge-success' : 'badge-danger'}">
+      ${closeBalanced ? t('balancedLabel', lang) : t('unbalancedLabel', lang)}
+    </span>
+  `;
+  wrap.appendChild(closeTotals);
+
+  return wrap;
+}
+
 function renderStepWorkspace(lang: Lang): HTMLElement {
   const container = document.createElement('div');
   container.className = 'container';
@@ -748,6 +1177,8 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
 
   if (step.stage === 'setup') {
     card.appendChild(renderSetupBoard(lang));
+  } else if (step.stage === 'statements') {
+    card.appendChild(renderStatementsWorkspace(lang));
   } else if (step.stage === 'document') {
     const decisionWrap = document.createElement('div');
     decisionWrap.style.margin = '1rem 0';

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "service-01",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "type": "service",
   "title": {
     "ar": "شركة الأفق للخدمات الاستشارية — الدورة المحاسبية الكاملة",
@@ -158,6 +158,30 @@
       "normalSide": "debit",
       "contra": true,
       "fsLine": "equity",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "3200",
+      "name": {
+        "ar": "الأرباح المبقاة",
+        "en": "Retained Earnings"
+      },
+      "class": "equity",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "equity",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "3900",
+      "name": {
+        "ar": "ملخص الدخل",
+        "en": "Income Summary"
+      },
+      "class": "equity",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "income_summary",
       "ifrs18Category": "none"
     },
     {
@@ -475,8 +499,8 @@
       "id": "step-00",
       "stage": "setup",
       "prompt": {
-        "ar": "تأسيس دليل الحسابات: صنّف حسابات الشركة الـ 17 إلى المجموعات المحاسبية الخمس وحدد الطبيعة المحاسبية (مدين / دائن) لكل حساب.",
-        "en": "Chart of Accounts Setup: Classify the company's 17 accounts into the 5 accounting groups and select each account's normal balance side (Debit / Credit)."
+        "ar": "تأسيس دليل الحسابات: صنّف حسابات الشركة الـ 19 إلى المجموعات المحاسبية الخمس وحدد الطبيعة المحاسبية (مدين / دائن) لكل حساب.",
+        "en": "Chart of Accounts Setup: Classify the company's 19 accounts into the 5 accounting groups and select each account's normal balance side (Debit / Credit)."
       },
       "rule": {
         "ar": "الأصول والمصروفات طبيعتها مدينة (Debit)، بينما الالتزامات وحقوق الملكية والإيرادات طبيعتها دائنة (Credit)، مع الانتباه للحسابات المقابلة (Contra) مثل مجمع الإهلاك والمسحوبات الشخصية.",
@@ -879,6 +903,26 @@
       "why": {
         "ar": "للحفاظ على التكلفة التاريخية للأصل الثابت، يُستخدم حساب مجمع الإهلاك الدائن.",
         "en": "Accumulated Depreciation preserves historical cost on the balance sheet."
+      }
+    },
+    {
+      "id": "step-11",
+      "stage": "statements",
+      "prompt": {
+        "ar": "إعداد القوائم المالية (IFRS 18) وقيود الإقفال: صنّف أرصدة الحسابات في القوائم المالية وأثبت قيود إقفال الحسابات المؤقتة عبر حساب ملخص الدخل (3900) ثم ترحيل صافي الربح إلى الأرباح المبقاة (3200).",
+        "en": "Financial Statements (IFRS 18) & Closing Entries: Classify account balances into the financial statements and record closing entries via Income Summary (3900) to Retained Earnings (3200)."
+      },
+      "rule": {
+        "ar": "تُقفل الإيرادات والمصروفات في حساب ملخص الدخل (3900)، ثم يُرحّل رصيد ملخص الدخل (صافي الربح) إلى الأرباح المبقاة (3200) لتصبح أرصدة الحسابات المؤقتة صفراً.",
+        "en": "Close revenues and expenses to Income Summary (3900), then transfer net profit to Retained Earnings (3200) so all temporary accounts reset to zero."
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "إقفال الإيرادات (18,000.000) والمصروفات (8,050.000) عبر ملخص الدخل (3900) ينقل صافي الربح (9,950.000) إلى الأرباح المبقاة (3200) ويصفّر الحسابات المؤقتة لبداية الفترة التالية.",
+        "en": "Closing revenues (18,000.000) and expenses (8,050.000) via Income Summary (3900) transfers net profit (9,950.000) to Retained Earnings (3200) and resets temporary accounts."
       }
     }
   ]

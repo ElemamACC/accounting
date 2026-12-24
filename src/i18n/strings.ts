@@ -42,32 +42,80 @@ export const UI_STRINGS = {
     en: 'Adjusting Entries'
   },
   stageStatements: {
-    ar: 'القوائم المالية',
-    en: 'Financial Statements'
+    ar: 'القوائم المالية والإقفال',
+    en: 'Financial Statements & Closing'
   },
   trainingWatermark: {
     ar: 'مستند وهمي للتدريب فقط',
     en: 'SAMPLE DOCUMENT FOR TRAINING ONLY'
   },
   groupAsset: {
-    ar: 'أصول',
+    ar: 'الأصول',
     en: 'Assets'
   },
   groupLiability: {
-    ar: 'التزامات',
+    ar: 'الالتزامات',
     en: 'Liabilities'
   },
   groupEquity: {
-    ar: 'حقوق ملكية',
+    ar: 'حقوق الملكية',
     en: 'Equity'
   },
   groupRevenue: {
-    ar: 'إيرادات',
-    en: 'Revenue'
+    ar: 'الإيرادات',
+    en: 'Revenues'
   },
   groupExpense: {
-    ar: 'مصروفات',
+    ar: 'المصروفات',
     en: 'Expenses'
+  },
+  bucketOperating: {
+    ar: 'قائمة الدخل: التشغيل (IFRS 18)',
+    en: 'P&L: Operating (IFRS 18)'
+  },
+  bucketInvesting: {
+    ar: 'قائمة الدخل: الاستثمار (IFRS 18)',
+    en: 'P&L: Investing (IFRS 18)'
+  },
+  bucketFinancing: {
+    ar: 'قائمة الدخل: التمويل (IFRS 18)',
+    en: 'P&L: Financing (IFRS 18)'
+  },
+  bucketIncomeTax: {
+    ar: 'قائمة الدخل: ضرائب الدخل',
+    en: 'P&L: Income Tax'
+  },
+  bucketDiscontinued: {
+    ar: 'قائمة الدخل: العمليات المتوقفة',
+    en: 'P&L: Discontinued Operations'
+  },
+  bucketCurrentAsset: {
+    ar: 'المركز المالي: أصول متداولة',
+    en: 'Balance Sheet: Current Assets'
+  },
+  bucketNonCurrentAsset: {
+    ar: 'المركز المالي: أصول غير متداولة',
+    en: 'Balance Sheet: Non-Current Assets'
+  },
+  bucketContraAsset: {
+    ar: 'المركز المالي: مقابل أصول',
+    en: 'Balance Sheet: Contra Asset'
+  },
+  bucketCurrentLiability: {
+    ar: 'المركز المالي: التزامات متداولة',
+    en: 'Balance Sheet: Current Liabilities'
+  },
+  bucketNonCurrentLiability: {
+    ar: 'المركز المالي: التزامات غير متداولة',
+    en: 'Balance Sheet: Non-Current Liabilities'
+  },
+  bucketEquity: {
+    ar: 'المركز المالي: حقوق الملكية',
+    en: 'Balance Sheet: Equity'
+  },
+  balanceCautionNote: {
+    ar: 'تنبيه محاسبي: توازن معادلة الميزانية وحده لا يعني صحة تصنيف جميع البنود.',
+    en: 'Accounting Note: Balance sheet equality alone does not guarantee every line item is classified accurately.'
   },
   debit: {
     ar: 'مدين',

@@ -8,14 +8,15 @@ import type {
   ProficiencyLevel,
   RejectReasonCode,
   SetupResponse,
-  Stage,
-  StepAnswer,
-  StepDef
+  StatementBucket,
+  StatementsResponse,
+  StepDef,
+  StepResponse
 } from './types.js';
 
-export const RUBRIC_VERSION = '2.0.0';
+export const RUBRIC_VERSION = '2.1.0';
 
-export const STAGE_WEIGHTS: Record<Stage, number> = {
+export const STAGE_WEIGHTS: Record<StepDef['stage'], number> = {
   setup: 10,
   document: 15,
   journal: 35,
@@ -33,8 +34,11 @@ export interface GradeFeedback {
     | 'WRONG_AMOUNT'
     | 'DOC_WRONG_DECISION'
     | 'DOC_WRONG_REASONS'
-    | 'SETUP_WRONG_CLASS'
-    | 'SETUP_WRONG_SIDE';
+    | 'SETUP_WRONG_GROUP'
+    | 'SETUP_WRONG_SIDE'
+    | 'STMT_WRONG_BUCKET'
+    | 'CLOSING_UNBALANCED'
+    | 'CLOSING_INCOMPLETE';
   detail?: string;
 }
 
@@ -87,11 +91,10 @@ function gradeAgainstCandidate(userLines: JournalLine[], candidate: JournalExpec
   const balanced = isBalanced(normUser);
   if (!balanced) {
     feedback.push({ code: 'UNBALANCED_ENTRY' });
+    return { score: 0, passed: false, feedback };
   }
 
-  // Exact match check
   if (
-    balanced &&
     normUser.length === normExp.length &&
     normUser.every(
       (u, idx) =>
@@ -103,44 +106,40 @@ function gradeAgainstCandidate(userLines: JournalLine[], candidate: JournalExpec
     return { score: 100, passed: true, feedback: [{ code: 'CORRECT' }] };
   }
 
-  // Partial scoring rubric:
-  // 20 pts: balanced entry
-  // 40 pts: accounts match
-  // 20 pts: sides match
-  // 20 pts: amounts match
-  let score = balanced ? 20 : 0;
+  const n = Math.max(1, normExp.length);
+  let matchedAccSide = 0;
+  let matchedAll = 0;
 
-  const expAccounts = new Set(normExp.map((l) => l.account));
-  const userAccounts = new Set(normUser.map((l) => l.account));
-  let matchedAccounts = 0;
-  for (const acc of expAccounts) {
-    if (userAccounts.has(acc)) matchedAccounts++;
-    else feedback.push({ code: 'WRONG_ACCOUNT', detail: acc });
-  }
-  score += Math.round((matchedAccounts / expAccounts.size) * 40);
-
-  let matchedSides = 0;
-  let matchedAmounts = 0;
   for (const expLine of normExp) {
-    const sameAccLines = normUser.filter((u) => u.account === expLine.account);
-    const sameSide = sameAccLines.find((u) => u.side === expLine.side);
-    if (sameSide) {
-      matchedSides++;
-      if (sameSide.amount === expLine.amount) {
-        matchedAmounts++;
+    const sameAccSide = normUser.find(
+      (u) => u.account === expLine.account && u.side === expLine.side
+    );
+    if (sameAccSide) {
+      matchedAccSide++;
+      if (sameAccSide.amount === expLine.amount) {
+        matchedAll++;
       } else {
         feedback.push({ code: 'WRONG_AMOUNT', detail: expLine.account });
       }
-    } else if (sameAccLines.length > 0) {
-      feedback.push({ code: 'WRONG_SIDE', detail: expLine.account });
+    } else {
+      const wrongSide = normUser.find((u) => u.account === expLine.account);
+      if (wrongSide) {
+        feedback.push({ code: 'WRONG_SIDE', detail: expLine.account });
+      } else {
+        feedback.push({ code: 'WRONG_ACCOUNT', detail: expLine.account });
+      }
     }
   }
 
-  score += Math.round((matchedSides / normExp.length) * 20);
-  score += Math.round((matchedAmounts / normExp.length) * 20);
+  const extraLines = Math.max(0, normUser.length - normExp.length);
+  const rawScore =
+    60 * (matchedAccSide / n) +
+    40 * (matchedAll / n) -
+    100 * (extraLines / n);
 
+  const bounded = Math.min(99, Math.max(0, Math.round(rawScore)));
   return {
-    score: Math.min(99, Math.max(0, score)),
+    score: bounded,
     passed: false,
     feedback
   };
@@ -192,10 +191,11 @@ export function gradeDocumentStep(doc: DocumentDef, response: DocumentResponse):
     if (userSet.has(r)) matched++;
   }
   const extraPenalty = [...userSet].filter((r) => !expSet.has(r)).length;
-  const raw = Math.round(((matched - extraPenalty * 0.5) / Math.max(1, expSet.size)) * 50) + 50;
+  const reasonRatio = Math.max(0, (matched - extraPenalty * 0.5) / Math.max(1, expSet.size));
+  const score = Math.round(50 + reasonRatio * 50);
 
   return {
-    score: Math.min(95, Math.max(50, raw)),
+    score: Math.min(95, Math.max(50, score)),
     passed: false,
     feedback: [{ code: 'DOC_WRONG_REASONS' }]
   };
@@ -206,70 +206,248 @@ export function gradeSetupStep(accounts: AccountDef[], response: SetupResponse):
     return { score: 100, passed: true, feedback: [{ code: 'CORRECT' }] };
   }
 
-  const userMap = new Map(response.classifications.map((c) => [c.code, c]));
   const feedback: GradeFeedback[] = [];
-  let classMatches = 0;
-  let sideMatches = 0;
+  const byCode = new Map(response.classifications.map((c) => [c.code, c]));
+
+  let matchedGroup = 0;
+  let matchedSide = 0;
 
   for (const acc of accounts) {
-    const item = userMap.get(acc.code);
+    const item = byCode.get(acc.code);
     if (!item) {
-      feedback.push({ code: 'SETUP_WRONG_CLASS', detail: acc.code });
+      feedback.push({ code: 'SETUP_WRONG_GROUP', detail: acc.code });
       continue;
     }
     if (item.class === acc.class) {
-      classMatches++;
+      matchedGroup++;
     } else {
-      feedback.push({ code: 'SETUP_WRONG_CLASS', detail: acc.code });
+      feedback.push({ code: 'SETUP_WRONG_GROUP', detail: acc.code });
     }
     if (item.normalSide === acc.normalSide) {
-      sideMatches++;
+      matchedSide++;
     } else {
       feedback.push({ code: 'SETUP_WRONG_SIDE', detail: acc.code });
     }
   }
 
-  if (classMatches === accounts.length && sideMatches === accounts.length) {
+  const total = accounts.length;
+  const raw = Math.round((matchedGroup / total) * 60 + (matchedSide / total) * 40);
+
+  if (matchedGroup === total && matchedSide === total) {
     return { score: 100, passed: true, feedback: [{ code: 'CORRECT' }] };
   }
 
-  const score = Math.round(
-    (classMatches / accounts.length) * 60 + (sideMatches / accounts.length) * 40
-  );
-
   return {
-    score: Math.min(99, Math.max(0, score)),
+    score: Math.min(99, Math.max(0, raw)),
     passed: false,
     feedback
   };
 }
 
-export function computeWeightedAttemptScore(steps: StepDef[], answers: StepAnswer[]): number {
+export function expectedBucketForAccount(acc: AccountDef): StatementBucket {
+  if (acc.class === 'revenue' || acc.class === 'expense') {
+    if (
+      acc.ifrs18Category === 'operating' ||
+      acc.ifrs18Category === 'investing' ||
+      acc.ifrs18Category === 'financing' ||
+      acc.ifrs18Category === 'income_tax' ||
+      acc.ifrs18Category === 'discontinued'
+    ) {
+      return acc.ifrs18Category;
+    }
+    return 'operating';
+  }
+  switch (acc.fsLine) {
+    case 'current_asset':
+      return 'current_asset';
+    case 'non_current_asset':
+      return 'non_current_asset';
+    case 'contra_asset':
+      return 'contra_asset';
+    case 'current_liability':
+      return 'current_liability';
+    case 'non_current_liability':
+      return 'non_current_liability';
+    default:
+      return 'equity';
+  }
+}
+
+export function generateExpectedClosingLines(
+  accounts: AccountDef[],
+  entries: JournalLine[][],
+  incomeSummaryCode = '3900',
+  retainedEarningsCode = '3200'
+): JournalLine[] {
+  const tb = computeTrialBalance(accounts, entries);
+  const lines: JournalLine[] = [];
+  let totalRevClosed = 0;
+  let totalExpClosed = 0;
+
+  for (const row of tb.rows) {
+    if (row.account.class === 'revenue') {
+      const bal = row.netCredit - row.netDebit;
+      if (bal > 0) {
+        lines.push({ account: row.account.code, side: 'debit', amount: bal });
+        totalRevClosed += bal;
+      }
+    } else if (row.account.class === 'expense') {
+      const bal = row.netDebit - row.netCredit;
+      if (bal > 0) {
+        lines.push({ account: row.account.code, side: 'credit', amount: bal });
+        totalExpClosed += bal;
+      }
+    }
+  }
+
+  if (totalRevClosed > 0) {
+    lines.push({ account: incomeSummaryCode, side: 'credit', amount: totalRevClosed });
+  }
+  if (totalExpClosed > 0) {
+    lines.push({ account: incomeSummaryCode, side: 'debit', amount: totalExpClosed });
+  }
+
+  const netIncome = totalRevClosed - totalExpClosed;
+  if (netIncome > 0) {
+    lines.push({ account: incomeSummaryCode, side: 'debit', amount: netIncome });
+    lines.push({ account: retainedEarningsCode, side: 'credit', amount: netIncome });
+  } else if (netIncome < 0) {
+    lines.push({ account: retainedEarningsCode, side: 'debit', amount: -netIncome });
+    lines.push({ account: incomeSummaryCode, side: 'credit', amount: -netIncome });
+  }
+
+  for (const row of tb.rows) {
+    if (row.account.class === 'equity' && row.account.contra) {
+      const bal = row.netDebit - row.netCredit;
+      if (bal > 0) {
+        lines.push({ account: retainedEarningsCode, side: 'debit', amount: bal });
+        lines.push({ account: row.account.code, side: 'credit', amount: bal });
+      }
+    }
+  }
+
+  return lines;
+}
+
+export function gradeStatementsStep(
+  accounts: AccountDef[],
+  priorEntries: JournalLine[][],
+  response: StatementsResponse,
+  incomeSummaryCode = '3900',
+  retainedEarningsCode = '3200'
+): GradeResult {
+  const feedback: GradeFeedback[] = [];
+  const tb = computeTrialBalance(accounts, priorEntries);
+  const activeAccounts = tb.rows
+    .map((r) => r.account)
+    .filter((a) => a.fsLine !== 'income_summary');
+
+  const userBucketMap = new Map(response.classifications.map((c) => [c.code, c.bucket]));
+  let matchedBuckets = 0;
+
+  for (const acc of activeAccounts) {
+    const expected = expectedBucketForAccount(acc);
+    const chosen = userBucketMap.get(acc.code);
+    if (chosen === expected) {
+      matchedBuckets++;
+    } else {
+      feedback.push({ code: 'STMT_WRONG_BUCKET', detail: acc.code });
+    }
+  }
+
+  const bucketScore =
+    activeAccounts.length === 0 ? 50 : Math.round((matchedBuckets / activeAccounts.length) * 50);
+
+  const expectedClosing = generateExpectedClosingLines(
+    accounts,
+    priorEntries,
+    incomeSummaryCode,
+    retainedEarningsCode
+  );
+
+  let closingScore = 0;
+  if (expectedClosing.length === 0) {
+    closingScore = 50;
+  } else if (!isBalanced(response.closingLines)) {
+    feedback.push({ code: 'CLOSING_UNBALANCED' });
+    closingScore = 0;
+  } else {
+    const postClosingTb = computeTrialBalance(accounts, [
+      ...priorEntries,
+      response.closingLines
+    ]);
+    const tempRemaining = postClosingTb.rows.filter(
+      (r) =>
+        (r.netDebit !== 0 || r.netCredit !== 0) &&
+        (r.account.class === 'revenue' ||
+          r.account.class === 'expense' ||
+          r.account.fsLine === 'income_summary' ||
+          (r.account.class === 'equity' && r.account.contra))
+    );
+    const normUser = normalizeJournalLines(response.closingLines);
+    const normExp = normalizeJournalLines(expectedClosing);
+    const exactClosing =
+      normUser.length === normExp.length &&
+      normUser.every(
+        (u, i) =>
+          u.account === normExp[i]!.account &&
+          u.side === normExp[i]!.side &&
+          u.amount === normExp[i]!.amount
+      );
+
+    if (exactClosing && tempRemaining.length === 0 && postClosingTb.balanced) {
+      closingScore = 50;
+    } else if (tempRemaining.length === 0 && postClosingTb.balanced) {
+      closingScore = 45;
+    } else {
+      feedback.push({ code: 'CLOSING_INCOMPLETE' });
+      closingScore = 20;
+    }
+  }
+
+  const totalScore = bucketScore + closingScore;
+  if (totalScore === 100 && feedback.length === 0) {
+    return { score: 100, passed: true, feedback: [{ code: 'CORRECT' }] };
+  }
+
+  return {
+    score: Math.min(99, Math.max(0, totalScore)),
+    passed: false,
+    feedback
+  };
+}
+
+export function computeWeightedAttemptScore(
+  steps: StepDef[],
+  answers: { stepId: string; score: number }[]
+): number {
   if (steps.length === 0 || answers.length === 0) return 0;
 
-  const answerMap = new Map<string, number>();
+  const scoreByStep = new Map<string, number>();
   for (const ans of answers) {
-    answerMap.set(ans.stepId, ans.score);
+    scoreByStep.set(ans.stepId, ans.score);
   }
 
-  const presentStages = new Set<Stage>(steps.map((s) => s.stage));
+  const byStage = new Map<StepDef['stage'], number[]>();
+  for (const step of steps) {
+    const sc = scoreByStep.get(step.id);
+    if (sc === undefined) continue;
+    const list = byStage.get(step.stage) ?? [];
+    list.push(sc);
+    byStage.set(step.stage, list);
+  }
+
   let totalWeight = 0;
-  for (const st of presentStages) {
-    totalWeight += STAGE_WEIGHTS[st];
-  }
-  if (totalWeight <= 0) return 0;
-
   let weightedSum = 0;
-  for (const stage of presentStages) {
-    const stageSteps = steps.filter((s) => s.stage === stage);
-    if (stageSteps.length === 0) continue;
-    const stageAvg =
-      stageSteps.reduce((sum, s) => sum + (answerMap.get(s.id) ?? 0), 0) / stageSteps.length;
-    const normalizedWeight = STAGE_WEIGHTS[stage] / totalWeight;
-    weightedSum += stageAvg * normalizedWeight;
+  for (const [stage, scores] of byStage.entries()) {
+    const weight = STAGE_WEIGHTS[stage];
+    const stageAvg = scores.reduce((a, b) => a + b, 0) / scores.length;
+    totalWeight += weight;
+    weightedSum += stageAvg * weight;
   }
 
-  return Math.round(weightedSum * 100) / 100;
+  if (totalWeight === 0) return 0;
+  return Math.round((weightedSum / totalWeight) * 100) / 100;
 }
 
 export interface LedgerBalance {
@@ -398,4 +576,24 @@ export function classifyProficiency(score: number): ProficiencyLevel {
   if (score >= 65) return 'good';
   if (score >= 50) return 'intermediate';
   return 'beginner';
+}
+
+export function gradeStepResponse(
+  step: StepDef,
+  response: StepResponse,
+  projectAccounts: AccountDef[],
+  doc?: DocumentDef,
+  priorEntries: JournalLine[][] = []
+): GradeResult {
+  if (response.kind === 'setup') {
+    return gradeSetupStep(projectAccounts, response);
+  }
+  if (response.kind === 'document') {
+    if (!doc) return { score: 0, passed: false, feedback: [{ code: 'DOC_WRONG_DECISION' }] };
+    return gradeDocumentStep(doc, response);
+  }
+  if (response.kind === 'statements') {
+    return gradeStatementsStep(projectAccounts, priorEntries, response);
+  }
+  return gradeJournalStep(step, response);
 }

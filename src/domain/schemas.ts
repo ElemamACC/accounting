@@ -253,6 +253,42 @@ export const attemptSchema = {
                     }
                   }
                 }
+              },
+              {
+                type: 'object',
+                required: ['kind', 'classifications', 'closingLines'],
+                additionalProperties: false,
+                properties: {
+                  kind: { const: 'statements' },
+                  classifications: {
+                    type: 'array',
+                    items: {
+                      type: 'object',
+                      required: ['code', 'bucket'],
+                      additionalProperties: false,
+                      properties: {
+                        code: { type: 'string', minLength: 1 },
+                        bucket: {
+                          type: 'string',
+                          enum: [
+                            'operating',
+                            'investing',
+                            'financing',
+                            'income_tax',
+                            'discontinued',
+                            'current_asset',
+                            'non_current_asset',
+                            'contra_asset',
+                            'current_liability',
+                            'non_current_liability',
+                            'equity'
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  closingLines: { type: 'array', items: journalLineSchema }
+                }
               }
             ]
           },
@@ -320,7 +356,10 @@ export function validateProjectPackage(input: unknown): ValidationResult<Project
     }
     const candidates = [step.expected, ...step.accept];
     for (const candidate of candidates) {
-      if ((step.stage === 'setup' || step.stage === 'document') && candidate.lines.length === 0) {
+      if (
+        (step.stage === 'setup' || step.stage === 'document' || step.stage === 'statements') &&
+        candidate.lines.length === 0
+      ) {
         continue;
       }
       if (candidate.lines.length < 2) {

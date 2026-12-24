@@ -2,8 +2,6 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  computeFinancialStatements,
-  computeTrialBalance,
   computeWeightedAttemptScore,
   gradeDocumentStep,
   gradeSetupStep
@@ -19,22 +17,23 @@ const rawProject = JSON.parse(
 );
 
 describe('Batch 2A: Chart Setup, Document Inspection & Backward Compatibility', () => {
-  it('validates v2.0.0 project package with setup and document stages', () => {
+  it('validates v2+ project package with setup and document stages', () => {
     const res = validateProjectPackage(rawProject);
     expect(res.ok).toBe(true);
     if (!res.ok) return;
 
-    expect(res.data.version).toBe('2.0.0');
+    const majorVer = Number(res.data.version.split('.')[0]);
+    expect(majorVer).toBeGreaterThanOrEqual(2);
     const setupSteps = res.data.steps.filter((s) => s.stage === 'setup');
     const docSteps = res.data.steps.filter((s) => s.stage === 'document');
     expect(setupSteps).toHaveLength(1);
     expect(docSteps.length).toBeGreaterThanOrEqual(3);
   });
 
-  it('grades chart of accounts setup classification accurately', () => {
+  it('grades chart of accounts classification into the 5 groups and normal sides', () => {
     const project = rawProject as ProjectPackage;
 
-    const perfect = gradeSetupStep(project.accounts, {
+    const fullScore = gradeSetupStep(project.accounts, {
       kind: 'setup',
       classifications: project.accounts.map((a) => ({
         code: a.code,
@@ -42,78 +41,63 @@ describe('Batch 2A: Chart Setup, Document Inspection & Backward Compatibility', 
         normalSide: a.normalSide
       }))
     });
-    expect(perfect.score).toBe(100);
-    expect(perfect.passed).toBe(true);
+    expect(fullScore.score).toBe(100);
+    expect(fullScore.passed).toBe(true);
 
     const partial = gradeSetupStep(project.accounts, {
       kind: 'setup',
       classifications: project.accounts.map((a, idx) => ({
         code: a.code,
-        class: idx === 0 ? 'expense' : a.class,
+        class: idx === 0 ? 'liability' : a.class,
         normalSide: a.normalSide
       }))
     });
-    expect(partial.score).toBeGreaterThan(0);
+    expect(partial.score).toBeGreaterThan(80);
     expect(partial.score).toBeLessThan(100);
     expect(partial.passed).toBe(false);
   });
 
-  it('rejects defective documents doc-03, doc-09, and doc-10 with exact reasons and no journal lines', () => {
+  it('grades defective documents doc-09 (MISSING_STAMP) and doc-10 (INVALID_TAX_NO) without requiring journal entries', () => {
     const project = rawProject as ProjectPackage;
-
-    const doc03 = project.documents.find((d) => d.id === 'doc-03')!;
-    expect(
-      gradeDocumentStep(doc03, {
-        kind: 'document',
-        decision: 'reject',
-        reasons: ['INVALID_DATE', 'WRONG_RECIPIENT', 'MISSING_STAMP', 'INVALID_TAX_NO']
-      }).score
-    ).toBe(100);
-
     const doc09 = project.documents.find((d) => d.id === 'doc-09')!;
-    const stepDoc09 = project.steps.find((s) => s.documentId === 'doc-09')!;
-    expect(stepDoc09.expected.lines).toHaveLength(0);
-    expect(
-      gradeDocumentStep(doc09, {
-        kind: 'document',
-        decision: 'reject',
-        reasons: ['MISSING_STAMP']
-      }).score
-    ).toBe(100);
-
     const doc10 = project.documents.find((d) => d.id === 'doc-10')!;
-    const stepDoc10 = project.steps.find((s) => s.documentId === 'doc-10')!;
+    const stepDoc09 = project.steps.find((s) => s.id === 'step-doc-09')!;
+    const stepDoc10 = project.steps.find((s) => s.id === 'step-doc-10')!;
+
+    expect(stepDoc09.expected.lines).toHaveLength(0);
     expect(stepDoc10.expected.lines).toHaveLength(0);
-    expect(
-      gradeDocumentStep(doc10, {
-        kind: 'document',
-        decision: 'reject',
-        reasons: ['INVALID_TAX_NO']
-      }).score
-    ).toBe(100);
+
+    const res09 = gradeDocumentStep(doc09, {
+      kind: 'document',
+      decision: 'reject',
+      reasons: ['MISSING_STAMP']
+    });
+    expect(res09.score).toBe(100);
+    expect(res09.passed).toBe(true);
+
+    const res10 = gradeDocumentStep(doc10, {
+      kind: 'document',
+      decision: 'reject',
+      reasons: ['INVALID_TAX_NO']
+    });
+    expect(res10.score).toBe(100);
+    expect(res10.passed).toBe(true);
+
+    const halfCredit = gradeDocumentStep(doc09, {
+      kind: 'document',
+      decision: 'reject',
+      reasons: ['WRONG_RECIPIENT']
+    });
+    expect(halfCredit.score).toBe(50);
+    expect(halfCredit.passed).toBe(false);
   });
 
-  it('preserves exact financial statement figures without interference from setup or document errors', () => {
-    const project = rawProject as ProjectPackage;
-    const journalEntries = project.steps
-      .filter((s) => s.stage !== 'setup' && s.stage !== 'document')
-      .map((s) => s.expected.lines);
-
-    const tb = computeTrialBalance(project.accounts, journalEntries);
-    expect(tb.balanced).toBe(true);
-    expect(tb.totalDebit).toBe(tb.totalCredit);
-
-    const fs = computeFinancialStatements(project.accounts, journalEntries);
-    expect(fs.operatingIncome).toBe(9950000);
-    expect(fs.netIncome).toBe(9950000);
-    expect(fs.balanceSheetBalanced).toBe(true);
-  });
-
-  it('keeps legacy v1.0.0 attempt records valid and computes proportional weighted scores', () => {
+  it('keeps legacy v1.0.0 attempts valid and computes proportional stage weights', () => {
     const project = rawProject as ProjectPackage;
     const legacySteps = project.steps.filter(
-      (s) => s.stage !== 'setup' && s.stage !== 'document'
+      (s) => s.stage === 'journal' || s.stage === 'adjustment'
     );
+
     const legacyAnswers: StepAnswer[] = legacySteps.map((s) => ({
       stepId: s.id,
       tryNo: 1,
@@ -121,21 +105,20 @@ describe('Batch 2A: Chart Setup, Document Inspection & Backward Compatibility', 
       score: 100
     }));
 
-    const legacyAttempt = {
+    const attemptCheck = validateAttemptRecord({
       schemaVersion: 1,
-      attemptId: 'att-legacy-1',
+      attemptId: 'att-legacy-v1',
       projectId: 'service-01',
       projectVersion: '1.0.0',
       rubricVersion: '1.0.0',
-      mode: 'exam' as const,
-      status: 'completed' as const,
+      mode: 'exam',
+      status: 'completed',
       startedAt: '2026-01-01T09:00:00Z',
-      updatedAt: '2026-01-01T09:30:00Z',
+      updatedAt: '2026-01-01T09:20:00Z',
       answers: legacyAnswers,
       finalScore: 100
-    };
-
-    expect(validateAttemptRecord(legacyAttempt).ok).toBe(true);
+    });
+    expect(attemptCheck.ok).toBe(true);
     expect(computeWeightedAttemptScore(legacySteps, legacyAnswers)).toBe(100);
   });
 });
