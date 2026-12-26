@@ -1,5 +1,10 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
-import type { AttemptRecord, BackupPackage, UserSettings } from '../domain/types.js';
+import type {
+  AttemptDraftRecord,
+  AttemptRecord,
+  BackupPackage,
+  UserSettings
+} from '../domain/types.js';
 import { validateAttemptRecord, validateBackupPackage } from '../domain/schemas.js';
 
 export const DEFAULT_SETTINGS: UserSettings = {
@@ -21,10 +26,14 @@ interface TrainerDB extends DBSchema {
     key: string;
     value: UserSettings;
   };
+  drafts: {
+    key: string;
+    value: AttemptDraftRecord;
+  };
 }
 
 const DB_NAME = 'accounting-trainer-db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const SETTINGS_KEY = 'user-settings';
 
 let dbPromise: Promise<IDBPDatabase<TrainerDB>> | null = null;
@@ -40,6 +49,9 @@ export function getDb(): Promise<IDBPDatabase<TrainerDB>> {
         }
         if (!db.objectStoreNames.contains('settings')) {
           db.createObjectStore('settings');
+        }
+        if (!db.objectStoreNames.contains('drafts')) {
+          db.createObjectStore('drafts', { keyPath: 'attemptId' });
         }
       }
     });
@@ -90,7 +102,29 @@ export async function listAttempts(projectId?: string): Promise<AttemptRecord[]>
 
 export async function deleteAttempt(attemptId: string): Promise<void> {
   const db = await getDb();
-  await db.delete('attempts', attemptId);
+  const tx = db.transaction(['attempts', 'drafts'], 'readwrite');
+  await Promise.all([
+    tx.objectStore('attempts').delete(attemptId),
+    tx.objectStore('drafts').delete(attemptId),
+    tx.done
+  ]);
+}
+
+export async function saveAttemptDraft(draft: AttemptDraftRecord): Promise<void> {
+  const db = await getDb();
+  await db.put('drafts', draft);
+}
+
+export async function getAttemptDraft(
+  attemptId: string
+): Promise<AttemptDraftRecord | undefined> {
+  const db = await getDb();
+  return db.get('drafts', attemptId);
+}
+
+export async function deleteAttemptDraft(attemptId: string): Promise<void> {
+  const db = await getDb();
+  await db.delete('drafts', attemptId);
 }
 
 export async function exportBackup(): Promise<BackupPackage> {
@@ -117,12 +151,14 @@ export async function importBackup(
 
   const pkg = valid.data;
   const db = await getDb();
-  const tx = db.transaction(['attempts', 'settings'], 'readwrite');
+  const tx = db.transaction(['attempts', 'settings', 'drafts'], 'readwrite');
   const attemptStore = tx.objectStore('attempts');
   const settingsStore = tx.objectStore('settings');
+  const draftStore = tx.objectStore('drafts');
 
   if (mode === 'replace') {
     await attemptStore.clear();
+    await draftStore.clear();
   }
 
   let importedAttempts = 0;

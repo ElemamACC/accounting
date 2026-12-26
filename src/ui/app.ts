@@ -13,6 +13,7 @@ import { refreshRuntimeConfig } from '../storage/packageStore.js';
 import type { AppRuntimeConfig } from '../domain/packagesConfig.js';
 import type {
   AccountClass,
+  AttemptDraftRecord,
   AttemptMode,
   AttemptRecord,
   DocumentResponse,
@@ -49,10 +50,13 @@ import {
 } from '../domain/statements.js';
 import {
   exportBackup,
+  getAttemptDraft,
   getSettings,
   importBackup,
   listAttempts,
+  deleteAttemptDraft,
   saveAttempt,
+  saveAttemptDraft,
   saveSettings
 } from '../storage/db.js';
 import { formatMoney, pickText, t, type UiKey } from '../i18n/strings.js';
@@ -191,6 +195,37 @@ function resetStepInputs(): void {
   state.statementBuckets = {};
 }
 
+function persistCurrentDraft(): Promise<void> {
+  const attempt = state.activeAttempt;
+  const project = state.project;
+  const step = getActiveSteps()[state.currentStepIndex];
+  if (!attempt || !project || !step) return Promise.resolve();
+
+  const draft: AttemptDraftRecord = {
+    attemptId: attempt.attemptId,
+    projectId: project.id,
+    projectVersion: project.version,
+    stepId: step.id,
+    journalLines: state.draftLines.map((line) => ({ ...line })),
+    closingLines: state.closingLines.map((line) => ({ ...line })),
+    setup: Object.fromEntries(
+      Object.entries(state.setupDraft).map(([code, value]) => [code, { ...value }])
+    ),
+    statementBuckets: { ...state.statementBuckets },
+    documentDecision: state.docDecision,
+    documentReasons: Array.from(state.docReasons),
+    updatedAt: new Date().toISOString()
+  };
+  return saveAttemptDraft(draft);
+}
+
+function scheduleDraftSave(): void {
+  void persistCurrentDraft().catch((err: unknown) => {
+    state.error = err instanceof Error ? err.message : 'Draft save error';
+    render();
+  });
+}
+
 function getStageLabel(stage: StepDef['stage'], lang: Lang): string {
   switch (stage) {
     case 'setup':
@@ -291,6 +326,7 @@ async function startAttempt(mode: AttemptMode): Promise<void> {
     answers: [],
     finalScore: null
   };
+  state.error = null;
   await saveAttempt(attempt);
   state.allAttempts = await listAttempts();
   state.attempts = state.allAttempts.filter((a) => a.projectId === state.project!.id);
@@ -298,11 +334,13 @@ async function startAttempt(mode: AttemptMode): Promise<void> {
   state.activeView = 'dashboard';
   state.currentStepIndex = 0;
   resetStepInputs();
+  await persistCurrentDraft();
   render();
 }
 
-function resumeAttempt(attempt: AttemptRecord): void {
+async function resumeAttempt(attempt: AttemptRecord): Promise<void> {
   if (!state.project) return;
+  state.error = null;
   state.activeAttempt = attempt;
   state.activeView = 'dashboard';
   const steps = getActiveSteps();
@@ -310,6 +348,31 @@ function resumeAttempt(attempt: AttemptRecord): void {
   const nextIdx = steps.findIndex((s) => !answeredIds.has(s.id));
   state.currentStepIndex = nextIdx === -1 ? steps.length : nextIdx;
   resetStepInputs();
+  try {
+    const draft = await getAttemptDraft(attempt.attemptId);
+    const draftIndex = draft
+      ? steps.findIndex((step) => step.id === draft.stepId)
+      : -1;
+    if (
+      draft &&
+      draft.projectId === state.project.id &&
+      draft.projectVersion === state.project.version &&
+      draftIndex >= 0 &&
+      !answeredIds.has(draft.stepId)
+    ) {
+      state.currentStepIndex = draftIndex;
+      state.draftLines = draft.journalLines.map((line) => ({ ...line }));
+      state.closingLines = draft.closingLines.map((line) => ({ ...line }));
+      state.setupDraft = Object.fromEntries(
+        Object.entries(draft.setup).map(([code, value]) => [code, { ...value }])
+      );
+      state.statementBuckets = { ...draft.statementBuckets };
+      state.docDecision = draft.documentDecision;
+      state.docReasons = new Set(draft.documentReasons);
+    }
+  } catch (err) {
+    state.error = err instanceof Error ? err.message : 'Draft restore error';
+  }
   render();
 }
 
@@ -559,6 +622,7 @@ async function handleSubmitStep(): Promise<void> {
   }
 
   await saveAttempt(state.activeAttempt);
+  await deleteAttemptDraft(state.activeAttempt.attemptId);
   state.allAttempts = await listAttempts();
   state.attempts = state.allAttempts.filter((a) => a.projectId === state.project!.id);
   render();
@@ -572,6 +636,7 @@ function goNextStep(): void {
   } else {
     state.currentStepIndex = steps.length;
   }
+  scheduleDraftSave();
   render();
 }
 
@@ -811,13 +876,23 @@ function renderDashboard(lang: Lang): HTMLElement {
   practiceBtn.className = 'btn btn-primary';
   practiceBtn.style.minHeight = '44px';
   practiceBtn.textContent = `${t('startNewAttempt', lang)} (${t('modePractice', lang)})`;
-  practiceBtn.onclick = () => void startAttempt('practice');
+  practiceBtn.onclick = () => {
+    void startAttempt('practice').catch((err: unknown) => {
+      state.error = err instanceof Error ? err.message : 'Attempt start error';
+      render();
+    });
+  };
 
   const examBtn = document.createElement('button');
   examBtn.className = 'btn';
   examBtn.style.minHeight = '44px';
   examBtn.textContent = `${t('startNewAttempt', lang)} (${t('modeExam', lang)})`;
-  examBtn.onclick = () => void startAttempt('exam');
+  examBtn.onclick = () => {
+    void startAttempt('exam').catch((err: unknown) => {
+      state.error = err instanceof Error ? err.message : 'Attempt start error';
+      render();
+    });
+  };
 
   btnRow.append(practiceBtn, examBtn);
   card.appendChild(btnRow);
@@ -857,7 +932,7 @@ function renderDashboard(lang: Lang): HTMLElement {
           : lang === 'ar'
             ? 'مراجعة'
             : 'Review';
-      actBtn.onclick = () => resumeAttempt(att);
+      actBtn.onclick = () => void resumeAttempt(att);
 
       row.append(info, actBtn);
       historyCard.appendChild(row);
@@ -944,6 +1019,7 @@ function renderSetupBoard(lang: Lang): HTMLElement {
       btn.textContent = t(g.key, lang);
       btn.onclick = () => {
         state.setupDraft[acc.code] = { ...current, class: g.id };
+        scheduleDraftSave();
         render();
       };
       groupRow.appendChild(btn);
@@ -962,6 +1038,7 @@ function renderSetupBoard(lang: Lang): HTMLElement {
       sBtn.textContent = `${lang === 'ar' ? 'الطبيعة:' : 'Normal:'} ${t(side, lang)}`;
       sBtn.onclick = () => {
         state.setupDraft[acc.code] = { ...current, normalSide: side };
+        scheduleDraftSave();
         render();
       };
       sideRow.appendChild(sBtn);
@@ -1027,6 +1104,7 @@ function renderJournalEditor(
     }
     selAcc.onchange = () => {
       line.account = selAcc.value;
+      onMutate();
     };
     tdAcc.appendChild(selAcc);
 
@@ -1061,6 +1139,7 @@ function renderJournalEditor(
     inpAmt.placeholder = '0.000';
     inpAmt.oninput = () => {
       line.amountMajor = inpAmt.value;
+      scheduleDraftSave();
     };
     inpAmt.onchange = () => onMutate();
     tdAmt.appendChild(inpAmt);
@@ -1228,6 +1307,7 @@ function renderStatementsWorkspace(lang: Lang): HTMLElement {
       btn.textContent = t(b.key, lang);
       btn.onclick = () => {
         state.statementBuckets[acc.code] = b.id;
+        scheduleDraftSave();
         render();
       };
       btnWrap.appendChild(btn);
@@ -1263,7 +1343,12 @@ function renderStatementsWorkspace(lang: Lang): HTMLElement {
       : '2. Closing Entries (Close Temporary Accounts via Income Summary 3900 to Retained Earnings 3200):';
   wrap.appendChild(closeTitle);
 
-  wrap.appendChild(renderJournalEditor(state.closingLines, lang, () => render()));
+  wrap.appendChild(
+    renderJournalEditor(state.closingLines, lang, () => {
+      scheduleDraftSave();
+      render();
+    })
+  );
   return wrap;
 }
 
@@ -1364,6 +1449,7 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
     acceptBtn.onclick = () => {
       state.docDecision = 'accept';
       state.docReasons.clear();
+      scheduleDraftSave();
       render();
     };
 
@@ -1373,6 +1459,7 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
     rejectBtn.textContent = lang === 'ar' ? 'رفض المستند (بلا قيد)' : 'Reject Document (No Entry)';
     rejectBtn.onclick = () => {
       state.docDecision = 'reject';
+      scheduleDraftSave();
       render();
     };
 
@@ -1405,6 +1492,7 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
         cb.onchange = () => {
           if (cb.checked) state.docReasons.add(r.code);
           else state.docReasons.delete(r.code);
+          scheduleDraftSave();
         };
 
         lbl.append(cb, document.createTextNode(r.label[lang]));
@@ -1413,7 +1501,12 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
       card.appendChild(box);
     }
   } else {
-    card.appendChild(renderJournalEditor(state.draftLines, lang, () => render()));
+    card.appendChild(
+      renderJournalEditor(state.draftLines, lang, () => {
+        scheduleDraftSave();
+        render();
+      })
+    );
   }
 
   const actionRow = document.createElement('div');

@@ -183,6 +183,26 @@ export interface AttemptRecord {
   finalScore: number | null;
 }
 
+export interface DraftJournalLine {
+  account: string;
+  side: Side | '';
+  amountMajor: string;
+}
+
+export interface AttemptDraftRecord {
+  attemptId: string;
+  projectId: string;
+  projectVersion: string;
+  stepId: string;
+  journalLines: DraftJournalLine[];
+  closingLines: DraftJournalLine[];
+  setup: Record<string, { class?: AccountClass; normalSide?: Side }>;
+  statementBuckets: Record<string, StatementBucket>;
+  documentDecision: 'accept' | 'reject' | null;
+  documentReasons: RejectReasonCode[];
+  updatedAt: string;
+}
+
 export interface UserSettings {
   lang: Lang;
   displayCurrency: string;
