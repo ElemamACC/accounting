@@ -112,7 +112,9 @@ type ActiveView =
   | 'archive'
   | 'erp'
   | 'packages'
-  | 'about';
+  | 'about'
+  | 'managerial'
+  | 'analysis';
 
 interface AppState {
   loading: boolean;
@@ -748,6 +750,22 @@ function renderHeader(lang: Lang): HTMLElement {
     render();
   };
   actions.appendChild(erpBtn);
+
+  for (const [viewName, labels] of [
+    ['managerial', { ar: 'المحاسبة الإدارية', en: 'Managerial accounting' }],
+    ['analysis', { ar: 'التحليل المالي', en: 'Financial analysis' }]
+  ] as const) {
+    const toolBtn = document.createElement('button');
+    toolBtn.className = `btn ${state.activeView === viewName ? 'btn-primary' : ''}`;
+    toolBtn.setAttribute('data-tab', viewName);
+    toolBtn.textContent = labels[lang];
+    toolBtn.onclick = () => {
+      state.activeView = state.activeView === viewName ? 'dashboard' : viewName;
+      state.activeAttempt = null;
+      render();
+    };
+    actions.appendChild(toolBtn);
+  }
 
   const pkgBtn = document.createElement('button');
   pkgBtn.className = `btn ${state.activeView === 'packages' ? 'btn-primary' : ''}`;
@@ -1610,6 +1628,14 @@ function renderLazyRoute(route: LazyViewName, lang: Lang, root: HTMLElement): vo
         const view = await VIEW_REGISTRY.about();
         return view.renderAboutAndInstallView(lang, close);
       }
+      case 'managerial': {
+        const view = await VIEW_REGISTRY.managerial();
+        return view.renderManagerialView(lang, close);
+      }
+      case 'analysis': {
+        const view = await VIEW_REGISTRY.analysis();
+        return view.renderAnalysisView(lang, close);
+      }
     }
   };
 
@@ -1660,7 +1686,10 @@ function renderBottomNavigation(lang: Lang): HTMLElement {
   for (const tab of tabs) {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = `bottom-navigation-tab ${state.activeView === tab.view ? 'is-active' : ''}`;
+    const toolsSelected =
+      tab.view === 'erp' &&
+      (state.activeView === 'managerial' || state.activeView === 'analysis');
+    button.className = `bottom-navigation-tab ${state.activeView === tab.view || toolsSelected ? 'is-active' : ''}`;
     button.setAttribute('aria-label', tab.label[lang]);
     button.setAttribute('aria-current', state.activeView === tab.view ? 'page' : 'false');
     button.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${tab.icon}</svg><span>${tab.label[lang]}</span>`;
