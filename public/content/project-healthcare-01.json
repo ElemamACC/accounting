@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "healthcare-01",
+  "sector": "healthcare",
+  "currency": { "code": "LYD", "minorUnit": 3 },
+  "eclRatePercent": 5,
+  "eclRateStatus": "hypothetical-training",
+  "cases": [
+    {
+      "id": "healthcare-claims-and-ecl",
+      "title": { "ar": "رفض المطالبات وECL", "en": "Claim denials and ECL" },
+      "serviceRevenueMinor": 100000000,
+      "insuranceClaimsMinor": 70000000,
+      "rejectedClaimsMinor": 5000000,
+      "eclBaseMinor": 20000000,
+      "eclRatePercent": 5,
+      "eclAllowanceMinor": 1000000,
+      "concept": {
+        "ar": "الرفض يخفض الإيراد؛ أما ECL فيقيس عدم التحصيل المتوقع لعجز المدين على الرصيد المقبول المستحق.",
+        "en": "Denials reduce revenue; ECL estimates debtor non-collection on accepted outstanding claims."
+      },
+      "journalEntries": [
+        [
+          { "account": "cash", "side": "debit", "amount": 30000000 },
+          { "account": "insurance-receivable", "side": "debit", "amount": 70000000 },
+          { "account": "service-revenue", "side": "credit", "amount": 100000000 }
+        ],
+        [
+          { "account": "claim-denial-contra-revenue", "side": "debit", "amount": 5000000 },
+          { "account": "insurance-receivable", "side": "credit", "amount": 5000000 }
+        ],
+        [
+          { "account": "ecl-expense", "side": "debit", "amount": 1000000 },
+          { "account": "ecl-allowance", "side": "credit", "amount": 1000000 }
+        ]
+      ]
+    },
+    {
+      "id": "healthcare-expired-medicines",
+      "title": { "ar": "الأدوية المنتهية الصلاحية", "en": "Expired medicines" },
+      "expiredDrugsMinor": 1000000,
+      "concept": {
+        "ar": "تُشطب الأدوية المنتهية من المخزون وتُحمّل على المصروف؛ وتُفصل عن عجز الجرد للتحليل.",
+        "en": "Write expired medicines off inventory to expense and distinguish expiry from count shortages for analysis."
+      },
+      "journalEntries": [
+        [
+          { "account": "expiry-expense", "side": "debit", "amount": 1000000 },
+          { "account": "drug-inventory", "side": "credit", "amount": 1000000 }
+        ]
+      ]
+    },
+    {
+      "id": "healthcare-insurance-collection",
+      "title": { "ar": "تحصيل جزئي من شركة التأمين", "en": "Partial insurer collection" },
+      "claimsMinor": 70000000,
+      "denialsMinor": 5000000,
+      "collectionMinor": 45000000,
+      "collectionPercent": 69.23,
+      "rejectionPercent": 7.14,
+      "concept": {
+        "ar": "تحسب نسبة التحصيل من المطالبات المقبولة، وتُعرض نسبة الرفض على إجمالي المطالبات.",
+        "en": "Calculate collection against accepted claims and denials against total submitted claims."
+      },
+      "journalEntries": [
+        [
+          { "account": "cash", "side": "debit", "amount": 45000000 },
+          { "account": "insurance-receivable", "side": "credit", "amount": 45000000 }
+        ]
+      ]
+    }
+  ]
+}
