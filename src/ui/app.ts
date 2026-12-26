@@ -7,6 +7,12 @@ import {
 } from './auditHelper.js';
 import { refreshRuntimeConfig } from '../storage/packageStore.js';
 import { getAttemptStepIds, migrateAttemptRecord } from '../domain/migrations.js';
+import {
+  isAssessmentErrorCode,
+  parseAdaptiveLearningData,
+  recordPracticeAnswer
+} from '../domain/adaptive.js';
+import type { AdaptiveLearningData } from '../domain/adaptive.js';
 import type { AppRuntimeConfig } from '../domain/packagesConfig.js';
 import type {
   AccountClass,
@@ -120,7 +126,8 @@ type ActiveView =
   | 'toolbox'
   | 'treasury'
   | 'trade'
-  | 'audit';
+  | 'audit'
+  | 'readiness';
 
 interface AppState {
   loading: boolean;
@@ -235,6 +242,45 @@ function scheduleDraftSave(): void {
     state.error = err instanceof Error ? err.message : 'Draft save error';
     render();
   });
+}
+
+function recordAdaptiveGrade(
+  grade: { score: number; feedback: { code: string }[] },
+  attemptCompleted: boolean
+): void {
+  const attempt = state.activeAttempt;
+  if (!attempt || attempt.mode !== 'practice') return;
+  try {
+    const data: AdaptiveLearningData = parseAdaptiveLearningData(
+      localStorage.getItem('elemamacc-adaptive-learning-v1')
+    );
+    const updated = recordPracticeAnswer(
+      data,
+      attempt.attemptId,
+      new Date().toISOString(),
+      grade.feedback
+        .map((item) => item.code)
+        .filter(isAssessmentErrorCode),
+      grade.score,
+      attemptCompleted
+    );
+    localStorage.setItem(
+      'elemamacc-adaptive-learning-v1',
+      JSON.stringify(updated)
+    );
+    if (state.lastFeedback && data.focusedCategory && !updated.focusedCategory) {
+      state.lastFeedback.message +=
+        state.settings.lang === 'ar'
+          ? ' أُغلقت نقطة الضعف بعد ثلاثة تمارين متتالية بدرجة 80% فأكثر.'
+          : ' Weakness closed after three consecutive exercises scoring at least 80%.';
+    }
+  } catch (error) {
+    if (state.lastFeedback) {
+      const message =
+        error instanceof Error ? error.message : 'Unable to save adaptive progress.';
+      state.lastFeedback.message += ` ${state.settings.lang === 'ar' ? 'تعذر حفظ المسار التكيفي:' : 'Could not save adaptive progress:'} ${message}`;
+    }
+  }
 }
 
 async function loadAttemptsForProject(project: ProjectPackage): Promise<AttemptRecord[]> {
@@ -425,6 +471,7 @@ async function handleSubmitStep(): Promise<void> {
   const prevTries = state.activeAttempt.answers.filter((a) => a.stepId === step.id).length;
 
   let answer: StepAnswer;
+  let submittedGrade: { score: number; feedback: { code: string }[] } | null = null;
 
   if (step.stage === 'setup') {
     if (
@@ -454,6 +501,7 @@ async function handleSubmitStep(): Promise<void> {
     }));
     const response: SetupResponse = { kind: 'setup', classifications };
     const evalRes = gradeSetupStep(state.project.accounts, response);
+    submittedGrade = evalRes;
 
     answer = {
       stepId: step.id,
@@ -497,6 +545,7 @@ async function handleSubmitStep(): Promise<void> {
       reasons
     };
     const evalRes = gradeDocumentStep(doc, response);
+    submittedGrade = evalRes;
 
     answer = {
       stepId: step.id,
@@ -564,6 +613,7 @@ async function handleSubmitStep(): Promise<void> {
     };
 
     const evalRes = gradeStatementsStep(state.project.accounts, priorEntries, response);
+    submittedGrade = evalRes;
 
     answer = {
       stepId: step.id,
@@ -606,6 +656,7 @@ async function handleSubmitStep(): Promise<void> {
       lines: parsedLines
     };
     const evalRes = gradeJournalStep(step, response);
+    submittedGrade = evalRes;
 
     answer = {
       stepId: step.id,
@@ -627,6 +678,13 @@ async function handleSubmitStep(): Promise<void> {
             : `Score: ${evalRes.score}/100 — Review accounts, sides, and amounts.`,
       why: whyText
     };
+  }
+
+  if (submittedGrade) {
+    const alreadyAnswered = state.activeAttempt.answers.filter(
+      (item) => item.stepId !== step.id
+    ).length;
+    recordAdaptiveGrade(submittedGrade, alreadyAnswered + 1 >= steps.length);
   }
 
   if (state.activeAttempt.mode === 'exam' && prevTries > 0) {
@@ -800,6 +858,17 @@ function renderHeader(lang: Lang): HTMLElement {
     render();
   };
   actions.appendChild(aboutBtn);
+
+  const readinessBtn = document.createElement('button');
+  readinessBtn.className = `btn ${state.activeView === 'readiness' ? 'btn-primary' : ''}`;
+  readinessBtn.setAttribute('data-tab', 'readiness');
+  readinessBtn.textContent = lang === 'ar' ? 'الجاهزية والأدوار' : 'Readiness & roles';
+  readinessBtn.onclick = () => {
+    state.activeView = state.activeView === 'readiness' ? 'dashboard' : 'readiness';
+    state.activeAttempt = null;
+    render();
+  };
+  actions.appendChild(readinessBtn);
 const guideLink = document.createElement('a');
   guideLink.className = 'btn';
   guideLink.href = './trainee-guide.html';
@@ -1672,6 +1741,28 @@ function renderLazyRoute(route: LazyViewName, lang: Lang, root: HTMLElement): vo
         const view = await VIEW_REGISTRY.audit();
         return view.renderAuditView(lang, close);
       }
+      case 'readiness': {
+        const view = await VIEW_REGISTRY.readiness();
+        return view.renderReadinessView(lang, close, (category) => {
+          try {
+            const data = parseAdaptiveLearningData(
+              localStorage.getItem('elemamacc-adaptive-learning-v1')
+            );
+            data.focusedCategory = category;
+            localStorage.setItem(
+              'elemamacc-adaptive-learning-v1',
+              JSON.stringify(data)
+            );
+            state.activeView = 'dashboard';
+            state.activeAttempt = null;
+            void startAttempt('practice');
+          } catch (error) {
+            state.error =
+              error instanceof Error ? error.message : 'Unable to start focused practice.';
+            render();
+          }
+        });
+      }
     }
   };
 
@@ -1732,7 +1823,8 @@ function renderBottomNavigation(lang: Lang): HTMLElement {
         state.activeView === 'treasury' ||
         state.activeView === 'trade' ||
         state.activeView === 'audit');
-    button.className = `bottom-navigation-tab ${state.activeView === tab.view || toolsSelected ? 'is-active' : ''}`;
+    const pathSelected = tab.view === 'about' && state.activeView === 'readiness';
+    button.className = `bottom-navigation-tab ${state.activeView === tab.view || toolsSelected || pathSelected ? 'is-active' : ''}`;
     button.setAttribute('aria-label', tab.label[lang]);
     button.setAttribute('aria-current', state.activeView === tab.view ? 'page' : 'false');
     button.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${tab.icon}</svg><span>${tab.label[lang]}</span>`;
@@ -1765,6 +1857,24 @@ export function render(): void {
   }
 
   if (state.activeView !== 'dashboard') {
+    const examInProgress =
+      state.activeAttempt?.mode === 'exam' ||
+      state.allAttempts.some(
+        (attempt) => attempt.mode === 'exam' && attempt.status === 'in_progress'
+      );
+    if (
+      examInProgress &&
+      (state.activeView === 'reference' || state.activeView === 'readiness')
+    ) {
+      const restricted = document.createElement('div');
+      restricted.className = 'container';
+      restricted.textContent =
+        lang === 'ar'
+          ? 'الأكاديمية ومساري مخفيان أثناء محاولة الاختبار.'
+          : 'Academy and role-path content are hidden during an exam attempt.';
+      root.append(restricted, renderBottomNavigation(lang));
+      return;
+    }
     renderLazyRoute(state.activeView, lang, root);
     return;
   }

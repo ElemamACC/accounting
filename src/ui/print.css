@@ -23,4 +23,8 @@
     border-color: #999;
     box-shadow: none;
   }
+
+  details:not([open]) > :not(summary) {
+    display: block !important;
+  }
 }
