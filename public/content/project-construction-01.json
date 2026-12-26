@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "id": "construction-01",
+  "sector": "construction",
+  "currency": { "code": "LYD", "minorUnit": 3 },
+  "cases": [
+    {
+      "id": "construction-progress",
+      "title": { "ar": "الإيراد حسب نسبة الإنجاز", "en": "Revenue by progress" },
+      "contractMinor": 500000000,
+      "completionPercent": 35,
+      "certifiedMinor": 150000000,
+      "recognizedRevenueMinor": 175000000,
+      "concept": {
+        "ar": "يُعترف بالإيراد مع انتقال السيطرة وفق تقدم الأداء؛ يبقى الفرق بين الإيراد والمستخلص أصلاً تعاقدياً.",
+        "en": "Recognize revenue as performance transfers control; the amount earned above certified billings is a contract asset."
+      },
+      "journalEntries": [
+        [
+          { "account": "cash", "side": "debit", "amount": 150000000 },
+          { "account": "capital", "side": "credit", "amount": 150000000 }
+        ],
+        [
+          { "account": "equipment", "side": "debit", "amount": 48000000 },
+          { "account": "cash", "side": "credit", "amount": 48000000 }
+        ],
+        [
+          { "account": "cash", "side": "debit", "amount": 50000000 },
+          { "account": "contract-liability", "side": "credit", "amount": 50000000 }
+        ],
+        [
+          { "account": "inventory", "side": "debit", "amount": 90000000 },
+          { "account": "payables", "side": "credit", "amount": 90000000 }
+        ],
+        [
+          { "account": "materials-expense", "side": "debit", "amount": 70000000 },
+          { "account": "inventory", "side": "credit", "amount": 70000000 }
+        ],
+        [
+          { "account": "wages-expense", "side": "debit", "amount": 37600000 },
+          { "account": "cash", "side": "credit", "amount": 37600000 }
+        ],
+        [
+          { "account": "subcontractor-expense", "side": "debit", "amount": 30000000 },
+          { "account": "payables", "side": "credit", "amount": 30000000 }
+        ],
+        [
+          { "account": "receivable", "side": "debit", "amount": 127500000 },
+          { "account": "retention", "side": "debit", "amount": 7500000 },
+          { "account": "contract-liability", "side": "debit", "amount": 15000000 },
+          { "account": "contract-asset", "side": "debit", "amount": 25000000 },
+          { "account": "contract-revenue", "side": "credit", "amount": 175000000 }
+        ],
+        [
+          { "account": "cash", "side": "debit", "amount": 100000000 },
+          { "account": "receivable", "side": "credit", "amount": 100000000 }
+        ],
+        [
+          { "account": "administrative-expense", "side": "debit", "amount": 9000000 },
+          { "account": "cash", "side": "credit", "amount": 9000000 }
+        ],
+        [
+          { "account": "payables", "side": "debit", "amount": 60000000 },
+          { "account": "cash", "side": "credit", "amount": 60000000 }
+        ],
+        [
+          { "account": "depreciation-expense", "side": "debit", "amount": 2400000 },
+          { "account": "accumulated-depreciation", "side": "credit", "amount": 2400000 }
+        ]
+      ]
+    },
+    {
+      "id": "construction-retention",
+      "title": { "ar": "المستخلص الختامي وتحرير المحتجز", "en": "Final certificate and retention release" },
+      "retentionReleasedMinor": 25000000,
+      "concept": {
+        "ar": "عند استحقاق المحتجز والتحصيل، يُخفض أصل الذمم ويُثبت النقد دون إعادة إثبات الإيراد.",
+        "en": "When retention becomes due and is collected, reduce the receivable and recognize cash without recognizing revenue again."
+      },
+      "journalEntries": [
+        [
+          { "account": "cash", "side": "debit", "amount": 25000000 },
+          { "account": "retention-receivable", "side": "credit", "amount": 25000000 }
+        ]
+      ]
+    },
+    {
+      "id": "construction-loss-contract",
+      "title": { "ar": "عقد متوقع الخسارة", "en": "Expected loss contract" },
+      "contractMinor": 500000000,
+      "forecastCostMinor": 560000000,
+      "recognizedRevenueMinor": 125000000,
+      "recognizedLossMinor": 15000000,
+      "lossProvisionMinor": 45000000,
+      "concept": {
+        "ar": "تُختبر متطلبات المخصص للعقد المُرهق على أساس الالتزام الحالي وتكاليف الوفاء، ولا تُساوى تلقائياً مع خسارة الرفض أو الإيراد.",
+        "en": "Assess an onerous-contract provision from the present obligation and unavoidable fulfilment costs; do not confuse it with revenue rejection."
+      },
+      "journalEntries": [
+        [
+          { "account": "onerous-contract-expense", "side": "debit", "amount": 45000000 },
+          { "account": "onerous-contract-provision", "side": "credit", "amount": 45000000 }
+        ]
+      ]
+    }
+  ]
+}
