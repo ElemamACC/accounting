@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "verificationNote": {
+    "ar": "تمت محاولة الوصول بتاريخ 2026-12-26، لكن DNS غير متاح في بيئة التنفيذ؛ الروابط على النطاقات الرسمية المعروفة ولم يُؤكد توفرها الحي.",
+    "en": "Access was attempted on 2026-12-26, but DNS was unavailable in the execution environment; links use known official domains and live availability was not confirmed."
+  },
+  "references": [
+    {
+      "id": "ifrs-foundation",
+      "name": { "ar": "مؤسسة IFRS", "en": "IFRS Foundation" },
+      "url": "https://www.ifrs.org/",
+      "checkedAt": "2026-12-26",
+      "status": "not-live-verified-dns-unavailable"
+    },
+    {
+      "id": "ifac",
+      "name": { "ar": "الاتحاد الدولي للمحاسبين", "en": "International Federation of Accountants (IFAC)" },
+      "url": "https://www.ifac.org/",
+      "checkedAt": "2026-12-26",
+      "status": "not-live-verified-dns-unavailable"
+    },
+    {
+      "id": "aaoifi",
+      "name": { "ar": "هيئة المحاسبة والمراجعة للمؤسسات المالية الإسلامية", "en": "Accounting and Auditing Organization for Islamic Financial Institutions (AAOIFI)" },
+      "url": "https://aaoifi.com/",
+      "checkedAt": "2026-12-26",
+      "status": "not-live-verified-dns-unavailable"
+    },
+    {
+      "id": "certifr",
+      "name": { "ar": "شهادة CertIFR من ACCA", "en": "ACCA CertIFR" },
+      "url": "https://www.accaglobal.com/gb/en/qualifications/why-acca/acca-certificates/certifr.html",
+      "checkedAt": "2026-12-26",
+      "status": "not-live-verified-dns-unavailable"
+    },
+    {
+      "id": "cma",
+      "name": { "ar": "شهادة المحاسب الإداري المعتمد CMA من IMA", "en": "IMA Certified Management Accountant (CMA)" },
+      "url": "https://www.imanet.org/cma-certification",
+      "checkedAt": "2026-12-26",
+      "status": "not-live-verified-dns-unavailable"
+    },
+    {
+      "id": "cia",
+      "name": { "ar": "شهادة المراجع الداخلي المعتمد CIA من IIA", "en": "IIA Certified Internal Auditor (CIA)" },
+      "url": "https://www.theiia.org/en/certifications/cia/",
+      "checkedAt": "2026-12-26",
+      "status": "not-live-verified-dns-unavailable"
+    },
+    {
+      "id": "cpa",
+      "name": { "ar": "موارد امتحان CPA من AICPA", "en": "AICPA CPA Exam resources" },
+      "url": "https://www.aicpa-cima.com/resources/landing/cpa-exam",
+      "checkedAt": "2026-12-26",
+      "status": "not-live-verified-dns-unavailable",
+      "note": { "ar": "متطلبات الترخيص تختلف حسب الاختصاص القضائي.", "en": "Licensing requirements vary by jurisdiction." }
+    }
+  ]
+}

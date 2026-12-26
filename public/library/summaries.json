@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "disclaimer": {
+    "ar": "ملخصات تعليمية أصلية وليست نصوصاً معيارية أو بديلاً عن المعايير المنشورة.",
+    "en": "Original educational summaries, not standard text and not a substitute for published standards."
+  },
+  "summaries": [
+    {
+      "id": "ifrs-18",
+      "name": { "ar": "العرض والإفصاح في القوائم المالية", "en": "Presentation and Disclosure in Financial Statements" },
+      "standard": "IFRS 18",
+      "effectiveFrom": "2027-01-01",
+      "summary": {
+        "ar": "يعيد تنظيم عرض الأداء المالي، ويحدد مجاميع تشغيلية واستثمارية وتمويلية في قائمة الربح أو الخسارة، ويعزز الإفصاح عن مقاييس الأداء التي تحددها الإدارة. التعديلات ذات الصلة على IAS 7 تجعل الطريقة غير المباشرة تبدأ من الربح التشغيلي؛ وفي المنشآت التي لا يكون التمويل أو الاستثمار من أنشطتها الرئيسية، تصنف الفوائد المدفوعة وتوزيعات الأرباح المدفوعة تمويلية والمقبوضة استثمارية.",
+        "en": "Reorganizes presentation of financial performance, defines operating, investing and financing categories in profit or loss, and enhances disclosures about management-defined performance measures. Related IAS 7 amendments start the indirect method from operating profit; for entities without financing or investing as a main business activity, interest and dividends paid are financing and those received are investing."
+      },
+      "sourceId": "ifrs-foundation",
+      "sourceUrl": "https://www.ifrs.org/issued-standards/list-of-standards/ifrs-18-presentation-and-disclosure-in-financial-statements/"
+    },
+    {
+      "id": "ifrs-15",
+      "name": { "ar": "الإيراد من العقود مع العملاء", "en": "Revenue from Contracts with Customers" },
+      "standard": "IFRS 15",
+      "effectiveFrom": "2018-01-01",
+      "summary": {
+        "ar": "يستخدم نموذجاً من خمس خطوات: تحديد العقد، والتزامات الأداء، وسعر المعاملة، وتخصيص السعر، ثم إثبات الإيراد عند الوفاء بالتزام الأداء أو على مدى الزمن إذا انطبقت الشروط. يميز بين أصل العقد والذمم المدينة والتزام العقد، ويعالج التعديلات والمقابل المتغير وضمانات الإرجاع وفق طبيعتها.",
+        "en": "Uses a five-step model: identify the contract and performance obligations, determine and allocate the transaction price, then recognize revenue when or as obligations are satisfied. It distinguishes contract assets, receivables and contract liabilities and addresses modifications, variable consideration and return rights according to their substance."
+      },
+      "sourceId": "ifrs-foundation",
+      "sourceUrl": "https://www.ifrs.org/issued-standards/list-of-standards/ifrs-15-revenue-from-contracts-with-customers/"
+    },
+    {
+      "id": "ifrs-16",
+      "name": { "ar": "عقود الإيجار", "en": "Leases" },
+      "standard": "IFRS 16",
+      "effectiveFrom": "2019-01-01",
+      "summary": {
+        "ar": "يعرض المستأجر عادةً أصل حق استخدام والتزام إيجار عند بدء العقد، ويقيس الالتزام بالقيمة الحالية للدفعات الداخلة في القياس باستخدام معدل مناسب. تُقيّم مدة الإيجار والخيارات والتعديلات، وتوجد إعفاءات اختيارية للعقود قصيرة الأجل وبعض الأصول منخفضة القيمة. يتطلب كل عقد مراجعة حقائقه وشروطه.",
+        "en": "A lessee generally recognizes a right-of-use asset and lease liability at commencement, measuring the liability at the present value of included payments using an appropriate rate. Lease term, options and modifications require assessment; optional exemptions exist for short-term leases and some low-value assets. Contract-specific facts matter."
+      },
+      "sourceId": "ifrs-foundation",
+      "sourceUrl": "https://www.ifrs.org/issued-standards/list-of-standards/ifrs-16-leases/"
+    },
+    {
+      "id": "ifrs-9",
+      "name": { "ar": "الأدوات المالية", "en": "Financial Instruments" },
+      "standard": "IFRS 9",
+      "effectiveFrom": "2018-01-01",
+      "summary": {
+        "ar": "يصنف الأصول المالية بحسب نموذج الأعمال وخصائص التدفقات النقدية التعاقدية، ويطبق نموذج الخسائر الائتمانية المتوقعة على الأصول ذات الصلة. تشمل المعالجة القياس اللاحق بالتكلفة المطفأة أو القيمة العادلة بحسب الفئة، مع متطلبات للانخفاض في القيمة وإلغاء الإثبات والتحوط. رفض مطالبة التأمين يخفض الإيراد أو أصل العقد بحسب الوقائع، ولا يعد بحد ذاته ECL؛ وECL يخص مخاطر عدم تحصيل أصل مالي معترف به.",
+        "en": "Classifies financial assets using the business model and contractual cash-flow characteristics, and applies an expected credit loss model to relevant exposures. Subsequent measurement may be amortized cost or fair value depending on classification, with impairment, derecognition and hedge requirements. An insurance claim denial is not itself ECL; ECL addresses collection risk on a recognized financial asset."
+      },
+      "sourceId": "ifrs-foundation",
+      "sourceUrl": "https://www.ifrs.org/issued-standards/list-of-standards/ifrs-9-financial-instruments/"
+    }
+  ]
+}

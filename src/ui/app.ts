@@ -127,7 +127,8 @@ type ActiveView =
   | 'treasury'
   | 'trade'
   | 'audit'
-  | 'readiness';
+  | 'readiness'
+  | 'library';
 
 interface AppState {
   loading: boolean;
@@ -243,7 +244,6 @@ function scheduleDraftSave(): void {
     render();
   });
 }
-
 function recordAdaptiveGrade(
   grade: { score: number; feedback: { code: string }[] },
   attemptCompleted: boolean
@@ -869,6 +869,17 @@ function renderHeader(lang: Lang): HTMLElement {
     render();
   };
   actions.appendChild(readinessBtn);
+
+  const libraryBtn = document.createElement('button');
+  libraryBtn.className = `btn ${state.activeView === 'library' ? 'btn-primary' : ''}`;
+  libraryBtn.setAttribute('data-tab', 'library');
+  libraryBtn.textContent = lang === 'ar' ? 'المكتبة المرجعية' : 'Reference library';
+  libraryBtn.onclick = () => {
+    state.activeView = state.activeView === 'library' ? 'dashboard' : 'library';
+    state.activeAttempt = null;
+    render();
+  };
+  actions.appendChild(libraryBtn);
 const guideLink = document.createElement('a');
   guideLink.className = 'btn';
   guideLink.href = './trainee-guide.html';
@@ -1763,6 +1774,10 @@ function renderLazyRoute(route: LazyViewName, lang: Lang, root: HTMLElement): vo
           }
         });
       }
+      case 'library': {
+        const view = await VIEW_REGISTRY.library();
+        return view.renderLibraryView(lang, close);
+      }
     }
   };
 
@@ -1823,8 +1838,10 @@ function renderBottomNavigation(lang: Lang): HTMLElement {
         state.activeView === 'treasury' ||
         state.activeView === 'trade' ||
         state.activeView === 'audit');
-    const pathSelected = tab.view === 'about' && state.activeView === 'readiness';
-    button.className = `bottom-navigation-tab ${state.activeView === tab.view || toolsSelected || pathSelected ? 'is-active' : ''}`;
+    const pathSelected =
+      tab.view === 'about' && state.activeView === 'readiness';
+    const academySelected = tab.view === 'reference' && state.activeView === 'library';
+    button.className = `bottom-navigation-tab ${state.activeView === tab.view || toolsSelected || pathSelected || academySelected ? 'is-active' : ''}`;
     button.setAttribute('aria-label', tab.label[lang]);
     button.setAttribute('aria-current', state.activeView === tab.view ? 'page' : 'false');
     button.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${tab.icon}</svg><span>${tab.label[lang]}</span>`;
@@ -1864,7 +1881,9 @@ export function render(): void {
       );
     if (
       examInProgress &&
-      (state.activeView === 'reference' || state.activeView === 'readiness')
+      (state.activeView === 'reference' ||
+        state.activeView === 'readiness' ||
+        state.activeView === 'library')
     ) {
       const restricted = document.createElement('div');
       restricted.className = 'container';
