@@ -640,7 +640,13 @@ function renderHeader(lang: Lang): HTMLElement {
     render();
   };
   actions.appendChild(aboutBtn);
-
+const guideLink = document.createElement('a');
+  guideLink.className = 'btn';
+  guideLink.href = './trainee-guide.html';
+  guideLink.target = '_blank';
+  guideLink.rel = 'noopener noreferrer';
+  guideLink.textContent = lang === 'ar' ? 'دليل المتدرب' : 'Trainee Guide';
+  actions.appendChild(guideLink);
   if (state.activeAttempt || state.activeView !== 'dashboard') {
     const homeBtn = document.createElement('button');
     homeBtn.className = 'btn';

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دليل استخدام المتدرب — منصة المدرب المحاسبي التفاعلي ElemamACC</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --accent: #0f766e;
+      --accent-light: #f0fdfa;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+      color: #ffffff;
+      padding: 2rem 1.25rem;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0 0 0.5rem;
+      font-size: 1.65rem;
+    }
+    header p {
+      margin: 0 auto 1.25rem;
+      max-width: 680px;
+      color: #dbeafe;
+      font-size: 1rem;
+    }
+    .back-btn {
+      display: inline-block;
+      background: #ffffff;
+      color: #1e3a8a;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 0.55rem 1.25rem;
+      border-radius: 0.5rem;
+      font-size: 0.95rem;
+    }
+    main {
+      max-width: 860px;
+      margin: 1.75rem auto 3rem;
+      padding: 0 1rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.35rem 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .card h2 {
+      margin: 0 0 0.75rem;
+      color: var(--primary);
+      font-size: 1.25rem;
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 0.4rem;
+    }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.85rem;
+      margin-top: 0.75rem;
+    }
+    .step-box {
+      background: var(--primary-light);
+      border: 1px solid #bfdbfe;
+      border-radius: 0.5rem;
+      padding: 0.85rem 1rem;
+    }
+    .step-box strong {
+      display: block;
+      color: var(--primary);
+      margin-bottom: 0.25rem;
+    }
+    .tip-box {
+      background: var(--accent-light);
+      border-right: 4px solid var(--accent);
+      padding: 0.85rem 1rem;
+      border-radius: 0.4rem;
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+    }
+    ul {
+      margin: 0.5rem 0 0;
+      padding-right: 1.25rem;
+    }
+    li { margin-bottom: 0.45rem; }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 1.5rem 1rem 2rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>دليل استخدام المتدرب</h1>
+    <p>خطوتك العملية لإتقان الدورة المحاسبية الكاملة بالمعايير الدولية للتقارير المالية (IFRS) وبالدينار الليبي (LYD).</p>
+    <a class="back-btn" href="./">← العودة إلى المنصة التدريبية</a>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>1. نظرة عامة على المنصة وأوضاع التدريب</h2>
+      <p>تهدف منصة <strong>ElemamACC</strong> إلى نقلك من الحفظ النظري إلى الممارسة المهنية عبر محاكاة بيئة عمل حقيقية، وتتيح لك ثلاثة أوضاع للتدريب:</p>
+      <ul>
+        <li><strong>وضع التعلّم الموجه:</strong> يعرض لك تلميحات فورية وتصحيحاً تفصيلياً لكل خطوة لفهم سبب المدين والدائن.</li>
+        <li><strong>وضع التدريب الحر:</strong> تختبر فيه قدرتك على الحل مع إمكانية طلب التلميح عند الحاجة.</li>
+        <li><strong>وضع الاختبار والتقييم:</strong> محاكاة بدون تلميحات تُحتسب نتيجتها ضمن مستوى إتقانك النهائي.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>2. المشاريع التطبيقية المتاحة</h2>
+      <p>تضم المنصة ثلاثة مشاريع متدرجة تغطي أهم القطاعات الاقتصادية:</p>
+      <ul>
+        <li><strong>المشروع الخدمي (service-01):</strong> تأسيس مكتب خدمات استشارية، وإثبات الإيرادات والمصروفات والتسويات الجردية.</li>
+        <li><strong>المشروع التجاري (merchandising-01):</strong> شركة تجارية تطبق نظام الجرد المستمر وتكلفة البضاعة المباعة بالمتوسط المرجح ومخصص الخسائر الائتمانية (ECL).</li>
+        <li><strong>المشروع الصناعي (manufacturing-01):</strong> مصنع متكامل يتتبع المواد الخام والأجور المباشرة والتكاليف غير المباشرة والإنتاج تحت التشغيل والإنتاج التام.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>3. المراحل الخمس للدورة المحاسبية داخل كل مشروع</h2>
+      <div class="steps-grid">
+        <div class="step-box">
+          <strong>المرحلة 1: تأسيس الدليل</strong>
+          تصنيف الحسابات (أصول، التزامات، حقوق ملكية، إيرادات، مصروفات) وتحديد طبيعتها المدينة أو الدائنة.
+        </div>
+        <div class="step-box">
+          <strong>المرحلة 2: فحص المستندات</strong>
+          مراجعة الفواتير وأذون الصرف لقبول المستندات المستوفاة ورفض المعيبة مع تحديد سبب الرفض.
+        </div>
+        <div class="step-box">
+          <strong>المرحلة 3: القيود اليومية</strong>
+          تسجيل العمليات المالية اليومية مع التأكد من توازن الطرفين المدين والدائن بدقة.
+        </div>
+        <div class="step-box">
+          <strong>المرحلة 4: التسويات الجردية</strong>
+          إعداد قيود الإهلاك، ومخصصات الخسائر الائتمانية (ECL)، وتسوية فروق الجرد الفعلي للمخزون.
+        </div>
+        <div class="step-box">
+          <strong>المرحلة 5: القوائم والإقفال</strong>
+          تصنيف بنود قائمة الدخل والمركز المالي وإقفال الحسابات المؤقتة في الأرباح المحتجزة.
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>4. أدوات المرجع المحاسبي والقاموس الناطق</h2>
+      <ul>
+        <li><strong>القواعد المحاسبية الخمس:</strong> ملخص تفاعلي لقواعد القيد المزدوج ومعادلة الميزانية مع أمثلة تطبيقية وأسئلة سريعة.</li>
+        <li><strong>دليل الحسابات التعليمي:</strong> شجرة حسابات قابلة للبحث توضح رقم كل حساب واسمه بالعربية والإنجليزية وطبيعته.</li>
+        <li><strong>القاموس المحاسبي الناطق:</strong> أكثر من 60 مصطلحاً محاسبياً مع النطق الصوتي باللغتين العربية والإنجليزية.</li>
+        <li><strong>أدلة القوائم المالية:</strong> شرح مبسط لقائمة الدخل والمركز المالي والتدفقات النقدية وفق معياري IFRS 18 وIAS 7.</li>
+      </ul>
+      <div class="tip-box">
+        <strong>نصيحة للتدريب:</strong> ابدأ بالمشروع الخدمي في وضع التعلّم الموجه، ثم انتقل إلى المشروع التجاري والصناعي، وعند إتمام المشاريع الثلاثة في وضع الاختبار ستحصل على شهادة الإتقان الشاملة.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>5. العمل دون اتصال وحفظ التقدم</h2>
+      <ul>
+        <li>تعمل المنصة كتطبيق ويب تقدمي (<strong>PWA</strong>) ويمكن تثبيتها على الهاتف أو الحاسوب والعمل عليها دون إنترنت.</li>
+        <li>يُحفظ تقدمك ودرجاتك تلقائياً داخل المتصفح، ويمكنك تصدير نسخة احتياطية بصيغة JSON واستعادتها في أي وقت.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    منصة المدرب المحاسبي التفاعلي ElemamACC — إصدار التدريب المهني
+  </footer>
+</body>
+</html>
