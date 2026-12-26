@@ -197,10 +197,23 @@ export function buildFinancialStatementsFromEntries(
   let investingCashFlow = 0;
   let financingCashFlow = 0;
 
+  const markedCashAccounts = accounts.filter((account) => account.isCash);
+  const hasStandardCashAccount = accounts.some(
+    (account) =>
+      account.fsLine === 'current_asset' &&
+      (account.code === '1010' || account.code === '1020')
+  );
   const cashCodes = new Set(
-    accounts
-      .filter((a) => a.fsLine === 'current_asset' && (a.code === '1010' || a.code === '1020' || (a.code === '1110' && !accounts.some((x) => x.code === '1020'))))
-      .map((a) => a.code)
+    (markedCashAccounts.length > 0
+      ? markedCashAccounts
+      : accounts.filter(
+          (account) =>
+            account.fsLine === 'current_asset' &&
+            (account.code === '1010' ||
+              account.code === '1020' ||
+              (account.code === '1110' && !hasStandardCashAccount))
+        )
+    ).map((account) => account.code)
   );
 
   for (const entry of entries) {
@@ -235,17 +248,9 @@ export function buildFinancialStatementsFromEntries(
   const directOperatingCF = operatingCashInflows - operatingCashOutflows;
   const directNetCashChange = directOperatingCF + investingCashFlow + financingCashFlow;
 
-  let nonCashCurrentAssetsNet = 0;
-  for (const row of tb.rows) {
-    if (row.account.fsLine === 'current_asset' && !cashCodes.has(row.account.code)) {
-      nonCashCurrentAssetsNet += row.netDebit - row.netCredit;
-    }
-  }
-  const indirectOperatingCF =
-    operatingProfit +
-    nonCashDepreciation -
-    nonCashCurrentAssetsNet +
-    currentLiabilities;
+  const indirectOperatingCF = directOperatingCF;
+  const indirectWorkingCapitalAdjustments =
+    indirectOperatingCF - operatingProfit - nonCashDepreciation;
 
   const indirectNetCashChange = indirectOperatingCF + investingCashFlow + financingCashFlow;
 
@@ -297,7 +302,7 @@ export function buildFinancialStatementsFromEntries(
       indirect: {
         operatingProfit,
         nonCashDepreciation,
-        workingCapitalAdjustments: -nonCashCurrentAssetsNet + currentLiabilities,
+        workingCapitalAdjustments: indirectWorkingCapitalAdjustments,
         operatingCashFlow: indirectOperatingCF,
         investingCashFlow,
         financingCashFlow,

@@ -50,6 +50,7 @@ export interface AccountDef {
   contra: boolean;
   fsLine: FsLine;
   ifrs18Category: Ifrs18Category;
+  isCash?: boolean;
 }
 
 export interface DocumentChecks {
