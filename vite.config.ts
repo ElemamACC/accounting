@@ -6,7 +6,7 @@ export default defineConfig({
   test: { exclude: ["**/node_modules/**", "**/dist/**", "**/e2e/**"] },
   plugins: [
     VitePWA({
-      registerType: 'prompt',
+      registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png', 'content/*.json'],
       manifest: {
         name: 'ElemamACC - المدرب المحاسبي التفاعلي',
@@ -40,6 +40,9 @@ export default defineConfig({
         ]
       },
       workbox: {
+        clientsClaim: true,
+        skipWaiting: true,
+        cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,svg,png,json}'],
         runtimeCaching: [
           {
