@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "disclaimer": {
+    "ar": "تمرين تعليمي عام؛ لا يتضمن حكماً نظامياً ليبياً. افتراضات الضريبة والنسب للتدريب فقط.",
+    "en": "General educational exercise; contains no claim about Libyan legal requirements. Tax rates and percentages are training assumptions only."
+  },
+  "letterOfCreditCycle": [
+    { "ar": "طلب فتح الاعتماد ومراجعة حدود الصلاحية.", "en": "Request the LC and review authorization limits." },
+    { "ar": "إثبات غطاء الاعتماد كأصل نقدي مقيد؛ ولا ينشأ إثبات بضاعة أو التزام مورد من الفتح وحده.", "en": "Record cash margin as a restricted asset; opening alone does not recognize inventory or supplier liability." },
+    { "ar": "تسجيل العمولات؛ تُرسمل التكاليف المنسوبة مباشرة لتكلفة المخزون، وتُحمّل تكاليف التمويل ورسوم التعديل الناتجة عن خطأ على المصروف.", "en": "Record fees; directly attributable costs enter inventory, while financing and error-related amendment fees are expensed." },
+    { "ar": "فحص بوليصة الشحن والفاتورة التجارية وشهادة المنشأ.", "en": "Inspect the bill of lading, commercial invoice and certificate of origin." },
+    { "ar": "توقيت البضاعة بالطريق يتبع انتقال السيطرة وشروط التسليم، ويثبت التزام القبول المؤجل عند نشوئه.", "en": "Goods in transit follow transfer of control and delivery terms; recognize a deferred acceptance liability when incurred." },
+    { "ar": "تسوية الغطاء عند السداد وإقفال الاعتماد ضمن تكلفة البضاعة.", "en": "Apply the cash margin on settlement and close the LC into the goods cost." }
+  ],
+  "guarantees": [
+    { "ar": "الابتدائي: لا يثبت التزام بقيمة الخطاب؛ يسجل في سجل الضمانات ويُفصح عنه بحسب الحالة.", "en": "Bid bond: do not recognize a liability for the face amount; maintain a guarantee register and assess disclosure." },
+    { "ar": "نهائي حسن تنفيذ: الهامش أصل مقيد، والعمولة المدفوعة مقدماً تُطفأ على مدة الضمان.", "en": "Performance guarantee: margin is a restricted asset and prepaid commission is amortized over the term." },
+    { "ar": "دفعة مقدمة: تظل الدفعة التزام عقد، ويُخفض الضمان مع الاسترداد.", "en": "Advance payment: the receipt remains a contract liability; reduce the guarantee as it is recovered." },
+    { "ar": "عند احتمال مطالبة مرجح يُقيّم المخصص وفق IAS 37؛ وعند التسييل يثبت الالتزام للبنك.", "en": "Assess an IAS 37 provision when an outflow is probable; recognize the bank liability if called." }
+  ],
+  "dailyBanking": [
+    { "ar": "السحب على المكشوف التزام؛ لا يدخل النقد إلا إذا كان جزءاً لا يتجزأ من إدارة النقد وفق IAS 7.", "en": "An overdraft is a liability; include it in cash only when integral to cash management under IAS 7." },
+    { "ar": "الورقة المخصومة مع حق الرجوع تبقى معترفاً بها ويثبت اقتراض؛ تُوزع الفائدة على المدة.", "en": "A discounted note with recourse remains recognized and a borrowing is recorded; allocate interest over the term." },
+    { "ar": "خصم 10,000 لمدة 90 يوماً بسعر افتراضي 12% وأساس 360: الخصم 300 والصافي 9,700.", "en": "Discounting 10,000 for 90 days at an assumed 12% on a 360-day basis: discount 300 and proceeds 9,700." }
+  ],
+  "taxExamples": {
+    "deferredTax": { "carryingAmountMinor": 80000000, "taxBaseMinor": 70000000, "assumedRateBps": 2000, "expectedDeferredTaxLiabilityMinor": 2000000 },
+    "zakatDisclaimer": {
+      "ar": "ورقة وعاء زكاة تعليمية مبنية على افتراضات ظاهرة، وليست فتوى.",
+      "en": "An educational zakat-base worksheet with explicit assumptions, not a fatwa."
+    }
+  }
+}
