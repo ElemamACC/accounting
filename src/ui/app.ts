@@ -35,7 +35,7 @@ import type {
   StepDef,
   UserSettings
 } from '../domain/types.js';
-import { validateProjectPackage } from '../domain/schemas.js';
+import { validateProjectPackage } from '../domain/projectValidation.js';
 import {
   RUBRIC_VERSION,
   classifyProficiency,
@@ -130,7 +130,8 @@ type ActiveView =
   | 'audit'
   | 'readiness'
   | 'library'
-  | 'practice';
+  | 'practice'
+  | 'sectors';
 
 interface AppState {
   loading: boolean;
@@ -1005,6 +1006,34 @@ function renderDashboard(lang: Lang): HTMLElement {
   switcherCard.appendChild(projGrid);
   container.appendChild(switcherCard);
 
+  const examInProgress =
+    state.activeAttempt?.mode === 'exam' ||
+    state.allAttempts.some(
+      (attempt) => attempt.mode === 'exam' && attempt.status === 'in_progress'
+    );
+  if (!examInProgress) {
+    const sectorCard = document.createElement('section');
+    sectorCard.className = 'card';
+    const sectorTitle = document.createElement('h3');
+    sectorTitle.textContent = lang === 'ar' ? 'تدريب مستقل على القطاعات' : 'Standalone sector practice';
+    const sectorDescription = document.createElement('p');
+    sectorDescription.textContent =
+      lang === 'ar'
+        ? 'استكشف حالات المقاولات والمطاعم والفنادق والرعاية الصحية. لا تدخل هذه الممارسة في درجات الاختبار أو الجاهزية.'
+        : 'Explore construction, restaurant, hotel and healthcare cases. This practice does not affect exam scores or readiness.';
+    const sectorButton = document.createElement('button');
+    sectorButton.type = 'button';
+    sectorButton.className = 'btn btn-primary';
+    sectorButton.style.minHeight = '44px';
+    sectorButton.textContent = lang === 'ar' ? 'فتح حالات القطاعات' : 'Open sector cases';
+    sectorButton.onclick = () => {
+      state.activeView = 'sectors';
+      render();
+    };
+    sectorCard.append(sectorTitle, sectorDescription, sectorButton);
+    container.appendChild(sectorCard);
+  }
+
   const safeTitle = formatSafeProjectTitle(state.project, lang);
   const card = document.createElement('div');
   card.className = 'card';
@@ -1807,6 +1836,10 @@ function renderLazyRoute(route: LazyViewName, lang: Lang, root: HTMLElement): vo
         const view = await VIEW_REGISTRY.practice();
         return view.renderPracticeView(lang, close);
       }
+      case 'sectors': {
+        const view = await VIEW_REGISTRY.sectors();
+        return view.renderSectorCasesView(lang, close);
+      }
     }
   };
 
@@ -1914,7 +1947,8 @@ export function render(): void {
       (state.activeView === 'reference' ||
         state.activeView === 'readiness' ||
         state.activeView === 'library' ||
-        state.activeView === 'practice')
+        state.activeView === 'practice' ||
+        state.activeView === 'sectors')
     ) {
       const restricted = document.createElement('div');
       restricted.className = 'container';

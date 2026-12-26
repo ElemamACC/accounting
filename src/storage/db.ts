@@ -5,7 +5,6 @@ import type {
   BackupPackage,
   UserSettings
 } from '../domain/types.js';
-import { validateAttemptRecord, validateBackupPackage } from '../domain/schemas.js';
 
 export const DEFAULT_SETTINGS: UserSettings = {
   lang: 'ar',
@@ -79,6 +78,7 @@ export async function saveSettings(settings: UserSettings): Promise<void> {
 }
 
 export async function saveAttempt(attempt: AttemptRecord): Promise<void> {
+  const { validateAttemptRecord } = await import('../domain/attemptValidation.js');
   const valid = validateAttemptRecord(attempt);
   if (!valid.ok) {
     throw new Error(`Invalid attempt record: ${valid.errors.join(', ')}`);
@@ -144,6 +144,7 @@ export async function importBackup(
   rawJson: unknown,
   mode: ImportMode = 'merge'
 ): Promise<{ importedAttempts: number }> {
+  const { validateBackupPackage } = await import('../domain/backupValidation.js');
   const valid = validateBackupPackage(rawJson);
   if (!valid.ok) {
     throw new Error(`Invalid backup package: ${valid.errors.join(', ')}`);

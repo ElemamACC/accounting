@@ -7,6 +7,7 @@ ElemamACC is a bilingual (Arabic/English) accounting practice and self-assessmen
 - Vanilla TypeScript with strict type checking, Vite and a PWA service worker; UI modules are loaded lazily.
 - Monetary calculations use integer minor units. LYD exercises use three decimal places.
 - JSON learning content is fetched on demand. The library offers an optional download for offline access.
+- Construction, restaurant, hotel and healthcare case studies are available as separate practice; their results do not affect exam scores or readiness.
 - Local storage is the default. Learners can export and import a JSON progress backup.
 - Historical v1.0.0 attempts remain importable; new practice-only activities do not affect exam scores or readiness.
 - Content is original and educational. The project does not claim USALI compliance and does not reproduce HFTP's protected tables.
@@ -22,7 +23,7 @@ npm run check
 npm run budget
 ```
 
-`npm run check` compiles the JSON validators, refreshes package hashes, type-checks, runs Vitest and builds the PWA. `npm run budget` checks that the initial JavaScript and CSS stay within 150 KB uncompressed. The optional `npm run test:e2e` command is separate.
+`npm run check` compiles the JSON validators, refreshes package hashes, type-checks, runs Vitest and builds the PWA. `npm run budget` follows the HTML entry through its startup imports and checks that initial JavaScript and CSS stay within 150 KB uncompressed; separately loaded views are excluded. The optional `npm run test:e2e` command is separate.
 
 ## Privacy and optional integrations
 

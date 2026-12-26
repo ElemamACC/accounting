@@ -1,5 +1,5 @@
 import type { AttemptRecord, ProjectPackage } from '../domain/types.js';
-import { validateProjectPackage } from '../domain/schemas.js';
+import { validateProjectPackage } from '../domain/projectValidation.js';
 import {
   DEFAULT_RUNTIME_CONFIG,
   canDeletePackageVersion,
