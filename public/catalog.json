@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "app": "accounting-trainer-pwa",
-  "generatedAt": "2026-12-24",
+  "generatedAt": "2026-12-26",
   "packages": [
     {
       "id": "service-01",
       "version": "2.1.0",
       "type": "service",
       "path": "./content/project-service-01.json",
-      "sizeBytes": 16500,
-      "sha256": "computed-at-runtime-or-verified-by-schema",
+      "sizeBytes": 32897,
+      "sha256": "179122221ba8c1f976c2ec0fe73763d6c5abd11db3a6557c242b06f6826cb619",
       "title": {
         "ar": "شركة الأفق للخدمات الاستشارية — الدورة المحاسبية الكاملة",
         "en": "Al-Ofoq Consulting Services — Complete Accounting Cycle"
@@ -24,8 +24,8 @@
       "version": "2.0.0",
       "type": "merchandising",
       "path": "./content/project-merchandising-01.json",
-      "sizeBytes": 14200,
-      "sha256": "computed-at-runtime-or-verified-by-schema",
+      "sizeBytes": 26906,
+      "sha256": "65581e28e1b0f1f41af96484946367d31e2676ab99819e2d51e419d81d7491b1",
       "title": {
         "ar": "شركة النور للتجارة والتوريدات — الدورة التجارية الكاملة",
         "en": "Al-Noor Trading Co. — Complete Merchandising Cycle"
@@ -40,8 +40,8 @@
       "version": "2.0.0",
       "type": "manufacturing",
       "path": "./content/project-manufacturing-01.json",
-      "sizeBytes": 14800,
-      "sha256": "computed-at-runtime-or-verified-by-schema",
+      "sizeBytes": 25560,
+      "sha256": "2dab442be571b5db28a046462073dd9329c448c62b3e3812150b86a22416a8d4",
       "title": {
         "ar": "مصنع الواحة للصناعات الغذائية — الدورة المحاسبية الصناعية",
         "en": "Al-Waha Food Industries — Complete Manufacturing Cycle"

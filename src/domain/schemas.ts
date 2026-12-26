@@ -1,5 +1,10 @@
-import Ajv, { type ErrorObject } from 'ajv';
+import type { ErrorObject } from 'ajv';
 import type { AttemptRecord, BackupPackage, ProjectPackage } from './types.js';
+import {
+  validateAttemptFn,
+  validateBackupFn,
+  validateProjectFn
+} from './generatedValidators.js';
 
 const localizedTextSchema = {
   type: 'object',
@@ -193,6 +198,7 @@ export const attemptSchema = {
     attemptId: { type: 'string', minLength: 1 },
     projectId: { type: 'string', minLength: 1 },
     projectVersion: { type: 'string', minLength: 1 },
+    stepIds: { type: 'array', items: { type: 'string', minLength: 1 } },
     rubricVersion: { type: 'string', minLength: 1 },
     mode: { type: 'string', enum: ['practice', 'exam'] },
     status: { type: 'string', enum: ['in_progress', 'completed'] },
@@ -322,11 +328,6 @@ export const backupSchema = {
     }
   }
 } as const;
-
-const ajv = new Ajv({ allErrors: true });
-const validateProjectFn = ajv.compile<ProjectPackage>(projectSchema);
-const validateAttemptFn = ajv.compile<AttemptRecord>(attemptSchema);
-const validateBackupFn = ajv.compile<BackupPackage>(backupSchema);
 
 function formatErrors(errors: ErrorObject[] | null | undefined): string[] {
   if (!errors || errors.length === 0) return ['Unknown validation error'];

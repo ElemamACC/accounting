@@ -174,6 +174,7 @@ export interface AttemptRecord {
   attemptId: string;
   projectId: string;
   projectVersion: string;
+  stepIds?: string[];
   rubricVersion: string;
   mode: AttemptMode;
   status: AttemptStatus;

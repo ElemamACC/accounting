@@ -246,3 +246,175 @@ input[type='number'] {
   background: var(--primary);
   transition: width 0.25s ease;
 }
+
+.mobile-drawer-toggle,
+.bottom-navigation {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  body {
+    max-width: 100%;
+    overflow-x: hidden;
+    padding-bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+
+  .app-header {
+    height: 56px;
+    min-height: 56px;
+    padding: 0.25rem 0.6rem;
+    flex-wrap: nowrap;
+    gap: 0.4rem;
+  }
+
+  .brand {
+    min-width: 0;
+  }
+
+  .brand h1 {
+    overflow: hidden;
+    font-size: 0.95rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .brand p {
+    display: none;
+  }
+
+  .header-actions {
+    flex: 0 0 auto;
+    gap: 0.3rem;
+  }
+
+  .mobile-drawer-toggle {
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+
+  .header-actions > .btn:not(.mobile-drawer-toggle):not(#btn-toggle-lang) {
+    display: none;
+  }
+
+  .header-actions.drawer-open {
+    position: fixed;
+    z-index: 30;
+    inset-inline: 0;
+    top: 56px;
+    display: flex;
+    max-height: calc(100dvh - 56px);
+    padding: 0.75rem;
+    flex-direction: column;
+    align-items: stretch;
+    overflow-y: auto;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14);
+  }
+
+  .header-actions.drawer-open > .btn {
+    display: inline-flex;
+    min-height: 44px;
+    justify-content: flex-start;
+  }
+
+  .container {
+    width: 100%;
+    margin: 0.75rem auto;
+    padding-inline: 0.65rem;
+  }
+
+  .card {
+    padding: 1rem;
+  }
+
+  table.journal-table,
+  table.journal-table tbody,
+  table.journal-table tr,
+  table.journal-table td {
+    display: block;
+    width: 100%;
+  }
+
+  table.journal-table thead {
+    display: none;
+  }
+
+  table.journal-table tr {
+    margin-bottom: 0.75rem;
+    padding: 0.25rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+
+  table.journal-table td {
+    padding: 0.4rem;
+    border: 0;
+  }
+
+  table.journal-table td::before {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--muted);
+    content: attr(data-label);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .journal-side-options .btn {
+    flex: 1 1 7rem;
+  }
+
+  .totals-bar {
+    position: sticky;
+    z-index: 5;
+    bottom: calc(68px + env(safe-area-inset-bottom));
+    gap: 0.35rem;
+    padding: 0.55rem;
+    font-size: 0.78rem;
+  }
+
+  .bottom-navigation {
+    position: fixed;
+    z-index: 20;
+    inset-inline: 0;
+    bottom: 0;
+    display: grid;
+    min-height: calc(64px + env(safe-area-inset-bottom));
+    padding: 0.25rem 0.25rem env(safe-area-inset-bottom);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .bottom-navigation-tab {
+    display: flex;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.25rem 0.1rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1rem;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.68rem;
+  }
+
+  .bottom-navigation-tab span {
+    overflow: hidden;
+    max-width: 100%;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .bottom-navigation-tab.is-active {
+    color: var(--primary);
+    font-weight: 700;
+  }
+}

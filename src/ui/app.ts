@@ -1,8 +1,4 @@
-import { renderReferenceView } from './referenceView.js';
-import { renderArchiveLabView } from './archiveView.js';
-import { renderErpTaxZakatView } from './erpTaxZakatView.js';
-import { renderPackagesManagerView } from './packagesView.js';
-import { renderAboutAndInstallView } from './aboutView.js';
+import { VIEW_REGISTRY, type LazyViewName } from './viewRegistry.js';
 import {
   applyAuditAccessibility,
   formatSafeAttemptMeta,
@@ -10,6 +6,7 @@ import {
   formatSafeProjectTitle
 } from './auditHelper.js';
 import { refreshRuntimeConfig } from '../storage/packageStore.js';
+import { getAttemptStepIds, migrateAttemptRecord } from '../domain/migrations.js';
 import type { AppRuntimeConfig } from '../domain/packagesConfig.js';
 import type {
   AccountClass,
@@ -173,6 +170,12 @@ function makeEmptyLines(): DraftLine[] {
 
 function getActiveSteps(): StepDef[] {
   if (!state.project) return [];
+  if (state.activeAttempt?.stepIds) {
+    const stepsById = new Map(state.project.steps.map((step) => [step.id, step]));
+    return state.activeAttempt.stepIds
+      .map((stepId) => stepsById.get(stepId))
+      .filter((step): step is StepDef => step !== undefined);
+  }
   if (state.activeAttempt && state.activeAttempt.projectVersion === '1.0.0') {
     return state.project.steps.filter(
       (s) => s.stage === 'journal' || s.stage === 'adjustment'
@@ -224,6 +227,17 @@ function scheduleDraftSave(): void {
     state.error = err instanceof Error ? err.message : 'Draft save error';
     render();
   });
+}
+
+async function loadAttemptsForProject(project: ProjectPackage): Promise<AttemptRecord[]> {
+  const attempts = await listAttempts();
+  const migrated = attempts.map((attempt) => migrateAttemptRecord(attempt, project));
+  await Promise.all(
+    migrated.map((attempt, index) =>
+      attempt === attempts[index] ? Promise.resolve() : saveAttempt(attempt)
+    )
+  );
+  return migrated;
 }
 
 function getStageLabel(stage: StepDef['stage'], lang: Lang): string {
@@ -300,7 +314,7 @@ async function switchProject(path: string): Promise<void> {
     if (!valid.ok) throw new Error(`Invalid project: ${valid.errors.join(', ')}`);
 
     state.project = valid.data;
-    state.allAttempts = await listAttempts();
+    state.allAttempts = await loadAttemptsForProject(state.project);
     state.attempts = state.allAttempts.filter((a) => a.projectId === state.project!.id);
     state.loading = false;
   } catch (err) {
@@ -318,6 +332,7 @@ async function startAttempt(mode: AttemptMode): Promise<void> {
     attemptId: `att-${Date.now()}`,
     projectId: state.project.id,
     projectVersion: state.project.version,
+    stepIds: getAttemptStepIds(state.project, state.project.version),
     rubricVersion: RUBRIC_VERSION,
     mode,
     status: 'in_progress',
@@ -328,7 +343,7 @@ async function startAttempt(mode: AttemptMode): Promise<void> {
   };
   state.error = null;
   await saveAttempt(attempt);
-  state.allAttempts = await listAttempts();
+  state.allAttempts = await loadAttemptsForProject(state.project);
   state.attempts = state.allAttempts.filter((a) => a.projectId === state.project!.id);
   state.activeAttempt = attempt;
   state.activeView = 'dashboard';
@@ -687,6 +702,19 @@ function renderHeader(lang: Lang): HTMLElement {
   actions.className = 'header-actions';
   actions.setAttribute('role', 'navigation');
   actions.setAttribute('aria-label', lang === 'ar' ? 'القائمة الرئيسية' : 'Main Navigation');
+
+  const drawerToggle = document.createElement('button');
+  drawerToggle.type = 'button';
+  drawerToggle.className = 'btn mobile-drawer-toggle';
+  drawerToggle.setAttribute('aria-expanded', 'false');
+  drawerToggle.setAttribute('aria-label', lang === 'ar' ? 'فتح القائمة' : 'Open menu');
+  drawerToggle.innerHTML =
+    '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg>';
+  drawerToggle.onclick = () => {
+    const expanded = actions.classList.toggle('drawer-open');
+    drawerToggle.setAttribute('aria-expanded', String(expanded));
+  };
+  actions.appendChild(drawerToggle);
 
   const learnBtn = document.createElement('button');
   learnBtn.className = `btn ${state.activeView === 'reference' ? 'btn-primary' : ''}`;
@@ -1089,6 +1117,7 @@ function renderJournalEditor(
     const tr = document.createElement('tr');
 
     const tdAcc = document.createElement('td');
+    tdAcc.dataset.label = t('account', lang);
     const selAcc = document.createElement('select');
     selAcc.style.minHeight = '44px';
     const emptyAccount = document.createElement('option');
@@ -1109,26 +1138,29 @@ function renderJournalEditor(
     tdAcc.appendChild(selAcc);
 
     const tdSide = document.createElement('td');
-    const selSide = document.createElement('select');
-    selSide.style.minHeight = '44px';
-    const emptySide = document.createElement('option');
-    emptySide.value = '';
-    emptySide.textContent = lang === 'ar' ? 'اختر الطرف' : 'Select a side';
-    selSide.appendChild(emptySide);
+    tdSide.dataset.label = lang === 'ar' ? 'الطرف' : 'Side';
+    const sideOptions = document.createElement('div');
+    sideOptions.className = 'journal-side-options';
+    sideOptions.style.display = 'flex';
+    sideOptions.style.flexWrap = 'wrap';
+    sideOptions.style.gap = '0.35rem';
     for (const s of ['debit', 'credit'] as Side[]) {
-      const opt = document.createElement('option');
-      opt.value = s;
-      opt.textContent = t(s, lang);
-      if (s === line.side) opt.selected = true;
-      selSide.appendChild(opt);
+      const sideButton = document.createElement('button');
+      sideButton.type = 'button';
+      sideButton.className = `btn ${line.side === s ? 'btn-primary' : ''}`;
+      sideButton.style.minHeight = '44px';
+      sideButton.textContent = t(s, lang);
+      sideButton.setAttribute('aria-pressed', String(line.side === s));
+      sideButton.onclick = () => {
+        line.side = s;
+        onMutate();
+      };
+      sideOptions.appendChild(sideButton);
     }
-    selSide.onchange = () => {
-      line.side = selSide.value as Side | '';
-      onMutate();
-    };
-    tdSide.appendChild(selSide);
+    tdSide.appendChild(sideOptions);
 
     const tdAmt = document.createElement('td');
+    tdAmt.dataset.label = t('amount', lang);
     const inpAmt = document.createElement('input');
     inpAmt.type = 'number';
     inpAmt.inputMode = 'decimal';
@@ -1545,6 +1577,104 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
   return container;
 }
 
+function renderLazyRoute(route: LazyViewName, lang: Lang, root: HTMLElement): void {
+  const placeholder = document.createElement('div');
+  placeholder.className = 'container';
+  placeholder.textContent = lang === 'ar' ? 'جاري تحميل الوحدة...' : 'Loading view...';
+  root.appendChild(placeholder);
+  root.appendChild(renderBottomNavigation(lang));
+
+  const close = () => {
+    state.activeView = 'dashboard';
+    render();
+  };
+  const loadView = async (): Promise<HTMLElement> => {
+    switch (route) {
+      case 'reference': {
+        const view = await VIEW_REGISTRY.reference();
+        return view.renderReferenceView(lang, close);
+      }
+      case 'archive': {
+        const view = await VIEW_REGISTRY.archive();
+        return view.renderArchiveLabView(lang, close);
+      }
+      case 'erp': {
+        const view = await VIEW_REGISTRY.erp();
+        return view.renderErpTaxZakatView(lang, close);
+      }
+      case 'packages': {
+        const view = await VIEW_REGISTRY.packages();
+        return view.renderPackagesManagerView(lang, state.allAttempts, close);
+      }
+      case 'about': {
+        const view = await VIEW_REGISTRY.about();
+        return view.renderAboutAndInstallView(lang, close);
+      }
+    }
+  };
+
+  void loadView()
+    .then((view) => {
+      if (state.activeView === route && placeholder.isConnected) {
+        placeholder.replaceWith(view);
+      }
+    })
+    .catch((err: unknown) => {
+      if (state.activeView !== route) return;
+      state.error = err instanceof Error ? err.message : 'View loading error';
+      render();
+    });
+}
+
+function renderBottomNavigation(lang: Lang): HTMLElement {
+  const nav = document.createElement('nav');
+  nav.className = 'bottom-navigation';
+  nav.setAttribute('aria-label', lang === 'ar' ? 'التنقل الرئيسي' : 'Primary navigation');
+  const tabs: {
+    view: ActiveView;
+    label: { ar: string; en: string };
+    icon: string;
+  }[] = [
+    {
+      view: 'dashboard',
+      label: { ar: 'التدريب', en: 'Training' },
+      icon: '<path d="M4 3h12v14H4zM7 7h6M7 10h6M7 13h3"/>'
+    },
+    {
+      view: 'reference',
+      label: { ar: 'الأكاديمية', en: 'Academy' },
+      icon: '<path d="M3 4.5A2.5 2.5 0 0 1 5.5 2H17v15H5.5A2.5 2.5 0 0 0 3 19.5zM3 4.5v15"/>'
+    },
+    {
+      view: 'erp',
+      label: { ar: 'الأدوات', en: 'Tools' },
+      icon: '<path d="M4 3h12v14H4zM7 6h6M7 9h2M11 9h2M7 12h2M11 12h2"/>'
+    },
+    {
+      view: 'about',
+      label: { ar: 'مساري', en: 'My Path' },
+      icon: '<circle cx="10" cy="6" r="3"/><path d="M4 18a6 6 0 0 1 12 0M16 4h2v5"/>'
+    }
+  ];
+
+  for (const tab of tabs) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `bottom-navigation-tab ${state.activeView === tab.view ? 'is-active' : ''}`;
+    button.setAttribute('aria-label', tab.label[lang]);
+    button.setAttribute('aria-current', state.activeView === tab.view ? 'page' : 'false');
+    button.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${tab.icon}</svg><span>${tab.label[lang]}</span>`;
+    button.onclick = () => {
+      state.activeView = tab.view;
+      state.activeAttempt = null;
+      state.error = null;
+      render();
+    };
+    nav.appendChild(button);
+  }
+  return nav;
+}
+
 export function render(): void {
   const root = document.getElementById('app');
   if (!root) return;
@@ -1554,52 +1684,16 @@ export function render(): void {
   applyAuditAccessibility(root, lang);
   root.appendChild(renderHeader(lang));
 
-  if (state.activeView === 'reference') {
-    root.appendChild(
-      renderReferenceView(lang, () => {
-        state.activeView = 'dashboard';
-        render();
-      })
-    );
+  if (state.error) {
+    const err = document.createElement('div');
+    err.className = 'container';
+    err.innerHTML = `<div class="card" style="color:var(--danger)">${state.error}</div>`;
+    root.appendChild(err);
     return;
   }
 
-  if (state.activeView === 'archive') {
-    root.appendChild(
-      renderArchiveLabView(lang, () => {
-        state.activeView = 'dashboard';
-        render();
-      })
-    );
-    return;
-  }
-
-  if (state.activeView === 'erp') {
-    root.appendChild(
-      renderErpTaxZakatView(lang, () => {
-        state.activeView = 'dashboard';
-        render();
-      })
-    );
-    return;
-  }
-
-  if (state.activeView === 'packages') {
-    root.appendChild(
-      renderPackagesManagerView(lang, state.allAttempts, () => {
-        state.activeView = 'dashboard';
-        render();
-      })
-    );
-    return;
-  }
-  if (state.activeView === 'about') {
-    root.appendChild(
-      renderAboutAndInstallView(lang, () => {
-        state.activeView = 'dashboard';
-        render();
-      })
-    );
+  if (state.activeView !== 'dashboard') {
+    renderLazyRoute(state.activeView, lang, root);
     return;
   }
 
@@ -1611,19 +1705,12 @@ export function render(): void {
     return;
   }
 
-  if (state.error) {
-    const err = document.createElement('div');
-    err.className = 'container';
-    err.innerHTML = `<div class="card" style="color:var(--danger)">${state.error}</div>`;
-    root.appendChild(err);
-    return;
-  }
-
   if (state.activeAttempt) {
     root.appendChild(renderStepWorkspace(lang));
   } else {
     root.appendChild(renderDashboard(lang));
   }
+  root.appendChild(renderBottomNavigation(lang));
 }
 
 export async function initApp(): Promise<void> {
@@ -1640,7 +1727,7 @@ state.appConfig = cfgRes.config;
     if (!valid.ok) throw new Error(`Invalid project: ${valid.errors.join(', ')}`);
 
     state.project = valid.data;
-    state.allAttempts = await listAttempts();
+    state.allAttempts = await loadAttemptsForProject(state.project);
     state.attempts = state.allAttempts.filter((a) => a.projectId === state.project!.id);
     state.loading = false;
   } catch (err) {

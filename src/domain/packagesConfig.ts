@@ -219,7 +219,7 @@ export function validatePackageCatalog(
       typeof pkg.sizeBytes !== 'number' ||
       pkg.sizeBytes <= 0 ||
       typeof pkg.sha256 !== 'string' ||
-      pkg.sha256.length < 8 ||
+      !/^[a-f0-9]{64}$/i.test(pkg.sha256) ||
       !isLocalizedText(pkg.title) ||
       !isLocalizedText(pkg.description)
     ) {
