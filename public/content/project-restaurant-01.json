@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "restaurant-01",
+  "sector": "restaurant",
+  "currency": { "code": "LYD", "minorUnit": 3 },
+  "cases": [
+    {
+      "id": "restaurant-z-report",
+      "title": { "ar": "تقرير Z وتسوية البطاقات", "en": "Z report and card settlement" },
+      "salesMinor": 50000000,
+      "cardFeeMinor": 600000,
+      "standardConsumptionMinor": 14000000,
+      "wasteMinor": 800000,
+      "employeeMealsMinor": 700000,
+      "inventoryShortageMinor": 500000,
+      "concept": {
+        "ar": "تُفصل عمولة البطاقات عن المبيعات؛ ويُعرض مؤشر Food Cost وفق التعريف التدريبي دون الهدر ووجبات الموظفين.",
+        "en": "Separate card fees from sales; calculate Food Cost using the training definition, excluding waste and staff meals."
+      },
+      "journalEntries": [
+        [
+          { "account": "cash", "side": "debit", "amount": 80000000 },
+          { "account": "capital", "side": "credit", "amount": 80000000 }
+        ],
+        [
+          { "account": "cash", "side": "debit", "amount": 20000000 },
+          { "account": "card-clearing", "side": "debit", "amount": 30000000 },
+          { "account": "sales", "side": "credit", "amount": 50000000 }
+        ],
+        [
+          { "account": "bank", "side": "debit", "amount": 29400000 },
+          { "account": "card-fee-expense", "side": "debit", "amount": 600000 },
+          { "account": "card-clearing", "side": "credit", "amount": 30000000 }
+        ],
+        [
+          { "account": "food-cost", "side": "debit", "amount": 14000000 },
+          { "account": "waste-expense", "side": "debit", "amount": 800000 },
+          { "account": "staff-meals-expense", "side": "debit", "amount": 700000 },
+          { "account": "inventory-shortage-expense", "side": "debit", "amount": 500000 },
+          { "account": "inventory", "side": "credit", "amount": 16000000 }
+        ]
+      ]
+    },
+    {
+      "id": "restaurant-recipe",
+      "title": { "ar": "تكلفة الوصفة المعيارية", "en": "Standard recipe costing" },
+      "ingredientCostMinor": 1250000,
+      "portions": 50,
+      "expectedCostPerPortionMinor": 25000,
+      "concept": {
+        "ar": "تُحسب تكلفة الحصة من مكونات الوصفة الفعلية المعيارية وعدد الحصص القابلة للبيع.",
+        "en": "Compute standard portion cost from recipe ingredient quantities and saleable servings."
+      },
+      "journalEntries": [
+        [
+          { "account": "food-inventory", "side": "debit", "amount": 1250000 },
+          { "account": "accounts-payable", "side": "credit", "amount": 1250000 }
+        ]
+      ]
+    },
+    {
+      "id": "restaurant-waste-control",
+      "title": { "ar": "تحليل الهدر والعجز", "en": "Waste and shortage analysis" },
+      "wasteMinor": 800000,
+      "shortageMinor": 500000,
+      "concept": {
+        "ar": "الهدر والعجز كلاهما يخفض المخزون، لكن يُفصلان في التحليل للتمييز بين التشغيل والرقابة.",
+        "en": "Both waste and shortages reduce inventory, but track them separately to distinguish operations from control failures."
+      },
+      "journalEntries": [
+        [
+          { "account": "waste-expense", "side": "debit", "amount": 800000 },
+          { "account": "inventory-shortage-expense", "side": "debit", "amount": 500000 },
+          { "account": "food-inventory", "side": "credit", "amount": 1300000 }
+        ]
+      ]
+    }
+  ]
+}
