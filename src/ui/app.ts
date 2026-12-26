@@ -114,7 +114,8 @@ type ActiveView =
   | 'packages'
   | 'about'
   | 'managerial'
-  | 'analysis';
+  | 'analysis'
+  | 'feasibility';
 
 interface AppState {
   loading: boolean;
@@ -753,7 +754,8 @@ function renderHeader(lang: Lang): HTMLElement {
 
   for (const [viewName, labels] of [
     ['managerial', { ar: 'المحاسبة الإدارية', en: 'Managerial accounting' }],
-    ['analysis', { ar: 'التحليل المالي', en: 'Financial analysis' }]
+    ['analysis', { ar: 'التحليل المالي', en: 'Financial analysis' }],
+    ['feasibility', { ar: 'مختبر الجدوى', en: 'Feasibility lab' }]
   ] as const) {
     const toolBtn = document.createElement('button');
     toolBtn.className = `btn ${state.activeView === viewName ? 'btn-primary' : ''}`;
@@ -1636,6 +1638,10 @@ function renderLazyRoute(route: LazyViewName, lang: Lang, root: HTMLElement): vo
         const view = await VIEW_REGISTRY.analysis();
         return view.renderAnalysisView(lang, close);
       }
+      case 'feasibility': {
+        const view = await VIEW_REGISTRY.feasibility();
+        return view.renderFeasibilityView(lang, close);
+      }
     }
   };
 
@@ -1688,7 +1694,9 @@ function renderBottomNavigation(lang: Lang): HTMLElement {
     button.type = 'button';
     const toolsSelected =
       tab.view === 'erp' &&
-      (state.activeView === 'managerial' || state.activeView === 'analysis');
+      (state.activeView === 'managerial' ||
+        state.activeView === 'analysis' ||
+        state.activeView === 'feasibility');
     button.className = `bottom-navigation-tab ${state.activeView === tab.view || toolsSelected ? 'is-active' : ''}`;
     button.setAttribute('aria-label', tab.label[lang]);
     button.setAttribute('aria-current', state.activeView === tab.view ? 'page' : 'false');

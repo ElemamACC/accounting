@@ -5,7 +5,8 @@ export const VIEW_REGISTRY = {
   packages: () => import('./packagesView.js'),
   about: () => import('./aboutView.js'),
   managerial: () => import('./views/managerialView.js'),
-  analysis: () => import('./views/analysisView.js')
+  analysis: () => import('./views/analysisView.js'),
+  feasibility: () => import('./views/feasibilityView.js')
 } as const;
 
 export type LazyViewName = keyof typeof VIEW_REGISTRY;
