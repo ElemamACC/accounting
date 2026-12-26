@@ -1,6 +1,10 @@
 import '../print.css';
 import { createSpeechController } from '../speech.js';
 import { toCsvUtf8Bom } from '../../domain/treasury.js';
+import {
+  downloadLibraryForOffline,
+  LIBRARY_CONTENT_FILES
+} from '../../storage/libraryStore.js';
 import type { Lang } from '../../domain/types.js';
 
 type LibraryTab =
@@ -8,7 +12,9 @@ type LibraryTab =
   | 'references'
   | 'summaries'
   | 'guides'
-  | 'chart';
+  | 'chart'
+  | 'cheats'
+  | 'excel';
 
 interface GlossaryTerm {
   id: string;
@@ -23,7 +29,9 @@ const FILES: Record<LibraryTab, string> = {
   references: './library/references.json',
   summaries: './library/summaries.json',
   guides: './library/sector-guides.json',
-  chart: './library/chart-encyclopedia.json'
+  chart: './library/chart-encyclopedia.json',
+  cheats: './library/cheat-sheets.json',
+  excel: './library/excel-formulas.json'
 };
 
 const speech = createSpeechController();
@@ -50,7 +58,9 @@ export function renderLibraryView(lang: Lang, onBack: () => void): HTMLElement {
     { id: 'references', ar: 'مراجع رسمية', en: 'Official references' },
     { id: 'summaries', ar: 'ملخصات المعايير', en: 'Standard summaries' },
     { id: 'guides', ar: 'أدلة الأنشطة', en: 'Activity guides' },
-    { id: 'chart', ar: 'موسوعة الحسابات', en: 'Chart encyclopedia' }
+    { id: 'chart', ar: 'موسوعة الحسابات', en: 'Chart encyclopedia' },
+    { id: 'cheats', ar: 'المراجعة السريعة', en: 'Quick review sheets' },
+    { id: 'excel', ar: 'معادلات Excel', en: 'Excel formulas' }
   ];
   let activeTab: LibraryTab = 'glossary';
 
@@ -75,7 +85,9 @@ export function renderLibraryView(lang: Lang, onBack: () => void): HTMLElement {
       else if (tab === 'references') renderReferences(data, host);
       else if (tab === 'summaries') renderSummaries(data, host);
       else if (tab === 'guides') renderGuides(data, host);
-      else renderChart(data, host);
+      else if (tab === 'chart') renderChart(data, host);
+      else if (tab === 'cheats') renderCheatSheets(data, host);
+      else renderExcelFormulas(data, host);
     } catch (error) {
       host.replaceChildren();
       const message = document.createElement('p');
@@ -271,6 +283,87 @@ export function renderLibraryView(lang: Lang, onBack: () => void): HTMLElement {
     target.appendChild(card);
   }
 
+  function renderCheatSheets(raw: unknown, target: HTMLElement): void {
+    const data = raw as {
+      disclaimer: { ar: string; en: string };
+      sheets: {
+        kind: string;
+        title: { ar: string; en: string };
+        sections: { title: { ar: string; en: string }; items: { ar: string[]; en: string[] } }[];
+      }[];
+    };
+    const card = document.createElement('div');
+    card.className = 'card';
+    const disclaimer = document.createElement('p');
+    disclaimer.textContent = data.disclaimer[lang];
+    const print = document.createElement('button');
+    print.className = 'btn';
+    print.style.minHeight = '44px';
+    print.textContent = ar ? 'طباعة أوراق المراجعة' : 'Print review sheets';
+    print.onclick = () => window.print();
+    card.append(disclaimer, print);
+    for (const sheet of data.sheets) {
+      const details = document.createElement('details');
+      const title = document.createElement('summary');
+      title.textContent = sheet.title[lang];
+      details.appendChild(title);
+      for (const section of sheet.sections) {
+        const heading = document.createElement('h4');
+        heading.textContent = section.title[lang];
+        const list = document.createElement('ul');
+        for (const text of section.items[lang]) {
+          const item = document.createElement('li');
+          item.textContent = text;
+          list.appendChild(item);
+        }
+        details.append(heading, list);
+      }
+      card.appendChild(details);
+    }
+    target.appendChild(card);
+  }
+
+  function renderExcelFormulas(raw: unknown, target: HTMLElement): void {
+    const data = raw as {
+      disclaimer: { ar: string; en: string };
+      formulas: { name: string; purpose: { ar: string; en: string }; formula: string; example: { ar: string; en: string } }[];
+      practiceCsv: { filename: string; columns: string[]; rows: string[][] };
+    };
+    const card = document.createElement('div');
+    card.className = 'card';
+    const disclaimer = document.createElement('p');
+    disclaimer.textContent = data.disclaimer[lang];
+    const exportButton = document.createElement('button');
+    exportButton.className = 'btn';
+    exportButton.style.minHeight = '44px';
+    exportButton.textContent = ar ? 'تنزيل ملف CSV للتمرين' : 'Download practice CSV';
+    exportButton.onclick = () => {
+      const csv = toCsvUtf8Bom([data.practiceCsv.columns, ...data.practiceCsv.rows]);
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = data.practiceCsv.filename;
+      anchor.click();
+      URL.revokeObjectURL(url);
+    };
+    card.append(disclaimer, exportButton);
+    for (const formula of data.formulas) {
+      const details = document.createElement('details');
+      const title = document.createElement('summary');
+      title.textContent = formula.name;
+      const purpose = document.createElement('p');
+      purpose.textContent = formula.purpose[lang];
+      const code = document.createElement('code');
+      code.textContent = formula.formula;
+      const example = document.createElement('p');
+      example.textContent = formula.example[lang];
+      details.append(title, purpose, code, example);
+      card.appendChild(details);
+    }
+    target.appendChild(card);
+  }
+
   function renderChart(raw: unknown, target: HTMLElement): void {
     const data = raw as {
       disclaimer: { ar: string; en: string };
@@ -329,7 +422,42 @@ export function renderLibraryView(lang: Lang, onBack: () => void): HTMLElement {
     button.onclick = () => void loadTab(label.id);
     tabs.appendChild(button);
   }
-  container.append(back, heading, tabs, host);
+
+  const offline = document.createElement('button');
+  offline.type = 'button';
+  offline.className = 'btn';
+  offline.style.minHeight = '44px';
+  offline.textContent = ar ? 'تنزيل المحتوى الكامل للعمل دون اتصال' : 'Download all library content for offline use';
+  const progress = document.createElement('progress');
+  progress.max = LIBRARY_CONTENT_FILES.length;
+  progress.value = 0;
+  progress.hidden = true;
+  progress.setAttribute('aria-label', ar ? 'تقدم التنزيل' : 'Download progress');
+  const downloadStatus = document.createElement('p');
+  downloadStatus.setAttribute('role', 'status');
+  offline.onclick = async () => {
+    offline.disabled = true;
+    progress.value = 0;
+    progress.hidden = false;
+    downloadStatus.textContent = ar ? 'جارٍ تنزيل محتوى المكتبة...' : 'Downloading library content...';
+    try {
+      await downloadLibraryForOffline(document.baseURI, globalThis.fetch, undefined, (state) => {
+        progress.value = state.completed;
+        downloadStatus.textContent = ar
+          ? `تم تنزيل ${state.completed} من ${state.total}`
+          : `Downloaded ${state.completed} of ${state.total}`;
+      });
+      downloadStatus.textContent = ar
+        ? 'اكتمل تنزيل محتوى المكتبة للعمل دون اتصال.'
+        : 'Library content is ready for offline use.';
+    } catch (error) {
+      downloadStatus.textContent =
+        error instanceof Error ? error.message : 'Offline library download failed.';
+    } finally {
+      offline.disabled = false;
+    }
+  };
+  container.append(back, heading, offline, progress, downloadStatus, tabs, host);
   void loadTab(activeTab);
   return container;
 }

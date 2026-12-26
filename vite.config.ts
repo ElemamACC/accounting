@@ -61,6 +61,13 @@ export default defineConfig({
             }
           },
           {
+            urlPattern: /\/library\/.*\.json$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'elemamacc-library-v1'
+            }
+          },
+          {
             urlPattern: /\/catalog\.json$/,
             handler: 'NetworkFirst',
             options: {

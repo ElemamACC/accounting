@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "disclaimer": {
+    "ar": "أمثلة تعليمية أصلية. تختلف أسماء الدوال والفواصل بحسب لغة Excel وإعداداته؛ اختبر الصيغ على نسخة من بياناتك.",
+    "en": "Original training examples. Function names and separators vary by Excel locale and settings; test formulas on a copy of your data."
+  },
+  "formulas": [
+    { "id": "sumifs", "name": "SUMIFS", "purpose": { "ar": "جمع الحركات بحسب أكثر من شرط، مثل حساب وفترة.", "en": "Sum transactions by multiple criteria, such as account and period." }, "formula": "=SUMIFS(AmountRange,AccountRange,A2,DateRange,\">=\"&StartDate,DateRange,\"<=\"&EndDate)", "example": { "ar": "اجمع قيمة الحركات للحساب المحدد بين تاريخي البداية والنهاية.", "en": "Sum the selected account's transactions between the start and end dates." } },
+    { "id": "xlookup", "name": "XLOOKUP", "purpose": { "ar": "استرجاع وصف أو قيمة مرتبطة بمعرف.", "en": "Retrieve a description or value associated with an identifier." }, "formula": "=XLOOKUP(A2,AccountCodes,AccountNames,\"Not found\")", "example": { "ar": "ابحث عن اسم الحساب باستخدام رقمه.", "en": "Find an account name using its code." } },
+    { "id": "pivot", "name": "PivotTable", "purpose": { "ar": "تلخيص البيانات وتصنيفها حسب حقول الصفوف والأعمدة والقيم.", "en": "Summarize and group records using row, column and value fields." }, "formula": "Insert > PivotTable; Rows: Account; Columns: Month; Values: Sum of Amount", "example": { "ar": "أنشئ ملخصاً شهرياً للحركة حسب الحساب، وتحقق من إجمالي المصدر.", "en": "Build a monthly account activity summary and reconcile it to the source total." } },
+    { "id": "if", "name": "IF", "purpose": { "ar": "إرجاع نتيجة بحسب تحقق شرط.", "en": "Return a result depending on whether a condition is met." }, "formula": "=IF(D2<0,\"Review\",\"OK\")", "example": { "ar": "ضع علامة للمراجعة عندما يكون الرصيد سالباً.", "en": "Flag a balance for review when it is negative." } },
+    { "id": "npv", "name": "NPV", "purpose": { "ar": "خصم التدفقات التي تقع في نهاية الفترات.", "en": "Discount cash flows occurring at the end of each period." }, "formula": "=NPV(DiscountRate,Year1:Year5)+InitialInvestment", "example": { "ar": "تُضاف قيمة الاستثمار عند الزمن صفر خارج NPV في Excel.", "en": "Add the time-zero investment separately from Excel's NPV function." } },
+    { "id": "irr", "name": "IRR", "purpose": { "ar": "تقدير معدل العائد الذي يجعل صافي القيمة الحالية صفراً.", "en": "Estimate the return rate that makes net present value zero." }, "formula": "=IRR(InitialInvestment:Year5)", "example": { "ar": "تأكد من ترتيب التدفقات وتغير إشاراتها، وقارن NPV عند معدل خصم مناسب.", "en": "Check cash-flow order and sign changes, and compare NPV at an appropriate discount rate." } },
+    { "id": "pmt", "name": "PMT", "purpose": { "ar": "حساب دفعة دورية لقرض ذي دفعات ومعدل ثابتين.", "en": "Calculate a periodic payment for a loan with constant payments and rate." }, "formula": "=PMT(MonthlyRate,NumberOfPayments,-LoanAmount)", "example": { "ar": "تأكد من اتساق معدل الفترة وعدد الدفعات ومن إشارة مبلغ القرض.", "en": "Match the rate period to payment count and use a consistent loan sign." } },
+    { "id": "aging", "name": "Receivables aging", "purpose": { "ar": "تجميع الذمم بحسب عدد أيام تجاوز تاريخ الاستحقاق.", "en": "Group receivables by days past due." }, "formula": "=MAX(0,AsOfDate-DueDate)", "example": { "ar": "استخدم تاريخ التقرير لا تاريخ اليوم، ثم صنف الأيام إلى شرائح معتمدة.", "en": "Use the reporting date, not today's date, then group days into approved buckets." } },
+    { "id": "three-statements", "name": "Three-statement model", "purpose": { "ar": "ربط الربح ورأس المال العامل والأصول والتمويل بالتدفقات والمركز المالي.", "en": "Link earnings, working capital, assets and financing to cash flows and financial position." }, "formula": "CashFlow = NetIncome + NonCashItems - ChangeInWorkingCapital - CapEx + Financing", "example": { "ar": "تحقق أن النقد الختامي يطابق قائمة المركز المالي وأن الميزانية تتوازن.", "en": "Check ending cash against the statement of financial position and confirm the balance sheet balances." } }
+  ],
+  "practiceCsv": {
+    "filename": "excel-practice-transactions.csv",
+    "columns": ["Date", "JournalID", "Account", "Debit", "Credit", "Description"],
+    "rows": [
+      ["2027-01-03", "J001", "Cash", "12500", "0", "Service receipt"],
+      ["2027-01-03", "J001", "Service revenue", "0", "12500", "Service receipt"],
+      ["2027-01-08", "J002", "Rent expense", "2400", "0", "January rent"],
+      ["2027-01-08", "J002", "Cash", "0", "2400", "January rent"],
+      ["2027-01-12", "J003", "Trade receivables", "8000", "0", "Customer invoice"],
+      ["2027-01-12", "J003", "Service revenue", "0", "8000", "Customer invoice"],
+      ["2027-01-25", "J004", "Cash", "8000", "0", "Customer collection"],
+      ["2027-01-25", "J004", "Trade receivables", "0", "8000", "Customer collection"]
+    ]
+  }
+}
