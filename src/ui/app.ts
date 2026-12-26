@@ -128,7 +128,8 @@ type ActiveView =
   | 'trade'
   | 'audit'
   | 'readiness'
-  | 'library';
+  | 'library'
+  | 'practice';
 
 interface AppState {
   loading: boolean;
@@ -880,6 +881,17 @@ function renderHeader(lang: Lang): HTMLElement {
     render();
   };
   actions.appendChild(libraryBtn);
+
+  const practiceBtn = document.createElement('button');
+  practiceBtn.className = `btn ${state.activeView === 'practice' ? 'btn-primary' : ''}`;
+  practiceBtn.setAttribute('data-tab', 'practice');
+  practiceBtn.textContent = lang === 'ar' ? 'تدريب ميداني ومقابلات' : 'Field practice & interviews';
+  practiceBtn.onclick = () => {
+    state.activeView = state.activeView === 'practice' ? 'dashboard' : 'practice';
+    state.activeAttempt = null;
+    render();
+  };
+  actions.appendChild(practiceBtn);
 const guideLink = document.createElement('a');
   guideLink.className = 'btn';
   guideLink.href = './trainee-guide.html';
@@ -1778,6 +1790,10 @@ function renderLazyRoute(route: LazyViewName, lang: Lang, root: HTMLElement): vo
         const view = await VIEW_REGISTRY.library();
         return view.renderLibraryView(lang, close);
       }
+      case 'practice': {
+        const view = await VIEW_REGISTRY.practice();
+        return view.renderPracticeView(lang, close);
+      }
     }
   };
 
@@ -1837,7 +1853,8 @@ function renderBottomNavigation(lang: Lang): HTMLElement {
         state.activeView === 'toolbox' ||
         state.activeView === 'treasury' ||
         state.activeView === 'trade' ||
-        state.activeView === 'audit');
+        state.activeView === 'audit' ||
+        state.activeView === 'practice');
     const pathSelected =
       tab.view === 'about' && state.activeView === 'readiness';
     const academySelected = tab.view === 'reference' && state.activeView === 'library';
@@ -1883,7 +1900,8 @@ export function render(): void {
       examInProgress &&
       (state.activeView === 'reference' ||
         state.activeView === 'readiness' ||
-        state.activeView === 'library')
+        state.activeView === 'library' ||
+        state.activeView === 'practice')
     ) {
       const restricted = document.createElement('div');
       restricted.className = 'container';

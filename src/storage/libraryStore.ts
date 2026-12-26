@@ -8,7 +8,11 @@ export const LIBRARY_CONTENT_FILES = [
   './library/chart-encyclopedia.json',
   './library/cheat-sheets.json',
   './library/excel-formulas.json',
-  './library/role-blueprints.json'
+  './library/role-blueprints.json',
+  './library/drills.json',
+  './library/field-cases.json',
+  './library/interview.json',
+  './library/study-plans.json'
 ] as const;
 
 export interface LibraryDownloadProgress {
