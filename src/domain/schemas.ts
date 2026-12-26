@@ -244,7 +244,7 @@ export const attemptSchema = {
                     type: 'array',
                     items: {
                       type: 'object',
-                      required: ['code', 'class', 'normalSide'],
+                      required: ['code'],
                       additionalProperties: false,
                       properties: {
                         code: { type: 'string', minLength: 1 },
@@ -265,7 +265,7 @@ export const attemptSchema = {
                     type: 'array',
                     items: {
                       type: 'object',
-                      required: ['code', 'bucket'],
+                      required: ['code'],
                       additionalProperties: false,
                       properties: {
                         code: { type: 'string', minLength: 1 },

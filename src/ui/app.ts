@@ -37,7 +37,6 @@ import {
   computeTrialBalance,
   computeWeightedAttemptScore,
   evaluateOverallProficiency,
-  expectedBucketForAccount,
   gradeDocumentStep,
   gradeJournalStep,
   gradeSetupStep,
@@ -60,13 +59,13 @@ import { formatMoney, pickText, t, type UiKey } from '../i18n/strings.js';
 
 interface DraftLine {
   account: string;
-  side: Side;
+  side: Side | '';
   amountMajor: string;
 }
 
 interface SetupDraftItem {
-  class: AccountClass;
-  normalSide: Side;
+  class?: AccountClass;
+  normalSide?: Side;
 }
 
 interface ProjectOption {
@@ -129,7 +128,7 @@ interface AppState {
   closingLines: DraftLine[];
   statementBuckets: Record<string, StatementBucket>;
   setupDraft: Record<string, SetupDraftItem>;
-  docDecision: 'accept' | 'reject';
+  docDecision: 'accept' | 'reject' | null;
   docReasons: Set<RejectReasonCode>;
   activeView: ActiveView;
   lastFeedback: {
@@ -155,16 +154,16 @@ const state: AppState = {
   closingLines: [],
   statementBuckets: {},
   setupDraft: {},
-  docDecision: 'accept',
+  docDecision: null,
   docReasons: new Set(),
   activeView: 'dashboard',
   lastFeedback: null
 };
 
-function makeEmptyLines(defaultAcc = ''): DraftLine[] {
+function makeEmptyLines(): DraftLine[] {
   return [
-    { account: defaultAcc, side: 'debit', amountMajor: '' },
-    { account: defaultAcc, side: 'credit', amountMajor: '' }
+    { account: '', side: '', amountMajor: '' },
+    { account: '', side: '', amountMajor: '' }
   ];
 }
 
@@ -182,23 +181,14 @@ function getActiveSteps(): StepDef[] {
 }
 
 function resetStepInputs(): void {
-  const firstAcc = state.project?.accounts[0]?.code ?? '';
-  state.draftLines = makeEmptyLines(firstAcc);
-  state.closingLines = makeEmptyLines(firstAcc);
-  state.docDecision = 'accept';
+  state.draftLines = makeEmptyLines();
+  state.closingLines = makeEmptyLines();
+  state.docDecision = null;
   state.docReasons = new Set();
   state.lastFeedback = null;
 
-  const setupMap: Record<string, SetupDraftItem> = {};
-  const stmtMap: Record<string, StatementBucket> = {};
-  if (state.project) {
-    for (const acc of state.project.accounts) {
-      setupMap[acc.code] = { class: 'asset', normalSide: 'debit' };
-      stmtMap[acc.code] = 'current_asset';
-    }
-  }
-  state.setupDraft = setupMap;
-  state.statementBuckets = stmtMap;
+  state.setupDraft = {};
+  state.statementBuckets = {};
 }
 
 function getStageLabel(stage: StepDef['stage'], lang: Lang): string {
@@ -327,7 +317,7 @@ function parseDraftLines(lines: DraftLine[], minorFactor: number): JournalLine[]
   const parsed: JournalLine[] = [];
   for (const line of lines) {
     const val = parseFloat(line.amountMajor);
-    if (line.account && Number.isFinite(val) && val > 0) {
+    if (line.account && line.side && Number.isFinite(val) && val > 0) {
       parsed.push({
         account: line.account,
         side: line.side,
@@ -351,10 +341,30 @@ async function handleSubmitStep(): Promise<void> {
   let answer: StepAnswer;
 
   if (step.stage === 'setup') {
+    if (
+      state.project.accounts.some(
+        (acc) =>
+          !state.setupDraft[acc.code]?.class ||
+          !state.setupDraft[acc.code]?.normalSide
+      )
+    ) {
+      state.lastFeedback = {
+        score: 0,
+        passed: false,
+        message:
+          lang === 'ar'
+            ? 'صنّف كل حساب وحدد طبيعته قبل اعتماد الإجابة.'
+            : 'Classify every account and select its normal side before submitting.',
+        why: whyText
+      };
+      render();
+      return;
+    }
+
     const classifications = state.project.accounts.map((acc) => ({
       code: acc.code,
-      class: state.setupDraft[acc.code]?.class ?? 'asset',
-      normalSide: state.setupDraft[acc.code]?.normalSide ?? 'debit'
+      class: state.setupDraft[acc.code]?.class,
+      normalSide: state.setupDraft[acc.code]?.normalSide
     }));
     const response: SetupResponse = { kind: 'setup', classifications };
     const evalRes = gradeSetupStep(state.project.accounts, response);
@@ -381,6 +391,19 @@ async function handleSubmitStep(): Promise<void> {
   } else if (step.stage === 'document' && step.documentId) {
     const doc = state.project.documents.find((d) => d.id === step.documentId);
     if (!doc) return;
+    if (!state.docDecision) {
+      state.lastFeedback = {
+        score: 0,
+        passed: false,
+        message:
+          lang === 'ar'
+            ? 'اختر قبول المستند أو رفضه قبل اعتماد الإجابة.'
+            : 'Choose whether to accept or reject the document before submitting.',
+        why: whyText
+      };
+      render();
+      return;
+    }
     const reasons = Array.from(state.docReasons);
     const response: DocumentResponse = {
       kind: 'document',
@@ -431,11 +454,25 @@ async function handleSubmitStep(): Promise<void> {
       .map((r) => r.account)
       .filter((a) => a.fsLine !== 'income_summary');
 
+    if (activeAccounts.some((acc) => !state.statementBuckets[acc.code])) {
+      state.lastFeedback = {
+        score: 0,
+        passed: false,
+        message:
+          lang === 'ar'
+            ? 'صنّف كل حساب ظاهر قبل اعتماد القوائم.'
+            : 'Classify every displayed account before submitting the statements.',
+        why: whyText
+      };
+      render();
+      return;
+    }
+
     const response: StatementsResponse = {
       kind: 'statements',
       classifications: activeAccounts.map((acc) => ({
         code: acc.code,
-        bucket: state.statementBuckets[acc.code] ?? 'current_asset'
+        bucket: state.statementBuckets[acc.code]
       })),
       closingLines: parsedClosing
     };
@@ -879,7 +916,7 @@ function renderSetupBoard(lang: Lang): HTMLElement {
   ];
 
   for (const acc of state.project.accounts) {
-    const current = state.setupDraft[acc.code] ?? { class: 'asset', normalSide: 'debit' };
+    const current = state.setupDraft[acc.code] ?? {};
     const itemCard = document.createElement('div');
     itemCard.style.border = '1px solid var(--border)';
     itemCard.style.borderRadius = '8px';
@@ -965,13 +1002,11 @@ function renderJournalEditor(
 
   linesList.forEach((line, idx) => {
     const val = parseFloat(line.amountMajor);
-    if (Number.isFinite(val) && val > 0) {
+    if (line.account && line.side && Number.isFinite(val) && val > 0) {
       const minor = Math.round(val * minorFactor);
       if (line.side === 'debit') totalDebitMinor += minor;
       else totalCreditMinor += minor;
-      if (line.account) {
-        validLines.push({ account: line.account, side: line.side, amount: minor });
-      }
+      validLines.push({ account: line.account, side: line.side, amount: minor });
     }
 
     const tr = document.createElement('tr');
@@ -979,6 +1014,10 @@ function renderJournalEditor(
     const tdAcc = document.createElement('td');
     const selAcc = document.createElement('select');
     selAcc.style.minHeight = '44px';
+    const emptyAccount = document.createElement('option');
+    emptyAccount.value = '';
+    emptyAccount.textContent = lang === 'ar' ? 'اختر حساباً' : 'Select an account';
+    selAcc.appendChild(emptyAccount);
     for (const acc of state.project!.accounts) {
       const opt = document.createElement('option');
       opt.value = acc.code;
@@ -994,6 +1033,10 @@ function renderJournalEditor(
     const tdSide = document.createElement('td');
     const selSide = document.createElement('select');
     selSide.style.minHeight = '44px';
+    const emptySide = document.createElement('option');
+    emptySide.value = '';
+    emptySide.textContent = lang === 'ar' ? 'اختر الطرف' : 'Select a side';
+    selSide.appendChild(emptySide);
     for (const s of ['debit', 'credit'] as Side[]) {
       const opt = document.createElement('option');
       opt.value = s;
@@ -1002,7 +1045,7 @@ function renderJournalEditor(
       selSide.appendChild(opt);
     }
     selSide.onchange = () => {
-      line.side = selSide.value as Side;
+      line.side = selSide.value as Side | '';
       onMutate();
     };
     tdSide.appendChild(selSide);
@@ -1050,8 +1093,8 @@ function renderJournalEditor(
   addLineBtn.textContent = `+ ${t('addLine', lang)}`;
   addLineBtn.onclick = () => {
     linesList.push({
-      account: state.project!.accounts[0]?.code ?? '',
-      side: 'debit',
+      account: '',
+      side: '',
       amountMajor: ''
     });
     onMutate();
@@ -1143,8 +1186,7 @@ function renderStatementsWorkspace(lang: Lang): HTMLElement {
       acc.normalSide === 'debit'
         ? row.netDebit - row.netCredit
         : row.netCredit - row.netDebit;
-    const selectedBucket =
-      state.statementBuckets[acc.code] ?? expectedBucketForAccount(acc);
+    const selectedBucket = state.statementBuckets[acc.code];
 
     if (selectedBucket === 'current_asset' || selectedBucket === 'non_current_asset') {
       classifiedAssets += netAmt;

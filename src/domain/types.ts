@@ -136,8 +136,8 @@ export interface DocumentResponse {
 
 export interface SetupAccountClassification {
   code: string;
-  class: AccountClass;
-  normalSide: Side;
+  class?: AccountClass;
+  normalSide?: Side;
 }
 
 export interface SetupResponse {
@@ -147,7 +147,7 @@ export interface SetupResponse {
 
 export interface StatementBalanceClassification {
   code: string;
-  bucket: StatementBucket;
+  bucket?: StatementBucket;
 }
 
 export interface StatementsResponse {
