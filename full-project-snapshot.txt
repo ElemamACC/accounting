@@ -1,4 +1,4 @@
-=== ACCOUNTING TRAINER PROJECT SNAPSHOT (BATCH 3A COMPLETE) ===
+=== SNAPSHOT (BATCH 4B PARTIAL) ===
 
 --- FILE: package.json ---
 {
@@ -122,6 +122,10 @@ export default defineConfig({
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';"
+    />
     <meta name="theme-color" content="#0f766e" />
     <title>ElemamACC | المدرب المحاسبي التفاعلي</title>
     <meta
@@ -148,7 +152,7 @@ export default defineConfig({
     <link rel="apple-touch-icon" href="./icon-192.png" />
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app" role="main"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
@@ -1105,6 +1109,470 @@ export function gradeStepResponse(
 }
 
 
+--- FILE: src/domain/erpTaxZakat.ts ---
+import type { JournalLine, LocalizedText } from './types.js';
+import { isBalanced } from './engine.js';
+
+export type ErpFlowId =
+  | 'sales_invoice'
+  | 'customer_receipt'
+  | 'supplier_bill'
+  | 'vendor_payment'
+  | 'sales_credit_note'
+  | 'bank_reconciliation';
+
+export interface ErpFlowExample {
+  id: ErpFlowId;
+  title: LocalizedText;
+  triggerAction: LocalizedText;
+  explanation: LocalizedText;
+  currencyCode: string;
+  minorUnit: number;
+  journalLines: JournalLine[];
+  accountLabels: Record<string, LocalizedText>;
+}
+
+export interface ErpSystemComparisonRow {
+  concept: LocalizedText;
+  odoo: string;
+  quickbooks: string;
+  zohoBooks: string;
+  xero: string;
+  qoyod: string;
+  daftra: string;
+}
+
+export interface ErpSystemSource {
+  systemName: string;
+  sourceTitle: LocalizedText;
+  verifiedAt: string;
+}
+
+export interface VatRateRule {
+  id: 'sa_15' | 'ae_5' | 'eg_14' | 'training_10';
+  country: LocalizedText;
+  ratePercent: number;
+  isHypotheticalTraining: boolean;
+  effectiveDate: string;
+  verifiedAt: string;
+  source: LocalizedText;
+}
+
+export interface VatCalculationResult {
+  netAmountMinor: number;
+  vatAmountMinor: number;
+  grossAmountMinor: number;
+  ratePercent: number;
+  mode: 'exclusive' | 'inclusive';
+}
+
+export interface ZakatCalculationResult {
+  zakatableAssetsMinor: number;
+  deductibleLiabilitiesMinor: number;
+  zakatBaseMinor: number;
+  zakatDueMinor: number;
+  ratePercent: number;
+  meetsNisab: boolean;
+}
+
+export const ERP_REGIONAL_VAT_NOTE: LocalizedText = {
+  ar: 'تنويه إقليمي: لا تطبق جميع الدول ضريبة القيمة المضافة (فمثلاً ليبيا لا تطبق ضريبة قيمة مضافة عامة حتى تاريخ التحقق 2026-12-24). النسب المعروضة أدناه موثقة للدول المطبقة لها، مع توفر نسبة افتراضية للتدريب.',
+  en: 'Regional Note: Not all countries apply VAT (e.g., Libya does not apply a general VAT as of verification date 2026-12-24). Rates below are verified for adopting jurisdictions, alongside a hypothetical training rate.'
+};
+
+export const ZAKAT_DISCLAIMER_NOTE: LocalizedText = {
+  ar: 'تنويه شرعي ومحاسبي: تختلف طرق احتساب وعاء الزكاة باختلاف المذاهب الفقهية والهيئات الشرعية والأنظمة المحلية. هذا التمرين تدريبي محاسبي بحت وفق معيار AAOIFI FAS 9 وليس فتوى شرعية.',
+  en: 'Shariah & Accounting Notice: Zakat base calculation methods vary across jurisprudential schools, Shariah boards, and local regulations. This exercise is purely educational under AAOIFI FAS 9 and is not a religious fatwa.'
+};
+
+export const ZAKAT_SOURCE_META = {
+  ratePercent: 2.5,
+  source: {
+    ar: 'معيار المحاسبة المالية رقم (9) الصادر عن هيئة المحاسبة والمراجعة للمؤسسات المالية الإسلامية (AAOIFI FAS 9) واللائحة التنفيذية لجباية الزكاة (ZATCA)',
+    en: 'AAOIFI Financial Accounting Standard No. 9 (FAS 9) & ZATCA Zakat Implementing Regulations'
+  },
+  verifiedAt: '2026-12-24'
+};
+
+export const ERP_SYSTEM_SOURCES: ErpSystemSource[] = [
+  {
+    systemName: 'Odoo',
+    sourceTitle: {
+      ar: 'وثائق المحاسبة الرسمية (Odoo Accounting Official Documentation)',
+      en: 'Odoo Accounting Official Documentation'
+    },
+    verifiedAt: '2026-12-24'
+  },
+  {
+    systemName: 'QuickBooks',
+    sourceTitle: {
+      ar: 'مركز مساعدة Intuit QuickBooks Docs',
+      en: 'Intuit QuickBooks Official Help Documentation'
+    },
+    verifiedAt: '2026-12-24'
+  },
+  {
+    systemName: 'Zoho Books',
+    sourceTitle: {
+      ar: 'وثائق Zoho Books Help Documentation',
+      en: 'Zoho Books Official Help Documentation'
+    },
+    verifiedAt: '2026-12-24'
+  },
+  {
+    systemName: 'Xero',
+    sourceTitle: {
+      ar: 'مركز مساعدة Xero Central Documentation',
+      en: 'Xero Central Official Documentation'
+    },
+    verifiedAt: '2026-12-24'
+  },
+  {
+    systemName: 'قيود (Qoyod)',
+    sourceTitle: {
+      ar: 'قاعدة معرفة منصة قيود المحاسبية',
+      en: 'Qoyod Accounting Knowledge Base'
+    },
+    verifiedAt: '2026-12-24'
+  },
+  {
+    systemName: 'دفترة (Daftra)',
+    sourceTitle: {
+      ar: 'دليل مستخدم نظام دفترة السحابي',
+      en: 'Daftra Cloud ERP User Guide'
+    },
+    verifiedAt: '2026-12-24'
+  }
+];
+
+export const ERP_TERMINOLOGY_MATRIX: ErpSystemComparisonRow[] = [
+  {
+    concept: { ar: 'فاتورة بيع للعميل', en: 'Customer Sales Invoice' },
+    odoo: 'Customer Invoice',
+    quickbooks: 'Invoice',
+    zohoBooks: 'Invoice',
+    xero: 'Sales Invoice',
+    qoyod: 'فاتورة مبيعات',
+    daftra: 'فاتورة مبيعات'
+  },
+  {
+    concept: { ar: 'تحصيل دفعة من عميل', en: 'Customer Payment Receipt' },
+    odoo: 'Register Payment (Inbound)',
+    quickbooks: 'Receive Payment',
+    zohoBooks: 'Payment Received',
+    xero: 'Receive Money / Batch Payment',
+    qoyod: 'سند قبض عميل',
+    daftra: 'إيصال استلام نقدية'
+  },
+  {
+    concept: { ar: 'فاتورة شراء من مورد', en: 'Supplier Purchase Bill' },
+    odoo: 'Vendor Bill',
+    quickbooks: 'Bill',
+    zohoBooks: 'Bill',
+    xero: 'Bill',
+    qoyod: 'فاتورة مشتريات',
+    daftra: 'فاتورة شراء'
+  },
+  {
+    concept: { ar: 'سداد دفعة لمورد', en: 'Supplier Payment' },
+    odoo: 'Register Payment (Outbound)',
+    quickbooks: 'Pay Bills',
+    zohoBooks: 'Payments Made',
+    xero: 'Make Payment',
+    qoyod: 'سند صرف مورد',
+    daftra: 'سند صرف'
+  },
+  {
+    concept: { ar: 'إشعار دائن (مردودات مبيعات)', en: 'Sales Credit Note' },
+    odoo: 'Credit Note',
+    quickbooks: 'Credit Memo',
+    zohoBooks: 'Credit Note',
+    xero: 'Credit Note',
+    qoyod: 'إشعار دائن',
+    daftra: 'إشعار دائن'
+  },
+  {
+    concept: { ar: 'التسوية البنكية', en: 'Bank Reconciliation' },
+    odoo: 'Bank Reconciliation',
+    quickbooks: 'Reconcile',
+    zohoBooks: 'Bank Reconciliation',
+    xero: 'Bank Reconciliation',
+    qoyod: 'التسوية البنكية',
+    daftra: 'تسوية الحساب البنكي'
+  },
+  {
+    concept: { ar: 'دليل الحسابات', en: 'Chart of Accounts' },
+    odoo: 'Chart of Accounts',
+    quickbooks: 'Chart of Accounts',
+    zohoBooks: 'Chart of Accounts',
+    xero: 'Chart of Accounts',
+    qoyod: 'شجرة الحسابات',
+    daftra: 'دليل الحسابات'
+  }
+];
+
+export const ERP_FLOW_EXAMPLES: ErpFlowExample[] = [
+  {
+    id: 'sales_invoice',
+    title: { ar: '1. اعتماد فاتورة بيع آجلة (جرد مستمر)', en: '1. Post Credit Sales Invoice (Perpetual)' },
+    triggerAction: {
+      ar: 'إصدار واعتماد فاتورة مبيعات للعميل بقيمة 10,000.000 د.ل (تكلفة البضاعة المباعة 6,500.000 د.ل).',
+      en: 'Approve a customer sales invoice for 10,000.000 LYD (Cost of Goods Sold: 6,500.000 LYD).'
+    },
+    explanation: {
+      ar: 'يولّد النظام السحابي قيداً مزدوجاً مركباً: يثبت المديونية على العميل وإيراد المبيعات، وفي نفس اللحظة يثبت تكلفة البضاعة المباعة ويخفض المخزون.',
+      en: 'The cloud ERP posts a compound entry: recognizing Accounts Receivable and Sales Revenue, while simultaneously recording COGS and reducing Inventory.'
+    },
+    currencyCode: 'LYD',
+    minorUnit: 3,
+    journalLines: [
+      { account: '1100', side: 'debit', amount: 10000000 },
+      { account: '4010', side: 'credit', amount: 10000000 },
+      { account: '5010', side: 'debit', amount: 6500000 },
+      { account: '1200', side: 'credit', amount: 6500000 }
+    ],
+    accountLabels: {
+      '1100': { ar: 'العملاء (الذمم المدينة)', en: 'Accounts Receivable' },
+      '4010': { ar: 'إيرادات المبيعات', en: 'Sales Revenue' },
+      '5010': { ar: 'تكلفة البضاعة المباعة', en: 'Cost of Goods Sold' },
+      '1200': { ar: 'المخزون السلعي', en: 'Merchandise Inventory' }
+    }
+  },
+  {
+    id: 'customer_receipt',
+    title: { ar: '2. تسجيل سند قبض (تحصيل من عميل)', en: '2. Register Customer Payment Receipt' },
+    triggerAction: {
+      ar: 'تحصيل مبلغ 10,000.000 د.ل من العميل بتحويل مصرفي وربطه بالفاتورة المفتوحة.',
+      en: 'Collect 10,000.000 LYD from customer via bank transfer and match against open invoice.'
+    },
+    explanation: {
+      ar: 'عند تسجيل التحصيل وربطه بالفاتورة، يزيد رصيد الحساب البنكي ويُقفل الرصيد المفتوح في حساب العملاء.',
+      en: 'Matching the payment against the invoice increases Cash at Bank and clears the open Accounts Receivable balance.'
+    },
+    currencyCode: 'LYD',
+    minorUnit: 3,
+    journalLines: [
+      { account: '1010', side: 'debit', amount: 10000000 },
+      { account: '1100', side: 'credit', amount: 10000000 }
+    ],
+    accountLabels: {
+      '1010': { ar: 'النقدية بالمصرف', en: 'Cash at Bank' },
+      '1100': { ar: 'العملاء (الذمم المدينة)', en: 'Accounts Receivable' }
+    }
+  },
+  {
+    id: 'supplier_bill',
+    title: { ar: '3. اعتماد فاتورة شراء من مورد', en: '3. Post Supplier Purchase Bill' },
+    triggerAction: {
+      ar: 'اعتماد فاتورة شراء مخزون سلعي بالأجل بقيمة 8,000.000 د.ل.',
+      en: 'Post a credit supplier bill for merchandise inventory worth 8,000.000 LYD.'
+    },
+    explanation: {
+      ar: 'تزيد فاتورة المورد المعتمدة رصيد المخزون السلعي وتنشئ التزاماً دائناً في حساب الموردين.',
+      en: 'Posting the vendor bill increases Merchandise Inventory and records a credit liability in Accounts Payable.'
+    },
+    currencyCode: 'LYD',
+    minorUnit: 3,
+    journalLines: [
+      { account: '1200', side: 'debit', amount: 8000000 },
+      { account: '2010', side: 'credit', amount: 8000000 }
+    ],
+    accountLabels: {
+      '1200': { ar: 'المخزون السلعي', en: 'Merchandise Inventory' },
+      '2010': { ar: 'الموردون (الذمم الدائنة)', en: 'Accounts Payable' }
+    }
+  },
+  {
+    id: 'vendor_payment',
+    title: { ar: '4. سداد فاتورة مورد (سند صرف)', en: '4. Pay Supplier Bill (Outbound Payment)' },
+    triggerAction: {
+      ar: 'سداد مبلغ 8,000.000 د.ل للمورد بشيك مصرفي وتسوية الفاتورة المستحقة.',
+      en: 'Pay 8,000.000 LYD to vendor by bank check and settle the open bill.'
+    },
+    explanation: {
+      ar: 'يُغلق السند التزام المورد في الجانب المدين ويخفض النقدية بالمصرف في الجانب الدائن.',
+      en: 'The outbound payment debits Accounts Payable to clear the obligation and credits Cash at Bank.'
+    },
+    currencyCode: 'LYD',
+    minorUnit: 3,
+    journalLines: [
+      { account: '2010', side: 'debit', amount: 8000000 },
+      { account: '1010', side: 'credit', amount: 8000000 }
+    ],
+    accountLabels: {
+      '2010': { ar: 'الموردون (الذمم الدائنة)', en: 'Accounts Payable' },
+      '1010': { ar: 'النقدية بالمصرف', en: 'Cash at Bank' }
+    }
+  },
+  {
+    id: 'sales_credit_note',
+    title: { ar: '5. إصدار إشعار دائن للمبيعات (مرتجع)', en: '5. Issue Sales Credit Note (Return)' },
+    triggerAction: {
+      ar: 'إصدار إشعار دائن للعميل بقيمة 2,000.000 د.ل عن بضاعة مرتجعة سليمة تكلفتها 1,300.000 د.ل.',
+      en: 'Issue a 2,000.000 LYD credit note for returned intact goods costing 1,300.000 LYD.'
+    },
+    explanation: {
+      ar: 'يعكس الإشعار الدائن أثر البيع عبر إثبات مردودات المبيعات وتخفيض رصيد العميل، وإعادة تكلفة البضاعة للمخزون.',
+      en: 'The credit note reverses the sale via Sales Returns against Accounts Receivable, and restores returned cost to Inventory.'
+    },
+    currencyCode: 'LYD',
+    minorUnit: 3,
+    journalLines: [
+      { account: '4020', side: 'debit', amount: 2000000 },
+      { account: '1100', side: 'credit', amount: 2000000 },
+      { account: '1200', side: 'debit', amount: 1300000 },
+      { account: '5010', side: 'credit', amount: 1300000 }
+    ],
+    accountLabels: {
+      '4020': { ar: 'مردودات ومسموحات المبيعات', en: 'Sales Returns & Allowances' },
+      '1100': { ar: 'العملاء (الذمم المدينة)', en: 'Accounts Receivable' },
+      '1200': { ar: 'المخزون السلعي', en: 'Merchandise Inventory' },
+      '5010': { ar: 'تكلفة البضاعة المباعة', en: 'Cost of Goods Sold' }
+    }
+  },
+  {
+    id: 'bank_reconciliation',
+    title: { ar: '6. مطابقة التسوية البنكية (عمولات مصرفية)', en: '6. Bank Reconciliation Adjustment (Bank Fees)' },
+    triggerAction: {
+      ar: 'ظهور عمولة خدمات مصرفية في كشف البنك بقيمة 150.000 د.ل غير مسجلة في الدفاتر.',
+      en: 'Bank statement shows 150.000 LYD service charges not yet recorded in company books.'
+    },
+    explanation: {
+      ar: 'عند المطابقة في شاشة التسوية البنكية، يولّد النظام قيد تسوية يثبت المصروفات البنكية ويخفض رصيد المصرف الدفتري.',
+      en: 'Confirming the reconciliation line generates an adjusting entry debiting Bank Charges and crediting Cash at Bank.'
+    },
+    currencyCode: 'LYD',
+    minorUnit: 3,
+    journalLines: [
+      { account: '5150', side: 'debit', amount: 150000 },
+      { account: '1010', side: 'credit', amount: 150000 }
+    ],
+    accountLabels: {
+      '5150': { ar: 'مصروفات وعمولات بنكية', en: 'Bank Charges & Fees' },
+      '1010': { ar: 'النقدية بالمصرف', en: 'Cash at Bank' }
+    }
+  }
+];
+
+export const VAT_RATE_RULES: VatRateRule[] = [
+  {
+    id: 'sa_15',
+    country: { ar: 'المملكة العربية السعودية (KSA)', en: 'Kingdom of Saudi Arabia (KSA)' },
+    ratePercent: 15,
+    isHypotheticalTraining: false,
+    effectiveDate: '2020-07-01',
+    verifiedAt: '2026-12-24',
+    source: {
+      ar: 'هيئة الزكاة والضريبة والجمارك (ZATCA) — اللائحة التنفيذية لضريبة القيمة المضافة',
+      en: 'Zakat, Tax and Customs Authority (ZATCA) — VAT Implementing Regulations'
+    }
+  },
+  {
+    id: 'ae_5',
+    country: { ar: 'الإمارات العربية المتحدة (UAE)', en: 'United Arab Emirates (UAE)' },
+    ratePercent: 5,
+    isHypotheticalTraining: false,
+    effectiveDate: '2018-01-01',
+    verifiedAt: '2026-12-24',
+    source: {
+      ar: 'الهيئة الاتحادية للضرائب (FTA) — المرسوم بقانون اتحادي رقم 8 لسنة 2017',
+      en: 'Federal Tax Authority (FTA) — Federal Decree-Law No. 8 of 2017'
+    }
+  },
+  {
+    id: 'eg_14',
+    country: { ar: 'جمهورية مصر العربية (Egypt)', en: 'Arab Republic of Egypt (Egypt)' },
+    ratePercent: 14,
+    isHypotheticalTraining: false,
+    effectiveDate: '2017-07-01',
+    verifiedAt: '2026-12-24',
+    source: {
+      ar: 'مصلحة الضرائب المصرية (ETA) — قانون الضريبة على القيمة المضافة رقم 67 لسنة 2016',
+      en: 'Egyptian Tax Authority (ETA) — VAT Law No. 67 of 2016'
+    }
+  },
+  {
+    id: 'training_10',
+    country: { ar: 'نسبة عامة — افتراضية للتدريب', en: 'General Rate — Hypothetical for Training' },
+    ratePercent: 10,
+    isHypotheticalTraining: true,
+    effectiveDate: '2026-01-01',
+    verifiedAt: '2026-12-24',
+    source: {
+      ar: 'افتراضية للتدريب (ليست نسبة قانونية لدولة بعينها)',
+      en: 'Hypothetical for Training (Not a statutory rate of a specific jurisdiction)'
+    }
+  }
+];
+
+export function calculateVat(
+  amountMinor: number,
+  ratePercent: number,
+  mode: 'exclusive' | 'inclusive'
+): VatCalculationResult {
+  const safeAmount = Math.max(0, Math.round(amountMinor));
+  const rate = Math.max(0, ratePercent);
+
+  if (mode === 'exclusive') {
+    const vat = Math.round((safeAmount * rate) / 100);
+    return {
+      netAmountMinor: safeAmount,
+      vatAmountMinor: vat,
+      grossAmountMinor: safeAmount + vat,
+      ratePercent: rate,
+      mode
+    };
+  }
+
+  const net = Math.round((safeAmount * 100) / (100 + rate));
+  const vat = safeAmount - net;
+  return {
+    netAmountMinor: net,
+    vatAmountMinor: vat,
+    grossAmountMinor: safeAmount,
+    ratePercent: rate,
+    mode
+  };
+}
+
+export function calculateNetVatPayable(
+  outputVatMinor: number,
+  inputVatMinor: number
+): { netPayableMinor: number; isRefundOrCredit: boolean } {
+  const diff = Math.round(outputVatMinor) - Math.round(inputVatMinor);
+  return {
+    netPayableMinor: diff,
+    isRefundOrCredit: diff < 0
+  };
+}
+
+export function calculateZakat(
+  zakatableAssetsMinor: number,
+  deductibleLiabilitiesMinor: number,
+  nisabThresholdMinor: number
+): ZakatCalculationResult {
+  const assets = Math.max(0, Math.round(zakatableAssetsMinor));
+  const liabilities = Math.max(0, Math.round(deductibleLiabilitiesMinor));
+  const nisab = Math.max(0, Math.round(nisabThresholdMinor));
+  const base = Math.max(0, assets - liabilities);
+  const meetsNisab = base >= nisab;
+  const due = meetsNisab ? Math.round((base * 25) / 1000) : 0;
+
+  return {
+    zakatableAssetsMinor: assets,
+    deductibleLiabilitiesMinor: liabilities,
+    zakatBaseMinor: base,
+    zakatDueMinor: due,
+    ratePercent: 2.5,
+    meetsNisab
+  };
+}
+
+export function verifyAllErpFlowsBalanced(): boolean {
+  return ERP_FLOW_EXAMPLES.every((flow) => isBalanced(flow.journalLines));
+}
+
+
 --- FILE: src/domain/generators.ts ---
 // Zero-dependency binary builders for valid ZIP archives and real OpenXML (.xlsx) workbooks with live Excel formulas
 
@@ -1446,6 +1914,267 @@ export function buildExcelTemplate(templateId: ExcelTemplateId): {
 }
 
 
+--- FILE: src/domain/packagesConfig.ts ---
+import type { AttemptRecord, LocalizedText } from './types.js';
+
+export interface ConfigAnnouncement {
+  id: string;
+  active: boolean;
+  date: string;
+  text: LocalizedText;
+}
+
+export interface ConfigTaxRate {
+  id: string;
+  country: LocalizedText;
+  ratePercent: number;
+  isHypotheticalTraining: boolean;
+  effectiveDate: string;
+  verifiedAt: string;
+  source: LocalizedText;
+}
+
+export interface ConfigPackMeta {
+  id: string;
+  type: 'service' | 'merchandising' | 'manufacturing';
+  version: string;
+  path: string;
+  estimatedBytes: number;
+  status: 'available' | 'planned';
+  title: LocalizedText;
+}
+
+export interface AppRuntimeConfig {
+  schemaVersion: number;
+  app: string;
+  contentVersion: string;
+  reviewedAt: string;
+  defaultCurrency: {
+    code: string;
+    minorUnit: number;
+  };
+  limits: {
+    maxDecimalPlaces: number;
+    minPassScore: number;
+    requiredDistinctProjectsForLevel: number;
+  };
+  announcements: ConfigAnnouncement[];
+  taxRates: ConfigTaxRate[];
+  packs: ConfigPackMeta[];
+}
+
+export interface CatalogPackageItem {
+  id: string;
+  version: string;
+  type: 'service' | 'merchandising' | 'manufacturing';
+  path: string;
+  sizeBytes: number;
+  sha256: string;
+  title: LocalizedText;
+  description: LocalizedText;
+}
+
+export interface PackageCatalog {
+  schemaVersion: number;
+  app: string;
+  generatedAt: string;
+  packages: CatalogPackageItem[];
+}
+
+export const DEFAULT_RUNTIME_CONFIG: AppRuntimeConfig = {
+  schemaVersion: 1,
+  app: 'accounting-trainer-pwa',
+  contentVersion: '2.2.0',
+  reviewedAt: '2026-12-24',
+  defaultCurrency: { code: 'LYD', minorUnit: 3 },
+  limits: {
+    maxDecimalPlaces: 6,
+    minPassScore: 50,
+    requiredDistinctProjectsForLevel: 3
+  },
+  announcements: [],
+  taxRates: [],
+  packs: []
+};
+
+function isLocalizedText(v: unknown): v is LocalizedText {
+  if (!v || typeof v !== 'object') return false;
+  const obj = v as Record<string, unknown>;
+  return (
+    typeof obj.ar === 'string' &&
+    obj.ar.trim().length > 0 &&
+    typeof obj.en === 'string' &&
+    obj.en.trim().length > 0
+  );
+}
+
+function isSafeRelativePath(p: unknown): p is string {
+  if (typeof p !== 'string') return false;
+  if (!p.startsWith('./content/') || !p.endsWith('.json')) return false;
+  if (p.includes('..') || p.includes('//') || p.includes(':')) return false;
+  return true;
+}
+
+export function validateAppRuntimeConfig(
+  raw: unknown
+): { ok: true; data: AppRuntimeConfig } | { ok: false; error: string } {
+  if (!raw || typeof raw !== 'object') {
+    return { ok: false, error: 'Config must be a JSON object' };
+  }
+  const c = raw as Record<string, unknown>;
+  if (c.schemaVersion !== 1 || c.app !== 'accounting-trainer-pwa') {
+    return { ok: false, error: 'Invalid schemaVersion or app identifier' };
+  }
+  if (typeof c.contentVersion !== 'string' || !/^\d+\.\d+\.\d+$/.test(c.contentVersion)) {
+    return { ok: false, error: 'Invalid contentVersion format' };
+  }
+  if (typeof c.reviewedAt !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(c.reviewedAt)) {
+    return { ok: false, error: 'Invalid reviewedAt date' };
+  }
+
+  const curr = c.defaultCurrency as Record<string, unknown> | undefined;
+  if (
+    !curr ||
+    typeof curr.code !== 'string' ||
+    !/^[A-Z]{3}$/.test(curr.code) ||
+    typeof curr.minorUnit !== 'number' ||
+    !Number.isInteger(curr.minorUnit) ||
+    curr.minorUnit < 0 ||
+    curr.minorUnit > 6
+  ) {
+    return { ok: false, error: 'Invalid defaultCurrency bounds' };
+  }
+
+  const lim = c.limits as Record<string, unknown> | undefined;
+  if (
+    !lim ||
+    typeof lim.maxDecimalPlaces !== 'number' ||
+    lim.maxDecimalPlaces < 0 ||
+    lim.maxDecimalPlaces > 6 ||
+    typeof lim.minPassScore !== 'number' ||
+    lim.minPassScore < 1 ||
+    lim.minPassScore > 100 ||
+    typeof lim.requiredDistinctProjectsForLevel !== 'number' ||
+    lim.requiredDistinctProjectsForLevel < 1 ||
+    lim.requiredDistinctProjectsForLevel > 20
+  ) {
+    return { ok: false, error: 'Invalid config limits bounds' };
+  }
+
+  if (!Array.isArray(c.announcements) || !Array.isArray(c.taxRates) || !Array.isArray(c.packs)) {
+    return { ok: false, error: 'Missing required config arrays' };
+  }
+
+  for (const r of c.taxRates) {
+    if (!r || typeof r !== 'object') return { ok: false, error: 'Invalid taxRate entry' };
+    const tr = r as Record<string, unknown>;
+    if (
+      typeof tr.id !== 'string' ||
+      !isLocalizedText(tr.country) ||
+      typeof tr.ratePercent !== 'number' ||
+      tr.ratePercent < 0 ||
+      tr.ratePercent > 100 ||
+      typeof tr.isHypotheticalTraining !== 'boolean' ||
+      typeof tr.effectiveDate !== 'string' ||
+      typeof tr.verifiedAt !== 'string' ||
+      !isLocalizedText(tr.source)
+    ) {
+      return { ok: false, error: 'Invalid taxRate fields or bounds' };
+    }
+  }
+
+  for (const p of c.packs) {
+    if (!p || typeof p !== 'object') return { ok: false, error: 'Invalid pack metadata' };
+    const pk = p as Record<string, unknown>;
+    if (
+      typeof pk.id !== 'string' ||
+      typeof pk.version !== 'string' ||
+      !isSafeRelativePath(pk.path) ||
+      typeof pk.estimatedBytes !== 'number' ||
+      pk.estimatedBytes <= 0 ||
+      pk.estimatedBytes > 50_000_000 ||
+      !isLocalizedText(pk.title)
+    ) {
+      return { ok: false, error: 'Invalid pack metadata fields or path' };
+    }
+  }
+
+  return { ok: true, data: raw as AppRuntimeConfig };
+}
+
+export function mergeRuntimeConfigSafely(
+  previousValid: AppRuntimeConfig,
+  incomingRaw: unknown
+): { config: AppRuntimeConfig; updated: boolean; error?: string } {
+  const checked = validateAppRuntimeConfig(incomingRaw);
+  if (!checked.ok) {
+    return { config: previousValid, updated: false, error: checked.error };
+  }
+  return { config: checked.data, updated: true };
+}
+
+export function validatePackageCatalog(
+  raw: unknown
+): { ok: true; data: PackageCatalog } | { ok: false; error: string } {
+  if (!raw || typeof raw !== 'object') {
+    return { ok: false, error: 'Catalog must be a JSON object' };
+  }
+  const cat = raw as Record<string, unknown>;
+  if (cat.schemaVersion !== 1 || cat.app !== 'accounting-trainer-pwa') {
+    return { ok: false, error: 'Invalid catalog schemaVersion or app' };
+  }
+  if (!Array.isArray(cat.packages)) {
+    return { ok: false, error: 'Catalog packages must be an array' };
+  }
+  for (const item of cat.packages) {
+    if (!item || typeof item !== 'object') return { ok: false, error: 'Invalid catalog item' };
+    const pkg = item as Record<string, unknown>;
+    if (
+      typeof pkg.id !== 'string' ||
+      typeof pkg.version !== 'string' ||
+      !isSafeRelativePath(pkg.path) ||
+      typeof pkg.sizeBytes !== 'number' ||
+      pkg.sizeBytes <= 0 ||
+      typeof pkg.sha256 !== 'string' ||
+      pkg.sha256.length < 8 ||
+      !isLocalizedText(pkg.title) ||
+      !isLocalizedText(pkg.description)
+    ) {
+      return { ok: false, error: 'Invalid catalog package fields' };
+    }
+  }
+  return { ok: true, data: raw as PackageCatalog };
+}
+
+export function canDeletePackageVersion(
+  packageId: string,
+  version: string,
+  attempts: AttemptRecord[]
+): { allowed: boolean; reason?: string } {
+  const lockedByInProgress = attempts.some(
+    (a) =>
+      a.projectId === packageId &&
+      a.projectVersion === version &&
+      a.status === 'in_progress'
+  );
+  if (lockedByInProgress) {
+    return {
+      allowed: false,
+      reason: 'Cannot delete package version linked to an in-progress attempt'
+    };
+  }
+  return { allowed: true };
+}
+
+export async function computeSha256Hex(text: string): Promise<string> {
+  const bytes = new TextEncoder().encode(text);
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+
 --- FILE: src/domain/referenceData.ts ---
 import type { LocalizedText } from './types.js';
 
@@ -1734,6 +2463,45 @@ export const STATEMENT_GUIDES: StatementGuideItem[] = [
     reviewedAt: '2026-12-24'
   }
 ];
+
+
+--- FILE: src/domain/sanitize.ts ---
+const HTML_ESCAPE_MAP: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+  '`': '&#96;'
+};
+
+/**
+ * Escapes all HTML special characters in untrusted or imported strings
+ * so they can never inject scripts or markup into the DOM.
+ */
+export function escapeHtml(raw: unknown): string {
+  const str = typeof raw === 'string' ? raw : String(raw ?? '');
+  return str.replace(/[&<>"'`]/g, (ch) => HTML_ESCAPE_MAP[ch] ?? ch);
+}
+
+/**
+ * Strips control characters, trims excessive whitespace, and escapes HTML
+ * from imported JSON text fields before display.
+ */
+export function sanitizeImportedText(raw: unknown, maxLength = 500): string {
+  const str = typeof raw === 'string' ? raw : String(raw ?? '');
+  const cleaned = str.replace(/[ --]/g, '').trim();
+  const bounded = cleaned.length > maxLength ? cleaned.slice(0, maxLength) : cleaned;
+  return escapeHtml(bounded);
+}
+
+/**
+ * Wraps numeric values with explicit LTR isolation (<bdi dir="ltr">)
+ * so numbers, negative signs, and decimals render accurately inside Arabic RTL text.
+ */
+export function formatRtlSafeNumber(formattedNumber: string): string {
+  return `<bdi dir="ltr">${escapeHtml(formattedNumber)}</bdi>`;
+}
 
 
 --- FILE: src/domain/schemas.ts ---
@@ -3017,9 +3785,358 @@ export async function importBackup(
 }
 
 
+--- FILE: src/storage/packageStore.ts ---
+import type { AttemptRecord, ProjectPackage } from '../domain/types.js';
+import { validateProjectPackage } from '../domain/schemas.js';
+import {
+  DEFAULT_RUNTIME_CONFIG,
+  canDeletePackageVersion,
+  computeSha256Hex,
+  mergeRuntimeConfigSafely,
+  validatePackageCatalog,
+  type AppRuntimeConfig,
+  type CatalogPackageItem,
+  type PackageCatalog
+} from '../domain/packagesConfig.js';
+
+export const PACKAGES_CACHE_NAME = 'elemamacc-packages-v1';
+const CONFIG_STORAGE_KEY = 'elemamacc-runtime-config-v1';
+const INSTALLED_META_KEY = 'elemamacc-installed-packages-v1';
+
+export interface InstalledPackageRecord {
+  id: string;
+  version: string;
+  path: string;
+  sizeBytes: number;
+  sha256: string;
+  installedAt: string;
+}
+
+export function loadLastValidRuntimeConfig(): AppRuntimeConfig {
+  try {
+    if (typeof localStorage === 'undefined') return DEFAULT_RUNTIME_CONFIG;
+    const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
+    if (!raw) return DEFAULT_RUNTIME_CONFIG;
+    const parsed: unknown = JSON.parse(raw);
+    const merged = mergeRuntimeConfigSafely(DEFAULT_RUNTIME_CONFIG, parsed);
+    return merged.config;
+  } catch {
+    return DEFAULT_RUNTIME_CONFIG;
+  }
+}
+
+export async function refreshRuntimeConfig(
+  fetcher: typeof fetch = globalThis.fetch
+): Promise<{ config: AppRuntimeConfig; updated: boolean; error?: string }> {
+  const prev = loadLastValidRuntimeConfig();
+  try {
+    const res = await fetcher('./config.json', { cache: 'no-store' });
+    if (!res.ok) {
+      return { config: prev, updated: false, error: `HTTP ${res.status}` };
+    }
+    const json: unknown = await res.json();
+    const merged = mergeRuntimeConfigSafely(prev, json);
+    if (merged.updated && typeof localStorage !== 'undefined') {
+      localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(merged.config));
+    }
+    return merged;
+  } catch (err) {
+    return {
+      config: prev,
+      updated: false,
+      error: err instanceof Error ? err.message : 'Network error'
+    };
+  }
+}
+
+export async function fetchPackageCatalog(
+  fetcher: typeof fetch = globalThis.fetch
+): Promise<PackageCatalog> {
+  const res = await fetcher('./catalog.json');
+  if (!res.ok) {
+    throw new Error(`Failed to fetch catalog: HTTP ${res.status}`);
+  }
+  const json: unknown = await res.json();
+  const checked = validatePackageCatalog(json);
+  if (!checked.ok) {
+    throw new Error(`Invalid catalog: ${checked.error}`);
+  }
+  return checked.data;
+}
+
+export function listInstalledPackages(): InstalledPackageRecord[] {
+  try {
+    if (typeof localStorage === 'undefined') return [];
+    const raw = localStorage.getItem(INSTALLED_META_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as InstalledPackageRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveInstalledPackages(list: InstalledPackageRecord[]): void {
+  if (typeof localStorage === 'undefined') return;
+  localStorage.setItem(INSTALLED_META_KEY, JSON.stringify(list));
+}
+
+export function getTotalInstalledBytes(): number {
+  return listInstalledPackages().reduce((sum, item) => sum + item.sizeBytes, 0);
+}
+
+export async function installPackageAtomically(
+  pkgMeta: CatalogPackageItem,
+  fetcher: typeof fetch = globalThis.fetch,
+  cacheStorage?: CacheStorage
+): Promise<{ ok: true; project: ProjectPackage } | { ok: false; error: string }> {
+  try {
+    const res = await fetcher(pkgMeta.path);
+    if (!res.ok) {
+      return { ok: false, error: `Download interrupted or failed (HTTP ${res.status})` };
+    }
+    const rawText = await res.text();
+    if (!rawText || rawText.trim().length === 0) {
+      return { ok: false, error: 'Downloaded payload is empty (interrupted)' };
+    }
+
+    const actualHash = await computeSha256Hex(rawText);
+    const hasPinnedHash = /^[a-f0-9]{64}$/i.test(pkgMeta.sha256);
+    if (hasPinnedHash && actualHash.toLowerCase() !== pkgMeta.sha256.toLowerCase()) {
+      return { ok: false, error: 'SHA-256 integrity mismatch; package rejected' };
+    }
+
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(rawText);
+    } catch {
+      return { ok: false, error: 'Incomplete or malformed JSON payload' };
+    }
+
+    const validSchema = validateProjectPackage(parsed);
+    if (!validSchema.ok) {
+      return { ok: false, error: `Schema validation failed: ${validSchema.errors.join(', ')}` };
+    }
+
+    if (validSchema.data.id !== pkgMeta.id || validSchema.data.version !== pkgMeta.version) {
+      return { ok: false, error: 'Package ID or version does not match catalog metadata' };
+    }
+
+    const cachesApi = cacheStorage ?? (typeof caches !== 'undefined' ? caches : undefined);
+    if (cachesApi) {
+      const cache = await cachesApi.open(PACKAGES_CACHE_NAME);
+      const cachedResponse = new Response(rawText, {
+        headers: { 'Content-Type': 'application/json; charset=utf-8' }
+      });
+      await cache.put(pkgMeta.path, cachedResponse);
+    }
+
+    const byteSize = new TextEncoder().encode(rawText).byteLength;
+    const current = listInstalledPackages().filter(
+      (p) => !(p.id === pkgMeta.id && p.version === pkgMeta.version)
+    );
+    current.push({
+      id: pkgMeta.id,
+      version: pkgMeta.version,
+      path: pkgMeta.path,
+      sizeBytes: byteSize,
+      sha256: actualHash,
+      installedAt: new Date().toISOString()
+    });
+    saveInstalledPackages(current);
+
+    return { ok: true, project: validSchema.data };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Download interrupted'
+    };
+  }
+}
+
+export async function removeInstalledPackage(
+  packageId: string,
+  version: string,
+  attempts: AttemptRecord[],
+  cacheStorage?: CacheStorage
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const guard = canDeletePackageVersion(packageId, version, attempts);
+  if (!guard.allowed) {
+    return { ok: false, error: guard.reason ?? 'Package is in use' };
+  }
+
+  const all = listInstalledPackages();
+  const target = all.find((p) => p.id === packageId && p.version === version);
+  if (!target) {
+    return { ok: true };
+  }
+
+  const cachesApi = cacheStorage ?? (typeof caches !== 'undefined' ? caches : undefined);
+  if (cachesApi) {
+    const cache = await cachesApi.open(PACKAGES_CACHE_NAME);
+    await cache.delete(target.path);
+  }
+
+  saveInstalledPackages(all.filter((p) => !(p.id === packageId && p.version === version)));
+  return { ok: true };
+}
+
+
+--- FILE: src/ui/aboutView.ts ---
+import type { Lang } from '../domain/types.js';
+
+export const PLATFORM_AUDIT_META = {
+  appName: 'ElemamACC — Interactive Accounting Trainer PWA',
+  version: '1.0.0',
+  contentReviewedAt: '2026-12-24',
+  standards: ['IFRS 18 (Effective 1 Jan 2027)', 'IAS 7', 'AAOIFI FAS 9'],
+  licenses: [
+    { name: 'ajv', version: '8.17.1', license: 'MIT' },
+    { name: 'idb', version: '8.0.4', license: 'ISC' },
+    { name: 'vite', version: '6.0.3 (dev)', license: 'MIT' },
+    { name: 'vite-plugin-pwa', version: '2.0.0 (dev)', license: 'MIT' },
+    { name: 'vitest', version: '2.1.8 (dev)', license: 'MIT' }
+  ]
+};
+
+export function renderAboutAndInstallView(lang: Lang, onBack: () => void): HTMLElement {
+  const container = document.createElement('div');
+  container.className = 'container';
+
+  const topCard = document.createElement('div');
+  topCard.className = 'card';
+  topCard.style.display = 'flex';
+  topCard.style.justifyContent = 'space-between';
+  topCard.style.alignItems = 'center';
+  topCard.style.flexWrap = 'wrap';
+  topCard.style.gap = '0.75rem';
+
+  const titleWrap = document.createElement('div');
+  titleWrap.innerHTML = `
+    <h2 style="margin:0;">${lang === 'ar' ? 'حول المنصة ودليل التثبيت والأمان' : 'About, Install Guide & Privacy'}</h2>
+    <p style="margin:0.25rem 0 0; color:var(--muted); font-size:0.88rem;">
+      ${
+        lang === 'ar'
+          ? `الإصدار ${PLATFORM_AUDIT_META.version} • تاريخ مراجعة المحتوى المحاسبي: ${PLATFORM_AUDIT_META.contentReviewedAt}`
+          : `Version ${PLATFORM_AUDIT_META.version} • Accounting Content Reviewed: ${PLATFORM_AUDIT_META.contentReviewedAt}`
+      }
+    </p>
+  `;
+
+  const backBtn = document.createElement('button');
+  backBtn.className = 'btn';
+  backBtn.style.minHeight = '44px';
+  backBtn.textContent = lang === 'ar' ? '← العودة للرئيسية' : '← Back to Home';
+  backBtn.onclick = onBack;
+
+  topCard.append(titleWrap, backBtn);
+  container.appendChild(topCard);
+
+  // 1. Self-Assessment Disclaimer & Privacy
+  const policyCard = document.createElement('div');
+  policyCard.className = 'card';
+  policyCard.innerHTML = `
+    <h3 style="margin-top:0; color:var(--primary);">${lang === 'ar' ? '1. طبيعة التقييم والخصوصية' : '1. Self-Assessment Nature & Privacy'}</h3>
+    <div class="feedback-box" style="margin-top:0; margin-bottom:0.85rem;">
+      <strong>${
+        lang === 'ar'
+          ? 'تقييم ذاتي تدريبي وليس شهادة مهنية: جميع الدرجات والمستويات المعروضة في المنصة تهدف للتدريب والتقييم الذاتي فقط، ولا تُعد شهادة أكاديمية أو اعتماداً مهنياً.'
+          : 'Training Self-Assessment, Not a Certificate: All scores and proficiency levels are for personal training and self-assessment only, and do not constitute an academic degree or professional certification.'
+      }</strong>
+    </div>
+    <ul style="margin:0; padding-inline-start:1.25rem; line-height:1.8;">
+      <li><strong>${lang === 'ar' ? 'الخصوصية الكاملة (Zero-Server):' : 'Complete Privacy (Zero-Server):'}</strong> ${
+        lang === 'ar'
+          ? 'لا يتطلب التطبيق تسجيل دخول أو إنشاء حساب، ولا تُرسل محاولاتك أو بياناتك إلى أي خادم خارجي؛ كل تقدمك محفوظ محلياً داخل متصفح جهازك (IndexedDB / Cache Storage).'
+          : 'No login or account required. Your attempts and data are never transmitted to any external server; all progress stays locally on your device (IndexedDB / Cache Storage).'
+      }</li>
+      <li><strong>${lang === 'ar' ? 'تاريخ مراجعة المحتوى:' : 'Content Review Date:'}</strong> ${PLATFORM_AUDIT_META.contentReviewedAt} (${PLATFORM_AUDIT_META.standards.join(' • ')}).</li>
+      <li><strong>${lang === 'ar' ? 'تنويه تغيير العملة والخانات:' : 'Currency & Decimal Display Note:'}</strong> ${
+        lang === 'ar'
+          ? 'تغيير اسم العملة في الواجهة يغيّر الرمز المعروض فقط دون تحويل سعر صرف، وتغيير الخانات يغيّر العرض دون تقريب.'
+          : 'Changing display currency updates the currency label only without exchange-rate conversion, and decimal settings affect display without rounding.'
+      }</li>
+    </ul>
+  `;
+  container.appendChild(policyCard);
+
+  // 2. Install Instructions (Android & iPhone)
+  const installCard = document.createElement('div');
+  installCard.className = 'card';
+  installCard.innerHTML = `
+    <h3 style="margin-top:0; color:var(--primary);">${lang === 'ar' ? '2. تعليمات التثبيت للعمل دون إنترنت (PWA)' : '2. Offline Installation Guide (PWA)'}</h3>
+    <div class="grid-2">
+      <div class="doc-box" style="margin:0;">
+        <strong>🤖 ${lang === 'ar' ? 'أندرويد (Google Chrome):' : 'Android (Google Chrome):'}</strong>
+        <ol style="margin:0.5rem 0 0; padding-inline-start:1.25rem; font-size:0.9rem;">
+          <li>${lang === 'ar' ? 'افتح رابط المنصة في متصفح Chrome وانتظر اكتمال التحميل الأول.' : 'Open the platform URL in Chrome and wait for initial load.'}</li>
+          <li>${lang === 'ar' ? 'اضغط على قائمة النقاط الثلاث (⋮) في أعلى المتصفح.' : 'Tap the three-dots menu (⋮) at the top corner.'}</li>
+          <li>${lang === 'ar' ? 'اختر «تثبيت التطبيق» (Install App) أو «الإضافة إلى الشاشة الرئيسية».' : 'Select "Install App" or "Add to Home screen".'}</li>
+          <li>${lang === 'ar' ? 'افتح الأيقونة من شاشتك الرئيسية وسيعمل التطبيق بالكامل أوفلاين.' : 'Launch the icon from your home screen to run 100% offline.'}</li>
+        </ol>
+      </div>
+      <div class="doc-box" style="margin:0;">
+        <strong>🍎 ${lang === 'ar' ? 'آيفون وآيباد (Apple Safari):' : 'iPhone & iPad (Apple Safari):'}</strong>
+        <ol style="margin:0.5rem 0 0; padding-inline-start:1.25rem; font-size:0.9rem;">
+          <li>${lang === 'ar' ? 'افتح رابط المنصة في متصفح Safari حصراً.' : 'Open the platform URL specifically in Safari.'}</li>
+          <li>${lang === 'ar' ? 'اضغط على زر المشاركة (مربع يخرج منه سهم لأعلى) في أسفل الشاشة.' : 'Tap the Share button (square with upward arrow) at the bottom.'}</li>
+          <li>${lang === 'ar' ? 'مرر للأسفل واختر «إضافة إلى الصفحة الرئيسية» (Add to Home Screen).' : 'Scroll down and tap "Add to Home Screen".'}</li>
+          <li>${lang === 'ar' ? 'اضغط «إضافة» (Add) لتثبيت المنصة والعمل بها دون إنترنت.' : 'Tap "Add" to install and use offline anytime.'}</li>
+        </ol>
+      </div>
+    </div>
+  `;
+  container.appendChild(installCard);
+
+  // 3. Licenses & Rollback Procedure
+  const techCard = document.createElement('div');
+  techCard.className = 'card';
+  techCard.innerHTML = `
+    <h3 style="margin-top:0; color:var(--primary);">${lang === 'ar' ? '3. تراخيص المكتبات وآلية الرجوع لإصدار سابق' : '3. Open-Source Licenses & Rollback Procedure'}</h3>
+    <table class="journal-table">
+      <thead>
+        <tr>
+          <th>${lang === 'ar' ? 'المكتبة' : 'Package'}</th>
+          <th>${lang === 'ar' ? 'الإصدار' : 'Version'}</th>
+          <th>${lang === 'ar' ? 'الترخيص' : 'License'}</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${PLATFORM_AUDIT_META.licenses
+          .map(
+            (l) => `
+          <tr>
+            <td dir="ltr"><strong>${l.name}</strong></td>
+            <td dir="ltr">${l.version}</td>
+            <td dir="ltr">${l.license}</td>
+          </tr>
+        `
+          )
+          .join('')}
+      </tbody>
+    </table>
+    <div class="doc-box" style="margin-bottom:0;">
+      <strong>🔄 ${lang === 'ar' ? 'طريقة الرجوع لإصدار سابق في GitHub Pages:' : 'Rollback Procedure on GitHub Pages:'}</strong>
+      <p style="margin:0.4rem 0 0; font-size:0.88rem;">
+        ${
+          lang === 'ar'
+            ? 'كل دفعة مستقرة محفوظة بوسم Git (مثل batch-4a-complete). للرجوع فوراً لأي إصدار سابق: نفّذ git checkout <tag-name> أو git revert <commit-hash> ثم ادفع التحديث إلى فرع main ليعيد GitHub Actions بناء ونشر النسخة السابقة تلقائياً دون مساس ببيانات المستخدمين المخزنة في متصفحاتهم.'
+            : 'Every stable milestone is tagged in Git (e.g., batch-4a-complete). To roll back immediately: run git checkout <tag-name> or git revert <commit-hash> and push to main; GitHub Actions automatically rebuilds and redeploys the previous release without affecting user data stored locally in browsers.'
+        }
+      </p>
+    </div>
+  `;
+  container.appendChild(techCard);
+
+  return container;
+}
+
+
 --- FILE: src/ui/app.ts ---
 import { renderReferenceView } from './referenceView.js';
 import { renderArchiveLabView } from './archiveView.js';
+import { renderErpTaxZakatView } from './erpTaxZakatView.js';
+import { renderPackagesManagerView } from './packagesView.js';
 import type {
   AccountClass,
   AttemptMode,
@@ -3065,6 +4182,10 @@ import {
   saveAttempt,
   saveSettings
 } from '../storage/db.js';
+import {
+  loadLastValidRuntimeConfig,
+  refreshRuntimeConfig
+} from '../storage/packageStore.js';
 import { formatMoney, pickText, t, type UiKey } from '../i18n/strings.js';
 
 interface DraftLine {
@@ -3131,7 +4252,7 @@ interface AppState {
   setupDraft: Record<string, SetupDraftItem>;
   docDecision: 'accept' | 'reject';
   docReasons: Set<RejectReasonCode>;
-  activeView: 'dashboard' | 'reference' | 'archive';
+  activeView: 'dashboard' | 'reference' | 'archive' | 'erp' | 'packages';
   lastFeedback: {
     score: number;
     passed: boolean;
@@ -3607,6 +4728,28 @@ function renderHeader(lang: Lang): HTMLElement {
   };
   actions.appendChild(archiveBtn);
 
+  const erpBtn = document.createElement('button');
+  erpBtn.className = `btn ${state.activeView === 'erp' ? 'btn-primary' : ''}`;
+  erpBtn.setAttribute('data-tab', 'erp');
+  erpBtn.textContent = lang === 'ar' ? 'ERP والضريبة والزكاة' : 'ERP, VAT & Zakat';
+  erpBtn.onclick = () => {
+    state.activeView = state.activeView === 'erp' ? 'dashboard' : 'erp';
+    state.activeAttempt = null;
+    render();
+  };
+  actions.appendChild(erpBtn);
+
+  const packagesBtn = document.createElement('button');
+  packagesBtn.className = `btn ${state.activeView === 'packages' ? 'btn-primary' : ''}`;
+  packagesBtn.setAttribute('data-tab', 'packages');
+  packagesBtn.textContent = lang === 'ar' ? 'الحزم والتحديثات' : 'Packages & Updates';
+  packagesBtn.onclick = () => {
+    state.activeView = state.activeView === 'packages' ? 'dashboard' : 'packages';
+    state.activeAttempt = null;
+    render();
+  };
+  actions.appendChild(packagesBtn);
+
   if (state.activeAttempt || state.activeView !== 'dashboard') {
     const homeBtn = document.createElement('button');
     homeBtn.className = 'btn';
@@ -3651,7 +4794,21 @@ function renderDashboard(lang: Lang): HTMLElement {
 
   if (!state.project) return container;
 
-  const overall = evaluateOverallProficiency(state.allAttempts, 3);
+  const runtimeCfg = loadLastValidRuntimeConfig();
+  for (const ann of runtimeCfg.announcements) {
+    if (!ann.active) continue;
+    const annBox = document.createElement('div');
+    annBox.className = 'feedback-box';
+    annBox.style.marginTop = '0';
+    annBox.style.marginBottom = '1rem';
+    annBox.innerHTML = `<strong>📢 ${ann.text[lang]}</strong> <small style="color:var(--muted);">(${ann.date})</small>`;
+    container.appendChild(annBox);
+  }
+
+  const overall = evaluateOverallProficiency(
+    state.allAttempts,
+    runtimeCfg.limits.requiredDistinctProjectsForLevel
+  );
   const overallCard = document.createElement('div');
   overallCard.className = 'card';
   overallCard.innerHTML = overall.eligible && overall.level
@@ -4385,6 +5542,31 @@ export function render(): void {
     return;
   }
 
+  if (state.activeView === 'erp') {
+    root.appendChild(
+      renderErpTaxZakatView(lang, () => {
+        state.activeView = 'dashboard';
+        render();
+      })
+    );
+    return;
+  }
+
+  if (state.activeView === 'packages') {
+    root.appendChild(
+      renderPackagesManagerView(
+        lang,
+        state.allAttempts,
+        () => {
+          state.activeView = 'dashboard';
+          render();
+        },
+        (path) => void switchProject(path)
+      )
+    );
+    return;
+  }
+
   if (state.loading) {
     const msg = document.createElement('div');
     msg.className = 'container';
@@ -4412,6 +5594,9 @@ export async function initApp(): Promise<void> {
   try {
     state.settings = await getSettings();
     applyDirection(state.settings.lang);
+    void refreshRuntimeConfig().then((res) => {
+      if (res.updated) render();
+    });
 
     const res = await fetch(state.selectedProjectPath);
     if (!res.ok) throw new Error('Failed to load project file');
@@ -4863,6 +6048,757 @@ export function renderArchiveLabView(lang: Lang, onBack: () => void): HTMLElemen
 
   renderSub();
   container.append(navBar, host);
+  return container;
+}
+
+
+--- FILE: src/ui/erpTaxZakatView.ts ---
+import type { Lang } from '../domain/types.js';
+import { formatMoney } from '../i18n/strings.js';
+import { isBalanced } from '../domain/engine.js';
+import {
+  ERP_FLOW_EXAMPLES,
+  ERP_REGIONAL_VAT_NOTE,
+  ERP_SYSTEM_SOURCES,
+  ERP_TERMINOLOGY_MATRIX,
+  VAT_RATE_RULES,
+  ZAKAT_DISCLAIMER_NOTE,
+  ZAKAT_SOURCE_META,
+  calculateNetVatPayable,
+  calculateVat,
+  calculateZakat,
+  type ErpFlowId,
+  type VatRateRule
+} from '../domain/erpTaxZakat.js';
+
+export function renderErpTaxZakatView(lang: Lang, onBack: () => void): HTMLElement {
+  const container = document.createElement('div');
+  container.className = 'container';
+
+  let activeTab: 'flows' | 'compare' | 'vat' | 'zakat' = 'flows';
+  let selectedFlowId: ErpFlowId = 'sales_invoice';
+
+  let selectedVatRuleId: VatRateRule['id'] = 'sa_15';
+  let vatMode: 'exclusive' | 'inclusive' = 'exclusive';
+  let vatAmountMajor = '1000';
+  let outputVatMajor = '1500';
+  let inputVatMajor = '900';
+
+  let zakatAssetsMajor = '120000';
+  let zakatLiabMajor = '20000';
+  let zakatNisabMajor = '15000';
+
+  const topCard = document.createElement('div');
+  topCard.className = 'card';
+  topCard.style.display = 'flex';
+  topCard.style.justifyContent = 'space-between';
+  topCard.style.alignItems = 'center';
+  topCard.style.flexWrap = 'wrap';
+  topCard.style.gap = '0.75rem';
+
+  const titleWrap = document.createElement('div');
+  titleWrap.innerHTML = `
+    <h2 style="margin:0;">${lang === 'ar' ? 'منطق ERP السحابي وضريبة القيمة المضافة والزكاة' : 'Cloud ERP Logic, VAT & Zakat'}</h2>
+    <p style="margin:0.25rem 0 0; color:var(--muted); font-size:0.88rem;">
+      ${
+        lang === 'ar'
+          ? 'الأثر المحاسبي الخلفي للعمليات • مقارنة الأنظمة • تمارين VAT والزكاة موثقة المصادر'
+          : 'Back-end journal impact • ERP terminology matrix • Source-verified VAT & Zakat exercises'
+      }
+    </p>
+  `;
+
+  const backBtn = document.createElement('button');
+  backBtn.className = 'btn';
+  backBtn.style.minHeight = '44px';
+  backBtn.textContent = lang === 'ar' ? '← العودة للرئيسية' : '← Back to Home';
+  backBtn.onclick = onBack;
+
+  topCard.append(titleWrap, backBtn);
+  container.appendChild(topCard);
+
+  const navBar = document.createElement('div');
+  navBar.style.display = 'flex';
+  navBar.style.flexWrap = 'wrap';
+  navBar.style.gap = '0.5rem';
+  navBar.style.marginBottom = '1rem';
+
+  const host = document.createElement('div');
+
+  function renderSub(): void {
+    navBar.innerHTML = '';
+    const tabs: { id: typeof activeTab; label: { ar: string; en: string } }[] = [
+      { id: 'flows', label: { ar: '1. مسارات ERP والقيود الخلفية (6)', en: '1. ERP Flows & Entries (6)' } },
+      { id: 'compare', label: { ar: '2. مقارنة الأنظمة الستة', en: '2. 6-ERP Comparison' } },
+      { id: 'vat', label: { ar: '3. ضريبة القيمة المضافة (VAT)', en: '3. Value Added Tax (VAT)' } },
+      { id: 'zakat', label: { ar: '4. الزكاة المحاسبية (2.5%)', en: '4. Accounting Zakat (2.5%)' } }
+    ];
+
+    for (const tb of tabs) {
+      const btn = document.createElement('button');
+      btn.className = `btn ${activeTab === tb.id ? 'btn-primary' : ''}`;
+      btn.style.minHeight = '44px';
+      btn.textContent = tb.label[lang];
+      btn.onclick = () => {
+        activeTab = tb.id;
+        renderSub();
+      };
+      navBar.appendChild(btn);
+    }
+
+    host.innerHTML = '';
+
+    if (activeTab === 'flows') {
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const selectorRow = document.createElement('div');
+      selectorRow.style.display = 'flex';
+      selectorRow.style.flexWrap = 'wrap';
+      selectorRow.style.gap = '0.45rem';
+      selectorRow.style.marginBottom = '1rem';
+
+      for (const fl of ERP_FLOW_EXAMPLES) {
+        const fBtn = document.createElement('button');
+        fBtn.className = `btn ${fl.id === selectedFlowId ? 'btn-primary' : ''}`;
+        fBtn.style.minHeight = '44px';
+        fBtn.style.fontSize = '0.84rem';
+        fBtn.textContent = fl.title[lang];
+        fBtn.onclick = () => {
+          selectedFlowId = fl.id;
+          renderSub();
+        };
+        selectorRow.appendChild(fBtn);
+      }
+      card.appendChild(selectorRow);
+
+      const current =
+        ERP_FLOW_EXAMPLES.find((f) => f.id === selectedFlowId) ?? ERP_FLOW_EXAMPLES[0]!;
+      const balanced = isBalanced(current.journalLines);
+
+      let totalDebit = 0;
+      let totalCredit = 0;
+      for (const l of current.journalLines) {
+        if (l.side === 'debit') totalDebit += l.amount;
+        else totalCredit += l.amount;
+      }
+
+      const detailBox = document.createElement('div');
+      detailBox.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+          <h3 style="margin:0; color:var(--primary);">${current.title[lang]}</h3>
+          <span class="badge ${balanced ? 'badge-success' : 'badge-danger'}">
+            ${balanced ? (lang === 'ar' ? 'قيد خلفي متوازن 100% ✓' : 'Balanced Back-end Entry 100% ✓') : 'Unbalanced'}
+          </span>
+        </div>
+        <div class="doc-box">
+          <strong>${lang === 'ar' ? 'الإجراء في شاشة النظام:' : 'User Action in ERP:'}</strong> ${current.triggerAction[lang]}
+        </div>
+        <p style="font-size:0.92rem;">${current.explanation[lang]}</p>
+        <table class="journal-table">
+          <thead>
+            <tr>
+              <th>${lang === 'ar' ? 'رمز الحساب' : 'Code'}</th>
+              <th>${lang === 'ar' ? 'اسم الحساب' : 'Account'}</th>
+              <th>${lang === 'ar' ? 'مدين (Debit)' : 'Debit'}</th>
+              <th>${lang === 'ar' ? 'دائن (Credit)' : 'Credit'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${current.journalLines
+              .map(
+                (line) => `
+              <tr>
+                <td><strong>${line.account}</strong></td>
+                <td>${current.accountLabels[line.account]?.[lang] ?? line.account}</td>
+                <td>${line.side === 'debit' ? formatMoney(line.amount, current.minorUnit, current.currencyCode, lang) : '—'}</td>
+                <td>${line.side === 'credit' ? formatMoney(line.amount, current.minorUnit, current.currencyCode, lang) : '—'}</td>
+              </tr>
+            `
+              )
+              .join('')}
+          </tbody>
+        </table>
+        <div class="totals-bar">
+          <span>${lang === 'ar' ? 'إجمالي المدين:' : 'Total Debit:'} ${formatMoney(totalDebit, current.minorUnit, current.currencyCode, lang)}</span>
+          <span>${lang === 'ar' ? 'إجمالي الدائن:' : 'Total Credit:'} ${formatMoney(totalCredit, current.minorUnit, current.currencyCode, lang)}</span>
+        </div>
+      `;
+
+      card.appendChild(detailBox);
+      host.appendChild(card);
+    } else if (activeTab === 'compare') {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <h3 style="margin-top:0;">${lang === 'ar' ? 'مقارنة المصطلحات المحاسبية عبر الأنظمة السحابية الستة' : 'Accounting Terminology Comparison Across 6 Cloud ERPs'}</h3>
+        <p style="font-size:0.88rem; color:var(--muted);">
+          ${
+            lang === 'ar'
+              ? 'واجهة تعليمية عامة تقارن المسميات الوظيفية دون نسخ واجهات أو شعارات تجارية.'
+              : 'Neutral educational comparison of functional terms without copying proprietary UIs or logos.'
+          }
+        </p>
+        <div style="overflow-x:auto;">
+          <table class="journal-table">
+            <thead>
+              <tr>
+                <th>${lang === 'ar' ? 'العملية / المفهوم' : 'Concept'}</th>
+                <th>Odoo</th>
+                <th>QuickBooks</th>
+                <th>Zoho Books</th>
+                <th>Xero</th>
+                <th>قيود (Qoyod)</th>
+                <th>دفترة (Daftra)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${ERP_TERMINOLOGY_MATRIX.map(
+                (row) => `
+                <tr>
+                  <td><strong>${row.concept[lang]}</strong></td>
+                  <td dir="ltr">${row.odoo}</td>
+                  <td dir="ltr">${row.quickbooks}</td>
+                  <td dir="ltr">${row.zohoBooks}</td>
+                  <td dir="ltr">${row.xero}</td>
+                  <td>${row.qoyod}</td>
+                  <td>${row.daftra}</td>
+                </tr>
+              `
+              ).join('')}
+            </tbody>
+          </table>
+        </div>
+        <h4 style="margin-bottom:0.5rem;">${lang === 'ar' ? 'المصادر الرسمية وتاريخ التحقق:' : 'Official Sources & Verification Dates:'}</h4>
+        <ul style="margin:0; padding-inline-start:1.25rem; font-size:0.85rem; color:var(--muted);">
+          ${ERP_SYSTEM_SOURCES.map(
+            (s) =>
+              `<li><strong>${s.systemName}:</strong> ${s.sourceTitle[lang]} (${lang === 'ar' ? 'تاريخ التحقق:' : 'Verified:'} ${s.verifiedAt})</li>`
+          ).join('')}
+        </ul>
+      `;
+      host.appendChild(card);
+    } else if (activeTab === 'vat') {
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const noteBox = document.createElement('div');
+      noteBox.className = 'feedback-box';
+      noteBox.style.marginTop = '0';
+      noteBox.style.marginBottom = '1rem';
+      noteBox.innerHTML = `<strong>${ERP_REGIONAL_VAT_NOTE[lang]}</strong>`;
+      card.appendChild(noteBox);
+
+      const rule = VAT_RATE_RULES.find((r) => r.id === selectedVatRuleId) ?? VAT_RATE_RULES[0]!;
+
+      const controls = document.createElement('div');
+      controls.className = 'grid-2';
+      controls.style.marginBottom = '1rem';
+
+      const countryWrap = document.createElement('div');
+      countryWrap.innerHTML = `<label style="display:block; font-weight:600; margin-bottom:0.3rem;">${lang === 'ar' ? '1. اختر الدولة / النسبة الموثقة:' : '1. Select Country / Verified Rate:'}</label>`;
+      const countrySelect = document.createElement('select');
+      countrySelect.style.minHeight = '44px';
+      for (const r of VAT_RATE_RULES) {
+        const opt = document.createElement('option');
+        opt.value = r.id;
+        opt.textContent = `${r.country[lang]} (${r.ratePercent}%)`;
+        if (r.id === selectedVatRuleId) opt.selected = true;
+        countrySelect.appendChild(opt);
+      }
+      countrySelect.onchange = () => {
+        selectedVatRuleId = countrySelect.value as VatRateRule['id'];
+        renderSub();
+      };
+      countryWrap.appendChild(countrySelect);
+
+      const modeWrap = document.createElement('div');
+      modeWrap.innerHTML = `<label style="display:block; font-weight:600; margin-bottom:0.3rem;">${lang === 'ar' ? '2. نوع السعر المدخل:' : '2. Price Basis:'}</label>`;
+      const modeSelect = document.createElement('select');
+      modeSelect.style.minHeight = '44px';
+      modeSelect.innerHTML = `
+        <option value="exclusive" ${vatMode === 'exclusive' ? 'selected' : ''}>${lang === 'ar' ? 'غير شامل الضريبة (Tax Exclusive)' : 'Tax Exclusive (Net)'}</option>
+        <option value="inclusive" ${vatMode === 'inclusive' ? 'selected' : ''}>${lang === 'ar' ? 'شامل الضريبة (Tax Inclusive)' : 'Tax Inclusive (Gross)'}</option>
+      `;
+      modeSelect.onchange = () => {
+        vatMode = modeSelect.value as 'exclusive' | 'inclusive';
+        renderSub();
+      };
+      modeWrap.appendChild(modeSelect);
+
+      controls.append(countryWrap, modeWrap);
+      card.appendChild(controls);
+
+      const metaBox = document.createElement('div');
+      metaBox.className = 'doc-box';
+      metaBox.innerHTML = `
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+          <strong>${rule.country[lang]} — ${rule.ratePercent}%</strong>
+          <span class="badge ${rule.isHypotheticalTraining ? 'badge-info' : 'badge-success'}">
+            ${
+              rule.isHypotheticalTraining
+                ? lang === 'ar'
+                  ? 'افتراضية للتدريب'
+                  : 'Hypothetical for Training'
+                : lang === 'ar'
+                  ? 'نسبة موثقة'
+                  : 'Verified Rate'
+            }
+          </span>
+        </div>
+        <p style="margin:0.4rem 0 0; font-size:0.85rem; color:var(--muted);">
+          📚 ${lang === 'ar' ? 'المصدر:' : 'Source:'} ${rule.source[lang]}<br/>
+          📅 ${lang === 'ar' ? 'تاريخ السريان:' : 'Effective Date:'} ${rule.effectiveDate} • ${lang === 'ar' ? 'تاريخ التحقق:' : 'Verified:'} ${rule.verifiedAt}
+        </p>
+      `;
+      card.appendChild(metaBox);
+
+      const amtWrap = document.createElement('div');
+      amtWrap.style.marginBottom = '1rem';
+      amtWrap.innerHTML = `<label style="display:block; font-weight:600; margin-bottom:0.3rem;">${lang === 'ar' ? '3. المبلغ الأساسي (بالوحدة الرئيسية):' : '3. Base Amount (Major Units):'}</label>`;
+      const amtInput = document.createElement('input');
+      amtInput.type = 'number';
+      amtInput.inputMode = 'decimal';
+      amtInput.min = '0';
+      amtInput.style.minHeight = '44px';
+      amtInput.value = vatAmountMajor;
+      amtInput.oninput = () => {
+        vatAmountMajor = amtInput.value;
+        renderVatOutput();
+      };
+      amtWrap.appendChild(amtInput);
+      card.appendChild(amtWrap);
+
+      const vatOutDiv = document.createElement('div');
+      card.appendChild(vatOutDiv);
+
+      function renderVatOutput(): void {
+        const parsed = parseFloat(vatAmountMajor);
+        const minor = Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed * 1000) : 0;
+        const calc = calculateVat(minor, rule.ratePercent, vatMode);
+        vatOutDiv.innerHTML = `
+          <div class="totals-bar">
+            <span>${lang === 'ar' ? 'صافي المبلغ قبل الضريبة:' : 'Net Amount:'} ${formatMoney(calc.netAmountMinor, 3, 'UNIT', lang)}</span>
+            <span>${lang === 'ar' ? 'قيمة الضريبة (VAT):' : 'VAT Amount:'} ${formatMoney(calc.vatAmountMinor, 3, 'UNIT', lang)}</span>
+            <span>${lang === 'ar' ? 'الإجمالي شامل الضريبة:' : 'Gross Total:'} ${formatMoney(calc.grossAmountMinor, 3, 'UNIT', lang)}</span>
+          </div>
+        `;
+      }
+      renderVatOutput();
+
+      const netVatCard = document.createElement('div');
+      netVatCard.style.marginTop = '1.25rem';
+      netVatCard.style.paddingTop = '1rem';
+      netVatCard.style.borderTop = '1px solid var(--border)';
+      netVatCard.innerHTML = `<h4 style="margin-top:0;">${lang === 'ar' ? '4. تسوية الإقرار الضريبي (ضريبة المخرجات − ضريبة المدخلات):' : '4. Net VAT Return (Output VAT − Input VAT):'}</h4>`;
+
+      const ioGrid = document.createElement('div');
+      ioGrid.className = 'grid-2';
+      ioGrid.style.marginBottom = '0.75rem';
+
+      const outField = document.createElement('div');
+      outField.innerHTML = `<label style="display:block; font-weight:600; margin-bottom:0.3rem;">${lang === 'ar' ? 'ضريبة المخرجات (على المبيعات):' : 'Output VAT (Sales):'}</label>`;
+      const outInp = document.createElement('input');
+      outInp.type = 'number';
+      outInp.inputMode = 'decimal';
+      outInp.style.minHeight = '44px';
+      outInp.value = outputVatMajor;
+      outField.appendChild(outInp);
+
+      const inField = document.createElement('div');
+      inField.innerHTML = `<label style="display:block; font-weight:600; margin-bottom:0.3rem;">${lang === 'ar' ? 'ضريبة المدخلات (على المشتريات القابلة للخصم):' : 'Input VAT (Deductible Purchases):'}</label>`;
+      const inInp = document.createElement('input');
+      inInp.type = 'number';
+      inInp.inputMode = 'decimal';
+      inInp.style.minHeight = '44px';
+      inInp.value = inputVatMajor;
+      inField.appendChild(inInp);
+
+      ioGrid.append(outField, inField);
+      netVatCard.appendChild(ioGrid);
+
+      const netResBox = document.createElement('div');
+      netVatCard.appendChild(netResBox);
+
+      function renderNetVat(): void {
+        const oVal = Math.round((parseFloat(outputVatMajor) || 0) * 1000);
+        const iVal = Math.round((parseFloat(inputVatMajor) || 0) * 1000);
+        const net = calculateNetVatPayable(oVal, iVal);
+        const absVal = Math.abs(net.netPayableMinor);
+        netResBox.innerHTML = `
+          <div class="totals-bar">
+            <span>${
+              net.isRefundOrCredit
+                ? lang === 'ar'
+                  ? 'صافي رصيد دائن (قابل للاسترداد/الترحيل):'
+                  : 'Net VAT Credit / Refundable:'
+                : lang === 'ar'
+                  ? 'صافي الضريبة واجبة السداد للهيئة:'
+                  : 'Net VAT Payable:'
+            }</span>
+            <strong>${formatMoney(absVal, 3, 'UNIT', lang)}</strong>
+          </div>
+        `;
+      }
+
+      outInp.oninput = () => {
+        outputVatMajor = outInp.value;
+        renderNetVat();
+      };
+      inInp.oninput = () => {
+        inputVatMajor = inInp.value;
+        renderNetVat();
+      };
+      renderNetVat();
+
+      card.appendChild(netVatCard);
+      host.appendChild(card);
+    } else if (activeTab === 'zakat') {
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const warnBox = document.createElement('div');
+      warnBox.className = 'feedback-box error';
+      warnBox.style.marginTop = '0';
+      warnBox.style.marginBottom = '1rem';
+      warnBox.innerHTML = `
+        <strong>⚠️ ${ZAKAT_DISCLAIMER_NOTE[lang]}</strong>
+        <p style="margin:0.4rem 0 0; font-size:0.85rem;">
+          📚 ${lang === 'ar' ? 'المرجع المحاسبي:' : 'Accounting Reference:'} ${ZAKAT_SOURCE_META.source[lang]} (${lang === 'ar' ? 'تاريخ التحقق:' : 'Verified:'} ${ZAKAT_SOURCE_META.verifiedAt})
+        </p>
+      `;
+      card.appendChild(warnBox);
+
+      const grid = document.createElement('div');
+      grid.className = 'grid-2';
+      grid.style.marginBottom = '1rem';
+
+      const f1 = document.createElement('div');
+      f1.innerHTML = `<label style="display:block; font-weight:600; margin-bottom:0.3rem;">${lang === 'ar' ? 'الأصول الزكوية (نقدية + ذمم جيدة + مخزون بغرض البيع):' : 'Zakatable Assets (Cash + Good AR + Inventory):'}</label>`;
+      const i1 = document.createElement('input');
+      i1.type = 'number';
+      i1.inputMode = 'decimal';
+      i1.style.minHeight = '44px';
+      i1.value = zakatAssetsMajor;
+      f1.appendChild(i1);
+
+      const f2 = document.createElement('div');
+      f2.innerHTML = `<label style="display:block; font-weight:600; margin-bottom:0.3rem;">${lang === 'ar' ? 'الالتزامات المتداولة الحالة الواجبة الخصم:' : 'Deductible Current Liabilities:'}</label>`;
+      const i2 = document.createElement('input');
+      i2.type = 'number';
+      i2.inputMode = 'decimal';
+      i2.style.minHeight = '44px';
+      i2.value = zakatLiabMajor;
+      f2.appendChild(i2);
+
+      const f3 = document.createElement('div');
+      f3.innerHTML = `<label style="display:block; font-weight:600; margin-bottom:0.3rem;">${lang === 'ar' ? 'قيمة النصاب التقديرية بالعملة المحلية (للتدريب):' : 'Estimated Nisab Threshold (Training):'}</label>`;
+      const i3 = document.createElement('input');
+      i3.type = 'number';
+      i3.inputMode = 'decimal';
+      i3.style.minHeight = '44px';
+      i3.value = zakatNisabMajor;
+      f3.appendChild(i3);
+
+      grid.append(f1, f2, f3);
+      card.appendChild(grid);
+
+      const zResultBox = document.createElement('div');
+      card.appendChild(zResultBox);
+
+      function renderZakatOutput(): void {
+        const aMinor = Math.round((parseFloat(zakatAssetsMajor) || 0) * 1000);
+        const lMinor = Math.round((parseFloat(zakatLiabMajor) || 0) * 1000);
+        const nMinor = Math.round((parseFloat(zakatNisabMajor) || 0) * 1000);
+        const res = calculateZakat(aMinor, lMinor, nMinor);
+
+        zResultBox.innerHTML = `
+          <div class="totals-bar">
+            <span>${lang === 'ar' ? 'صافي الوعاء الزكوي:' : 'Net Zakat Base:'} ${formatMoney(res.zakatBaseMinor, 3, 'LYD', lang)}</span>
+            <span class="badge ${res.meetsNisab ? 'badge-success' : 'badge-info'}">
+              ${
+                res.meetsNisab
+                  ? lang === 'ar'
+                    ? 'بلغ النصاب (تُحسب 2.5%)'
+                    : 'Meets Nisab (2.5% applies)'
+                  : lang === 'ar'
+                    ? 'دون النصاب (لا زكاة)'
+                    : 'Below Nisab (0 Zakat)'
+              }
+            </span>
+            <strong>${lang === 'ar' ? 'مقدار الزكاة (2.5%):' : 'Zakat Due (2.5%):'} ${formatMoney(res.zakatDueMinor, 3, 'LYD', lang)}</strong>
+          </div>
+        `;
+      }
+
+      i1.oninput = () => {
+        zakatAssetsMajor = i1.value;
+        renderZakatOutput();
+      };
+      i2.oninput = () => {
+        zakatLiabMajor = i2.value;
+        renderZakatOutput();
+      };
+      i3.oninput = () => {
+        zakatNisabMajor = i3.value;
+        renderZakatOutput();
+      };
+
+      renderZakatOutput();
+      host.appendChild(card);
+    }
+  }
+
+  renderSub();
+  container.append(navBar, host);
+  return container;
+}
+
+
+--- FILE: src/ui/packagesView.ts ---
+import type { AttemptRecord, Lang } from '../domain/types.js';
+import {
+  fetchPackageCatalog,
+  getTotalInstalledBytes,
+  installPackageAtomically,
+  listInstalledPackages,
+  loadLastValidRuntimeConfig,
+  refreshRuntimeConfig,
+  removeInstalledPackage
+} from '../storage/packageStore.js';
+import type { CatalogPackageItem } from '../domain/packagesConfig.js';
+
+function formatBytes(bytes: number, lang: Lang): string {
+  if (bytes < 1024) return `${bytes} B`;
+  const kb = (bytes / 1024).toFixed(1);
+  return lang === 'ar' ? `${kb} كيلوبايت` : `${kb} KB`;
+}
+
+export function renderPackagesManagerView(
+  lang: Lang,
+  attempts: AttemptRecord[],
+  onBack: () => void,
+  onSelectProjectPath?: (path: string) => void
+): HTMLElement {
+  const container = document.createElement('div');
+  container.className = 'container';
+
+  let statusMessage = '';
+  let statusKind: 'info' | 'error' | 'success' = 'info';
+  let catalogItems: CatalogPackageItem[] = [];
+  let loadingCatalog = true;
+
+  const topCard = document.createElement('div');
+  topCard.className = 'card';
+  topCard.style.display = 'flex';
+  topCard.style.justifyContent = 'space-between';
+  topCard.style.alignItems = 'center';
+  topCard.style.flexWrap = 'wrap';
+  topCard.style.gap = '0.75rem';
+
+  const titleWrap = document.createElement('div');
+  titleWrap.innerHTML = `
+    <h2 style="margin:0;">${lang === 'ar' ? 'إدارة الحزم عند الطلب والإعدادات الحية' : 'On-Demand Packages & Runtime Config'}</h2>
+    <p style="margin:0.25rem 0 0; color:var(--muted); font-size:0.88rem;">
+      ${
+        lang === 'ar'
+          ? 'تنزيل وتحقق من SHA-256 للتشغيل أوفلاين • حماية الإصدار المرتبط بمحاولة جارية'
+          : 'Download & SHA-256 verification for offline use • Protects versions linked to active attempts'
+      }
+    </p>
+  `;
+
+  const backBtn = document.createElement('button');
+  backBtn.className = 'btn';
+  backBtn.style.minHeight = '44px';
+  backBtn.textContent = lang === 'ar' ? '← العودة للرئيسية' : '← Back to Home';
+  backBtn.onclick = onBack;
+
+  topCard.append(titleWrap, backBtn);
+  container.appendChild(topCard);
+
+  const host = document.createElement('div');
+  container.appendChild(host);
+
+  function renderBody(): void {
+    host.innerHTML = '';
+    const cfg = loadLastValidRuntimeConfig();
+    const installed = listInstalledPackages();
+    const totalBytes = getTotalInstalledBytes();
+
+    const metaCard = document.createElement('div');
+    metaCard.className = 'card';
+    metaCard.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <div>
+          <strong>${lang === 'ar' ? 'إصدار المحتوى النشط:' : 'Active Content Version:'}</strong> v${cfg.contentVersion}
+          <span style="color:var(--muted); font-size:0.85rem;">(${lang === 'ar' ? 'تاريخ المراجعة:' : 'Reviewed:'} ${cfg.reviewedAt})</span>
+        </div>
+        <span class="badge badge-info">
+          ${lang === 'ar' ? 'المساحة المخزنة للحزم:' : 'Stored Packages Size:'} ${formatBytes(totalBytes, lang)}
+        </span>
+      </div>
+    `;
+
+    const refreshBtn = document.createElement('button');
+    refreshBtn.className = 'btn';
+    refreshBtn.style.minHeight = '44px';
+    refreshBtn.style.marginTop = '0.75rem';
+    refreshBtn.textContent =
+      lang === 'ar' ? '🔄 فحص تحديث config.json الآمن' : '🔄 Check Safe config.json Update';
+    refreshBtn.onclick = async () => {
+      const res = await refreshRuntimeConfig();
+      if (res.updated) {
+        statusKind = 'success';
+        statusMessage =
+          lang === 'ar'
+            ? 'تم تحديث الإعدادات الحية بنجاح دون المساس بمحاولاتك الجارية.'
+            : 'Runtime configuration updated safely without altering active attempts.';
+      } else {
+        statusKind = 'error';
+        statusMessage =
+          lang === 'ar'
+            ? `تعذر التحديث أو الملف غير صالح؛ تم الإبقاء على آخر إعداد صالح (${res.error ?? ''}).`
+            : `Update rejected or unavailable; kept last valid config (${res.error ?? ''}).`;
+      }
+      renderBody();
+    };
+    metaCard.appendChild(refreshBtn);
+
+    if (statusMessage) {
+      const alertBox = document.createElement('div');
+      alertBox.className = `feedback-box ${statusKind === 'error' ? 'error' : statusKind === 'success' ? 'success' : ''}`;
+      alertBox.textContent = statusMessage;
+      metaCard.appendChild(alertBox);
+    }
+
+    host.appendChild(metaCard);
+
+    if (loadingCatalog) {
+      const loadingDiv = document.createElement('div');
+      loadingDiv.className = 'card';
+      loadingDiv.textContent = lang === 'ar' ? 'جاري تحميل فهرس الحزم...' : 'Loading package catalog...';
+      host.appendChild(loadingDiv);
+      return;
+    }
+
+    for (const pkg of catalogItems) {
+      const isInstalled = installed.some((i) => i.id === pkg.id && i.version === pkg.version);
+      const inProgress = attempts.some(
+        (a) => a.projectId === pkg.id && a.projectVersion === pkg.version && a.status === 'in_progress'
+      );
+
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+          <span class="badge badge-info">${pkg.type.toUpperCase()} • v${pkg.version} • ~${formatBytes(pkg.sizeBytes, lang)}</span>
+          <span class="badge ${isInstalled ? 'badge-success' : 'badge-info'}">
+            ${
+              isInstalled
+                ? lang === 'ar'
+                  ? 'مثبتة أوفلاين ✓'
+                  : 'Installed Offline ✓'
+                : lang === 'ar'
+                  ? 'متاحة للتنزيل'
+                  : 'Available'
+            }
+          </span>
+        </div>
+        <h3 style="margin:0.6rem 0 0.3rem;">${pkg.title[lang]}</h3>
+        <p style="margin:0 0 0.85rem; color:var(--muted); font-size:0.9rem;">${pkg.description[lang]}</p>
+      `;
+
+      const btnRow = document.createElement('div');
+      btnRow.style.display = 'flex';
+      btnRow.style.flexWrap = 'wrap';
+      btnRow.style.gap = '0.5rem';
+
+      const dlBtn = document.createElement('button');
+      dlBtn.className = 'btn btn-primary';
+      dlBtn.style.minHeight = '44px';
+      dlBtn.textContent = isInstalled
+        ? lang === 'ar'
+          ? 'إعادة التحقق والتنزيل'
+          : 'Re-verify & Download'
+        : lang === 'ar'
+          ? '⬇️ تنزيل وتفعيل أوفلاين'
+          : '⬇️ Download & Activate Offline';
+      dlBtn.onclick = async () => {
+        const res = await installPackageAtomically(pkg);
+        if (res.ok) {
+          statusKind = 'success';
+          statusMessage =
+            lang === 'ar'
+              ? `تم تنزيل وتفعيل حزمة (${pkg.title.ar}) بعد التحقق من التجزئة والمخطط.`
+              : `Downloaded and activated (${pkg.title.en}) after hash and schema verification.`;
+        } else {
+          statusKind = 'error';
+          statusMessage =
+            lang === 'ar'
+              ? `فشل التنزيل أو التحقق؛ لم يتم حفظ أي بيانات ناقصة (${res.error}).`
+              : `Download or verification failed; no partial data saved (${res.error}).`;
+        }
+        renderBody();
+      };
+      btnRow.appendChild(dlBtn);
+
+      if (isInstalled && onSelectProjectPath) {
+        const openBtn = document.createElement('button');
+        openBtn.className = 'btn';
+        openBtn.style.minHeight = '44px';
+        openBtn.textContent = lang === 'ar' ? 'فتح المشروع للتدريب' : 'Open Project';
+        openBtn.onclick = () => onSelectProjectPath(pkg.path);
+        btnRow.appendChild(openBtn);
+      }
+
+      if (isInstalled) {
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn btn-danger';
+        delBtn.style.minHeight = '44px';
+        delBtn.disabled = inProgress;
+        delBtn.textContent = inProgress
+          ? lang === 'ar'
+            ? '🔒 محمية (محاولة جارية)'
+            : '🔒 Locked (Active Attempt)'
+          : lang === 'ar'
+            ? '🗑️ حذف من التخزين'
+            : '🗑️ Remove from Cache';
+        delBtn.onclick = async () => {
+          const rm = await removeInstalledPackage(pkg.id, pkg.version, attempts);
+          if (rm.ok) {
+            statusKind = 'info';
+            statusMessage =
+              lang === 'ar'
+                ? 'تم حذف الحزمة وتحرير المساحة.'
+                : 'Package removed and storage freed.';
+          } else {
+            statusKind = 'error';
+            statusMessage = rm.error;
+          }
+          renderBody();
+        };
+        btnRow.appendChild(delBtn);
+      }
+
+      card.appendChild(btnRow);
+      host.appendChild(card);
+    }
+  }
+
+  void (async () => {
+    try {
+      const cat = await fetchPackageCatalog();
+      catalogItems = cat.packages;
+    } catch {
+      catalogItems = [];
+    } finally {
+      loadingCatalog = false;
+      renderBody();
+    }
+  })();
+
+  renderBody();
   return container;
 }
 
@@ -5995,6 +7931,260 @@ describe('Batch 3A: Accounting Archive Lab, Naming Rules, ZIP & Excel (.xlsx) Te
 });
 
 
+--- FILE: tests/batch3b.test.ts ---
+import { describe, expect, it } from 'vitest';
+import {
+  ERP_FLOW_EXAMPLES,
+  ERP_REGIONAL_VAT_NOTE,
+  ERP_SYSTEM_SOURCES,
+  ERP_TERMINOLOGY_MATRIX,
+  VAT_RATE_RULES,
+  ZAKAT_DISCLAIMER_NOTE,
+  ZAKAT_SOURCE_META,
+  calculateNetVatPayable,
+  calculateVat,
+  calculateZakat,
+  verifyAllErpFlowsBalanced
+} from '../src/domain/erpTaxZakat.js';
+
+describe('Batch 3B: Cloud ERP Flows, Terminology Matrix, VAT & Zakat', () => {
+  it('verifies all 6 cloud ERP workflows produce balanced back-end journal entries', () => {
+    expect(ERP_FLOW_EXAMPLES).toHaveLength(6);
+    expect(verifyAllErpFlowsBalanced()).toBe(true);
+  });
+
+  it('compares terminology across all 6 cloud ERPs with official documentation sources and verification dates', () => {
+    expect(ERP_TERMINOLOGY_MATRIX.length).toBeGreaterThanOrEqual(6);
+    expect(ERP_SYSTEM_SOURCES).toHaveLength(6);
+    for (const src of ERP_SYSTEM_SOURCES) {
+      expect(src.sourceTitle.ar.length).toBeGreaterThan(0);
+      expect(src.sourceTitle.en.length).toBeGreaterThan(0);
+      expect(src.verifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
+
+  it('validates VAT rates metadata (country, source, effectiveDate, verifiedAt) and hypothetical training tag', () => {
+    expect(ERP_REGIONAL_VAT_NOTE.ar).toContain('ليبيا');
+    expect(ERP_REGIONAL_VAT_NOTE.en).toContain('Libya');
+    expect(VAT_RATE_RULES.length).toBeGreaterThanOrEqual(4);
+
+    for (const rule of VAT_RATE_RULES) {
+      expect(rule.country.ar.length).toBeGreaterThan(0);
+      expect(rule.source.en.length).toBeGreaterThan(0);
+      expect(rule.effectiveDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(rule.verifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+
+    const hypothetical = VAT_RATE_RULES.find((r) => r.isHypotheticalTraining);
+    expect(hypothetical).toBeDefined();
+    expect(hypothetical?.country.ar).toContain('افتراضية للتدريب');
+  });
+
+  it('calculates exclusive/inclusive VAT and net VAT payable/refundable accurately in integer minor units', () => {
+    // 1000.000 exclusive @ 15% => 150.000 VAT, 1150.000 gross
+    const excl = calculateVat(1000000, 15, 'exclusive');
+    expect(excl.netAmountMinor).toBe(1000000);
+    expect(excl.vatAmountMinor).toBe(150000);
+    expect(excl.grossAmountMinor).toBe(1150000);
+
+    // 1150.000 inclusive @ 15% => 1000.000 net, 150.000 VAT
+    const incl = calculateVat(1150000, 15, 'inclusive');
+    expect(incl.netAmountMinor).toBe(1000000);
+    expect(incl.vatAmountMinor).toBe(150000);
+    expect(incl.grossAmountMinor).toBe(1150000);
+
+    // Output 1500.000 - Input 900.000 = 600.000 payable
+    const netPay = calculateNetVatPayable(1500000, 900000);
+    expect(netPay.netPayableMinor).toBe(600000);
+    expect(netPay.isRefundOrCredit).toBe(false);
+
+    // Output 500.000 - Input 800.000 = -300.000 credit/refundable
+    const netCredit = calculateNetVatPayable(500000, 800000);
+    expect(netCredit.netPayableMinor).toBe(-300000);
+    expect(netCredit.isRefundOrCredit).toBe(true);
+  });
+
+  it('calculates Zakat at 2.5% when meeting Nisab and includes Shariah non-fatwa disclaimer', () => {
+    expect(ZAKAT_DISCLAIMER_NOTE.ar).toContain('ليس فتوى');
+    expect(ZAKAT_DISCLAIMER_NOTE.en).toContain('not a religious fatwa');
+    expect(ZAKAT_SOURCE_META.ratePercent).toBe(2.5);
+    expect(ZAKAT_SOURCE_META.verifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+
+    // Assets 120,000 - Liab 20,000 = Base 100,000 >= Nisab 15,000 => Zakat 2,500
+    const dueRes = calculateZakat(120000000, 20000000, 15000000);
+    expect(dueRes.meetsNisab).toBe(true);
+    expect(dueRes.zakatBaseMinor).toBe(100000000);
+    expect(dueRes.zakatDueMinor).toBe(2500000);
+
+    // Base 10,000 < Nisab 15,000 => Zakat 0
+    const exemptRes = calculateZakat(30000000, 20000000, 15000000);
+    expect(exemptRes.meetsNisab).toBe(false);
+    expect(exemptRes.zakatDueMinor).toBe(0);
+  });
+});
+
+
+--- FILE: tests/batch4a.test.ts ---
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { beforeEach, describe, expect, it } from 'vitest';
+import {
+  DEFAULT_RUNTIME_CONFIG,
+  canDeletePackageVersion,
+  computeSha256Hex,
+  mergeRuntimeConfigSafely,
+  validateAppRuntimeConfig,
+  validatePackageCatalog
+} from '../src/domain/packagesConfig.js';
+import {
+  getTotalInstalledBytes,
+  installPackageAtomically,
+  listInstalledPackages,
+  removeInstalledPackage
+} from '../src/storage/packageStore.js';
+import type { AttemptRecord } from '../src/domain/types.js';
+
+const rawConfig = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'public/config.json'), 'utf-8')
+);
+const rawCatalog = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'public/catalog.json'), 'utf-8')
+);
+const rawServiceProjectText = readFileSync(
+  resolve(process.cwd(), 'public/content/project-service-01.json'),
+  'utf-8'
+);
+
+function createMemoryStorage() {
+  const store = new Map<string, string>();
+  return {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => {
+      store.set(k, v);
+    },
+    removeItem: (k: string) => {
+      store.delete(k);
+    },
+    clear: () => store.clear()
+  };
+}
+
+describe('Batch 4A: On-Demand Packages, Atomic Cache & Safe config.json', () => {
+  beforeEach(() => {
+    Object.defineProperty(globalThis, 'localStorage', {
+      value: createMemoryStorage(),
+      configurable: true
+    });
+  });
+
+  it('validates public/config.json and public/catalog.json against strict schema bounds', () => {
+    const cfgCheck = validateAppRuntimeConfig(rawConfig);
+    expect(cfgCheck.ok).toBe(true);
+
+    const catCheck = validatePackageCatalog(rawCatalog);
+    expect(catCheck.ok).toBe(true);
+    if (!catCheck.ok) return;
+    expect(catCheck.data.packages.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('rejects malformed or out-of-bounds config.json and preserves the last valid config', () => {
+    const validFirst = mergeRuntimeConfigSafely(DEFAULT_RUNTIME_CONFIG, rawConfig);
+    expect(validFirst.updated).toBe(true);
+
+    const brokenOutOfBounds = {
+      ...rawConfig,
+      limits: {
+        maxDecimalPlaces: 99,
+        minPassScore: -10,
+        requiredDistinctProjectsForLevel: 0
+      }
+    };
+    const rejected = mergeRuntimeConfigSafely(validFirst.config, brokenOutOfBounds);
+    expect(rejected.updated).toBe(false);
+    expect(rejected.config.contentVersion).toBe(validFirst.config.contentVersion);
+    expect(rejected.config.limits.maxDecimalPlaces).toBe(6);
+  });
+
+  it('installs a package atomically after SHA-256 and schema verification, and leaves no partial state when interrupted', async () => {
+    const realHash = await computeSha256Hex(rawServiceProjectText);
+    const pkgMeta = {
+      id: 'service-01',
+      version: '2.1.0',
+      type: 'service' as const,
+      path: './content/project-service-01.json',
+      sizeBytes: rawServiceProjectText.length,
+      sha256: realHash,
+      title: { ar: 'خدمي', en: 'Service' },
+      description: { ar: 'وصف', en: 'Desc' }
+    };
+
+    // Simulate interrupted/truncated download
+    const interruptedFetch = (async () =>
+      new Response(rawServiceProjectText.slice(0, 120), { status: 200 })) as unknown as typeof fetch;
+
+    const failRes = await installPackageAtomically(pkgMeta, interruptedFetch);
+    expect(failRes.ok).toBe(false);
+    expect(listInstalledPackages()).toHaveLength(0);
+    expect(getTotalInstalledBytes()).toBe(0);
+
+    // Simulate complete valid download
+    const okFetch = (async () =>
+      new Response(rawServiceProjectText, { status: 200 })) as unknown as typeof fetch;
+
+    const okRes = await installPackageAtomically(pkgMeta, okFetch);
+    expect(okRes.ok).toBe(true);
+    expect(listInstalledPackages()).toHaveLength(1);
+    expect(getTotalInstalledBytes()).toBeGreaterThan(0);
+  });
+
+  it('blocks deleting a package version linked to an in-progress attempt, and allows deleting once completed', async () => {
+    const realHash = await computeSha256Hex(rawServiceProjectText);
+    const pkgMeta = {
+      id: 'service-01',
+      version: '2.1.0',
+      type: 'service' as const,
+      path: './content/project-service-01.json',
+      sizeBytes: rawServiceProjectText.length,
+      sha256: realHash,
+      title: { ar: 'خدمي', en: 'Service' },
+      description: { ar: 'وصف', en: 'Desc' }
+    };
+
+    const okFetch = (async () =>
+      new Response(rawServiceProjectText, { status: 200 })) as unknown as typeof fetch;
+    await installPackageAtomically(pkgMeta, okFetch);
+
+    const activeAttempts: AttemptRecord[] = [
+      {
+        schemaVersion: 1,
+        attemptId: 'att-running',
+        projectId: 'service-01',
+        projectVersion: '2.1.0',
+        rubricVersion: '2.2.0',
+        mode: 'exam',
+        status: 'in_progress',
+        startedAt: '2026-12-24T10:00:00Z',
+        updatedAt: '2026-12-24T10:05:00Z',
+        answers: [],
+        finalScore: null
+      }
+    ];
+
+    expect(canDeletePackageVersion('service-01', '2.1.0', activeAttempts).allowed).toBe(false);
+    const blockedRemove = await removeInstalledPackage('service-01', '2.1.0', activeAttempts);
+    expect(blockedRemove.ok).toBe(false);
+    expect(listInstalledPackages()).toHaveLength(1);
+
+    const completedAttempts: AttemptRecord[] = [
+      { ...activeAttempts[0]!, status: 'completed', finalScore: 92 }
+    ];
+    const allowedRemove = await removeInstalledPackage('service-01', '2.1.0', completedAttempts);
+    expect(allowedRemove.ok).toBe(true);
+    expect(listInstalledPackages()).toHaveLength(0);
+  });
+});
+
+
 --- FILE: tests/engine.test.ts ---
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -6346,6 +8536,191 @@ test('works offline and switches language cleanly', async ({ page, context }) =>
   await expect(page.locator('table')).toBeVisible();
 });
 
+
+--- FILE: public/catalog.json ---
+{
+  "schemaVersion": 1,
+  "app": "accounting-trainer-pwa",
+  "generatedAt": "2026-12-24",
+  "packages": [
+    {
+      "id": "service-01",
+      "version": "2.1.0",
+      "type": "service",
+      "path": "./content/project-service-01.json",
+      "sizeBytes": 16500,
+      "sha256": "computed-at-runtime-or-verified-by-schema",
+      "title": {
+        "ar": "شركة الأفق للخدمات الاستشارية — الدورة المحاسبية الكاملة",
+        "en": "Al-Ofoq Consulting Services — Complete Accounting Cycle"
+      },
+      "description": {
+        "ar": "يشمل تأسيس دليل الحسابات، فحص 10 مستندات، القيود اليومية، التسويات الجردية، وقوائم IFRS 18.",
+        "en": "Covers chart setup, 10 documents inspection, journal entries, adjustments, and IFRS 18 statements."
+      }
+    },
+    {
+      "id": "merchandising-01",
+      "version": "2.0.0",
+      "type": "merchandising",
+      "path": "./content/project-merchandising-01.json",
+      "sizeBytes": 14200,
+      "sha256": "computed-at-runtime-or-verified-by-schema",
+      "title": {
+        "ar": "شركة النور للتجارة والتوريدات — الدورة التجارية الكاملة",
+        "en": "Al-Noor Trading Co. — Complete Merchandising Cycle"
+      },
+      "description": {
+        "ar": "الجرد المستمر، المتوسط المرجح للتكلفة، مردودات المبيعات والمشتريات، ومخصص الخسائر الائتمانية المتوقعة.",
+        "en": "Perpetual inventory, weighted average cost, returns, and simplified ECL allowance."
+      }
+    },
+    {
+      "id": "manufacturing-01",
+      "version": "2.0.0",
+      "type": "manufacturing",
+      "path": "./content/project-manufacturing-01.json",
+      "sizeBytes": 14800,
+      "sha256": "computed-at-runtime-or-verified-by-schema",
+      "title": {
+        "ar": "مصنع الواحة للصناعات الغذائية — الدورة المحاسبية الصناعية",
+        "en": "Al-Waha Food Industries — Complete Manufacturing Cycle"
+      },
+      "description": {
+        "ar": "مخزون المواد الخام، الإنتاج تحت التشغيل WIP، التكاليف الصناعية غير المباشرة، والإنتاج التام.",
+        "en": "Raw materials, Work in Process (WIP), manufacturing overhead allocation, and finished goods."
+      }
+    }
+  ]
+}
+
+--- FILE: public/config.json ---
+{
+  "schemaVersion": 1,
+  "app": "accounting-trainer-pwa",
+  "contentVersion": "2.2.0",
+  "reviewedAt": "2026-12-24",
+  "defaultCurrency": {
+    "code": "LYD",
+    "minorUnit": 3
+  },
+  "limits": {
+    "maxDecimalPlaces": 6,
+    "minPassScore": 50,
+    "requiredDistinctProjectsForLevel": 3
+  },
+  "announcements": [
+    {
+      "id": "ann-2026-12-ifrs18",
+      "active": true,
+      "date": "2026-12-24",
+      "text": {
+        "ar": "تحديث المحتوى: جميع مشاريع التدريب متوافقة مع عرض قائمة الربح أو الخسارة وفق معيار IFRS 18.",
+        "en": "Content Update: All training projects align with Statement of Profit or Loss presentation under IFRS 18."
+      }
+    }
+  ],
+  "taxRates": [
+    {
+      "id": "sa_15",
+      "country": {
+        "ar": "المملكة العربية السعودية (KSA)",
+        "en": "Kingdom of Saudi Arabia (KSA)"
+      },
+      "ratePercent": 15,
+      "isHypotheticalTraining": false,
+      "effectiveDate": "2020-07-01",
+      "verifiedAt": "2026-12-24",
+      "source": {
+        "ar": "هيئة الزكاة والضريبة والجمارك (ZATCA)",
+        "en": "Zakat, Tax and Customs Authority (ZATCA)"
+      }
+    },
+    {
+      "id": "ae_5",
+      "country": {
+        "ar": "الإمارات العربية المتحدة (UAE)",
+        "en": "United Arab Emirates (UAE)"
+      },
+      "ratePercent": 5,
+      "isHypotheticalTraining": false,
+      "effectiveDate": "2018-01-01",
+      "verifiedAt": "2026-12-24",
+      "source": {
+        "ar": "الهيئة الاتحادية للضرائب (FTA)",
+        "en": "Federal Tax Authority (FTA)"
+      }
+    },
+    {
+      "id": "eg_14",
+      "country": {
+        "ar": "جمهورية مصر العربية (Egypt)",
+        "en": "Arab Republic of Egypt (Egypt)"
+      },
+      "ratePercent": 14,
+      "isHypotheticalTraining": false,
+      "effectiveDate": "2017-07-01",
+      "verifiedAt": "2026-12-24",
+      "source": {
+        "ar": "مصلحة الضرائب المصرية (ETA)",
+        "en": "Egyptian Tax Authority (ETA)"
+      }
+    },
+    {
+      "id": "training_10",
+      "country": {
+        "ar": "نسبة عامة — افتراضية للتدريب",
+        "en": "General Rate — Hypothetical for Training"
+      },
+      "ratePercent": 10,
+      "isHypotheticalTraining": true,
+      "effectiveDate": "2026-01-01",
+      "verifiedAt": "2026-12-24",
+      "source": {
+        "ar": "افتراضية للتدريب",
+        "en": "Hypothetical for Training"
+      }
+    }
+  ],
+  "packs": [
+    {
+      "id": "service-01",
+      "type": "service",
+      "version": "2.1.0",
+      "path": "./content/project-service-01.json",
+      "estimatedBytes": 16500,
+      "status": "available",
+      "title": {
+        "ar": "شركة الأفق للخدمات الاستشارية",
+        "en": "Al-Ofoq Consulting Services"
+      }
+    },
+    {
+      "id": "merchandising-01",
+      "type": "merchandising",
+      "version": "2.0.0",
+      "path": "./content/project-merchandising-01.json",
+      "estimatedBytes": 14200,
+      "status": "available",
+      "title": {
+        "ar": "شركة النور للتجارة والتوريدات",
+        "en": "Al-Noor Trading Co."
+      }
+    },
+    {
+      "id": "manufacturing-01",
+      "type": "manufacturing",
+      "version": "2.0.0",
+      "path": "./content/project-manufacturing-01.json",
+      "estimatedBytes": 14800,
+      "status": "available",
+      "title": {
+        "ar": "مصنع الواحة للصناعات الغذائية",
+        "en": "Al-Waha Food Industries"
+      }
+    }
+  ]
+}
 
 --- FILE: public/content/project-manufacturing-01.json ---
 {

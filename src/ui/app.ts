@@ -2,6 +2,15 @@ import { renderReferenceView } from './referenceView.js';
 import { renderArchiveLabView } from './archiveView.js';
 import { renderErpTaxZakatView } from './erpTaxZakatView.js';
 import { renderPackagesManagerView } from './packagesView.js';
+import { renderAboutAndInstallView } from './aboutView.js';
+import {
+  applyAuditAccessibility,
+  formatSafeAttemptMeta,
+  formatSafeNoticeBanner,
+  formatSafeProjectTitle
+} from './auditHelper.js';
+import { refreshRuntimeConfig } from '../storage/packageStore.js';
+import type { AppRuntimeConfig } from '../domain/packagesConfig.js';
 import type {
   AccountClass,
   AttemptMode,
@@ -47,10 +56,6 @@ import {
   saveAttempt,
   saveSettings
 } from '../storage/db.js';
-import {
-  loadLastValidRuntimeConfig,
-  refreshRuntimeConfig
-} from '../storage/packageStore.js';
 import { formatMoney, pickText, t, type UiKey } from '../i18n/strings.js';
 
 interface DraftLine {
@@ -101,10 +106,19 @@ const AVAILABLE_PROJECTS: ProjectOption[] = [
   }
 ];
 
+type ActiveView =
+  | 'dashboard'
+  | 'reference'
+  | 'archive'
+  | 'erp'
+  | 'packages'
+  | 'about';
+
 interface AppState {
   loading: boolean;
   error: string | null;
   settings: UserSettings;
+  appConfig: AppRuntimeConfig | null;
   selectedProjectPath: string;
   project: ProjectPackage | null;
   attempts: AttemptRecord[];
@@ -117,7 +131,7 @@ interface AppState {
   setupDraft: Record<string, SetupDraftItem>;
   docDecision: 'accept' | 'reject';
   docReasons: Set<RejectReasonCode>;
-  activeView: 'dashboard' | 'reference' | 'archive' | 'erp' | 'packages';
+  activeView: ActiveView;
   lastFeedback: {
     score: number;
     passed: boolean;
@@ -130,6 +144,7 @@ const state: AppState = {
   loading: true,
   error: null,
   settings: { lang: 'ar', displayCurrency: 'LYD', decimalPlaces: 3 },
+  appConfig: null,
   selectedProjectPath: './content/project-service-01.json',
   project: null,
   attempts: [],
@@ -322,7 +337,6 @@ function parseDraftLines(lines: DraftLine[], minorFactor: number): JournalLine[]
   }
   return parsed;
 }
-
 async function handleSubmitStep(): Promise<void> {
   if (!state.project || !state.activeAttempt) return;
   const steps = getActiveSteps();
@@ -559,7 +573,6 @@ function handleImportClick(): void {
   };
   input.click();
 }
-
 function renderHeader(lang: Lang): HTMLElement {
   const header = document.createElement('header');
   header.className = 'app-header';
@@ -570,6 +583,8 @@ function renderHeader(lang: Lang): HTMLElement {
 
   const actions = document.createElement('div');
   actions.className = 'header-actions';
+  actions.setAttribute('role', 'navigation');
+  actions.setAttribute('aria-label', lang === 'ar' ? 'القائمة الرئيسية' : 'Main Navigation');
 
   const learnBtn = document.createElement('button');
   learnBtn.className = `btn ${state.activeView === 'reference' ? 'btn-primary' : ''}`;
@@ -604,16 +619,27 @@ function renderHeader(lang: Lang): HTMLElement {
   };
   actions.appendChild(erpBtn);
 
-  const packagesBtn = document.createElement('button');
-  packagesBtn.className = `btn ${state.activeView === 'packages' ? 'btn-primary' : ''}`;
-  packagesBtn.setAttribute('data-tab', 'packages');
-  packagesBtn.textContent = lang === 'ar' ? 'الحزم والتحديثات' : 'Packages & Updates';
-  packagesBtn.onclick = () => {
+  const pkgBtn = document.createElement('button');
+  pkgBtn.className = `btn ${state.activeView === 'packages' ? 'btn-primary' : ''}`;
+  pkgBtn.setAttribute('data-tab', 'packages');
+  pkgBtn.textContent = lang === 'ar' ? 'الحزم والتحديثات' : 'Packages & Updates';
+  pkgBtn.onclick = () => {
     state.activeView = state.activeView === 'packages' ? 'dashboard' : 'packages';
     state.activeAttempt = null;
     render();
   };
-  actions.appendChild(packagesBtn);
+  actions.appendChild(pkgBtn);
+
+  const aboutBtn = document.createElement('button');
+  aboutBtn.className = `btn ${state.activeView === 'about' ? 'btn-primary' : ''}`;
+  aboutBtn.setAttribute('data-tab', 'about');
+  aboutBtn.textContent = lang === 'ar' ? 'حول والتثبيت' : 'About & Install';
+  aboutBtn.onclick = () => {
+    state.activeView = state.activeView === 'about' ? 'dashboard' : 'about';
+    state.activeAttempt = null;
+    render();
+  };
+  actions.appendChild(aboutBtn);
 
   if (state.activeAttempt || state.activeView !== 'dashboard') {
     const homeBtn = document.createElement('button');
@@ -659,27 +685,26 @@ function renderDashboard(lang: Lang): HTMLElement {
 
   if (!state.project) return container;
 
-  const runtimeCfg = loadLastValidRuntimeConfig();
-  for (const ann of runtimeCfg.announcements) {
-    if (!ann.active) continue;
-    const annBox = document.createElement('div');
-    annBox.className = 'feedback-box';
-    annBox.style.marginTop = '0';
-    annBox.style.marginBottom = '1rem';
-    annBox.innerHTML = `<strong>📢 ${ann.text[lang]}</strong> <small style="color:var(--muted);">(${ann.date})</small>`;
-    container.appendChild(annBox);
+  if (state.appConfig && state.appConfig.announcements.length > 0) {
+    const firstNotice = state.appConfig.announcements[0];
+    const safeText = formatSafeNoticeBanner(firstNotice?.text, lang);
+    if (safeText) {
+      const noticeCard = document.createElement('div');
+      noticeCard.className = 'feedback-box';
+      noticeCard.style.marginTop = '0';
+      noticeCard.style.marginBottom = '1rem';
+      noticeCard.innerHTML = `<strong>${safeText}</strong>`;
+      container.appendChild(noticeCard);
+    }
   }
 
-  const overall = evaluateOverallProficiency(
-    state.allAttempts,
-    runtimeCfg.limits.requiredDistinctProjectsForLevel
-  );
+  const overall = evaluateOverallProficiency(state.allAttempts, 3);
   const overallCard = document.createElement('div');
   overallCard.className = 'card';
   overallCard.innerHTML = overall.eligible && overall.level
     ? `
       <span class="badge badge-success">${lang === 'ar' ? 'التقييم الذاتي الشامل (3 مشاريع)' : 'Overall Self-Assessment (3 Projects)'}</span>
-      <h3 style="margin:0.5rem 0 0.25rem;">${lang === 'ar' ? 'المستوى التقديري:' : 'Estimated Level:'} ${getLevelName(overall.level, lang)} (${overall.averageScore}%)</h3>
+      <h3 style="margin:0.5rem 0 0.25rem;">${lang === 'ar' ? 'المستوى التقديري:' : 'Estimated Level:'} ${getLevelName(overall.level, lang)} (<bdi dir="ltr">${overall.averageScore}%</bdi>)</h3>
       <p style="margin:0; font-size:0.85rem; color:var(--muted);">
         ${lang === 'ar' ? 'تنويه: هذه النتيجة تقييم ذاتي تدريبي وليست شهادة مهنية معتمدة.' : 'Note: This result is a training self-assessment, not a formal certification.'}
       </p>
@@ -689,7 +714,7 @@ function renderDashboard(lang: Lang): HTMLElement {
       <p style="margin:0.5rem 0 0; font-size:0.9rem;">
         ${
           lang === 'ar'
-            ? `أكملت ${overall.completedDistinctProjects} من أصل ${overall.requiredDistinctProjects} مشاريع مختلفة (خدمي، تجاري، صناعي) في وضع الاختبار لتحديد مستواك النهائي.`
+            ? `أكملت <bdi dir="ltr">${overall.completedDistinctProjects}</bdi> من أصل <bdi dir="ltr">${overall.requiredDistinctProjects}</bdi> مشاريع مختلفة (خدمي، تجاري، صناعي) في وضع الاختبار لتحديد مستواك النهائي.`
             : `Completed ${overall.completedDistinctProjects} of ${overall.requiredDistinctProjects} distinct projects (Service, Merchandising, Manufacturing) in Exam mode to unlock your overall level.`
         }
       </p>
@@ -721,14 +746,15 @@ function renderDashboard(lang: Lang): HTMLElement {
   switcherCard.appendChild(projGrid);
   container.appendChild(switcherCard);
 
+  const safeTitle = formatSafeProjectTitle(state.project, lang);
   const card = document.createElement('div');
   card.className = 'card';
   card.innerHTML = `
     <span class="badge badge-info">${state.project.type.toUpperCase()} • ${state.project.currency.code} • v${state.project.version}</span>
-    <h2 style="margin: 0.6rem 0 0.3rem;">${pickText(state.project.title, lang)}</h2>
+    <h2 style="margin: 0.6rem 0 0.3rem;">${safeTitle}</h2>
     <p style="color: var(--muted); margin-top: 0;">
-      ${lang === 'ar' ? 'الفترة المالية:' : 'Fiscal Period:'} ${state.project.period.start} → ${state.project.period.end}
-      (${state.project.steps.length} ${lang === 'ar' ? 'خطوات تطبيقية' : 'steps'})
+      ${lang === 'ar' ? 'الفترة المالية:' : 'Fiscal Period:'} <bdi dir="ltr">${state.project.period.start}</bdi> → <bdi dir="ltr">${state.project.period.end}</bdi>
+      (<bdi dir="ltr">${state.project.steps.length}</bdi> ${lang === 'ar' ? 'خطوات تطبيقية' : 'steps'})
     </p>
   `;
 
@@ -774,10 +800,10 @@ function renderDashboard(lang: Lang): HTMLElement {
       const modeName = att.mode === 'practice' ? t('modePractice', lang) : t('modeExam', lang);
       const scoreBadge =
         att.finalScore !== null
-          ? `<span class="badge badge-success">${att.finalScore}% (${getLevelLabel(att.finalScore, lang)})</span>`
-          : `<span class="badge badge-info">${att.answers.length}</span>`;
+          ? `<span class="badge badge-success"><bdi dir="ltr">${att.finalScore}%</bdi> (${getLevelLabel(att.finalScore, lang)})</span>`
+          : `<span class="badge badge-info"><bdi dir="ltr">${att.answers.length}</bdi></span>`;
 
-      info.innerHTML = `<strong>${modeName}</strong> • <small style="color:var(--muted)">v${att.projectVersion} • ${att.updatedAt.slice(0, 16).replace('T', ' ')}</small> ${scoreBadge}`;
+      info.innerHTML = `<strong>${modeName}</strong> • <small style="color:var(--muted)">${formatSafeAttemptMeta(att, lang)}</small> ${scoreBadge}`;
 
       const actBtn = document.createElement('button');
       actBtn.className = 'btn';
@@ -799,7 +825,6 @@ function renderDashboard(lang: Lang): HTMLElement {
 
   return container;
 }
-
 function renderSummary(lang: Lang): HTMLElement {
   const container = document.createElement('div');
   container.className = 'container';
@@ -814,8 +839,8 @@ function renderSummary(lang: Lang): HTMLElement {
   card.className = 'card';
   card.innerHTML = `
     <span class="badge badge-success">${lang === 'ar' ? 'اكتمل المشروع!' : 'Project Completed!'}</span>
-    <h2 style="margin: 0.6rem 0;">${t('scoreLabel', lang)}: ${finalScore}% — ${getLevelLabel(finalScore, lang)}</h2>
-    <p style="color: var(--muted);">${pickText(state.project.title, lang)}</p>
+    <h2 style="margin: 0.6rem 0;">${t('scoreLabel', lang)}: <bdi dir="ltr">${finalScore}%</bdi> — ${getLevelLabel(finalScore, lang)}</h2>
+    <p style="color: var(--muted);">${formatSafeProjectTitle(state.project, lang)}</p>
     <p style="font-size:0.85rem; color:var(--muted);">
       ${lang === 'ar' ? 'هذه النتيجة تقييم ذاتي تدريبي وليست شهادة مهنية.' : 'This score is a self-assessment result, not a formal certificate.'}
     </p>
@@ -1031,8 +1056,8 @@ function renderJournalEditor(
   const totalsBar = document.createElement('div');
   totalsBar.className = 'totals-bar';
   totalsBar.innerHTML = `
-    <span>${t('debit', lang)}: ${formatMoney(totalDebitMinor, state.project.currency.minorUnit, state.project.currency.code, lang)}</span>
-    <span>${t('credit', lang)}: ${formatMoney(totalCreditMinor, state.project.currency.minorUnit, state.project.currency.code, lang)}</span>
+    <span>${t('debit', lang)}: <bdi dir="ltr">${formatMoney(totalDebitMinor, state.project.currency.minorUnit, state.project.currency.code, lang)}</bdi></span>
+    <span>${t('credit', lang)}: <bdi dir="ltr">${formatMoney(totalCreditMinor, state.project.currency.minorUnit, state.project.currency.code, lang)}</bdi></span>
     <span class="badge ${balanced ? 'badge-success' : 'badge-danger'}">
       ${balanced ? t('balancedLabel', lang) : t('unbalancedLabel', lang)}
     </span>
@@ -1064,18 +1089,18 @@ function renderStatementsWorkspace(lang: Lang): HTMLElement {
     <div class="doc-box" style="margin:0;">
       <strong>${lang === 'ar' ? 'قائمة الربح أو الخسارة (IFRS 18)' : 'Statement of Profit or Loss (IFRS 18)'}</strong>
       <p style="margin:0.4rem 0 0; font-size:0.9rem;">
-        ${lang === 'ar' ? 'ربح التشغيل:' : 'Operating Profit:'} <strong>${formatMoney(fs.incomeStatement.operatingProfit, minor, code, lang)}</strong><br/>
-        ${lang === 'ar' ? 'الربح قبل التمويل والضرائب:' : 'Profit Before Financing & Tax:'} <strong>${formatMoney(fs.incomeStatement.profitBeforeFinancingAndTax, minor, code, lang)}</strong><br/>
-        ${lang === 'ar' ? 'صافي الربح:' : 'Net Profit:'} <strong>${formatMoney(fs.incomeStatement.netIncome, minor, code, lang)}</strong>
+        ${lang === 'ar' ? 'ربح التشغيل:' : 'Operating Profit:'} <strong><bdi dir="ltr">${formatMoney(fs.incomeStatement.operatingProfit, minor, code, lang)}</bdi></strong><br/>
+        ${lang === 'ar' ? 'الربح قبل التمويل والضرائب:' : 'Profit Before Financing & Tax:'} <strong><bdi dir="ltr">${formatMoney(fs.incomeStatement.profitBeforeFinancingAndTax, minor, code, lang)}</bdi></strong><br/>
+        ${lang === 'ar' ? 'صافي الربح:' : 'Net Profit:'} <strong><bdi dir="ltr">${formatMoney(fs.incomeStatement.netIncome, minor, code, lang)}</bdi></strong>
       </p>
     </div>
     <div class="doc-box" style="margin:0;">
       <strong>${lang === 'ar' ? 'التدفقات النقدية (IAS 7) وحقوق الملكية' : 'Cash Flows (IAS 7) & Equity'}</strong>
       <p style="margin:0.4rem 0 0; font-size:0.9rem;">
-        ${lang === 'ar' ? 'التدفقات التشغيلية:' : 'Operating Cash Flow:'} <strong>${formatMoney(fs.cashFlowStatement.indirect.operatingCashFlow, minor, code, lang)}</strong><br/>
-        ${lang === 'ar' ? 'التدفقات الاستثمارية:' : 'Investing Cash Flow:'} <strong>${formatMoney(fs.cashFlowStatement.indirect.investingCashFlow, minor, code, lang)}</strong><br/>
-        ${lang === 'ar' ? 'التدفقات التمويلية:' : 'Financing Cash Flow:'} <strong>${formatMoney(fs.cashFlowStatement.indirect.financingCashFlow, minor, code, lang)}</strong><br/>
-        ${lang === 'ar' ? 'حقوق الملكية الختامية:' : 'Ending Equity:'} <strong>${formatMoney(fs.equityStatement.endingTotalEquity, minor, code, lang)}</strong>
+        ${lang === 'ar' ? 'التدفقات التشغيلية:' : 'Operating Cash Flow:'} <strong><bdi dir="ltr">${formatMoney(fs.cashFlowStatement.indirect.operatingCashFlow, minor, code, lang)}</bdi></strong><br/>
+        ${lang === 'ar' ? 'التدفقات الاستثمارية:' : 'Investing Cash Flow:'} <strong><bdi dir="ltr">${formatMoney(fs.cashFlowStatement.indirect.investingCashFlow, minor, code, lang)}</bdi></strong><br/>
+        ${lang === 'ar' ? 'التدفقات التمويلية:' : 'Financing Cash Flow:'} <strong><bdi dir="ltr">${formatMoney(fs.cashFlowStatement.indirect.financingCashFlow, minor, code, lang)}</bdi></strong><br/>
+        ${lang === 'ar' ? 'حقوق الملكية الختامية:' : 'Ending Equity:'} <strong><bdi dir="ltr">${formatMoney(fs.equityStatement.endingTotalEquity, minor, code, lang)}</bdi></strong>
       </p>
     </div>
   `;
@@ -1138,7 +1163,7 @@ function renderStatementsWorkspace(lang: Lang): HTMLElement {
     top.style.display = 'flex';
     top.style.justifyContent = 'space-between';
     top.style.marginBottom = '0.45rem';
-    top.innerHTML = `<strong>${acc.code} — ${pickText(acc.name, lang)}</strong><span>${formatMoney(netAmt, minor, code, lang)}</span>`;
+    top.innerHTML = `<strong>${acc.code} — ${pickText(acc.name, lang)}</strong><span><bdi dir="ltr">${formatMoney(netAmt, minor, code, lang)}</bdi></span>`;
     card.appendChild(top);
 
     const btnWrap = document.createElement('div');
@@ -1168,8 +1193,8 @@ function renderStatementsWorkspace(lang: Lang): HTMLElement {
   eqBar.className = 'totals-bar';
   const isEqBalanced = classifiedAssets === classifiedLiabEq;
   eqBar.innerHTML = `
-    <span>${lang === 'ar' ? 'الأصول المصنفة:' : 'Classified Assets:'} ${formatMoney(classifiedAssets, minor, code, lang)}</span>
-    <span>${lang === 'ar' ? 'الالتزامات + حقوق الملكية:' : 'Liabilities + Equity:'} ${formatMoney(classifiedLiabEq, minor, code, lang)}</span>
+    <span>${lang === 'ar' ? 'الأصول المصنفة:' : 'Classified Assets:'} <bdi dir="ltr">${formatMoney(classifiedAssets, minor, code, lang)}</bdi></span>
+    <span>${lang === 'ar' ? 'الالتزامات + حقوق الملكية:' : 'Liabilities + Equity:'} <bdi dir="ltr">${formatMoney(classifiedLiabEq, minor, code, lang)}</bdi></span>
     <span class="badge ${isEqBalanced ? 'badge-success' : 'badge-danger'}">
       ${isEqBalanced ? t('balancedLabel', lang) : t('unbalancedLabel', lang)}
     </span>
@@ -1217,7 +1242,7 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
   topMeta.innerHTML = `
     <span class="badge badge-info">${getStageLabel(step.stage, lang)}</span>
     <span style="font-size:0.85rem; color:var(--muted); font-weight:600;">
-      ${lang === 'ar' ? 'الخطوة' : 'Step'} ${state.currentStepIndex + 1} / ${steps.length}
+      ${lang === 'ar' ? 'الخطوة' : 'Step'} <bdi dir="ltr">${state.currentStepIndex + 1} / ${steps.length}</bdi>
     </span>
   `;
 
@@ -1259,15 +1284,15 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
 
       docBox.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-          <strong>📄 ${pickText(doc.type, lang)} (#${doc.number})</strong>
+          <strong>📄 ${pickText(doc.type, lang)} (<bdi dir="ltr">#${doc.number}</bdi>)</strong>
           <span class="badge badge-info">${t('trainingWatermark', lang)}</span>
         </div>
         <div class="doc-grid">
           <div class="doc-field"><span>${lang === 'ar' ? 'الجهة' : 'Party'}</span><strong>${pickText(doc.party, lang)}</strong></div>
-          <div class="doc-field"><span>${lang === 'ar' ? 'التاريخ' : 'Date'}</span><strong>${doc.date}</strong></div>
-          <div class="doc-field"><span>${t('amount', lang)}</span><strong>${formatMoney(doc.amount, state.project.currency.minorUnit, state.project.currency.code, lang)}</strong></div>
+          <div class="doc-field"><span>${lang === 'ar' ? 'التاريخ' : 'Date'}</span><strong><bdi dir="ltr">${doc.date}</bdi></strong></div>
+          <div class="doc-field"><span>${t('amount', lang)}</span><strong><bdi dir="ltr">${formatMoney(doc.amount, state.project.currency.minorUnit, state.project.currency.code, lang)}</bdi></strong></div>
           <div class="doc-field"><span>${lang === 'ar' ? 'الختم الرسمي' : 'Official Stamp'}</span><strong>${stampText}</strong></div>
-          <div class="doc-field"><span>${lang === 'ar' ? 'الرقم الضريبي' : 'Tax Number'}</span><strong>${taxDisplay}</strong></div>
+          <div class="doc-field"><span>${lang === 'ar' ? 'الرقم الضريبي' : 'Tax Number'}</span><strong><bdi dir="ltr">${taxDisplay}</bdi></strong></div>
         </div>
       `;
       card.appendChild(docBox);
@@ -1385,6 +1410,7 @@ export function render(): void {
   root.innerHTML = '';
 
   const lang = state.settings.lang;
+  applyAuditAccessibility(root, lang);
   root.appendChild(renderHeader(lang));
 
   if (state.activeView === 'reference') {
@@ -1419,15 +1445,19 @@ export function render(): void {
 
   if (state.activeView === 'packages') {
     root.appendChild(
-      renderPackagesManagerView(
-        lang,
-        state.allAttempts,
-        () => {
-          state.activeView = 'dashboard';
-          render();
-        },
-        (path) => void switchProject(path)
-      )
+      renderPackagesManagerView(lang, state.allAttempts, () => {
+        state.activeView = 'dashboard';
+        render();
+      })
+    );
+    return;
+  }
+  if (state.activeView === 'about') {
+    root.appendChild(
+      renderAboutAndInstallView(lang, () => {
+        state.activeView = 'dashboard';
+        render();
+      })
     );
     return;
   }
@@ -1459,9 +1489,8 @@ export async function initApp(): Promise<void> {
   try {
     state.settings = await getSettings();
     applyDirection(state.settings.lang);
-    void refreshRuntimeConfig().then((res) => {
-      if (res.updated) render();
-    });
+    const cfgRes = await refreshRuntimeConfig();
+state.appConfig = cfgRes.config;
 
     const res = await fetch(state.selectedProjectPath);
     if (!res.ok) throw new Error('Failed to load project file');
