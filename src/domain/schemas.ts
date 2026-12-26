@@ -91,7 +91,8 @@ export const projectSchema = {
           ifrs18Category: {
             type: 'string',
             enum: ['operating', 'investing', 'financing', 'income_tax', 'discontinued', 'none']
-          }
+          },
+          isCash: { type: 'boolean' }
         }
       }
     },
@@ -345,6 +346,12 @@ export function validateProjectPackage(input: unknown): ValidationResult<Project
   for (const acc of input.accounts) {
     if (accountCodes.has(acc.code)) {
       return { ok: false, errors: [`Duplicate account code: ${acc.code}`] };
+    }
+    if (acc.isCash && (acc.class !== 'asset' || acc.fsLine !== 'current_asset')) {
+      return {
+        ok: false,
+        errors: [`Cash account ${acc.code} must be a current asset`]
+      };
     }
     accountCodes.add(acc.code);
   }

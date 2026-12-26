@@ -53,7 +53,7 @@ describe('Batch 2B: IFRS 18 Financial Statements, Cash Flows & Closing Entries',
 
     expect(fs.cashFlowStatement.direct.netCashChange).toBe(52000000);
     expect(fs.cashFlowStatement.indirect.operatingProfit).toBe(9950000);
-    expect(fs.cashFlowStatement.indirect.netCashChange).toBe(58000000);
+    expect(fs.cashFlowStatement.indirect.netCashChange).toBe(52000000);
   });
 
   it('closes temporary accounts via 3900 to 3200 and zeros out revenues and expenses', () => {

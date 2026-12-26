@@ -26,7 +26,8 @@
       "normalSide": "debit",
       "contra": false,
       "fsLine": "current_asset",
-      "ifrs18Category": "none"
+      "ifrs18Category": "none",
+      "isCash": true
     },
     {
       "code": "1100",
