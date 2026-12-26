@@ -117,7 +117,8 @@ type ActiveView =
   | 'analysis'
   | 'feasibility'
   | 'assets'
-  | 'toolbox';
+  | 'toolbox'
+  | 'treasury';
 
 interface AppState {
   loading: boolean;
@@ -759,7 +760,8 @@ function renderHeader(lang: Lang): HTMLElement {
     ['analysis', { ar: 'التحليل المالي', en: 'Financial analysis' }],
     ['feasibility', { ar: 'مختبر الجدوى', en: 'Feasibility lab' }],
     ['assets', { ar: 'الأصول الثابتة', en: 'Fixed assets' }],
-    ['toolbox', { ar: 'صندوق الأدوات', en: 'Finance toolbox' }]
+    ['toolbox', { ar: 'صندوق الأدوات', en: 'Finance toolbox' }],
+    ['treasury', { ar: 'الخزينة والإقفال', en: 'Treasury & close' }]
   ] as const) {
     const toolBtn = document.createElement('button');
     toolBtn.className = `btn ${state.activeView === viewName ? 'btn-primary' : ''}`;
@@ -1654,6 +1656,10 @@ function renderLazyRoute(route: LazyViewName, lang: Lang, root: HTMLElement): vo
         const view = await VIEW_REGISTRY.toolbox();
         return view.renderToolboxView(lang, close);
       }
+      case 'treasury': {
+        const view = await VIEW_REGISTRY.treasury();
+        return view.renderTreasuryView(lang, close);
+      }
     }
   };
 
@@ -1710,7 +1716,8 @@ function renderBottomNavigation(lang: Lang): HTMLElement {
         state.activeView === 'analysis' ||
         state.activeView === 'feasibility' ||
         state.activeView === 'assets' ||
-        state.activeView === 'toolbox');
+        state.activeView === 'toolbox' ||
+        state.activeView === 'treasury');
     button.className = `bottom-navigation-tab ${state.activeView === tab.view || toolsSelected ? 'is-active' : ''}`;
     button.setAttribute('aria-label', tab.label[lang]);
     button.setAttribute('aria-current', state.activeView === tab.view ? 'page' : 'false');
