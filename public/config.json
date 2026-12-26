@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "app": "accounting-trainer-pwa",
-  "contentVersion": "2.2.0",
+  "contentVersion": "2.0.0",
   "reviewedAt": "2026-12-24",
   "defaultCurrency": {
     "code": "LYD",
@@ -12,14 +12,19 @@
     "minPassScore": 50,
     "requiredDistinctProjectsForLevel": 3
   },
+  "integrations": {
+    "googleDriveClientId": "",
+    "cloudflareAnalyticsToken": "",
+    "feedbackUrl": ""
+  },
   "announcements": [
     {
       "id": "ann-2026-12-ifrs18",
       "active": true,
       "date": "2026-12-24",
       "text": {
-        "ar": "تحديث المحتوى: جميع مشاريع التدريب متوافقة مع عرض قائمة الربح أو الخسارة وفق معيار IFRS 18.",
-        "en": "Content Update: All training projects align with Statement of Profit or Loss presentation under IFRS 18."
+        "ar": "تنبيه: تُستخدم مفاهيم IFRS 18 للفترات التي ينطبق عليها المعيار؛ راجع تاريخ السريان والعرض المناسب لكل حالة.",
+        "en": "Notice: IFRS 18 concepts apply to periods within its effective scope; verify effective date and presentation for each case."
       }
     }
   ],

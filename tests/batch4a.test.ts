@@ -112,6 +112,45 @@ describe('Batch 4A: On-Demand Packages, Atomic Cache & Safe config.json', () => 
     expect(rejected.config.limits.maxDecimalPlaces).toBe(6);
   });
 
+  it('accepts optional privacy integrations only with safe public configuration', () => {
+    const legacyConfig = { ...rawConfig } as Record<string, unknown>;
+    delete legacyConfig.integrations;
+    const legacyResult = validateAppRuntimeConfig(legacyConfig);
+    expect(legacyResult.ok).toBe(true);
+    if (legacyResult.ok) {
+      expect(legacyResult.data.integrations.feedbackUrl).toBe('');
+    }
+
+    const configWithIntegrations = {
+      ...rawConfig,
+      integrations: {
+        googleDriveClientId: 'example.apps.googleusercontent.com',
+        cloudflareAnalyticsToken: '0123456789abcdef',
+        feedbackUrl: 'https://example.test/feedback'
+      }
+    };
+    const accepted = validateAppRuntimeConfig(configWithIntegrations);
+    expect(accepted.ok).toBe(true);
+    if (accepted.ok) {
+      expect(accepted.data.integrations.googleDriveClientId).toBe(
+        'example.apps.googleusercontent.com'
+      );
+    }
+
+    expect(
+      validateAppRuntimeConfig({
+        ...configWithIntegrations,
+        integrations: { ...configWithIntegrations.integrations, feedbackUrl: 'javascript:alert(1)' }
+      }).ok
+    ).toBe(false);
+    expect(
+      validateAppRuntimeConfig({
+        ...configWithIntegrations,
+        integrations: { ...configWithIntegrations.integrations, cloudflareAnalyticsToken: 'short' }
+      }).ok
+    ).toBe(false);
+  });
+
   it('installs a package atomically after SHA-256 and schema verification, and leaves no partial state when interrupted', async () => {
     const realHash = await computeSha256Hex(rawServiceProjectText);
     const pkgMeta = {

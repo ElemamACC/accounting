@@ -27,6 +27,12 @@ export interface ConfigPackMeta {
   title: LocalizedText;
 }
 
+export interface AppIntegrations {
+  googleDriveClientId: string;
+  cloudflareAnalyticsToken: string;
+  feedbackUrl: string;
+}
+
 export interface AppRuntimeConfig {
   schemaVersion: number;
   app: string;
@@ -44,6 +50,7 @@ export interface AppRuntimeConfig {
   announcements: ConfigAnnouncement[];
   taxRates: ConfigTaxRate[];
   packs: ConfigPackMeta[];
+  integrations: AppIntegrations;
 }
 
 export interface CatalogPackageItem {
@@ -67,7 +74,7 @@ export interface PackageCatalog {
 export const DEFAULT_RUNTIME_CONFIG: AppRuntimeConfig = {
   schemaVersion: 1,
   app: 'accounting-trainer-pwa',
-  contentVersion: '2.2.0',
+  contentVersion: '2.0.0',
   reviewedAt: '2026-12-24',
   defaultCurrency: { code: 'LYD', minorUnit: 3 },
   limits: {
@@ -77,7 +84,12 @@ export const DEFAULT_RUNTIME_CONFIG: AppRuntimeConfig = {
   },
   announcements: [],
   taxRates: [],
-  packs: []
+  packs: [],
+  integrations: {
+    googleDriveClientId: '',
+    cloudflareAnalyticsToken: '',
+    feedbackUrl: ''
+  }
 };
 
 function isLocalizedText(v: unknown): v is LocalizedText {
@@ -148,6 +160,50 @@ export function validateAppRuntimeConfig(
     return { ok: false, error: 'Missing required config arrays' };
   }
 
+  const rawIntegrations =
+    c.integrations === undefined ? {} : (c.integrations as Record<string, unknown> | null);
+  if (!rawIntegrations || typeof rawIntegrations !== 'object') {
+    return { ok: false, error: 'Invalid integrations configuration' };
+  }
+  const integrations: AppIntegrations = {
+    googleDriveClientId:
+      typeof rawIntegrations.googleDriveClientId === 'string'
+        ? rawIntegrations.googleDriveClientId
+        : '',
+    cloudflareAnalyticsToken:
+      typeof rawIntegrations.cloudflareAnalyticsToken === 'string'
+        ? rawIntegrations.cloudflareAnalyticsToken
+        : '',
+    feedbackUrl:
+      typeof rawIntegrations.feedbackUrl === 'string' ? rawIntegrations.feedbackUrl : ''
+  };
+  if (
+    (rawIntegrations.googleDriveClientId !== undefined &&
+      typeof rawIntegrations.googleDriveClientId !== 'string') ||
+    (integrations.googleDriveClientId !== '' &&
+      !/^[A-Za-z0-9._-]+\.apps\.googleusercontent\.com$/.test(
+        integrations.googleDriveClientId
+      )) ||
+    (rawIntegrations.cloudflareAnalyticsToken !== undefined &&
+      typeof rawIntegrations.cloudflareAnalyticsToken !== 'string') ||
+    (integrations.cloudflareAnalyticsToken !== '' &&
+      !/^[A-Za-z0-9_-]{10,}$/.test(integrations.cloudflareAnalyticsToken)) ||
+    (rawIntegrations.feedbackUrl !== undefined &&
+      typeof rawIntegrations.feedbackUrl !== 'string')
+  ) {
+    return { ok: false, error: 'Invalid integrations configuration values' };
+  }
+  if (integrations.feedbackUrl !== '') {
+    try {
+      const feedbackUrl = new URL(integrations.feedbackUrl);
+      if (feedbackUrl.protocol !== 'https:' || feedbackUrl.username || feedbackUrl.password) {
+        return { ok: false, error: 'Feedback URL must be a public HTTPS URL' };
+      }
+    } catch {
+      return { ok: false, error: 'Feedback URL must be a public HTTPS URL' };
+    }
+  }
+
   for (const r of c.taxRates) {
     if (!r || typeof r !== 'object') return { ok: false, error: 'Invalid taxRate entry' };
     const tr = r as Record<string, unknown>;
@@ -182,7 +238,10 @@ export function validateAppRuntimeConfig(
     }
   }
 
-  return { ok: true, data: raw as AppRuntimeConfig };
+  return {
+    ok: true,
+    data: { ...(raw as Omit<AppRuntimeConfig, 'integrations'>), integrations }
+  };
 }
 
 export function mergeRuntimeConfigSafely(

@@ -4,39 +4,67 @@ import { resolve } from 'node:path';
 import {
   downloadLibraryForOffline,
   LIBRARY_CACHE_NAME,
-  LIBRARY_CONTENT_FILES
+  OFFLINE_JSON_FILES
 } from '../src/storage/libraryStore.js';
 
+const catalog = {
+  schemaVersion: 1,
+  app: 'accounting-trainer-pwa',
+  generatedAt: '2027-01-01T00:00:00.000Z',
+  packages: [
+    {
+      id: 'service-01',
+      version: '2.0.0',
+      type: 'service',
+      path: './content/project-service-01.json',
+      sizeBytes: 2,
+      sha256: 'a'.repeat(64),
+      title: { ar: 'خدمي', en: 'Service' },
+      description: { ar: 'تدريب', en: 'Practice' }
+    }
+  ]
+};
+
 describe('offline library download', () => {
-  it('caches all valid library JSON files and reports each completed file', async () => {
+  it('caches all valid library JSON and catalog projects with per-file progress', async () => {
     const put = vi.fn(async (_request: RequestInfo | URL, _response: Response) => undefined);
     const open = vi.fn(async () => ({ put }));
     const cacheStorage = { open };
-    const fetcher = vi.fn(async () => new Response('{}', { status: 200 }));
+    const fetcher = vi.fn(async (input: RequestInfo | URL) =>
+      String(input).includes('/catalog.json')
+        ? new Response(JSON.stringify(catalog), { status: 200 })
+        : new Response('{}', { status: 200 })
+    );
+    const installer = vi.fn(async () => ({ ok: true as const }));
     const progress: number[] = [];
 
     await downloadLibraryForOffline(
       'https://example.test/app/',
       fetcher,
       cacheStorage,
-      (state) => progress.push(state.completed)
+      (state) => progress.push(state.completed),
+      installer
     );
 
     expect(open).toHaveBeenCalledWith(LIBRARY_CACHE_NAME);
-    expect(fetcher).toHaveBeenCalledTimes(LIBRARY_CONTENT_FILES.length);
-    expect(put).toHaveBeenCalledTimes(LIBRARY_CONTENT_FILES.length);
-    expect(progress).toEqual(
-      Array.from({ length: LIBRARY_CONTENT_FILES.length }, (_, index) => index + 1)
-    );
+    expect(fetcher).toHaveBeenCalledTimes(OFFLINE_JSON_FILES.length + 1);
+    expect(put).toHaveBeenCalledTimes(OFFLINE_JSON_FILES.length);
+    expect(installer).toHaveBeenCalledTimes(catalog.packages.length);
+    expect(progress).toEqual(Array.from({ length: OFFLINE_JSON_FILES.length + 1 }, (_, index) => index + 1));
   });
 
   it('surfaces an HTTP failure and does not report uncompleted files as cached', async () => {
     const put = vi.fn(async (_request: RequestInfo | URL, _response: Response) => undefined);
     const cacheStorage = { open: vi.fn(async () => ({ put })) };
-    const fetcher = vi
-      .fn()
-      .mockResolvedValueOnce(new Response('{}', { status: 200 }))
-      .mockResolvedValueOnce(new Response('', { status: 503 }));
+    const fetcher = vi.fn(async (input: RequestInfo | URL) => {
+      if (String(input).includes('/catalog.json')) {
+        return new Response(JSON.stringify(catalog), { status: 200 });
+      }
+      if (String(input).endsWith('/library/glossary.json')) {
+        return new Response('{}', { status: 200 });
+      }
+      return new Response('', { status: 503 });
+    });
     const progress: number[] = [];
 
     await expect(
@@ -44,7 +72,8 @@ describe('offline library download', () => {
         'https://example.test/app/',
         fetcher,
         cacheStorage,
-        (state) => progress.push(state.completed)
+        (state) => progress.push(state.completed),
+        vi.fn(async () => ({ ok: true as const }))
       )
     ).rejects.toThrow('HTTP 503');
     expect(put).toHaveBeenCalledTimes(1);

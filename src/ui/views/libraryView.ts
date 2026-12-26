@@ -3,7 +3,7 @@ import { createSpeechController } from '../speech.js';
 import { toCsvUtf8Bom } from '../../domain/treasury.js';
 import {
   downloadLibraryForOffline,
-  LIBRARY_CONTENT_FILES
+  OFFLINE_JSON_FILES
 } from '../../storage/libraryStore.js';
 import type { Lang } from '../../domain/types.js';
 
@@ -427,9 +427,9 @@ export function renderLibraryView(lang: Lang, onBack: () => void): HTMLElement {
   offline.type = 'button';
   offline.className = 'btn';
   offline.style.minHeight = '44px';
-  offline.textContent = ar ? 'تنزيل المحتوى الكامل للعمل دون اتصال' : 'Download all library content for offline use';
+  offline.textContent = ar ? 'تنزيل كل المحتوى والمشاريع للعمل دون اتصال' : 'Download all content and projects for offline use';
   const progress = document.createElement('progress');
-  progress.max = LIBRARY_CONTENT_FILES.length;
+  progress.max = OFFLINE_JSON_FILES.length;
   progress.value = 0;
   progress.hidden = true;
   progress.setAttribute('aria-label', ar ? 'تقدم التنزيل' : 'Download progress');
@@ -439,17 +439,18 @@ export function renderLibraryView(lang: Lang, onBack: () => void): HTMLElement {
     offline.disabled = true;
     progress.value = 0;
     progress.hidden = false;
-    downloadStatus.textContent = ar ? 'جارٍ تنزيل محتوى المكتبة...' : 'Downloading library content...';
+    downloadStatus.textContent = ar ? 'جارٍ تنزيل المحتوى والمشاريع...' : 'Downloading content and projects...';
     try {
       await downloadLibraryForOffline(document.baseURI, globalThis.fetch, undefined, (state) => {
+        progress.max = state.total;
         progress.value = state.completed;
         downloadStatus.textContent = ar
           ? `تم تنزيل ${state.completed} من ${state.total}`
           : `Downloaded ${state.completed} of ${state.total}`;
       });
       downloadStatus.textContent = ar
-        ? 'اكتمل تنزيل محتوى المكتبة للعمل دون اتصال.'
-        : 'Library content is ready for offline use.';
+        ? 'اكتمل تنزيل المحتوى والمشاريع للعمل دون اتصال.'
+        : 'All content and projects are ready for offline use.';
     } catch (error) {
       downloadStatus.textContent =
         error instanceof Error ? error.message : 'Offline library download failed.';
