@@ -14,40 +14,40 @@ describe('managerial and financial analysis', () => {
   it('calculates the break-even, make-or-buy and material variance benchmarks', () => {
     expect(
       calculateBreakEven({
-        fixedCostsMinor: 6_000_000,
-        sellingPriceMinor: 5_000,
-        variableCostPerUnitMinor: 3_000
+        fixedCostsMinor: 60_000_000,
+        sellingPriceMinor: 50_000,
+        variableCostPerUnitMinor: 30_000
       })
     ).toEqual({
-      contributionPerUnitMinor: 2_000,
+      contributionPerUnitMinor: 20_000,
       breakEvenUnits: 3_000,
-      breakEvenRevenueMinor: 15_000_000
+      breakEvenRevenueMinor: 150_000_000
     });
 
     expect(
       compareMakeOrBuy({
         units: 5_000,
-        variableManufacturingCostPerUnitMinor: 3_000,
-        avoidableFixedManufacturingCostsMinor: 2_000_000,
-        purchasePricePerUnitMinor: 3_600
+        variableManufacturingCostPerUnitMinor: 30_000,
+        avoidableFixedManufacturingCostsMinor: 20_000_000,
+        purchasePricePerUnitMinor: 36_000
       })
     ).toEqual({
-      makeCostMinor: 17_000_000,
-      buyCostMinor: 18_000_000,
+      makeCostMinor: 170_000_000,
+      buyCostMinor: 180_000_000,
       preferred: 'make',
-      savingsMinor: 1_000_000
+      savingsMinor: 10_000_000
     });
 
     expect(
       calculateMaterialVariances({
         standardQuantity: 2_000,
-        standardPriceMinor: 1_000,
+        standardPriceMinor: 10_000,
         actualQuantity: 2_100,
-        actualPriceMinor: 1_050
+        actualPriceMinor: 10_500
       })
     ).toEqual({
-      priceVarianceMinor: 105_000,
-      quantityVarianceMinor: 100_000,
+      priceVarianceMinor: 1_050_000,
+      quantityVarianceMinor: 1_000_000,
       priceFavorable: false,
       quantityFavorable: false
     });

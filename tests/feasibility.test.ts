@@ -44,15 +44,15 @@ describe('comprehensive budgets and feasibility estimates', () => {
 
   it('matches the five-year packaging line scenario cash-flow inputs', () => {
     const estimate = estimateFeasibility(feasibilityPackage.project);
-    expect(estimate.initialInvestmentMinor).toBe(12_000_000);
+    expect(estimate.initialInvestmentMinor).toBe(120_000_000);
     expect(estimate.scenarios.map((scenario) => scenario.annualOperatingCashFlowMinor))
-      .toEqual([2_664_000, 3_560_000, 4_456_000]);
+      .toEqual([26_640_000, 35_600_000, 44_560_000]);
     expect(estimate.scenarios[1]?.annualCashFlowsMinor).toEqual([
-      3_560_000,
-      3_560_000,
-      3_560_000,
-      3_560_000,
-      5_560_000
+      35_600_000,
+      35_600_000,
+      35_600_000,
+      35_600_000,
+      55_600_000
     ]);
   });
 

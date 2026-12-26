@@ -41,9 +41,9 @@ export function renderManagerialView(lang: Lang, onBack: () => void): HTMLElemen
   const heading = document.createElement('h3');
   heading.textContent = ar ? 'تحليل التعادل' : 'Break-even analysis';
   const fields = [
-    numberField(ar ? 'التكاليف الثابتة (وحدة صغرى)' : 'Fixed costs (minor units)', 6_000_000),
-    numberField(ar ? 'سعر البيع للوحدة' : 'Selling price per unit', 5_000),
-    numberField(ar ? 'التكلفة المتغيرة للوحدة' : 'Variable cost per unit', 3_000)
+    numberField(ar ? 'التكاليف الثابتة (وحدة صغرى)' : 'Fixed costs (minor units)', 60_000_000),
+    numberField(ar ? 'سعر البيع للوحدة' : 'Selling price per unit', 50_000),
+    numberField(ar ? 'التكلفة المتغيرة للوحدة' : 'Variable cost per unit', 30_000)
   ];
   const result = document.createElement('p');
   result.setAttribute('aria-live', 'polite');
@@ -76,15 +76,15 @@ export function renderManagerialView(lang: Lang, onBack: () => void): HTMLElemen
   const verify = document.createElement('p');
   const makeBuy = compareMakeOrBuy({
     units: 5_000,
-    variableManufacturingCostPerUnitMinor: 3_000,
-    avoidableFixedManufacturingCostsMinor: 2_000_000,
-    purchasePricePerUnitMinor: 3_600
+    variableManufacturingCostPerUnitMinor: 30_000,
+    avoidableFixedManufacturingCostsMinor: 20_000_000,
+    purchasePricePerUnitMinor: 36_000
   });
   const variance = calculateMaterialVariances({
     standardQuantity: 2_000,
-    standardPriceMinor: 1_000,
+    standardPriceMinor: 10_000,
     actualQuantity: 2_100,
-    actualPriceMinor: 1_050
+    actualPriceMinor: 10_500
   });
   verify.textContent = ar
     ? `نتيجة النموذج: وفر الصنع ${makeBuy.savingsMinor} • انحراف السعر ${variance.priceVarianceMinor} • انحراف الكمية ${variance.quantityVarianceMinor}`

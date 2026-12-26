@@ -10,16 +10,16 @@
     "en": "All tax and discount rates are training assumptions, not tax advice or investment recommendations."
   },
   "project": {
-    "initialEquipmentMinor": 9000000,
-    "installationMinor": 1000000,
-    "initialWorkingCapitalMinor": 2000000,
+    "initialEquipmentMinor": 90000000,
+    "installationMinor": 10000000,
+    "initialWorkingCapitalMinor": 20000000,
     "workingCapitalRecoveryYear": 5,
     "years": 5,
     "annualUnits": 4000,
-    "sellingPriceMinor": 3000,
-    "variableCostPerUnitMinor": 1600,
-    "annualFixedCashCostsMinor": 1600000,
-    "annualDepreciationMinor": 1800000,
+    "sellingPriceMinor": 30000,
+    "variableCostPerUnitMinor": 16000,
+    "annualFixedCashCostsMinor": 16000000,
+    "annualDepreciationMinor": 18000000,
     "taxRatePercent": 20,
     "scenarios": [
       { "name": "pessimistic", "units": 3200 },
