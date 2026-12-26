@@ -10,7 +10,8 @@ export const VIEW_REGISTRY = {
   assets: () => import('./views/assetsView.js'),
   toolbox: () => import('./views/toolboxView.js'),
   treasury: () => import('./views/treasuryView.js'),
-  trade: () => import('./views/tradeView.js')
+  trade: () => import('./views/tradeView.js'),
+  audit: () => import('./views/auditView.js')
 } as const;
 
 export type LazyViewName = keyof typeof VIEW_REGISTRY;

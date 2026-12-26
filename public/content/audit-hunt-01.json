@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "disclaimer": {
+    "ar": "مؤشرات الخطأ والاحتيال تستدعي الفحص ولا تثبت وقوع احتيال أو تحدد مسؤولية شخص.",
+    "en": "Error and fraud indicators warrant investigation; they do not prove fraud or establish an individual's responsibility."
+  },
+  "trialBalance": [
+    { "account": { "ar": "النقد", "en": "Cash" }, "debitMinor": 7000000, "creditMinor": 0 },
+    { "account": { "ar": "الذمم المدينة", "en": "Receivables" }, "debitMinor": 8000000, "creditMinor": 0 },
+    { "account": { "ar": "المخزون", "en": "Inventory" }, "debitMinor": 12000000, "creditMinor": 0 },
+    { "account": { "ar": "الأصول الثابتة", "en": "Property and equipment" }, "debitMinor": 17000000, "creditMinor": 0 },
+    { "account": { "ar": "المصروفات", "en": "Expenses" }, "debitMinor": 5000000, "creditMinor": 0 },
+    { "account": { "ar": "الدائنون", "en": "Payables" }, "debitMinor": 0, "creditMinor": 9000000 },
+    { "account": { "ar": "إيراد مؤجل", "en": "Unearned revenue" }, "debitMinor": 0, "creditMinor": 3000000 },
+    { "account": { "ar": "حقوق الملكية", "en": "Equity" }, "debitMinor": 0, "creditMinor": 20000000 },
+    { "account": { "ar": "الإيرادات", "en": "Revenue" }, "debitMinor": 0, "creditMinor": 17000000 }
+  ],
+  "findings": [
+    { "id": "rejected-claim", "severity": "high", "label": { "ar": "مطالبة مرفوضة ما زالت ضمن الإيراد والذمم", "en": "Rejected claim remains in revenue and receivables" }, "expectedAction": { "ar": "افحص إشعار الرفض وأثره على الإيراد والذمم.", "en": "Inspect the denial notice and its revenue and receivable impact." } },
+    { "id": "inventory-count", "severity": "medium", "label": { "ar": "فرق جرد مخزون غير مسوى", "en": "Unadjusted inventory count variance" }, "expectedAction": { "ar": "طابق محضر الجرد مع سجل المخزون وقيود التسوية.", "en": "Compare count sheets with inventory records and adjustment entries." } },
+    { "id": "capitalized-maintenance", "severity": "medium", "label": { "ar": "صيانة دورية رُسملت كأصل", "en": "Routine maintenance capitalized as an asset" }, "expectedAction": { "ar": "افحص طبيعة النفقة ومعايير الاعتراف بالأصل.", "en": "Inspect the nature of the cost and asset recognition criteria." } },
+    { "id": "missing-grni", "severity": "high", "label": { "ar": "استلام بضاعة دون فاتورة (GRNI) لم يستحق", "en": "Goods received not invoiced (GRNI) not accrued" }, "expectedAction": { "ar": "افحص إذن الاستلام والقطع والمستحقات.", "en": "Inspect receiving records, cut-off and accruals." } },
+    { "id": "late-journal", "severity": "medium", "label": { "ar": "قيد يدوي آخر الفترة دون مستند مؤيد", "en": "Unsupported manual journal posted at period end" }, "expectedAction": { "ar": "اطلب المستند والموافقة وسجل التعديل.", "en": "Request support, approval and the change log." } }
+  ]
+}
