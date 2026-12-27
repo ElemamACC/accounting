@@ -2,17 +2,20 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   deleteAttempt,
+  deleteAttemptDraft,
   exportBackup,
   getAttempt,
+  getAttemptDraft,
   getSettings,
   importBackup,
   listAttempts,
   resetDbConnection,
   saveAttempt,
+  saveAttemptDraft,
   saveSettings
 } from '../src/storage/db.js';
 import { formatMoney, pickText, t } from '../src/i18n/strings.js';
-import type { AttemptRecord } from '../src/domain/types.js';
+import type { AttemptDraftRecord, AttemptRecord } from '../src/domain/types.js';
 
 function makeAttempt(id: string, updatedAt: string, score: number): AttemptRecord {
   return {
@@ -62,6 +65,30 @@ describe('Batch 1B: IndexedDB Storage, Backup & i18n', () => {
 
     await deleteAttempt('att-1');
     expect(await listAttempts()).toHaveLength(1);
+  });
+
+  it('persists editable drafts across database connections and clears them with their attempt', async () => {
+    const draft: AttemptDraftRecord = {
+      attemptId: 'att-draft',
+      projectId: 'service-01',
+      projectVersion: '2.1.0',
+      stepId: 'step-02',
+      journalLines: [{ account: '1020', side: 'debit', amountMajor: '125.000' }],
+      closingLines: [],
+      setup: { '1020': { class: 'asset', normalSide: 'debit' } },
+      statementBuckets: { '1020': 'current_asset' },
+      documentDecision: null,
+      documentReasons: [],
+      updatedAt: '2026-12-26T12:00:00Z'
+    };
+    await saveAttemptDraft(draft);
+
+    await resetDbConnection();
+    expect(await getAttemptDraft(draft.attemptId)).toEqual(draft);
+
+    await saveAttempt(makeAttempt(draft.attemptId, draft.updatedAt, 0));
+    await deleteAttempt(draft.attemptId);
+    expect(await getAttemptDraft(draft.attemptId)).toBeUndefined();
   });
 
   it('exports and imports backup packages in merge and replace modes', async () => {

@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "disclaimer": {
+    "ar": "أمثلة تصنيف تعليمية، وليست دليلاً ملزماً لشجرة حسابات منشأة بعينها. لا يفرض IFRS ترقيم الحسابات.",
+    "en": "Illustrative classifications, not a prescribed chart for a specific entity. IFRS does not mandate account numbering."
+  },
+  "categories": [
+    {
+      "id": "assets",
+      "name": { "ar": "الأصول", "en": "Assets" },
+      "items": [
+        { "name": { "ar": "النقد", "en": "Cash" }, "nature": { "ar": "مدين عادةً", "en": "Normally debit" }, "statement": { "ar": "المركز المالي: متداول إذا استوفى شروط التصنيف؛ التدفقات وفق طبيعة الحركة.", "en": "Financial position: current when criteria are met; cash flows follow the nature of movement." }, "entry": { "ar": "من ح/ النقد إلى ح/ رأس المال عند المساهمة.", "en": "Dr cash; Cr capital on contribution." } },
+        { "name": { "ar": "الذمم المدينة", "en": "Trade receivables" }, "nature": { "ar": "مدين", "en": "Debit" }, "statement": { "ar": "المركز المالي؛ خسائر ائتمانية متوقعة وفق IFRS 9.", "en": "Financial position; assess ECL under IFRS 9." }, "entry": { "ar": "من ح/ الذمم إلى ح/ الإيراد.", "en": "Dr receivables; Cr revenue." } },
+        { "name": { "ar": "المخزون", "en": "Inventory" }, "nature": { "ar": "مدين", "en": "Debit" }, "statement": { "ar": "المركز المالي؛ تكلفة المبيعات مصنفة في الربح أو الخسارة وفق IFRS 18.", "en": "Financial position; cost of sales is classified in profit or loss under IFRS 18." }, "entry": { "ar": "من ح/ المخزون إلى ح/ الموردين.", "en": "Dr inventory; Cr payables." } }
+      ]
+    },
+    {
+      "id": "liabilities",
+      "name": { "ar": "الالتزامات", "en": "Liabilities" },
+      "items": [
+        { "name": { "ar": "الموردون", "en": "Trade payables" }, "nature": { "ar": "دائن", "en": "Credit" }, "statement": { "ar": "المركز المالي؛ التشغيل أو التمويل في التدفقات بحسب طبيعة المعاملة.", "en": "Financial position; cash-flow classification follows transaction substance." }, "entry": { "ar": "من ح/ المخزون أو المصروف إلى ح/ الموردين.", "en": "Dr inventory or expense; Cr payables." } },
+        { "name": { "ar": "التزام عقد", "en": "Contract liability" }, "nature": { "ar": "دائن", "en": "Credit" }, "statement": { "ar": "المركز المالي حتى الوفاء بالتزام الأداء.", "en": "Financial position until the performance obligation is satisfied." }, "entry": { "ar": "من ح/ النقد إلى ح/ التزام العقد عند القبض المقدم.", "en": "Dr cash; Cr contract liability on advance receipt." } },
+        { "name": { "ar": "التزام إيجار", "en": "Lease liability" }, "nature": { "ar": "دائن", "en": "Credit" }, "statement": { "ar": "المركز المالي؛ فوائد الإيجار حسب التصنيف ومتطلبات العرض المنطبقة.", "en": "Financial position; lease interest classification follows applicable presentation requirements." }, "entry": { "ar": "من ح/ أصل حق الاستخدام إلى ح/ التزام الإيجار عند بدء القياس.", "en": "Dr right-of-use asset; Cr lease liability at initial measurement." } }
+      ]
+    },
+    {
+      "id": "equity",
+      "name": { "ar": "حقوق الملكية", "en": "Equity" },
+      "items": [
+        { "name": { "ar": "رأس المال", "en": "Share capital" }, "nature": { "ar": "دائن", "en": "Credit" }, "statement": { "ar": "المركز المالي وقائمة التغيرات في حقوق الملكية.", "en": "Financial position and statement of changes in equity." }, "entry": { "ar": "من ح/ البنك إلى ح/ رأس المال.", "en": "Dr bank; Cr share capital." } },
+        { "name": { "ar": "الأرباح المبقاة", "en": "Retained earnings" }, "nature": { "ar": "دائن عادةً", "en": "Normally credit" }, "statement": { "ar": "حقوق الملكية؛ تتأثر بالربح والتوزيعات والتعديلات.", "en": "Equity; affected by profit, distributions and adjustments." }, "entry": { "ar": "من ح/ ملخص الدخل إلى ح/ الأرباح المبقاة عند الإقفال.", "en": "Dr income summary; Cr retained earnings on close." } }
+      ]
+    },
+    {
+      "id": "revenue",
+      "name": { "ar": "الإيرادات", "en": "Revenue" },
+      "items": [
+        { "name": { "ar": "إيراد تشغيلي", "en": "Operating revenue" }, "nature": { "ar": "دائن", "en": "Credit" }, "statement": { "ar": "فئة التشغيل في الربح أو الخسارة وفق IFRS 18 إذا كان من النشاط التشغيلي.", "en": "Operating category in profit or loss under IFRS 18 when arising from operating activities." }, "entry": { "ar": "من ح/ النقد أو الذمم إلى ح/ الإيراد عند الوفاء.", "en": "Dr cash or receivable; Cr revenue as the obligation is satisfied." } }
+      ]
+    },
+    {
+      "id": "cost-of-sales",
+      "name": { "ar": "تكلفة المبيعات", "en": "Cost of sales" },
+      "items": [
+        { "name": { "ar": "تكلفة المخزون المباع", "en": "Inventory cost sold" }, "nature": { "ar": "مدين", "en": "Debit" }, "statement": { "ar": "مصاريف التشغيل في الربح أو الخسارة؛ يصنف العرض وفق طبيعة المصروف أو وظيفته.", "en": "Operating expense in profit or loss; presentation by nature or function follows the applicable requirements." }, "entry": { "ar": "من ح/ تكلفة المبيعات إلى ح/ المخزون.", "en": "Dr cost of sales; Cr inventory." } }
+      ]
+    },
+    {
+      "id": "selling-marketing",
+      "name": { "ar": "المصروفات البيعية والتسويقية", "en": "Selling and marketing expenses" },
+      "items": [
+        { "name": { "ar": "مصروف إعلان", "en": "Advertising expense" }, "nature": { "ar": "مدين", "en": "Debit" }, "statement": { "ar": "مصروف تشغيلي في الربح أو الخسارة عند استهلاك الخدمة.", "en": "Operating expense in profit or loss as the service is consumed." }, "entry": { "ar": "من ح/ مصروف الإعلان إلى ح/ الموردين.", "en": "Dr advertising expense; Cr payables." } }
+      ]
+    },
+    {
+      "id": "general-admin",
+      "name": { "ar": "المصروفات العمومية والإدارية", "en": "General and administrative expenses" },
+      "items": [
+        { "name": { "ar": "مصروف رواتب إدارية", "en": "Administrative payroll expense" }, "nature": { "ar": "مدين", "en": "Debit" }, "statement": { "ar": "مصروف تشغيلي في الربح أو الخسارة؛ يعرض وفق سياسة العرض المنطبقة.", "en": "Operating expense in profit or loss; present under applicable presentation requirements." }, "entry": { "ar": "من ح/ مصروف الرواتب إلى ح/ الرواتب المستحقة.", "en": "Dr payroll expense; Cr payroll payable." } }
+      ]
+    }
+  ]
+}

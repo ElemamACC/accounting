@@ -1,7 +1,7 @@
 {
   "name": "accounting-trainer-pwa",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -12,7 +12,10 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "check": "npm run typecheck && npm run test && npm run build",
+    "schemas:compile": "node scripts/compile-schemas.mjs",
+    "hash:packages": "node scripts/hash-packages.mjs",
+    "check": "npm run schemas:compile && npm run hash:packages && npm run typecheck && npm run test && npm run build",
+    "budget": "npm run build && node scripts/check-budget.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {

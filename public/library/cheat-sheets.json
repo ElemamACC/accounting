@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "disclaimer": {
+    "ar": "أوراق مراجعة تعليمية أصلية، قابلة للطباعة، ولا تغني عن المعايير أو السياسات المعتمدة.",
+    "en": "Original printable study sheets; they do not replace applicable standards or approved policies."
+  },
+  "sheets": [
+    { "id": "cashier", "kind": "role", "title": { "ar": "أمين الصندوق", "en": "Cashier" }, "sections": [
+      { "title": { "ar": "قائمة المراجعة", "en": "Checklist" }, "items": { "ar": ["طابق النقد مع سندات القبض والصرف المعتمدة.", "أودع المتحصلات وفق سياسة المنشأة.", "وثق الجرد المفاجئ والفروق وأبلغ عنها فوراً."], "en": ["Match cash to approved receipts and payment vouchers.", "Deposit collections under the entity's policy.", "Document surprise counts and promptly report variances."] } },
+      { "title": { "ar": "مؤشرات ومراقبة", "en": "KPIs and control" }, "items": { "ar": ["فروق الجرد، وزمن الإيداع، واكتمال المستندات.", "لا تعتمد محضر جرد أعددته بنفسك؛ افصل الحيازة عن المراجعة."], "en": ["Count variances, deposit time and document completeness.", "Do not approve your own count; separate custody from review."] } }
+    ] },
+    { "id": "receivables-payables", "kind": "role", "title": { "ar": "محاسب العملاء والموردين", "en": "Receivables and payables accountant" }, "sections": [
+      { "title": { "ar": "قائمة المراجعة", "en": "Checklist" }, "items": { "ar": ["طابق الفاتورة مع العقد أو أمر الشراء والاستلام.", "راجع الأعمار والتحصيلات والمدفوعات والقطع الدوري.", "قيّم ECL للذمم المالية القائمة؛ رفض التأمين ليس خسارة ائتمانية بحد ذاته."], "en": ["Match invoices to contract or purchase order and receipt.", "Review aging, collections, payments and period cut-off.", "Assess ECL on recognized receivables; an insurance denial is not itself a credit loss."] } },
+      { "title": { "ar": "مؤشرات ومراقبة", "en": "KPIs and control" }, "items": { "ar": ["DSO وDPO والمتأخرات وفروق المطابقة.", "تُرسل المصادقات وتُراجع الردود باستقلال عن التسجيل."], "en": ["DSO, DPO, past-due balances and reconciliation differences.", "Confirmations and replies should be handled independently of posting."] } }
+    ] },
+    { "id": "inventory-costing", "kind": "role", "title": { "ar": "محاسب المخزون والتكاليف", "en": "Inventory and costing accountant" }, "sections": [
+      { "title": { "ar": "قائمة المراجعة", "en": "Checklist" }, "items": { "ar": ["رحّل أذونات الاستلام والصرف في الفترة الصحيحة.", "نفذ جرداً دورياً وحقق في الفروق قبل التسوية.", "اختبر صافي القيمة القابلة للتحقق وفق IAS 2."], "en": ["Post receipts and issues in the correct period.", "Perform cycle counts and investigate differences before adjustment.", "Test net realizable value under IAS 2."] } },
+      { "title": { "ar": "مؤشرات ومراقبة", "en": "KPIs and control" }, "items": { "ar": ["دقة الجرد، ودوران المخزون، والهدر.", "افصل حيازة المخزون عن اعتماد فروق الجرد."], "en": ["Count accuracy, inventory turnover and waste.", "Separate inventory custody from approval of count adjustments."] } }
+    ] },
+    { "id": "general-accountant", "kind": "role", "title": { "ar": "المحاسب العام", "en": "General accountant" }, "sections": [
+      { "title": { "ar": "قائمة المراجعة", "en": "Checklist" }, "items": { "ar": ["احتفظ بمستند مؤيد لكل قيد وصنفه بوضوح.", "سوّ الحسابات الوسيطة والاستحقاقات والمقدمات والإهلاك.", "أعد ميزان المراجعة والقوائم والإيضاحات للمراجعة."], "en": ["Retain clear supporting evidence for every journal.", "Reconcile clearing accounts, accruals, prepayments and depreciation.", "Prepare the trial balance, statements and disclosures for review."] } },
+      { "title": { "ar": "مؤشرات ومراقبة", "en": "KPIs and control" }, "items": { "ar": ["أيام الإقفال، وعمر الحسابات المعلقة، وقيود التصحيح.", "احصل على اعتماد مستقل قبل إقفال الفترة."], "en": ["Close days, age of suspense items and correcting journals.", "Obtain independent approval before closing the period."] } }
+    ] },
+    { "id": "chief-accountant", "kind": "role", "title": { "ar": "رئيس الحسابات", "en": "Chief accountant" }, "sections": [
+      { "title": { "ar": "قائمة المراجعة", "en": "Checklist" }, "items": { "ar": ["وزع مهام الإقفال وحدد مسؤولاً وموعداً لكل تسوية.", "راجع ميزان المراجعة والتغيرات غير المعتادة.", "نسق حزمة الإقفال والمصادقات والمراجعة الخارجية."], "en": ["Assign close tasks with an owner and due date.", "Review the trial balance and unusual movements.", "Coordinate the close pack, confirmations and external audit."] } },
+      { "title": { "ar": "مؤشرات ومراقبة", "en": "KPIs and control" }, "items": { "ar": ["الالتزام بجدول الإقفال وأخطاء ما بعد الإقفال.", "لا تعتمد معاملة خارج حدود الصلاحية."], "en": ["Close-calendar adherence and post-close errors.", "Do not approve transactions beyond delegated authority."] } }
+    ] },
+    { "id": "financial-controller", "kind": "role", "title": { "ar": "المراقب المالي", "en": "Financial controller" }, "sections": [
+      { "title": { "ar": "قائمة المراجعة", "en": "Checklist" }, "items": { "ar": ["تابع النقد والصلاحيات والاستثناءات والرقابة.", "حلل الفروق مقابل الموازنة مع السبب والأثر والإجراء.", "اختبر تصميم الضوابط وفاعليتها ووثق أوجه القصور."], "en": ["Monitor cash, authorities, exceptions and controls.", "Explain budget variances with cause, impact and action.", "Test control design and operation and document deficiencies."] } },
+      { "title": { "ar": "مؤشرات ومراقبة", "en": "KPIs and control" }, "items": { "ar": ["دقة التنبؤ، وانحراف الموازنة، والملاحظات المغلقة.", "تحقق من فصل الإعداد والاعتماد والتنفيذ."], "en": ["Forecast accuracy, budget variance and closed findings.", "Verify separation of preparation, approval and execution."] } }
+    ] },
+    { "id": "cfo", "kind": "role", "title": { "ar": "المدير المالي CFO", "en": "Chief financial officer (CFO)" }, "sections": [
+      { "title": { "ar": "قائمة المراجعة", "en": "Checklist" }, "items": { "ar": ["اربط خطة السيولة بالاستراتيجية والالتزامات والمخاطر.", "راجع رأس المال العامل وشروط التمويل والاستثمار.", "اعرض النتائج والسيناريوهات والافتراضات على الإدارة."], "en": ["Connect liquidity plans to strategy, commitments and risk.", "Review working capital, financing terms and investment.", "Present results, scenarios and assumptions to governance."] } },
+      { "title": { "ar": "مؤشرات ومراقبة", "en": "KPIs and control" }, "items": { "ar": ["ROCE وEBITDA وCCC وتغطية خدمة الدين.", "التقييم الذاتي وليس شهادة؛ منصب CFO يتطلب خبرة قيادية وميدانية."], "en": ["ROCE, EBITDA, CCC and debt-service coverage.", "Self-assessment, not certification; CFO work requires leadership and field experience."] } }
+    ] },
+    { "id": "internal-auditor", "kind": "role", "title": { "ar": "المراجع الداخلي", "en": "Internal auditor" }, "sections": [
+      { "title": { "ar": "قائمة المراجعة", "en": "Checklist" }, "items": { "ar": ["خطط الاختبارات وفق تقييم المخاطر والأدلة.", "تحقق من فصل المهام والمطابقات والصلاحيات.", "تابع التوصيات دون تولي مسؤولية الضوابط التشغيلية."], "en": ["Plan tests based on risk assessment and evidence.", "Test segregation, reconciliations and delegated authority.", "Follow up recommendations without owning operational controls."] } },
+      { "title": { "ar": "مؤشرات ومراقبة", "en": "KPIs and control" }, "items": { "ar": ["تنفيذ الخطة والملاحظات المتكررة والمتأخرة.", "المؤشر يستدعي الفحص ولا يثبت الاحتيال وحده."], "en": ["Plan completion, repeat findings and overdue actions.", "An indicator warrants investigation; it does not alone prove fraud."] } }
+    ] },
+    { "id": "ifrs18", "kind": "topic", "title": { "ar": "مراجعة سريعة: IFRS 18", "en": "Quick review: IFRS 18" }, "sections": [
+      { "title": { "ar": "نقاط تذكر", "en": "Key points" }, "items": { "ar": ["يسري على الفترات السنوية التي تبدأ في 1 يناير 2027 أو بعده.", "يعرض فئات التشغيل والاستثمار والتمويل في الربح أو الخسارة مع مجاميع محددة.", "يتطلب إفصاحاً عن مقاييس الأداء المحددة من الإدارة."], "en": ["Effective for annual periods beginning on or after 1 January 2027.", "Introduces operating, investing and financing categories and defined subtotals in profit or loss.", "Requires disclosures about management-defined performance measures."] } }
+    ] },
+    { "id": "ifrs15", "kind": "topic", "title": { "ar": "مراجعة سريعة: IFRS 15", "en": "Quick review: IFRS 15" }, "sections": [
+      { "title": { "ar": "خطوات الاعتراف", "en": "Recognition steps" }, "items": { "ar": ["حدد العقد والتزامات الأداء.", "حدد سعر المعاملة ووزعه على التزامات الأداء.", "اعترف بالإيراد عند انتقال السيطرة، على مدى الزمن فقط عند تحقق شروطه."], "en": ["Identify the contract and performance obligations.", "Determine and allocate the transaction price.", "Recognize revenue when control transfers, over time only when criteria are met."] } }
+    ] },
+    { "id": "ifrs16", "kind": "topic", "title": { "ar": "مراجعة سريعة: IFRS 16", "en": "Quick review: IFRS 16" }, "sections": [
+      { "title": { "ar": "القياس والعرض", "en": "Measurement and presentation" }, "items": { "ar": ["حدد ما إذا كان العقد يتضمن إيجاراً ومدة الإيجار والدفعات.", "يقاس أصل حق الاستخدام والتزام الإيجار مبدئياً وفق المعيار.", "راجع الإعفاءات والسياسات والتعديلات والإفصاحات."], "en": ["Assess whether the contract contains a lease, lease term and payments.", "Initially measure the right-of-use asset and lease liability under the standard.", "Review exemptions, policies, modifications and disclosures."] } }
+    ] },
+    { "id": "ifrs9", "kind": "topic", "title": { "ar": "مراجعة سريعة: IFRS 9", "en": "Quick review: IFRS 9" }, "sections": [
+      { "title": { "ar": "الأصول المالية وECL", "en": "Financial assets and ECL" }, "items": { "ar": ["حدد نموذج الأعمال وخصائص التدفقات النقدية للتصنيف والقياس.", "طبق نموذج الخسائر الائتمانية المتوقعة على الأصول التي يشملها المعيار.", "رفض مطالبة التأمين تعديل للإيراد بحسب الوقائع وليس ECL تلقائياً."], "en": ["Assess business model and contractual cash-flow characteristics for classification.", "Apply expected credit losses to in-scope assets.", "An insurance denial may adjust revenue based on facts; it is not automatically ECL."] } }
+    ] },
+    { "id": "month-end-close", "kind": "topic", "title": { "ar": "مراجعة سريعة: الإقفال", "en": "Quick review: period close" }, "sections": [
+      { "title": { "ar": "تسلسل عملي", "en": "Practical sequence" }, "items": { "ar": ["حدد القطع وأرقام آخر المستندات.", "نفذ الجرد والمطابقات للبنك والعملاء والموردين.", "سجل الاستحقاقات والمقدمات والإهلاك والمخصصات وفروق العملة.", "راجع الميزان والتغيرات واعتمد الإقفال باستقلال."], "en": ["Set cut-off and last document numbers.", "Complete counts and bank, customer and supplier reconciliations.", "Post accruals, prepayments, depreciation, provisions and FX differences.", "Review the trial balance and movements; approve close independently."] } }
+    ] },
+    { "id": "cash-flow", "kind": "topic", "title": { "ar": "مراجعة سريعة: التدفقات النقدية", "en": "Quick review: cash flows" }, "sections": [
+      { "title": { "ar": "التصنيف", "en": "Classification" }, "items": { "ar": ["صنف الحركة الفعلية للنقد إلى تشغيلية أو استثمارية أو تمويلية.", "الطريقة غير المباشرة وفق IFRS 18 تبدأ من الربح التشغيلي عند انطباق التعديل.", "النقد المقيد المفترض في التدريب أصل مستقل خارج النقد وما في حكمه، وتظهر حركته."], "en": ["Classify actual cash movements as operating, investing or financing.", "Under the IFRS 18-related IAS 7 amendment, the indirect method starts from operating profit where applicable.", "Training-assumed restricted cash is a separate asset outside cash and cash equivalents; show its movement."] } }
+    ] },
+    { "id": "internal-controls", "kind": "topic", "title": { "ar": "مراجعة سريعة: الرقابة الداخلية", "en": "Quick review: internal controls" }, "sections": [
+      { "title": { "ar": "اختبارات أساسية", "en": "Core checks" }, "items": { "ar": ["افصل الطلب والاعتماد والاستلام والتسجيل والسداد.", "طابق أمر الشراء والاستلام والفاتورة قبل الدفع.", "وثق الاستثناءات والأدلة والمسؤول عن الإجراء التصحيحي."], "en": ["Separate request, approval, receipt, recording and payment.", "Match purchase order, receipt and invoice before payment.", "Document exceptions, evidence and corrective-action ownership."] } }
+    ] }
+  ]
+}

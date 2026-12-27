@@ -1,5 +1,5 @@
 import type { AttemptRecord, ProjectPackage } from '../domain/types.js';
-import { validateProjectPackage } from '../domain/schemas.js';
+import { validateProjectPackage } from '../domain/projectValidation.js';
 import {
   DEFAULT_RUNTIME_CONFIG,
   canDeletePackageVersion,
@@ -113,8 +113,10 @@ export async function installPackageAtomically(
     }
 
     const actualHash = await computeSha256Hex(rawText);
-    const hasPinnedHash = /^[a-f0-9]{64}$/i.test(pkgMeta.sha256);
-    if (hasPinnedHash && actualHash.toLowerCase() !== pkgMeta.sha256.toLowerCase()) {
+    if (!/^[a-f0-9]{64}$/i.test(pkgMeta.sha256)) {
+      return { ok: false, error: 'Catalog package is missing a valid SHA-256 digest' };
+    }
+    if (actualHash.toLowerCase() !== pkgMeta.sha256.toLowerCase()) {
       return { ok: false, error: 'SHA-256 integrity mismatch; package rejected' };
     }
 

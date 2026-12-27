@@ -136,8 +136,8 @@ export interface DocumentResponse {
 
 export interface SetupAccountClassification {
   code: string;
-  class: AccountClass;
-  normalSide: Side;
+  class?: AccountClass;
+  normalSide?: Side;
 }
 
 export interface SetupResponse {
@@ -147,7 +147,7 @@ export interface SetupResponse {
 
 export interface StatementBalanceClassification {
   code: string;
-  bucket: StatementBucket;
+  bucket?: StatementBucket;
 }
 
 export interface StatementsResponse {
@@ -174,6 +174,7 @@ export interface AttemptRecord {
   attemptId: string;
   projectId: string;
   projectVersion: string;
+  stepIds?: string[];
   rubricVersion: string;
   mode: AttemptMode;
   status: AttemptStatus;
@@ -181,6 +182,26 @@ export interface AttemptRecord {
   updatedAt: string;
   answers: StepAnswer[];
   finalScore: number | null;
+}
+
+export interface DraftJournalLine {
+  account: string;
+  side: Side | '';
+  amountMajor: string;
+}
+
+export interface AttemptDraftRecord {
+  attemptId: string;
+  projectId: string;
+  projectVersion: string;
+  stepId: string;
+  journalLines: DraftJournalLine[];
+  closingLines: DraftJournalLine[];
+  setup: Record<string, { class?: AccountClass; normalSide?: Side }>;
+  statementBuckets: Record<string, StatementBucket>;
+  documentDecision: 'accept' | 'reject' | null;
+  documentReasons: RejectReasonCode[];
+  updatedAt: string;
 }
 
 export interface UserSettings {

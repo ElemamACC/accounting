@@ -435,20 +435,20 @@ export function computeWeightedAttemptScore(
     scoreByStep.set(ans.stepId, ans.score);
   }
 
-  const byStage = new Map<StepDef['stage'], number[]>();
+  const byStage = new Map<StepDef['stage'], StepDef[]>();
   for (const step of steps) {
-    const sc = scoreByStep.get(step.id);
-    if (sc === undefined) continue;
     const list = byStage.get(step.stage) ?? [];
-    list.push(sc);
+    list.push(step);
     byStage.set(step.stage, list);
   }
 
   let totalWeight = 0;
   let weightedSum = 0;
-  for (const [stage, scores] of byStage.entries()) {
+  for (const [stage, stageSteps] of byStage.entries()) {
     const weight = STAGE_WEIGHTS[stage];
-    const stageAvg = scores.reduce((a, b) => a + b, 0) / scores.length;
+    const stageAvg =
+      stageSteps.reduce((sum, step) => sum + (scoreByStep.get(step.id) ?? 0), 0) /
+      stageSteps.length;
     totalWeight += weight;
     weightedSum += stageAvg * weight;
   }

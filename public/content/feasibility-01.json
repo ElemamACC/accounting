@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "title": {
+    "ar": "مختبر جدوى خط التعبئة",
+    "en": "Packaging Line Feasibility Lab"
+  },
+  "currency": "LYD",
+  "assumptions": {
+    "ar": "جميع معدلات الضريبة والخصم افتراضية للتدريب، وليست رأياً ضريبياً أو توصية استثمارية.",
+    "en": "All tax and discount rates are training assumptions, not tax advice or investment recommendations."
+  },
+  "project": {
+    "initialEquipmentMinor": 90000000,
+    "installationMinor": 10000000,
+    "initialWorkingCapitalMinor": 20000000,
+    "workingCapitalRecoveryYear": 5,
+    "years": 5,
+    "annualUnits": 4000,
+    "sellingPriceMinor": 30000,
+    "variableCostPerUnitMinor": 16000,
+    "annualFixedCashCostsMinor": 16000000,
+    "annualDepreciationMinor": 18000000,
+    "taxRatePercent": 20,
+    "scenarios": [
+      { "name": "pessimistic", "units": 3200 },
+      { "name": "base", "units": 4000 },
+      { "name": "optimistic", "units": 4800 }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "disclaimer": {
+    "ar": "الممارسات الإرشادية تتكيف مع حجم المنشأة والصلاحيات؛ ولا تكفي وحدها لإثبات الاحتيال.",
+    "en": "Guidance should fit entity size and authority; no indicator alone proves fraud."
+  },
+  "procureToPay": {
+    "ar": ["فصل طلب الشراء عن الاعتماد.", "مطابقة أمر الشراء والاستلام والفاتورة قبل الدفع.", "مراجعة التغييرات البنكية للمورد بواسطة شخص مستقل.", "مطابقة البنك بعد الدفع."],
+    "en": ["Separate purchase initiation from approval.", "Match purchase order, receipt and invoice before payment.", "Have an independent person review supplier bank-detail changes.", "Reconcile the bank after payment."]
+  },
+  "cashCycle": {
+    "ar": ["فصل القبض عن تسجيل الذمم.", "إيداع المتحصلات كاملة وفي وقتها.", "تسوية مستقلة للصندوق والبنك.", "جرد مفاجئ موثق."],
+    "en": ["Separate cash collection from receivable posting.", "Deposit receipts intact and promptly.", "Independently reconcile cash and bank.", "Document surprise cash counts."]
+  },
+  "ias8": {
+    "ar": "تصحيح الخطأ الجوهري لفترة سابقة يكون بأثر رجعي متى كان ذلك عملياً؛ تغيير التقدير يطبق بأثر مستقبلي.",
+    "en": "A material prior-period error is corrected retrospectively when practicable; a change in estimate is applied prospectively."
+  },
+  "ias10": {
+    "ar": "الحدث المعدل يقدم دليلاً على ظروف قائمة بتاريخ التقرير؛ الحدث غير المعدل ينشأ بعده ويُفصح عنه إن كان جوهرياً.",
+    "en": "An adjusting event provides evidence of conditions existing at the reporting date; a non-adjusting event arises later and is disclosed if material."
+  }
+}

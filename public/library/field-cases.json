@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "disclaimer": {
+    "ar": "حالات تعليمية افتراضية، والقيود تعتمد على الوقائع والعقود وسياسات المنشأة. لا تمثل اتهاماً أو رأياً قانونياً.",
+    "en": "Illustrative training cases; entries depend on facts, contracts and entity policies. They are not allegations or legal advice."
+  },
+  "cases": [
+    {
+      "id": "grni-received-not-invoiced",
+      "title": { "ar": "بضاعة مستلمة دون فاتورة (GRNI)", "en": "Goods received not invoiced (GRNI)" },
+      "situation": { "ar": "يثبت سجل الاستلام أن مواداً بقيمة 18,000 دينار وصلت قبل نهاية الفترة وانتقلت السيطرة، ولم تصل فاتورة المورد. لاحقاً وصلت فاتورة مطابقة.", "en": "Receiving records show materials of LYD 18,000 arrived before period-end and control transferred; the invoice is missing. A matching invoice later arrives." },
+      "actions": [
+        { "ar": "طابق أمر الشراء ومحضر الاستلام وشروط التسليم، ثم أثبت المخزون والالتزام في الفترة الصحيحة.", "en": "Match the purchase order, receipt and delivery terms, then recognize inventory and liability in the correct period." },
+        { "ar": "عند وصول الفاتورة، طابقها مع الاستحقاق السابق لتجنب تكرار المخزون أو المصروف.", "en": "When the invoice arrives, match it to the accrual to avoid duplicating inventory or expense." },
+        { "ar": "تابع أعمار GRNI المفتوح وحقق في الفروق والمستندات غير المطابقة.", "en": "Age open GRNI balances and investigate unmatched documents and variances." }
+      ],
+      "journal": [
+        { "account": "Inventory", "side": "debit", "amount": 18000000 },
+        { "account": "Goods received not invoiced", "side": "credit", "amount": 18000000 }
+      ]
+    },
+    {
+      "id": "inventory-shortage",
+      "title": { "ar": "عجز مخزني", "en": "Inventory shortage" },
+      "situation": { "ar": "أظهر جرد مستقل نقصاً فعلياً بقيمة دفترية 1,250 ديناراً بعد إعادة العد ومراجعة الحركات. لم يتحدد سبب العجز بعد.", "en": "An independent count confirms a shortage with carrying amount LYD 1,250 after recount and movement review. The cause is not yet known." },
+      "actions": [
+        { "ar": "أعد العد، وافحص القطع وأذونات الصرف والتحويل والتلف قبل اعتماد التسوية.", "en": "Recount and inspect cut-off, issue and transfer notes and spoilage before approval." },
+        { "ar": "وثق السبب والأدلة ووسع الفحص إذا ظهرت مؤشرات؛ العجز وحده لا يثبت احتيالاً.", "en": "Document cause and evidence and expand testing if indicators arise; a shortage alone does not prove fraud." },
+        { "ar": "بعد الاعتماد، أثبت الخسارة في الفترة المناسبة وحسن الضوابط الوقائية.", "en": "After approval, recognize the loss in the appropriate period and strengthen preventive controls." }
+      ],
+      "journal": [
+        { "account": "Inventory shortage expense", "side": "debit", "amount": 1250000 },
+        { "account": "Inventory", "side": "credit", "amount": 1250000 }
+      ]
+    },
+    {
+      "id": "supplier-distress",
+      "title": { "ar": "تعثر مورد مع دفعة مقدمة", "en": "Supplier distress and advance payment" },
+      "situation": { "ar": "تعثرت جهة موردة بعد قبض دفعة مقدمة 4,000 دينار. يفترض المثال المبسط، بعد مراجعة العقد والأدلة، أن المبلغ القابل للاسترداد أو الاستفادة صار أقل بمقدار 900 دينار.", "en": "A supplier becomes distressed after receiving a LYD 4,000 advance. In this simplified example, contract and evidence review indicates recoverable benefit is lower by LYD 900." },
+      "actions": [
+        { "ar": "اطلب تأكيداً وخطة توريد أو رد مبلغ، وراجع الحقوق التعاقدية والضمانات.", "en": "Obtain confirmation and a delivery or refund plan; review contractual rights and security." },
+        { "ar": "حدد طبيعة الأصل أولاً؛ لا تطبق ECL تلقائياً على دفعة مقدمة غير مالية.", "en": "Determine the asset's nature first; do not automatically apply ECL to a non-financial advance." },
+        { "ar": "إذا دعمت الوقائع انخفاض المنفعة القابلة للاسترداد، قس الخسارة وفق المعيار المناسب ووثق الافتراض.", "en": "If facts support a reduction in recoverable benefit, measure the loss under the applicable standard and document assumptions." }
+      ],
+      "journal": [
+        { "account": "Impairment loss on supplier advance", "side": "debit", "amount": 900000 },
+        { "account": "Supplier advance impairment allowance", "side": "credit", "amount": 900000 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3973 @@
+{
+  "schemaVersion": 1,
+  "disclaimer": {
+    "ar": "قاموس تعليمي بصياغة أصلية؛ راجع سياق المعيار والنشاط قبل التطبيق.",
+    "en": "Original educational glossary; verify the relevant standard and business context before application."
+  },
+  "terms": [
+    {
+      "id": "glossary-001",
+      "term": {
+        "en": "Debit",
+        "ar": "مدين"
+      },
+      "display": "Dr. (Debit)",
+      "specialty": "general-accounting",
+      "phoneticAr": "دِبِت"
+    },
+    {
+      "id": "glossary-002",
+      "term": {
+        "en": "Credit",
+        "ar": "دائن"
+      },
+      "display": "Cr. (Credit)",
+      "specialty": "general-accounting",
+      "phoneticAr": "كْرِدِت"
+    },
+    {
+      "id": "glossary-003",
+      "term": {
+        "en": "Asset",
+        "ar": "أصل"
+      },
+      "display": "Asset",
+      "specialty": "general-accounting",
+      "phoneticAr": "آسِت"
+    },
+    {
+      "id": "glossary-004",
+      "term": {
+        "en": "Liability",
+        "ar": "التزام"
+      },
+      "display": "Liability",
+      "specialty": "general-accounting",
+      "phoneticAr": "لايَابِلِتي"
+    },
+    {
+      "id": "glossary-005",
+      "term": {
+        "en": "Equity",
+        "ar": "حقوق الملكية"
+      },
+      "display": "Equity",
+      "specialty": "general-accounting",
+      "phoneticAr": "إِكْوِتي"
+    },
+    {
+      "id": "glossary-006",
+      "term": {
+        "en": "Revenue",
+        "ar": "إيراد"
+      },
+      "display": "Revenue",
+      "specialty": "general-accounting",
+      "phoneticAr": "رِفِنْيو"
+    },
+    {
+      "id": "glossary-007",
+      "term": {
+        "en": "Expense",
+        "ar": "مصروف"
+      },
+      "display": "Expense",
+      "specialty": "general-accounting",
+      "phoneticAr": "إِكْسْبِنْس"
+    },
+    {
+      "id": "glossary-008",
+      "term": {
+        "en": "Journal Entry",
+        "ar": "قيد يومية"
+      },
+      "display": "Journal Entry",
+      "specialty": "general-accounting",
+      "phoneticAr": "جُورْنَال إِنْتْرِي"
+    },
+    {
+      "id": "glossary-009",
+      "term": {
+        "en": "General Ledger",
+        "ar": "دفتر الأستاذ العام"
+      },
+      "display": "General Ledger (GL)",
+      "specialty": "general-accounting",
+      "phoneticAr": "جِنِرَال لِدْجَر"
+    },
+    {
+      "id": "glossary-010",
+      "term": {
+        "en": "Trial Balance",
+        "ar": "ميزان المراجعة"
+      },
+      "display": "Trial Balance (TB)",
+      "specialty": "general-accounting",
+      "phoneticAr": "تْرَايَل بَالَانْس"
+    },
+    {
+      "id": "glossary-011",
+      "term": {
+        "en": "Balance Sheet",
+        "ar": "قائمة المركز المالي"
+      },
+      "display": "Statement of Financial Position",
+      "specialty": "general-accounting",
+      "phoneticAr": "بَالَانْس شِيت"
+    },
+    {
+      "id": "glossary-012",
+      "term": {
+        "en": "Income Statement",
+        "ar": "قائمة الدخل (الربح أو الخسارة)"
+      },
+      "display": "Statement of Profit or Loss",
+      "specialty": "general-accounting",
+      "phoneticAr": "إِنْكَم سْتِيتْمِنْت"
+    },
+    {
+      "id": "glossary-013",
+      "term": {
+        "en": "Cash Flow Statement",
+        "ar": "قائمة التدفقات النقدية"
+      },
+      "display": "Statement of Cash Flows",
+      "specialty": "general-accounting",
+      "phoneticAr": "كَاش فْلُو سْتِيتْمِنْت"
+    },
+    {
+      "id": "glossary-014",
+      "term": {
+        "en": "Accrual Basis",
+        "ar": "أساس الاستحقاق"
+      },
+      "display": "Accrual Basis",
+      "specialty": "general-accounting",
+      "phoneticAr": "أَكْرُوَال بَيْسِس"
+    },
+    {
+      "id": "glossary-015",
+      "term": {
+        "en": "Cash Basis",
+        "ar": "الأساس النقدي"
+      },
+      "display": "Cash Basis",
+      "specialty": "general-accounting",
+      "phoneticAr": "كَاش بَيْسِس"
+    },
+    {
+      "id": "glossary-016",
+      "term": {
+        "en": "Accounts Receivable",
+        "ar": "الذمم المدينة (العملاء)"
+      },
+      "display": "Accounts Receivable (AR)",
+      "specialty": "general-accounting",
+      "phoneticAr": "أَكَاوْنْتْس رِسِيفَبْل"
+    },
+    {
+      "id": "glossary-017",
+      "term": {
+        "en": "Accounts Payable",
+        "ar": "الذمم الدائنة (الموردون)"
+      },
+      "display": "Accounts Payable (AP)",
+      "specialty": "general-accounting",
+      "phoneticAr": "أَكَاوْنْتْس بِيَابْل"
+    },
+    {
+      "id": "glossary-018",
+      "term": {
+        "en": "Prepaid Expense",
+        "ar": "مصروف مدفوع مقدماً"
+      },
+      "display": "Prepaid Expense",
+      "specialty": "general-accounting",
+      "phoneticAr": "بْرِيبَيْد إِكْسْبِنْس"
+    },
+    {
+      "id": "glossary-019",
+      "term": {
+        "en": "Accrued Expense",
+        "ar": "مصروف مستحق"
+      },
+      "display": "Accrued Expense",
+      "specialty": "general-accounting",
+      "phoneticAr": "أَكْرُود إِكْسْبِنْس"
+    },
+    {
+      "id": "glossary-020",
+      "term": {
+        "en": "Unearned Revenue",
+        "ar": "إيراد غير مكتسب (مقدم)"
+      },
+      "display": "Unearned Revenue",
+      "specialty": "general-accounting",
+      "phoneticAr": "أَن إِيرْنْد رِفِنْيو"
+    },
+    {
+      "id": "glossary-021",
+      "term": {
+        "en": "Depreciation",
+        "ar": "الإهلاك"
+      },
+      "display": "Depreciation",
+      "specialty": "general-accounting",
+      "phoneticAr": "دِبْرِيشِيَيْشَن"
+    },
+    {
+      "id": "glossary-022",
+      "term": {
+        "en": "Accumulated Depreciation",
+        "ar": "مجمع الإهلاك"
+      },
+      "display": "Accumulated Depreciation",
+      "specialty": "general-accounting",
+      "phoneticAr": "أَكْيُومْيُولَيْتِد دِبْرِيشِيَيْشَن"
+    },
+    {
+      "id": "glossary-023",
+      "term": {
+        "en": "Amortization",
+        "ar": "الإطفاء (للأصول غير الملموسة)"
+      },
+      "display": "Amortization",
+      "specialty": "general-accounting",
+      "phoneticAr": "أَمُورْتَايْزَيْشَن"
+    },
+    {
+      "id": "glossary-024",
+      "term": {
+        "en": "Impairment",
+        "ar": "انخفاض القيمة"
+      },
+      "display": "Impairment",
+      "specialty": "general-accounting",
+      "phoneticAr": "إِمْبِيرْمِنْت"
+    },
+    {
+      "id": "glossary-025",
+      "term": {
+        "en": "Current Assets",
+        "ar": "الأصول المتداولة"
+      },
+      "display": "Current Assets",
+      "specialty": "general-accounting",
+      "phoneticAr": "كَارَنْت آسِتْس"
+    },
+    {
+      "id": "glossary-026",
+      "term": {
+        "en": "Non-Current Assets",
+        "ar": "الأصول غير المتداولة"
+      },
+      "display": "Non-Current Assets",
+      "specialty": "general-accounting",
+      "phoneticAr": "نُون كَارَنْت آسِتْس"
+    },
+    {
+      "id": "glossary-027",
+      "term": {
+        "en": "Current Liabilities",
+        "ar": "الالتزامات المتداولة"
+      },
+      "display": "Current Liabilities",
+      "specialty": "general-accounting",
+      "phoneticAr": "كَارَنْت لايَابِلِتِيز"
+    },
+    {
+      "id": "glossary-028",
+      "term": {
+        "en": "Non-Current Liabilities",
+        "ar": "الالتزامات غير المتداولة"
+      },
+      "display": "Non-Current Liabilities",
+      "specialty": "general-accounting",
+      "phoneticAr": "نُون كَارَنْت لايَابِلِتِيز"
+    },
+    {
+      "id": "glossary-029",
+      "term": {
+        "en": "Retained Earnings",
+        "ar": "الأرباح المبقاة"
+      },
+      "display": "Retained Earnings",
+      "specialty": "general-accounting",
+      "phoneticAr": "رِتَيْنْد إِيرْنِنْغْز"
+    },
+    {
+      "id": "glossary-030",
+      "term": {
+        "en": "Share Capital",
+        "ar": "رأس المال"
+      },
+      "display": "Share Capital",
+      "specialty": "general-accounting",
+      "phoneticAr": "شِير كَابِتَال"
+    },
+    {
+      "id": "glossary-031",
+      "term": {
+        "en": "Drawings",
+        "ar": "المسحوبات الشخصية"
+      },
+      "display": "Owner Drawings",
+      "specialty": "general-accounting",
+      "phoneticAr": "دْرُوِينْغْز"
+    },
+    {
+      "id": "glossary-032",
+      "term": {
+        "en": "Adjusting Entry",
+        "ar": "قيد تسوية"
+      },
+      "display": "Adjusting Entry",
+      "specialty": "general-accounting",
+      "phoneticAr": "أَدْجَسْتِنْغ إِنْتْرِي"
+    },
+    {
+      "id": "glossary-033",
+      "term": {
+        "en": "Closing Entry",
+        "ar": "قيد إقفال"
+      },
+      "display": "Closing Entry",
+      "specialty": "general-accounting",
+      "phoneticAr": "كْلُوزِنْغ إِنْتْرِي"
+    },
+    {
+      "id": "glossary-034",
+      "term": {
+        "en": "Income Summary",
+        "ar": "ملخص الدخل"
+      },
+      "display": "Income Summary",
+      "specialty": "general-accounting",
+      "phoneticAr": "إِنْكَم سَامَرِي"
+    },
+    {
+      "id": "glossary-035",
+      "term": {
+        "en": "Operating Profit",
+        "ar": "ربح التشغيل"
+      },
+      "display": "Operating Profit (IFRS 18)",
+      "specialty": "general-accounting",
+      "phoneticAr": "أُوبِرَيْتِنْغ بْرُوفِت"
+    },
+    {
+      "id": "glossary-036",
+      "term": {
+        "en": "Gross Profit",
+        "ar": "مجمل الربح"
+      },
+      "display": "Gross Profit",
+      "specialty": "general-accounting",
+      "phoneticAr": "غْرُوس بْرُوفِت"
+    },
+    {
+      "id": "glossary-037",
+      "term": {
+        "en": "Net Income",
+        "ar": "صافي الربح"
+      },
+      "display": "Net Profit / Net Income",
+      "specialty": "general-accounting",
+      "phoneticAr": "نِت إِنْكَم"
+    },
+    {
+      "id": "glossary-038",
+      "term": {
+        "en": "Cost of Goods Sold",
+        "ar": "تكلفة البضاعة المباعة"
+      },
+      "display": "COGS (Cost of Goods Sold)",
+      "specialty": "general-accounting",
+      "phoneticAr": "كُوسْت أُوف غُودْز سُولْد"
+    },
+    {
+      "id": "glossary-039",
+      "term": {
+        "en": "Inventory",
+        "ar": "المخزون"
+      },
+      "display": "Inventory",
+      "specialty": "general-accounting",
+      "phoneticAr": "إِنْفِنْتُورِي"
+    },
+    {
+      "id": "glossary-040",
+      "term": {
+        "en": "Perpetual Inventory",
+        "ar": "الجرد المستمر"
+      },
+      "display": "Perpetual Inventory",
+      "specialty": "general-accounting",
+      "phoneticAr": "بِيرْبِتْشُوَال إِنْفِنْتُورِي"
+    },
+    {
+      "id": "glossary-041",
+      "term": {
+        "en": "Periodic Inventory",
+        "ar": "الجرد الدوري"
+      },
+      "display": "Periodic Inventory",
+      "specialty": "general-accounting",
+      "phoneticAr": "بِيرِيُودِك إِنْفِنْتُورِي"
+    },
+    {
+      "id": "glossary-042",
+      "term": {
+        "en": "Weighted Average Cost",
+        "ar": "المتوسط المرجح للتكلفة"
+      },
+      "display": "Weighted Average Cost",
+      "specialty": "general-accounting",
+      "phoneticAr": "وَيْتِد آفِرِدْج كُوسْت"
+    },
+    {
+      "id": "glossary-043",
+      "term": {
+        "en": "Raw Materials",
+        "ar": "المواد الخام"
+      },
+      "display": "Raw Materials",
+      "specialty": "general-accounting",
+      "phoneticAr": "رُو مَاتِيرِيَالْز"
+    },
+    {
+      "id": "glossary-044",
+      "term": {
+        "en": "Work in Process",
+        "ar": "إنتاج تحت التشغيل"
+      },
+      "display": "WIP (Work in Process)",
+      "specialty": "general-accounting",
+      "phoneticAr": "وُورْك إِن بْرُوسِس"
+    },
+    {
+      "id": "glossary-045",
+      "term": {
+        "en": "Finished Goods",
+        "ar": "الإنتاج التام"
+      },
+      "display": "Finished Goods",
+      "specialty": "general-accounting",
+      "phoneticAr": "فِنِشْد غُودْز"
+    },
+    {
+      "id": "glossary-046",
+      "term": {
+        "en": "Manufacturing Overhead",
+        "ar": "التكاليف الصناعية غير المباشرة"
+      },
+      "display": "Manufacturing Overhead",
+      "specialty": "general-accounting",
+      "phoneticAr": "مَانْيُوفَاكْتْشُرِنْغ أُوفَرْهِد"
+    },
+    {
+      "id": "glossary-047",
+      "term": {
+        "en": "Invoice",
+        "ar": "فاتورة"
+      },
+      "display": "Invoice",
+      "specialty": "general-accounting",
+      "phoneticAr": "إِنْفُويْس"
+    },
+    {
+      "id": "glossary-048",
+      "term": {
+        "en": "Receipt",
+        "ar": "إيصال قبض / سداد"
+      },
+      "display": "Receipt",
+      "specialty": "general-accounting",
+      "phoneticAr": "رِسِيت"
+    },
+    {
+      "id": "glossary-049",
+      "term": {
+        "en": "Credit Note",
+        "ar": "إشعار دائن"
+      },
+      "display": "Credit Note",
+      "specialty": "general-accounting",
+      "phoneticAr": "كْرِدِت نُوت"
+    },
+    {
+      "id": "glossary-050",
+      "term": {
+        "en": "Bank Reconciliation",
+        "ar": "تسوية مصرفية"
+      },
+      "display": "Bank Reconciliation",
+      "specialty": "general-accounting",
+      "phoneticAr": "بَانْك رِكُونْسِيلِيَيْشَن"
+    },
+    {
+      "id": "glossary-051",
+      "term": {
+        "en": "Value Added Tax",
+        "ar": "ضريبة القيمة المضافة"
+      },
+      "display": "VAT (Value Added Tax)",
+      "specialty": "general-accounting",
+      "phoneticAr": "فَالْيُو آدِد تَاكْس"
+    },
+    {
+      "id": "glossary-052",
+      "term": {
+        "en": "Input VAT",
+        "ar": "ضريبة المدخلات"
+      },
+      "display": "Input VAT",
+      "specialty": "general-accounting",
+      "phoneticAr": "إِنْبُت فَات"
+    },
+    {
+      "id": "glossary-053",
+      "term": {
+        "en": "Output VAT",
+        "ar": "ضريبة المخرجات"
+      },
+      "display": "Output VAT",
+      "specialty": "general-accounting",
+      "phoneticAr": "آوْتْبُت فَات"
+    },
+    {
+      "id": "glossary-054",
+      "term": {
+        "en": "Expected Credit Loss",
+        "ar": "الخسائر الائتمانية المتوقعة"
+      },
+      "display": "ECL (Expected Credit Loss)",
+      "specialty": "general-accounting",
+      "phoneticAr": "إِكْسْبِكْتِد كْرِدِت لُوس"
+    },
+    {
+      "id": "glossary-055",
+      "term": {
+        "en": "Fiscal Period",
+        "ar": "الفترة المالية"
+      },
+      "display": "Fiscal Period",
+      "specialty": "general-accounting",
+      "phoneticAr": "فِسْكَل بِيرِيُود"
+    },
+    {
+      "id": "glossary-056",
+      "term": {
+        "en": "Chart of Accounts",
+        "ar": "شجرة (دليل) الحسابات"
+      },
+      "display": "COA (Chart of Accounts)",
+      "specialty": "general-accounting",
+      "phoneticAr": "تْشَارْت أُوف أَكَاوْنْتْس"
+    },
+    {
+      "id": "glossary-057",
+      "term": {
+        "en": "Contra Account",
+        "ar": "حساب مقابل"
+      },
+      "display": "Contra Account",
+      "specialty": "general-accounting",
+      "phoneticAr": "كُونْتْرَا أَكَاوْنْت"
+    },
+    {
+      "id": "glossary-058",
+      "term": {
+        "en": "Historical Cost",
+        "ar": "التكلفة التاريخية"
+      },
+      "display": "Historical Cost",
+      "specialty": "general-accounting",
+      "phoneticAr": "هِسْتُورِكَل كُوسْت"
+    },
+    {
+      "id": "glossary-059",
+      "term": {
+        "en": "Fair Value",
+        "ar": "القيمة العادلة"
+      },
+      "display": "Fair Value",
+      "specialty": "general-accounting",
+      "phoneticAr": "فِير فَالْيُو"
+    },
+    {
+      "id": "glossary-060",
+      "term": {
+        "en": "Accrual accounting — Service",
+        "ar": "محاسبة الاستحقاق — الخدمات"
+      },
+      "display": "Accrual accounting — Service",
+      "specialty": "service",
+      "phoneticAr": "اككروال اككوونتينج سإرفيكإ",
+      "definition": {
+        "ar": "مصطلح يصف محاسبة الاستحقاق في سياق الخدمات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing accrual accounting in a service setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-061",
+      "term": {
+        "en": "Accrual accounting — Construction",
+        "ar": "محاسبة الاستحقاق — المقاولات"
+      },
+      "display": "Accrual accounting — Construction",
+      "specialty": "construction",
+      "phoneticAr": "اككروال اككوونتينج كونستروكتيون",
+      "definition": {
+        "ar": "مصطلح يصف محاسبة الاستحقاق في سياق المقاولات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing accrual accounting in a construction setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-062",
+      "term": {
+        "en": "Accrual accounting — Restaurant",
+        "ar": "محاسبة الاستحقاق — المطاعم"
+      },
+      "display": "Accrual accounting — Restaurant",
+      "specialty": "restaurant",
+      "phoneticAr": "اككروال اككوونتينج رإستاورانت",
+      "definition": {
+        "ar": "مصطلح يصف محاسبة الاستحقاق في سياق المطاعم؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing accrual accounting in a restaurant setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-063",
+      "term": {
+        "en": "Accrual accounting — Hotel",
+        "ar": "محاسبة الاستحقاق — الفنادق"
+      },
+      "display": "Accrual accounting — Hotel",
+      "specialty": "hotel",
+      "phoneticAr": "اككروال اككوونتينج هوتإل",
+      "definition": {
+        "ar": "مصطلح يصف محاسبة الاستحقاق في سياق الفنادق؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing accrual accounting in a hotel setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-064",
+      "term": {
+        "en": "Accrual accounting — Healthcare",
+        "ar": "محاسبة الاستحقاق — الرعاية الصحية"
+      },
+      "display": "Accrual accounting — Healthcare",
+      "specialty": "healthcare",
+      "phoneticAr": "اككروال اككوونتينج هإالتهكارإ",
+      "definition": {
+        "ar": "مصطلح يصف محاسبة الاستحقاق في سياق الرعاية الصحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing accrual accounting in a healthcare setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-065",
+      "term": {
+        "en": "Accrual accounting — Manufacturing",
+        "ar": "محاسبة الاستحقاق — التصنيع"
+      },
+      "display": "Accrual accounting — Manufacturing",
+      "specialty": "manufacturing",
+      "phoneticAr": "اككروال اككوونتينج مانوفاكتورينج",
+      "definition": {
+        "ar": "مصطلح يصف محاسبة الاستحقاق في سياق التصنيع؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing accrual accounting in a manufacturing setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-066",
+      "term": {
+        "en": "Accrual accounting — Retail",
+        "ar": "محاسبة الاستحقاق — التجارة"
+      },
+      "display": "Accrual accounting — Retail",
+      "specialty": "retail",
+      "phoneticAr": "اككروال اككوونتينج رإتايل",
+      "definition": {
+        "ar": "مصطلح يصف محاسبة الاستحقاق في سياق التجارة؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing accrual accounting in a retail setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-067",
+      "term": {
+        "en": "Accrual accounting — Banking",
+        "ar": "محاسبة الاستحقاق — المصارف"
+      },
+      "display": "Accrual accounting — Banking",
+      "specialty": "banking",
+      "phoneticAr": "اككروال اككوونتينج بانكينج",
+      "definition": {
+        "ar": "مصطلح يصف محاسبة الاستحقاق في سياق المصارف؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing accrual accounting in a banking setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-068",
+      "term": {
+        "en": "Accrual accounting — Non-profit",
+        "ar": "محاسبة الاستحقاق — المنظمات غير الربحية"
+      },
+      "display": "Accrual accounting — Non-profit",
+      "specialty": "nonprofit",
+      "phoneticAr": "اككروال اككوونتينج نون بروفيت",
+      "definition": {
+        "ar": "مصطلح يصف محاسبة الاستحقاق في سياق المنظمات غير الربحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing accrual accounting in a non-profit setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-069",
+      "term": {
+        "en": "Revenue recognition — Service",
+        "ar": "إثبات الإيراد — الخدمات"
+      },
+      "display": "Revenue recognition — Service",
+      "specialty": "service",
+      "phoneticAr": "رإفإنوإ رإكوجنيتيون سإرفيكإ",
+      "definition": {
+        "ar": "مصطلح يصف إثبات الإيراد في سياق الخدمات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing revenue recognition in a service setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-070",
+      "term": {
+        "en": "Revenue recognition — Construction",
+        "ar": "إثبات الإيراد — المقاولات"
+      },
+      "display": "Revenue recognition — Construction",
+      "specialty": "construction",
+      "phoneticAr": "رإفإنوإ رإكوجنيتيون كونستروكتيون",
+      "definition": {
+        "ar": "مصطلح يصف إثبات الإيراد في سياق المقاولات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing revenue recognition in a construction setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-071",
+      "term": {
+        "en": "Revenue recognition — Restaurant",
+        "ar": "إثبات الإيراد — المطاعم"
+      },
+      "display": "Revenue recognition — Restaurant",
+      "specialty": "restaurant",
+      "phoneticAr": "رإفإنوإ رإكوجنيتيون رإستاورانت",
+      "definition": {
+        "ar": "مصطلح يصف إثبات الإيراد في سياق المطاعم؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing revenue recognition in a restaurant setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-072",
+      "term": {
+        "en": "Revenue recognition — Hotel",
+        "ar": "إثبات الإيراد — الفنادق"
+      },
+      "display": "Revenue recognition — Hotel",
+      "specialty": "hotel",
+      "phoneticAr": "رإفإنوإ رإكوجنيتيون هوتإل",
+      "definition": {
+        "ar": "مصطلح يصف إثبات الإيراد في سياق الفنادق؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing revenue recognition in a hotel setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-073",
+      "term": {
+        "en": "Revenue recognition — Healthcare",
+        "ar": "إثبات الإيراد — الرعاية الصحية"
+      },
+      "display": "Revenue recognition — Healthcare",
+      "specialty": "healthcare",
+      "phoneticAr": "رإفإنوإ رإكوجنيتيون هإالتهكارإ",
+      "definition": {
+        "ar": "مصطلح يصف إثبات الإيراد في سياق الرعاية الصحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing revenue recognition in a healthcare setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-074",
+      "term": {
+        "en": "Revenue recognition — Manufacturing",
+        "ar": "إثبات الإيراد — التصنيع"
+      },
+      "display": "Revenue recognition — Manufacturing",
+      "specialty": "manufacturing",
+      "phoneticAr": "رإفإنوإ رإكوجنيتيون مانوفاكتورينج",
+      "definition": {
+        "ar": "مصطلح يصف إثبات الإيراد في سياق التصنيع؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing revenue recognition in a manufacturing setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-075",
+      "term": {
+        "en": "Revenue recognition — Retail",
+        "ar": "إثبات الإيراد — التجارة"
+      },
+      "display": "Revenue recognition — Retail",
+      "specialty": "retail",
+      "phoneticAr": "رإفإنوإ رإكوجنيتيون رإتايل",
+      "definition": {
+        "ar": "مصطلح يصف إثبات الإيراد في سياق التجارة؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing revenue recognition in a retail setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-076",
+      "term": {
+        "en": "Revenue recognition — Banking",
+        "ar": "إثبات الإيراد — المصارف"
+      },
+      "display": "Revenue recognition — Banking",
+      "specialty": "banking",
+      "phoneticAr": "رإفإنوإ رإكوجنيتيون بانكينج",
+      "definition": {
+        "ar": "مصطلح يصف إثبات الإيراد في سياق المصارف؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing revenue recognition in a banking setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-077",
+      "term": {
+        "en": "Revenue recognition — Non-profit",
+        "ar": "إثبات الإيراد — المنظمات غير الربحية"
+      },
+      "display": "Revenue recognition — Non-profit",
+      "specialty": "nonprofit",
+      "phoneticAr": "رإفإنوإ رإكوجنيتيون نون بروفيت",
+      "definition": {
+        "ar": "مصطلح يصف إثبات الإيراد في سياق المنظمات غير الربحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing revenue recognition in a non-profit setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-078",
+      "term": {
+        "en": "Receivable impairment — Service",
+        "ar": "هبوط الذمم المدينة — الخدمات"
+      },
+      "display": "Receivable impairment — Service",
+      "specialty": "service",
+      "phoneticAr": "رإكإيفابلإ يمبايرمإنت سإرفيكإ",
+      "definition": {
+        "ar": "مصطلح يصف هبوط الذمم المدينة في سياق الخدمات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing receivable impairment in a service setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-079",
+      "term": {
+        "en": "Receivable impairment — Construction",
+        "ar": "هبوط الذمم المدينة — المقاولات"
+      },
+      "display": "Receivable impairment — Construction",
+      "specialty": "construction",
+      "phoneticAr": "رإكإيفابلإ يمبايرمإنت كونستروكتيون",
+      "definition": {
+        "ar": "مصطلح يصف هبوط الذمم المدينة في سياق المقاولات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing receivable impairment in a construction setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-080",
+      "term": {
+        "en": "Receivable impairment — Restaurant",
+        "ar": "هبوط الذمم المدينة — المطاعم"
+      },
+      "display": "Receivable impairment — Restaurant",
+      "specialty": "restaurant",
+      "phoneticAr": "رإكإيفابلإ يمبايرمإنت رإستاورانت",
+      "definition": {
+        "ar": "مصطلح يصف هبوط الذمم المدينة في سياق المطاعم؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing receivable impairment in a restaurant setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-081",
+      "term": {
+        "en": "Receivable impairment — Hotel",
+        "ar": "هبوط الذمم المدينة — الفنادق"
+      },
+      "display": "Receivable impairment — Hotel",
+      "specialty": "hotel",
+      "phoneticAr": "رإكإيفابلإ يمبايرمإنت هوتإل",
+      "definition": {
+        "ar": "مصطلح يصف هبوط الذمم المدينة في سياق الفنادق؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing receivable impairment in a hotel setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-082",
+      "term": {
+        "en": "Receivable impairment — Healthcare",
+        "ar": "هبوط الذمم المدينة — الرعاية الصحية"
+      },
+      "display": "Receivable impairment — Healthcare",
+      "specialty": "healthcare",
+      "phoneticAr": "رإكإيفابلإ يمبايرمإنت هإالتهكارإ",
+      "definition": {
+        "ar": "مصطلح يصف هبوط الذمم المدينة في سياق الرعاية الصحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing receivable impairment in a healthcare setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-083",
+      "term": {
+        "en": "Receivable impairment — Manufacturing",
+        "ar": "هبوط الذمم المدينة — التصنيع"
+      },
+      "display": "Receivable impairment — Manufacturing",
+      "specialty": "manufacturing",
+      "phoneticAr": "رإكإيفابلإ يمبايرمإنت مانوفاكتورينج",
+      "definition": {
+        "ar": "مصطلح يصف هبوط الذمم المدينة في سياق التصنيع؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing receivable impairment in a manufacturing setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-084",
+      "term": {
+        "en": "Receivable impairment — Retail",
+        "ar": "هبوط الذمم المدينة — التجارة"
+      },
+      "display": "Receivable impairment — Retail",
+      "specialty": "retail",
+      "phoneticAr": "رإكإيفابلإ يمبايرمإنت رإتايل",
+      "definition": {
+        "ar": "مصطلح يصف هبوط الذمم المدينة في سياق التجارة؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing receivable impairment in a retail setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-085",
+      "term": {
+        "en": "Receivable impairment — Banking",
+        "ar": "هبوط الذمم المدينة — المصارف"
+      },
+      "display": "Receivable impairment — Banking",
+      "specialty": "banking",
+      "phoneticAr": "رإكإيفابلإ يمبايرمإنت بانكينج",
+      "definition": {
+        "ar": "مصطلح يصف هبوط الذمم المدينة في سياق المصارف؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing receivable impairment in a banking setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-086",
+      "term": {
+        "en": "Receivable impairment — Non-profit",
+        "ar": "هبوط الذمم المدينة — المنظمات غير الربحية"
+      },
+      "display": "Receivable impairment — Non-profit",
+      "specialty": "nonprofit",
+      "phoneticAr": "رإكإيفابلإ يمبايرمإنت نون بروفيت",
+      "definition": {
+        "ar": "مصطلح يصف هبوط الذمم المدينة في سياق المنظمات غير الربحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing receivable impairment in a non-profit setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-087",
+      "term": {
+        "en": "Inventory costing — Service",
+        "ar": "تكلفة المخزون — الخدمات"
+      },
+      "display": "Inventory costing — Service",
+      "specialty": "service",
+      "phoneticAr": "ينفإنتوري كوستينج سإرفيكإ",
+      "definition": {
+        "ar": "مصطلح يصف تكلفة المخزون في سياق الخدمات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing inventory costing in a service setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-088",
+      "term": {
+        "en": "Inventory costing — Construction",
+        "ar": "تكلفة المخزون — المقاولات"
+      },
+      "display": "Inventory costing — Construction",
+      "specialty": "construction",
+      "phoneticAr": "ينفإنتوري كوستينج كونستروكتيون",
+      "definition": {
+        "ar": "مصطلح يصف تكلفة المخزون في سياق المقاولات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing inventory costing in a construction setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-089",
+      "term": {
+        "en": "Inventory costing — Restaurant",
+        "ar": "تكلفة المخزون — المطاعم"
+      },
+      "display": "Inventory costing — Restaurant",
+      "specialty": "restaurant",
+      "phoneticAr": "ينفإنتوري كوستينج رإستاورانت",
+      "definition": {
+        "ar": "مصطلح يصف تكلفة المخزون في سياق المطاعم؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing inventory costing in a restaurant setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-090",
+      "term": {
+        "en": "Inventory costing — Hotel",
+        "ar": "تكلفة المخزون — الفنادق"
+      },
+      "display": "Inventory costing — Hotel",
+      "specialty": "hotel",
+      "phoneticAr": "ينفإنتوري كوستينج هوتإل",
+      "definition": {
+        "ar": "مصطلح يصف تكلفة المخزون في سياق الفنادق؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing inventory costing in a hotel setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-091",
+      "term": {
+        "en": "Inventory costing — Healthcare",
+        "ar": "تكلفة المخزون — الرعاية الصحية"
+      },
+      "display": "Inventory costing — Healthcare",
+      "specialty": "healthcare",
+      "phoneticAr": "ينفإنتوري كوستينج هإالتهكارإ",
+      "definition": {
+        "ar": "مصطلح يصف تكلفة المخزون في سياق الرعاية الصحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing inventory costing in a healthcare setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-092",
+      "term": {
+        "en": "Inventory costing — Manufacturing",
+        "ar": "تكلفة المخزون — التصنيع"
+      },
+      "display": "Inventory costing — Manufacturing",
+      "specialty": "manufacturing",
+      "phoneticAr": "ينفإنتوري كوستينج مانوفاكتورينج",
+      "definition": {
+        "ar": "مصطلح يصف تكلفة المخزون في سياق التصنيع؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing inventory costing in a manufacturing setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-093",
+      "term": {
+        "en": "Inventory costing — Retail",
+        "ar": "تكلفة المخزون — التجارة"
+      },
+      "display": "Inventory costing — Retail",
+      "specialty": "retail",
+      "phoneticAr": "ينفإنتوري كوستينج رإتايل",
+      "definition": {
+        "ar": "مصطلح يصف تكلفة المخزون في سياق التجارة؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing inventory costing in a retail setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-094",
+      "term": {
+        "en": "Inventory costing — Banking",
+        "ar": "تكلفة المخزون — المصارف"
+      },
+      "display": "Inventory costing — Banking",
+      "specialty": "banking",
+      "phoneticAr": "ينفإنتوري كوستينج بانكينج",
+      "definition": {
+        "ar": "مصطلح يصف تكلفة المخزون في سياق المصارف؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing inventory costing in a banking setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-095",
+      "term": {
+        "en": "Inventory costing — Non-profit",
+        "ar": "تكلفة المخزون — المنظمات غير الربحية"
+      },
+      "display": "Inventory costing — Non-profit",
+      "specialty": "nonprofit",
+      "phoneticAr": "ينفإنتوري كوستينج نون بروفيت",
+      "definition": {
+        "ar": "مصطلح يصف تكلفة المخزون في سياق المنظمات غير الربحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing inventory costing in a non-profit setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-096",
+      "term": {
+        "en": "Goods receipt accrual — Service",
+        "ar": "استحقاق البضاعة المستلمة — الخدمات"
+      },
+      "display": "Goods receipt accrual — Service",
+      "specialty": "service",
+      "phoneticAr": "جوودس رإكإيبت اككروال سإرفيكإ",
+      "definition": {
+        "ar": "مصطلح يصف استحقاق البضاعة المستلمة في سياق الخدمات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing goods receipt accrual in a service setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-097",
+      "term": {
+        "en": "Goods receipt accrual — Construction",
+        "ar": "استحقاق البضاعة المستلمة — المقاولات"
+      },
+      "display": "Goods receipt accrual — Construction",
+      "specialty": "construction",
+      "phoneticAr": "جوودس رإكإيبت اككروال كونستروكتيون",
+      "definition": {
+        "ar": "مصطلح يصف استحقاق البضاعة المستلمة في سياق المقاولات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing goods receipt accrual in a construction setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-098",
+      "term": {
+        "en": "Goods receipt accrual — Restaurant",
+        "ar": "استحقاق البضاعة المستلمة — المطاعم"
+      },
+      "display": "Goods receipt accrual — Restaurant",
+      "specialty": "restaurant",
+      "phoneticAr": "جوودس رإكإيبت اككروال رإستاورانت",
+      "definition": {
+        "ar": "مصطلح يصف استحقاق البضاعة المستلمة في سياق المطاعم؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing goods receipt accrual in a restaurant setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-099",
+      "term": {
+        "en": "Goods receipt accrual — Hotel",
+        "ar": "استحقاق البضاعة المستلمة — الفنادق"
+      },
+      "display": "Goods receipt accrual — Hotel",
+      "specialty": "hotel",
+      "phoneticAr": "جوودس رإكإيبت اككروال هوتإل",
+      "definition": {
+        "ar": "مصطلح يصف استحقاق البضاعة المستلمة في سياق الفنادق؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing goods receipt accrual in a hotel setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-100",
+      "term": {
+        "en": "Goods receipt accrual — Healthcare",
+        "ar": "استحقاق البضاعة المستلمة — الرعاية الصحية"
+      },
+      "display": "Goods receipt accrual — Healthcare",
+      "specialty": "healthcare",
+      "phoneticAr": "جوودس رإكإيبت اككروال هإالتهكارإ",
+      "definition": {
+        "ar": "مصطلح يصف استحقاق البضاعة المستلمة في سياق الرعاية الصحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing goods receipt accrual in a healthcare setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-101",
+      "term": {
+        "en": "Goods receipt accrual — Manufacturing",
+        "ar": "استحقاق البضاعة المستلمة — التصنيع"
+      },
+      "display": "Goods receipt accrual — Manufacturing",
+      "specialty": "manufacturing",
+      "phoneticAr": "جوودس رإكإيبت اككروال مانوفاكتورينج",
+      "definition": {
+        "ar": "مصطلح يصف استحقاق البضاعة المستلمة في سياق التصنيع؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing goods receipt accrual in a manufacturing setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-102",
+      "term": {
+        "en": "Goods receipt accrual — Retail",
+        "ar": "استحقاق البضاعة المستلمة — التجارة"
+      },
+      "display": "Goods receipt accrual — Retail",
+      "specialty": "retail",
+      "phoneticAr": "جوودس رإكإيبت اككروال رإتايل",
+      "definition": {
+        "ar": "مصطلح يصف استحقاق البضاعة المستلمة في سياق التجارة؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing goods receipt accrual in a retail setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-103",
+      "term": {
+        "en": "Goods receipt accrual — Banking",
+        "ar": "استحقاق البضاعة المستلمة — المصارف"
+      },
+      "display": "Goods receipt accrual — Banking",
+      "specialty": "banking",
+      "phoneticAr": "جوودس رإكإيبت اككروال بانكينج",
+      "definition": {
+        "ar": "مصطلح يصف استحقاق البضاعة المستلمة في سياق المصارف؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing goods receipt accrual in a banking setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-104",
+      "term": {
+        "en": "Goods receipt accrual — Non-profit",
+        "ar": "استحقاق البضاعة المستلمة — المنظمات غير الربحية"
+      },
+      "display": "Goods receipt accrual — Non-profit",
+      "specialty": "nonprofit",
+      "phoneticAr": "جوودس رإكإيبت اككروال نون بروفيت",
+      "definition": {
+        "ar": "مصطلح يصف استحقاق البضاعة المستلمة في سياق المنظمات غير الربحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing goods receipt accrual in a non-profit setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-105",
+      "term": {
+        "en": "Payroll accrual — Service",
+        "ar": "استحقاق الرواتب — الخدمات"
+      },
+      "display": "Payroll accrual — Service",
+      "specialty": "service",
+      "phoneticAr": "بايرولل اككروال سإرفيكإ",
+      "definition": {
+        "ar": "مصطلح يصف استحقاق الرواتب في سياق الخدمات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing payroll accrual in a service setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-106",
+      "term": {
+        "en": "Payroll accrual — Construction",
+        "ar": "استحقاق الرواتب — المقاولات"
+      },
+      "display": "Payroll accrual — Construction",
+      "specialty": "construction",
+      "phoneticAr": "بايرولل اككروال كونستروكتيون",
+      "definition": {
+        "ar": "مصطلح يصف استحقاق الرواتب في سياق المقاولات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing payroll accrual in a construction setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-107",
+      "term": {
+        "en": "Payroll accrual — Restaurant",
+        "ar": "استحقاق الرواتب — المطاعم"
+      },
+      "display": "Payroll accrual — Restaurant",
+      "specialty": "restaurant",
+      "phoneticAr": "بايرولل اككروال رإستاورانت",
+      "definition": {
+        "ar": "مصطلح يصف استحقاق الرواتب في سياق المطاعم؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing payroll accrual in a restaurant setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-108",
+      "term": {
+        "en": "Payroll accrual — Hotel",
+        "ar": "استحقاق الرواتب — الفنادق"
+      },
+      "display": "Payroll accrual — Hotel",
+      "specialty": "hotel",
+      "phoneticAr": "بايرولل اككروال هوتإل",
+      "definition": {
+        "ar": "مصطلح يصف استحقاق الرواتب في سياق الفنادق؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing payroll accrual in a hotel setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-109",
+      "term": {
+        "en": "Payroll accrual — Healthcare",
+        "ar": "استحقاق الرواتب — الرعاية الصحية"
+      },
+      "display": "Payroll accrual — Healthcare",
+      "specialty": "healthcare",
+      "phoneticAr": "بايرولل اككروال هإالتهكارإ",
+      "definition": {
+        "ar": "مصطلح يصف استحقاق الرواتب في سياق الرعاية الصحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing payroll accrual in a healthcare setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-110",
+      "term": {
+        "en": "Payroll accrual — Manufacturing",
+        "ar": "استحقاق الرواتب — التصنيع"
+      },
+      "display": "Payroll accrual — Manufacturing",
+      "specialty": "manufacturing",
+      "phoneticAr": "بايرولل اككروال مانوفاكتورينج",
+      "definition": {
+        "ar": "مصطلح يصف استحقاق الرواتب في سياق التصنيع؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing payroll accrual in a manufacturing setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-111",
+      "term": {
+        "en": "Payroll accrual — Retail",
+        "ar": "استحقاق الرواتب — التجارة"
+      },
+      "display": "Payroll accrual — Retail",
+      "specialty": "retail",
+      "phoneticAr": "بايرولل اككروال رإتايل",
+      "definition": {
+        "ar": "مصطلح يصف استحقاق الرواتب في سياق التجارة؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing payroll accrual in a retail setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-112",
+      "term": {
+        "en": "Payroll accrual — Banking",
+        "ar": "استحقاق الرواتب — المصارف"
+      },
+      "display": "Payroll accrual — Banking",
+      "specialty": "banking",
+      "phoneticAr": "بايرولل اككروال بانكينج",
+      "definition": {
+        "ar": "مصطلح يصف استحقاق الرواتب في سياق المصارف؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing payroll accrual in a banking setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-113",
+      "term": {
+        "en": "Payroll accrual — Non-profit",
+        "ar": "استحقاق الرواتب — المنظمات غير الربحية"
+      },
+      "display": "Payroll accrual — Non-profit",
+      "specialty": "nonprofit",
+      "phoneticAr": "بايرولل اككروال نون بروفيت",
+      "definition": {
+        "ar": "مصطلح يصف استحقاق الرواتب في سياق المنظمات غير الربحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing payroll accrual in a non-profit setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-114",
+      "term": {
+        "en": "Lease measurement — Service",
+        "ar": "قياس الإيجار — الخدمات"
+      },
+      "display": "Lease measurement — Service",
+      "specialty": "service",
+      "phoneticAr": "لإاسإ مإاسورإمإنت سإرفيكإ",
+      "definition": {
+        "ar": "مصطلح يصف قياس الإيجار في سياق الخدمات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing lease measurement in a service setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-115",
+      "term": {
+        "en": "Lease measurement — Construction",
+        "ar": "قياس الإيجار — المقاولات"
+      },
+      "display": "Lease measurement — Construction",
+      "specialty": "construction",
+      "phoneticAr": "لإاسإ مإاسورإمإنت كونستروكتيون",
+      "definition": {
+        "ar": "مصطلح يصف قياس الإيجار في سياق المقاولات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing lease measurement in a construction setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-116",
+      "term": {
+        "en": "Lease measurement — Restaurant",
+        "ar": "قياس الإيجار — المطاعم"
+      },
+      "display": "Lease measurement — Restaurant",
+      "specialty": "restaurant",
+      "phoneticAr": "لإاسإ مإاسورإمإنت رإستاورانت",
+      "definition": {
+        "ar": "مصطلح يصف قياس الإيجار في سياق المطاعم؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing lease measurement in a restaurant setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-117",
+      "term": {
+        "en": "Lease measurement — Hotel",
+        "ar": "قياس الإيجار — الفنادق"
+      },
+      "display": "Lease measurement — Hotel",
+      "specialty": "hotel",
+      "phoneticAr": "لإاسإ مإاسورإمإنت هوتإل",
+      "definition": {
+        "ar": "مصطلح يصف قياس الإيجار في سياق الفنادق؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing lease measurement in a hotel setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-118",
+      "term": {
+        "en": "Lease measurement — Healthcare",
+        "ar": "قياس الإيجار — الرعاية الصحية"
+      },
+      "display": "Lease measurement — Healthcare",
+      "specialty": "healthcare",
+      "phoneticAr": "لإاسإ مإاسورإمإنت هإالتهكارإ",
+      "definition": {
+        "ar": "مصطلح يصف قياس الإيجار في سياق الرعاية الصحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing lease measurement in a healthcare setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-119",
+      "term": {
+        "en": "Lease measurement — Manufacturing",
+        "ar": "قياس الإيجار — التصنيع"
+      },
+      "display": "Lease measurement — Manufacturing",
+      "specialty": "manufacturing",
+      "phoneticAr": "لإاسإ مإاسورإمإنت مانوفاكتورينج",
+      "definition": {
+        "ar": "مصطلح يصف قياس الإيجار في سياق التصنيع؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing lease measurement in a manufacturing setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-120",
+      "term": {
+        "en": "Lease measurement — Retail",
+        "ar": "قياس الإيجار — التجارة"
+      },
+      "display": "Lease measurement — Retail",
+      "specialty": "retail",
+      "phoneticAr": "لإاسإ مإاسورإمإنت رإتايل",
+      "definition": {
+        "ar": "مصطلح يصف قياس الإيجار في سياق التجارة؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing lease measurement in a retail setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-121",
+      "term": {
+        "en": "Lease measurement — Banking",
+        "ar": "قياس الإيجار — المصارف"
+      },
+      "display": "Lease measurement — Banking",
+      "specialty": "banking",
+      "phoneticAr": "لإاسإ مإاسورإمإنت بانكينج",
+      "definition": {
+        "ar": "مصطلح يصف قياس الإيجار في سياق المصارف؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing lease measurement in a banking setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-122",
+      "term": {
+        "en": "Lease measurement — Non-profit",
+        "ar": "قياس الإيجار — المنظمات غير الربحية"
+      },
+      "display": "Lease measurement — Non-profit",
+      "specialty": "nonprofit",
+      "phoneticAr": "لإاسإ مإاسورإمإنت نون بروفيت",
+      "definition": {
+        "ar": "مصطلح يصف قياس الإيجار في سياق المنظمات غير الربحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing lease measurement in a non-profit setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-123",
+      "term": {
+        "en": "Asset depreciation — Service",
+        "ar": "إهلاك الأصل — الخدمات"
+      },
+      "display": "Asset depreciation — Service",
+      "specialty": "service",
+      "phoneticAr": "اسسإت دإبرإكياتيون سإرفيكإ",
+      "definition": {
+        "ar": "مصطلح يصف إهلاك الأصل في سياق الخدمات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing asset depreciation in a service setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-124",
+      "term": {
+        "en": "Asset depreciation — Construction",
+        "ar": "إهلاك الأصل — المقاولات"
+      },
+      "display": "Asset depreciation — Construction",
+      "specialty": "construction",
+      "phoneticAr": "اسسإت دإبرإكياتيون كونستروكتيون",
+      "definition": {
+        "ar": "مصطلح يصف إهلاك الأصل في سياق المقاولات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing asset depreciation in a construction setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-125",
+      "term": {
+        "en": "Asset depreciation — Restaurant",
+        "ar": "إهلاك الأصل — المطاعم"
+      },
+      "display": "Asset depreciation — Restaurant",
+      "specialty": "restaurant",
+      "phoneticAr": "اسسإت دإبرإكياتيون رإستاورانت",
+      "definition": {
+        "ar": "مصطلح يصف إهلاك الأصل في سياق المطاعم؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing asset depreciation in a restaurant setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-126",
+      "term": {
+        "en": "Asset depreciation — Hotel",
+        "ar": "إهلاك الأصل — الفنادق"
+      },
+      "display": "Asset depreciation — Hotel",
+      "specialty": "hotel",
+      "phoneticAr": "اسسإت دإبرإكياتيون هوتإل",
+      "definition": {
+        "ar": "مصطلح يصف إهلاك الأصل في سياق الفنادق؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing asset depreciation in a hotel setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-127",
+      "term": {
+        "en": "Asset depreciation — Healthcare",
+        "ar": "إهلاك الأصل — الرعاية الصحية"
+      },
+      "display": "Asset depreciation — Healthcare",
+      "specialty": "healthcare",
+      "phoneticAr": "اسسإت دإبرإكياتيون هإالتهكارإ",
+      "definition": {
+        "ar": "مصطلح يصف إهلاك الأصل في سياق الرعاية الصحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing asset depreciation in a healthcare setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-128",
+      "term": {
+        "en": "Asset depreciation — Manufacturing",
+        "ar": "إهلاك الأصل — التصنيع"
+      },
+      "display": "Asset depreciation — Manufacturing",
+      "specialty": "manufacturing",
+      "phoneticAr": "اسسإت دإبرإكياتيون مانوفاكتورينج",
+      "definition": {
+        "ar": "مصطلح يصف إهلاك الأصل في سياق التصنيع؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing asset depreciation in a manufacturing setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-129",
+      "term": {
+        "en": "Asset depreciation — Retail",
+        "ar": "إهلاك الأصل — التجارة"
+      },
+      "display": "Asset depreciation — Retail",
+      "specialty": "retail",
+      "phoneticAr": "اسسإت دإبرإكياتيون رإتايل",
+      "definition": {
+        "ar": "مصطلح يصف إهلاك الأصل في سياق التجارة؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing asset depreciation in a retail setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-130",
+      "term": {
+        "en": "Asset depreciation — Banking",
+        "ar": "إهلاك الأصل — المصارف"
+      },
+      "display": "Asset depreciation — Banking",
+      "specialty": "banking",
+      "phoneticAr": "اسسإت دإبرإكياتيون بانكينج",
+      "definition": {
+        "ar": "مصطلح يصف إهلاك الأصل في سياق المصارف؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing asset depreciation in a banking setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-131",
+      "term": {
+        "en": "Asset depreciation — Non-profit",
+        "ar": "إهلاك الأصل — المنظمات غير الربحية"
+      },
+      "display": "Asset depreciation — Non-profit",
+      "specialty": "nonprofit",
+      "phoneticAr": "اسسإت دإبرإكياتيون نون بروفيت",
+      "definition": {
+        "ar": "مصطلح يصف إهلاك الأصل في سياق المنظمات غير الربحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing asset depreciation in a non-profit setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-132",
+      "term": {
+        "en": "Asset impairment — Service",
+        "ar": "هبوط الأصل — الخدمات"
+      },
+      "display": "Asset impairment — Service",
+      "specialty": "service",
+      "phoneticAr": "اسسإت يمبايرمإنت سإرفيكإ",
+      "definition": {
+        "ar": "مصطلح يصف هبوط الأصل في سياق الخدمات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing asset impairment in a service setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-133",
+      "term": {
+        "en": "Asset impairment — Construction",
+        "ar": "هبوط الأصل — المقاولات"
+      },
+      "display": "Asset impairment — Construction",
+      "specialty": "construction",
+      "phoneticAr": "اسسإت يمبايرمإنت كونستروكتيون",
+      "definition": {
+        "ar": "مصطلح يصف هبوط الأصل في سياق المقاولات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing asset impairment in a construction setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-134",
+      "term": {
+        "en": "Asset impairment — Restaurant",
+        "ar": "هبوط الأصل — المطاعم"
+      },
+      "display": "Asset impairment — Restaurant",
+      "specialty": "restaurant",
+      "phoneticAr": "اسسإت يمبايرمإنت رإستاورانت",
+      "definition": {
+        "ar": "مصطلح يصف هبوط الأصل في سياق المطاعم؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing asset impairment in a restaurant setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-135",
+      "term": {
+        "en": "Asset impairment — Hotel",
+        "ar": "هبوط الأصل — الفنادق"
+      },
+      "display": "Asset impairment — Hotel",
+      "specialty": "hotel",
+      "phoneticAr": "اسسإت يمبايرمإنت هوتإل",
+      "definition": {
+        "ar": "مصطلح يصف هبوط الأصل في سياق الفنادق؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing asset impairment in a hotel setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-136",
+      "term": {
+        "en": "Asset impairment — Healthcare",
+        "ar": "هبوط الأصل — الرعاية الصحية"
+      },
+      "display": "Asset impairment — Healthcare",
+      "specialty": "healthcare",
+      "phoneticAr": "اسسإت يمبايرمإنت هإالتهكارإ",
+      "definition": {
+        "ar": "مصطلح يصف هبوط الأصل في سياق الرعاية الصحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing asset impairment in a healthcare setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-137",
+      "term": {
+        "en": "Asset impairment — Manufacturing",
+        "ar": "هبوط الأصل — التصنيع"
+      },
+      "display": "Asset impairment — Manufacturing",
+      "specialty": "manufacturing",
+      "phoneticAr": "اسسإت يمبايرمإنت مانوفاكتورينج",
+      "definition": {
+        "ar": "مصطلح يصف هبوط الأصل في سياق التصنيع؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing asset impairment in a manufacturing setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-138",
+      "term": {
+        "en": "Asset impairment — Retail",
+        "ar": "هبوط الأصل — التجارة"
+      },
+      "display": "Asset impairment — Retail",
+      "specialty": "retail",
+      "phoneticAr": "اسسإت يمبايرمإنت رإتايل",
+      "definition": {
+        "ar": "مصطلح يصف هبوط الأصل في سياق التجارة؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing asset impairment in a retail setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-139",
+      "term": {
+        "en": "Asset impairment — Banking",
+        "ar": "هبوط الأصل — المصارف"
+      },
+      "display": "Asset impairment — Banking",
+      "specialty": "banking",
+      "phoneticAr": "اسسإت يمبايرمإنت بانكينج",
+      "definition": {
+        "ar": "مصطلح يصف هبوط الأصل في سياق المصارف؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing asset impairment in a banking setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-140",
+      "term": {
+        "en": "Asset impairment — Non-profit",
+        "ar": "هبوط الأصل — المنظمات غير الربحية"
+      },
+      "display": "Asset impairment — Non-profit",
+      "specialty": "nonprofit",
+      "phoneticAr": "اسسإت يمبايرمإنت نون بروفيت",
+      "definition": {
+        "ar": "مصطلح يصف هبوط الأصل في سياق المنظمات غير الربحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing asset impairment in a non-profit setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-141",
+      "term": {
+        "en": "Bank reconciliation — Service",
+        "ar": "التسوية البنكية — الخدمات"
+      },
+      "display": "Bank reconciliation — Service",
+      "specialty": "service",
+      "phoneticAr": "بانك رإكونكيلياتيون سإرفيكإ",
+      "definition": {
+        "ar": "مصطلح يصف التسوية البنكية في سياق الخدمات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing bank reconciliation in a service setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-142",
+      "term": {
+        "en": "Bank reconciliation — Construction",
+        "ar": "التسوية البنكية — المقاولات"
+      },
+      "display": "Bank reconciliation — Construction",
+      "specialty": "construction",
+      "phoneticAr": "بانك رإكونكيلياتيون كونستروكتيون",
+      "definition": {
+        "ar": "مصطلح يصف التسوية البنكية في سياق المقاولات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing bank reconciliation in a construction setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-143",
+      "term": {
+        "en": "Bank reconciliation — Restaurant",
+        "ar": "التسوية البنكية — المطاعم"
+      },
+      "display": "Bank reconciliation — Restaurant",
+      "specialty": "restaurant",
+      "phoneticAr": "بانك رإكونكيلياتيون رإستاورانت",
+      "definition": {
+        "ar": "مصطلح يصف التسوية البنكية في سياق المطاعم؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing bank reconciliation in a restaurant setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-144",
+      "term": {
+        "en": "Bank reconciliation — Hotel",
+        "ar": "التسوية البنكية — الفنادق"
+      },
+      "display": "Bank reconciliation — Hotel",
+      "specialty": "hotel",
+      "phoneticAr": "بانك رإكونكيلياتيون هوتإل",
+      "definition": {
+        "ar": "مصطلح يصف التسوية البنكية في سياق الفنادق؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing bank reconciliation in a hotel setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-145",
+      "term": {
+        "en": "Bank reconciliation — Healthcare",
+        "ar": "التسوية البنكية — الرعاية الصحية"
+      },
+      "display": "Bank reconciliation — Healthcare",
+      "specialty": "healthcare",
+      "phoneticAr": "بانك رإكونكيلياتيون هإالتهكارإ",
+      "definition": {
+        "ar": "مصطلح يصف التسوية البنكية في سياق الرعاية الصحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing bank reconciliation in a healthcare setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-146",
+      "term": {
+        "en": "Bank reconciliation — Manufacturing",
+        "ar": "التسوية البنكية — التصنيع"
+      },
+      "display": "Bank reconciliation — Manufacturing",
+      "specialty": "manufacturing",
+      "phoneticAr": "بانك رإكونكيلياتيون مانوفاكتورينج",
+      "definition": {
+        "ar": "مصطلح يصف التسوية البنكية في سياق التصنيع؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing bank reconciliation in a manufacturing setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-147",
+      "term": {
+        "en": "Bank reconciliation — Retail",
+        "ar": "التسوية البنكية — التجارة"
+      },
+      "display": "Bank reconciliation — Retail",
+      "specialty": "retail",
+      "phoneticAr": "بانك رإكونكيلياتيون رإتايل",
+      "definition": {
+        "ar": "مصطلح يصف التسوية البنكية في سياق التجارة؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing bank reconciliation in a retail setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-148",
+      "term": {
+        "en": "Bank reconciliation — Banking",
+        "ar": "التسوية البنكية — المصارف"
+      },
+      "display": "Bank reconciliation — Banking",
+      "specialty": "banking",
+      "phoneticAr": "بانك رإكونكيلياتيون بانكينج",
+      "definition": {
+        "ar": "مصطلح يصف التسوية البنكية في سياق المصارف؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing bank reconciliation in a banking setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-149",
+      "term": {
+        "en": "Bank reconciliation — Non-profit",
+        "ar": "التسوية البنكية — المنظمات غير الربحية"
+      },
+      "display": "Bank reconciliation — Non-profit",
+      "specialty": "nonprofit",
+      "phoneticAr": "بانك رإكونكيلياتيون نون بروفيت",
+      "definition": {
+        "ar": "مصطلح يصف التسوية البنكية في سياق المنظمات غير الربحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing bank reconciliation in a non-profit setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-150",
+      "term": {
+        "en": "Cash-flow forecasting — Service",
+        "ar": "تنبؤ التدفقات النقدية — الخدمات"
+      },
+      "display": "Cash-flow forecasting — Service",
+      "specialty": "service",
+      "phoneticAr": "كاسه فلوو فورإكاستينج سإرفيكإ",
+      "definition": {
+        "ar": "مصطلح يصف تنبؤ التدفقات النقدية في سياق الخدمات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing cash-flow forecasting in a service setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-151",
+      "term": {
+        "en": "Cash-flow forecasting — Construction",
+        "ar": "تنبؤ التدفقات النقدية — المقاولات"
+      },
+      "display": "Cash-flow forecasting — Construction",
+      "specialty": "construction",
+      "phoneticAr": "كاسه فلوو فورإكاستينج كونستروكتيون",
+      "definition": {
+        "ar": "مصطلح يصف تنبؤ التدفقات النقدية في سياق المقاولات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing cash-flow forecasting in a construction setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-152",
+      "term": {
+        "en": "Cash-flow forecasting — Restaurant",
+        "ar": "تنبؤ التدفقات النقدية — المطاعم"
+      },
+      "display": "Cash-flow forecasting — Restaurant",
+      "specialty": "restaurant",
+      "phoneticAr": "كاسه فلوو فورإكاستينج رإستاورانت",
+      "definition": {
+        "ar": "مصطلح يصف تنبؤ التدفقات النقدية في سياق المطاعم؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing cash-flow forecasting in a restaurant setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-153",
+      "term": {
+        "en": "Cash-flow forecasting — Hotel",
+        "ar": "تنبؤ التدفقات النقدية — الفنادق"
+      },
+      "display": "Cash-flow forecasting — Hotel",
+      "specialty": "hotel",
+      "phoneticAr": "كاسه فلوو فورإكاستينج هوتإل",
+      "definition": {
+        "ar": "مصطلح يصف تنبؤ التدفقات النقدية في سياق الفنادق؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing cash-flow forecasting in a hotel setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-154",
+      "term": {
+        "en": "Cash-flow forecasting — Healthcare",
+        "ar": "تنبؤ التدفقات النقدية — الرعاية الصحية"
+      },
+      "display": "Cash-flow forecasting — Healthcare",
+      "specialty": "healthcare",
+      "phoneticAr": "كاسه فلوو فورإكاستينج هإالتهكارإ",
+      "definition": {
+        "ar": "مصطلح يصف تنبؤ التدفقات النقدية في سياق الرعاية الصحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing cash-flow forecasting in a healthcare setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-155",
+      "term": {
+        "en": "Cash-flow forecasting — Manufacturing",
+        "ar": "تنبؤ التدفقات النقدية — التصنيع"
+      },
+      "display": "Cash-flow forecasting — Manufacturing",
+      "specialty": "manufacturing",
+      "phoneticAr": "كاسه فلوو فورإكاستينج مانوفاكتورينج",
+      "definition": {
+        "ar": "مصطلح يصف تنبؤ التدفقات النقدية في سياق التصنيع؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing cash-flow forecasting in a manufacturing setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-156",
+      "term": {
+        "en": "Cash-flow forecasting — Retail",
+        "ar": "تنبؤ التدفقات النقدية — التجارة"
+      },
+      "display": "Cash-flow forecasting — Retail",
+      "specialty": "retail",
+      "phoneticAr": "كاسه فلوو فورإكاستينج رإتايل",
+      "definition": {
+        "ar": "مصطلح يصف تنبؤ التدفقات النقدية في سياق التجارة؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing cash-flow forecasting in a retail setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-157",
+      "term": {
+        "en": "Cash-flow forecasting — Banking",
+        "ar": "تنبؤ التدفقات النقدية — المصارف"
+      },
+      "display": "Cash-flow forecasting — Banking",
+      "specialty": "banking",
+      "phoneticAr": "كاسه فلوو فورإكاستينج بانكينج",
+      "definition": {
+        "ar": "مصطلح يصف تنبؤ التدفقات النقدية في سياق المصارف؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing cash-flow forecasting in a banking setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-158",
+      "term": {
+        "en": "Cash-flow forecasting — Non-profit",
+        "ar": "تنبؤ التدفقات النقدية — المنظمات غير الربحية"
+      },
+      "display": "Cash-flow forecasting — Non-profit",
+      "specialty": "nonprofit",
+      "phoneticAr": "كاسه فلوو فورإكاستينج نون بروفيت",
+      "definition": {
+        "ar": "مصطلح يصف تنبؤ التدفقات النقدية في سياق المنظمات غير الربحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing cash-flow forecasting in a non-profit setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-159",
+      "term": {
+        "en": "Contract cost allocation — Service",
+        "ar": "تخصيص تكلفة العقد — الخدمات"
+      },
+      "display": "Contract cost allocation — Service",
+      "specialty": "service",
+      "phoneticAr": "كونتراكت كوست اللوكاتيون سإرفيكإ",
+      "definition": {
+        "ar": "مصطلح يصف تخصيص تكلفة العقد في سياق الخدمات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing contract cost allocation in a service setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-160",
+      "term": {
+        "en": "Contract cost allocation — Construction",
+        "ar": "تخصيص تكلفة العقد — المقاولات"
+      },
+      "display": "Contract cost allocation — Construction",
+      "specialty": "construction",
+      "phoneticAr": "كونتراكت كوست اللوكاتيون كونستروكتيون",
+      "definition": {
+        "ar": "مصطلح يصف تخصيص تكلفة العقد في سياق المقاولات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing contract cost allocation in a construction setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-161",
+      "term": {
+        "en": "Contract cost allocation — Restaurant",
+        "ar": "تخصيص تكلفة العقد — المطاعم"
+      },
+      "display": "Contract cost allocation — Restaurant",
+      "specialty": "restaurant",
+      "phoneticAr": "كونتراكت كوست اللوكاتيون رإستاورانت",
+      "definition": {
+        "ar": "مصطلح يصف تخصيص تكلفة العقد في سياق المطاعم؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing contract cost allocation in a restaurant setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-162",
+      "term": {
+        "en": "Contract cost allocation — Hotel",
+        "ar": "تخصيص تكلفة العقد — الفنادق"
+      },
+      "display": "Contract cost allocation — Hotel",
+      "specialty": "hotel",
+      "phoneticAr": "كونتراكت كوست اللوكاتيون هوتإل",
+      "definition": {
+        "ar": "مصطلح يصف تخصيص تكلفة العقد في سياق الفنادق؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing contract cost allocation in a hotel setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-163",
+      "term": {
+        "en": "Contract cost allocation — Healthcare",
+        "ar": "تخصيص تكلفة العقد — الرعاية الصحية"
+      },
+      "display": "Contract cost allocation — Healthcare",
+      "specialty": "healthcare",
+      "phoneticAr": "كونتراكت كوست اللوكاتيون هإالتهكارإ",
+      "definition": {
+        "ar": "مصطلح يصف تخصيص تكلفة العقد في سياق الرعاية الصحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing contract cost allocation in a healthcare setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-164",
+      "term": {
+        "en": "Contract cost allocation — Manufacturing",
+        "ar": "تخصيص تكلفة العقد — التصنيع"
+      },
+      "display": "Contract cost allocation — Manufacturing",
+      "specialty": "manufacturing",
+      "phoneticAr": "كونتراكت كوست اللوكاتيون مانوفاكتورينج",
+      "definition": {
+        "ar": "مصطلح يصف تخصيص تكلفة العقد في سياق التصنيع؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing contract cost allocation in a manufacturing setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-165",
+      "term": {
+        "en": "Contract cost allocation — Retail",
+        "ar": "تخصيص تكلفة العقد — التجارة"
+      },
+      "display": "Contract cost allocation — Retail",
+      "specialty": "retail",
+      "phoneticAr": "كونتراكت كوست اللوكاتيون رإتايل",
+      "definition": {
+        "ar": "مصطلح يصف تخصيص تكلفة العقد في سياق التجارة؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing contract cost allocation in a retail setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-166",
+      "term": {
+        "en": "Contract cost allocation — Banking",
+        "ar": "تخصيص تكلفة العقد — المصارف"
+      },
+      "display": "Contract cost allocation — Banking",
+      "specialty": "banking",
+      "phoneticAr": "كونتراكت كوست اللوكاتيون بانكينج",
+      "definition": {
+        "ar": "مصطلح يصف تخصيص تكلفة العقد في سياق المصارف؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing contract cost allocation in a banking setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-167",
+      "term": {
+        "en": "Contract cost allocation — Non-profit",
+        "ar": "تخصيص تكلفة العقد — المنظمات غير الربحية"
+      },
+      "display": "Contract cost allocation — Non-profit",
+      "specialty": "nonprofit",
+      "phoneticAr": "كونتراكت كوست اللوكاتيون نون بروفيت",
+      "definition": {
+        "ar": "مصطلح يصف تخصيص تكلفة العقد في سياق المنظمات غير الربحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing contract cost allocation in a non-profit setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-168",
+      "term": {
+        "en": "Customer advance — Service",
+        "ar": "دفعة العميل المقدمة — الخدمات"
+      },
+      "display": "Customer advance — Service",
+      "specialty": "service",
+      "phoneticAr": "كوستومإر ادفانكإ سإرفيكإ",
+      "definition": {
+        "ar": "مصطلح يصف دفعة العميل المقدمة في سياق الخدمات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing customer advance in a service setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-169",
+      "term": {
+        "en": "Customer advance — Construction",
+        "ar": "دفعة العميل المقدمة — المقاولات"
+      },
+      "display": "Customer advance — Construction",
+      "specialty": "construction",
+      "phoneticAr": "كوستومإر ادفانكإ كونستروكتيون",
+      "definition": {
+        "ar": "مصطلح يصف دفعة العميل المقدمة في سياق المقاولات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing customer advance in a construction setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-170",
+      "term": {
+        "en": "Customer advance — Restaurant",
+        "ar": "دفعة العميل المقدمة — المطاعم"
+      },
+      "display": "Customer advance — Restaurant",
+      "specialty": "restaurant",
+      "phoneticAr": "كوستومإر ادفانكإ رإستاورانت",
+      "definition": {
+        "ar": "مصطلح يصف دفعة العميل المقدمة في سياق المطاعم؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing customer advance in a restaurant setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-171",
+      "term": {
+        "en": "Customer advance — Hotel",
+        "ar": "دفعة العميل المقدمة — الفنادق"
+      },
+      "display": "Customer advance — Hotel",
+      "specialty": "hotel",
+      "phoneticAr": "كوستومإر ادفانكإ هوتإل",
+      "definition": {
+        "ar": "مصطلح يصف دفعة العميل المقدمة في سياق الفنادق؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing customer advance in a hotel setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-172",
+      "term": {
+        "en": "Customer advance — Healthcare",
+        "ar": "دفعة العميل المقدمة — الرعاية الصحية"
+      },
+      "display": "Customer advance — Healthcare",
+      "specialty": "healthcare",
+      "phoneticAr": "كوستومإر ادفانكإ هإالتهكارإ",
+      "definition": {
+        "ar": "مصطلح يصف دفعة العميل المقدمة في سياق الرعاية الصحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing customer advance in a healthcare setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-173",
+      "term": {
+        "en": "Customer advance — Manufacturing",
+        "ar": "دفعة العميل المقدمة — التصنيع"
+      },
+      "display": "Customer advance — Manufacturing",
+      "specialty": "manufacturing",
+      "phoneticAr": "كوستومإر ادفانكإ مانوفاكتورينج",
+      "definition": {
+        "ar": "مصطلح يصف دفعة العميل المقدمة في سياق التصنيع؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing customer advance in a manufacturing setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-174",
+      "term": {
+        "en": "Customer advance — Retail",
+        "ar": "دفعة العميل المقدمة — التجارة"
+      },
+      "display": "Customer advance — Retail",
+      "specialty": "retail",
+      "phoneticAr": "كوستومإر ادفانكإ رإتايل",
+      "definition": {
+        "ar": "مصطلح يصف دفعة العميل المقدمة في سياق التجارة؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing customer advance in a retail setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-175",
+      "term": {
+        "en": "Customer advance — Banking",
+        "ar": "دفعة العميل المقدمة — المصارف"
+      },
+      "display": "Customer advance — Banking",
+      "specialty": "banking",
+      "phoneticAr": "كوستومإر ادفانكإ بانكينج",
+      "definition": {
+        "ar": "مصطلح يصف دفعة العميل المقدمة في سياق المصارف؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing customer advance in a banking setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-176",
+      "term": {
+        "en": "Customer advance — Non-profit",
+        "ar": "دفعة العميل المقدمة — المنظمات غير الربحية"
+      },
+      "display": "Customer advance — Non-profit",
+      "specialty": "nonprofit",
+      "phoneticAr": "كوستومإر ادفانكإ نون بروفيت",
+      "definition": {
+        "ar": "مصطلح يصف دفعة العميل المقدمة في سياق المنظمات غير الربحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing customer advance in a non-profit setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-177",
+      "term": {
+        "en": "Supplier settlement — Service",
+        "ar": "تسوية المورد — الخدمات"
+      },
+      "display": "Supplier settlement — Service",
+      "specialty": "service",
+      "phoneticAr": "سوببليإر سإتتلإمإنت سإرفيكإ",
+      "definition": {
+        "ar": "مصطلح يصف تسوية المورد في سياق الخدمات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing supplier settlement in a service setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-178",
+      "term": {
+        "en": "Supplier settlement — Construction",
+        "ar": "تسوية المورد — المقاولات"
+      },
+      "display": "Supplier settlement — Construction",
+      "specialty": "construction",
+      "phoneticAr": "سوببليإر سإتتلإمإنت كونستروكتيون",
+      "definition": {
+        "ar": "مصطلح يصف تسوية المورد في سياق المقاولات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing supplier settlement in a construction setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-179",
+      "term": {
+        "en": "Supplier settlement — Restaurant",
+        "ar": "تسوية المورد — المطاعم"
+      },
+      "display": "Supplier settlement — Restaurant",
+      "specialty": "restaurant",
+      "phoneticAr": "سوببليإر سإتتلإمإنت رإستاورانت",
+      "definition": {
+        "ar": "مصطلح يصف تسوية المورد في سياق المطاعم؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing supplier settlement in a restaurant setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-180",
+      "term": {
+        "en": "Supplier settlement — Hotel",
+        "ar": "تسوية المورد — الفنادق"
+      },
+      "display": "Supplier settlement — Hotel",
+      "specialty": "hotel",
+      "phoneticAr": "سوببليإر سإتتلإمإنت هوتإل",
+      "definition": {
+        "ar": "مصطلح يصف تسوية المورد في سياق الفنادق؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing supplier settlement in a hotel setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-181",
+      "term": {
+        "en": "Supplier settlement — Healthcare",
+        "ar": "تسوية المورد — الرعاية الصحية"
+      },
+      "display": "Supplier settlement — Healthcare",
+      "specialty": "healthcare",
+      "phoneticAr": "سوببليإر سإتتلإمإنت هإالتهكارإ",
+      "definition": {
+        "ar": "مصطلح يصف تسوية المورد في سياق الرعاية الصحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing supplier settlement in a healthcare setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-182",
+      "term": {
+        "en": "Supplier settlement — Manufacturing",
+        "ar": "تسوية المورد — التصنيع"
+      },
+      "display": "Supplier settlement — Manufacturing",
+      "specialty": "manufacturing",
+      "phoneticAr": "سوببليإر سإتتلإمإنت مانوفاكتورينج",
+      "definition": {
+        "ar": "مصطلح يصف تسوية المورد في سياق التصنيع؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing supplier settlement in a manufacturing setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-183",
+      "term": {
+        "en": "Supplier settlement — Retail",
+        "ar": "تسوية المورد — التجارة"
+      },
+      "display": "Supplier settlement — Retail",
+      "specialty": "retail",
+      "phoneticAr": "سوببليإر سإتتلإمإنت رإتايل",
+      "definition": {
+        "ar": "مصطلح يصف تسوية المورد في سياق التجارة؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing supplier settlement in a retail setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-184",
+      "term": {
+        "en": "Supplier settlement — Banking",
+        "ar": "تسوية المورد — المصارف"
+      },
+      "display": "Supplier settlement — Banking",
+      "specialty": "banking",
+      "phoneticAr": "سوببليإر سإتتلإمإنت بانكينج",
+      "definition": {
+        "ar": "مصطلح يصف تسوية المورد في سياق المصارف؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing supplier settlement in a banking setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-185",
+      "term": {
+        "en": "Supplier settlement — Non-profit",
+        "ar": "تسوية المورد — المنظمات غير الربحية"
+      },
+      "display": "Supplier settlement — Non-profit",
+      "specialty": "nonprofit",
+      "phoneticAr": "سوببليإر سإتتلإمإنت نون بروفيت",
+      "definition": {
+        "ar": "مصطلح يصف تسوية المورد في سياق المنظمات غير الربحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing supplier settlement in a non-profit setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-186",
+      "term": {
+        "en": "Foreign currency remeasurement — Service",
+        "ar": "إعادة قياس العملة الأجنبية — الخدمات"
+      },
+      "display": "Foreign currency remeasurement — Service",
+      "specialty": "service",
+      "phoneticAr": "فورإيجن كوررإنكي رإمإاسورإمإنت سإرفيكإ",
+      "definition": {
+        "ar": "مصطلح يصف إعادة قياس العملة الأجنبية في سياق الخدمات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing foreign currency remeasurement in a service setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-187",
+      "term": {
+        "en": "Foreign currency remeasurement — Construction",
+        "ar": "إعادة قياس العملة الأجنبية — المقاولات"
+      },
+      "display": "Foreign currency remeasurement — Construction",
+      "specialty": "construction",
+      "phoneticAr": "فورإيجن كوررإنكي رإمإاسورإمإنت كونستروكتيون",
+      "definition": {
+        "ar": "مصطلح يصف إعادة قياس العملة الأجنبية في سياق المقاولات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing foreign currency remeasurement in a construction setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-188",
+      "term": {
+        "en": "Foreign currency remeasurement — Restaurant",
+        "ar": "إعادة قياس العملة الأجنبية — المطاعم"
+      },
+      "display": "Foreign currency remeasurement — Restaurant",
+      "specialty": "restaurant",
+      "phoneticAr": "فورإيجن كوررإنكي رإمإاسورإمإنت رإستاورانت",
+      "definition": {
+        "ar": "مصطلح يصف إعادة قياس العملة الأجنبية في سياق المطاعم؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing foreign currency remeasurement in a restaurant setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-189",
+      "term": {
+        "en": "Foreign currency remeasurement — Hotel",
+        "ar": "إعادة قياس العملة الأجنبية — الفنادق"
+      },
+      "display": "Foreign currency remeasurement — Hotel",
+      "specialty": "hotel",
+      "phoneticAr": "فورإيجن كوررإنكي رإمإاسورإمإنت هوتإل",
+      "definition": {
+        "ar": "مصطلح يصف إعادة قياس العملة الأجنبية في سياق الفنادق؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing foreign currency remeasurement in a hotel setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-190",
+      "term": {
+        "en": "Foreign currency remeasurement — Healthcare",
+        "ar": "إعادة قياس العملة الأجنبية — الرعاية الصحية"
+      },
+      "display": "Foreign currency remeasurement — Healthcare",
+      "specialty": "healthcare",
+      "phoneticAr": "فورإيجن كوررإنكي رإمإاسورإمإنت هإالتهكارإ",
+      "definition": {
+        "ar": "مصطلح يصف إعادة قياس العملة الأجنبية في سياق الرعاية الصحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing foreign currency remeasurement in a healthcare setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-191",
+      "term": {
+        "en": "Foreign currency remeasurement — Manufacturing",
+        "ar": "إعادة قياس العملة الأجنبية — التصنيع"
+      },
+      "display": "Foreign currency remeasurement — Manufacturing",
+      "specialty": "manufacturing",
+      "phoneticAr": "فورإيجن كوررإنكي رإمإاسورإمإنت مانوفاكتورينج",
+      "definition": {
+        "ar": "مصطلح يصف إعادة قياس العملة الأجنبية في سياق التصنيع؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing foreign currency remeasurement in a manufacturing setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-192",
+      "term": {
+        "en": "Foreign currency remeasurement — Retail",
+        "ar": "إعادة قياس العملة الأجنبية — التجارة"
+      },
+      "display": "Foreign currency remeasurement — Retail",
+      "specialty": "retail",
+      "phoneticAr": "فورإيجن كوررإنكي رإمإاسورإمإنت رإتايل",
+      "definition": {
+        "ar": "مصطلح يصف إعادة قياس العملة الأجنبية في سياق التجارة؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing foreign currency remeasurement in a retail setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-193",
+      "term": {
+        "en": "Foreign currency remeasurement — Banking",
+        "ar": "إعادة قياس العملة الأجنبية — المصارف"
+      },
+      "display": "Foreign currency remeasurement — Banking",
+      "specialty": "banking",
+      "phoneticAr": "فورإيجن كوررإنكي رإمإاسورإمإنت بانكينج",
+      "definition": {
+        "ar": "مصطلح يصف إعادة قياس العملة الأجنبية في سياق المصارف؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing foreign currency remeasurement in a banking setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-194",
+      "term": {
+        "en": "Foreign currency remeasurement — Non-profit",
+        "ar": "إعادة قياس العملة الأجنبية — المنظمات غير الربحية"
+      },
+      "display": "Foreign currency remeasurement — Non-profit",
+      "specialty": "nonprofit",
+      "phoneticAr": "فورإيجن كوررإنكي رإمإاسورإمإنت نون بروفيت",
+      "definition": {
+        "ar": "مصطلح يصف إعادة قياس العملة الأجنبية في سياق المنظمات غير الربحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing foreign currency remeasurement in a non-profit setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-195",
+      "term": {
+        "en": "Credit loss allowance — Service",
+        "ar": "مخصص الخسائر الائتمانية — الخدمات"
+      },
+      "display": "Credit loss allowance — Service",
+      "specialty": "service",
+      "phoneticAr": "كرإديت لوسس اللووانكإ سإرفيكإ",
+      "definition": {
+        "ar": "مصطلح يصف مخصص الخسائر الائتمانية في سياق الخدمات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing credit loss allowance in a service setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-196",
+      "term": {
+        "en": "Credit loss allowance — Construction",
+        "ar": "مخصص الخسائر الائتمانية — المقاولات"
+      },
+      "display": "Credit loss allowance — Construction",
+      "specialty": "construction",
+      "phoneticAr": "كرإديت لوسس اللووانكإ كونستروكتيون",
+      "definition": {
+        "ar": "مصطلح يصف مخصص الخسائر الائتمانية في سياق المقاولات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing credit loss allowance in a construction setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-197",
+      "term": {
+        "en": "Credit loss allowance — Restaurant",
+        "ar": "مخصص الخسائر الائتمانية — المطاعم"
+      },
+      "display": "Credit loss allowance — Restaurant",
+      "specialty": "restaurant",
+      "phoneticAr": "كرإديت لوسس اللووانكإ رإستاورانت",
+      "definition": {
+        "ar": "مصطلح يصف مخصص الخسائر الائتمانية في سياق المطاعم؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing credit loss allowance in a restaurant setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-198",
+      "term": {
+        "en": "Credit loss allowance — Hotel",
+        "ar": "مخصص الخسائر الائتمانية — الفنادق"
+      },
+      "display": "Credit loss allowance — Hotel",
+      "specialty": "hotel",
+      "phoneticAr": "كرإديت لوسس اللووانكإ هوتإل",
+      "definition": {
+        "ar": "مصطلح يصف مخصص الخسائر الائتمانية في سياق الفنادق؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing credit loss allowance in a hotel setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-199",
+      "term": {
+        "en": "Credit loss allowance — Healthcare",
+        "ar": "مخصص الخسائر الائتمانية — الرعاية الصحية"
+      },
+      "display": "Credit loss allowance — Healthcare",
+      "specialty": "healthcare",
+      "phoneticAr": "كرإديت لوسس اللووانكإ هإالتهكارإ",
+      "definition": {
+        "ar": "مصطلح يصف مخصص الخسائر الائتمانية في سياق الرعاية الصحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing credit loss allowance in a healthcare setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-200",
+      "term": {
+        "en": "Credit loss allowance — Manufacturing",
+        "ar": "مخصص الخسائر الائتمانية — التصنيع"
+      },
+      "display": "Credit loss allowance — Manufacturing",
+      "specialty": "manufacturing",
+      "phoneticAr": "كرإديت لوسس اللووانكإ مانوفاكتورينج",
+      "definition": {
+        "ar": "مصطلح يصف مخصص الخسائر الائتمانية في سياق التصنيع؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing credit loss allowance in a manufacturing setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-201",
+      "term": {
+        "en": "Credit loss allowance — Retail",
+        "ar": "مخصص الخسائر الائتمانية — التجارة"
+      },
+      "display": "Credit loss allowance — Retail",
+      "specialty": "retail",
+      "phoneticAr": "كرإديت لوسس اللووانكإ رإتايل",
+      "definition": {
+        "ar": "مصطلح يصف مخصص الخسائر الائتمانية في سياق التجارة؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing credit loss allowance in a retail setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-202",
+      "term": {
+        "en": "Credit loss allowance — Banking",
+        "ar": "مخصص الخسائر الائتمانية — المصارف"
+      },
+      "display": "Credit loss allowance — Banking",
+      "specialty": "banking",
+      "phoneticAr": "كرإديت لوسس اللووانكإ بانكينج",
+      "definition": {
+        "ar": "مصطلح يصف مخصص الخسائر الائتمانية في سياق المصارف؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing credit loss allowance in a banking setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-203",
+      "term": {
+        "en": "Credit loss allowance — Non-profit",
+        "ar": "مخصص الخسائر الائتمانية — المنظمات غير الربحية"
+      },
+      "display": "Credit loss allowance — Non-profit",
+      "specialty": "nonprofit",
+      "phoneticAr": "كرإديت لوسس اللووانكإ نون بروفيت",
+      "definition": {
+        "ar": "مصطلح يصف مخصص الخسائر الائتمانية في سياق المنظمات غير الربحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing credit loss allowance in a non-profit setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-204",
+      "term": {
+        "en": "Tax reconciliation — Service",
+        "ar": "المطابقة الضريبية — الخدمات"
+      },
+      "display": "Tax reconciliation — Service",
+      "specialty": "service",
+      "phoneticAr": "تاكس رإكونكيلياتيون سإرفيكإ",
+      "definition": {
+        "ar": "مصطلح يصف المطابقة الضريبية في سياق الخدمات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing tax reconciliation in a service setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-205",
+      "term": {
+        "en": "Tax reconciliation — Construction",
+        "ar": "المطابقة الضريبية — المقاولات"
+      },
+      "display": "Tax reconciliation — Construction",
+      "specialty": "construction",
+      "phoneticAr": "تاكس رإكونكيلياتيون كونستروكتيون",
+      "definition": {
+        "ar": "مصطلح يصف المطابقة الضريبية في سياق المقاولات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing tax reconciliation in a construction setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-206",
+      "term": {
+        "en": "Tax reconciliation — Restaurant",
+        "ar": "المطابقة الضريبية — المطاعم"
+      },
+      "display": "Tax reconciliation — Restaurant",
+      "specialty": "restaurant",
+      "phoneticAr": "تاكس رإكونكيلياتيون رإستاورانت",
+      "definition": {
+        "ar": "مصطلح يصف المطابقة الضريبية في سياق المطاعم؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing tax reconciliation in a restaurant setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-207",
+      "term": {
+        "en": "Tax reconciliation — Hotel",
+        "ar": "المطابقة الضريبية — الفنادق"
+      },
+      "display": "Tax reconciliation — Hotel",
+      "specialty": "hotel",
+      "phoneticAr": "تاكس رإكونكيلياتيون هوتإل",
+      "definition": {
+        "ar": "مصطلح يصف المطابقة الضريبية في سياق الفنادق؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing tax reconciliation in a hotel setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-208",
+      "term": {
+        "en": "Tax reconciliation — Healthcare",
+        "ar": "المطابقة الضريبية — الرعاية الصحية"
+      },
+      "display": "Tax reconciliation — Healthcare",
+      "specialty": "healthcare",
+      "phoneticAr": "تاكس رإكونكيلياتيون هإالتهكارإ",
+      "definition": {
+        "ar": "مصطلح يصف المطابقة الضريبية في سياق الرعاية الصحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing tax reconciliation in a healthcare setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-209",
+      "term": {
+        "en": "Tax reconciliation — Manufacturing",
+        "ar": "المطابقة الضريبية — التصنيع"
+      },
+      "display": "Tax reconciliation — Manufacturing",
+      "specialty": "manufacturing",
+      "phoneticAr": "تاكس رإكونكيلياتيون مانوفاكتورينج",
+      "definition": {
+        "ar": "مصطلح يصف المطابقة الضريبية في سياق التصنيع؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing tax reconciliation in a manufacturing setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-210",
+      "term": {
+        "en": "Tax reconciliation — Retail",
+        "ar": "المطابقة الضريبية — التجارة"
+      },
+      "display": "Tax reconciliation — Retail",
+      "specialty": "retail",
+      "phoneticAr": "تاكس رإكونكيلياتيون رإتايل",
+      "definition": {
+        "ar": "مصطلح يصف المطابقة الضريبية في سياق التجارة؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing tax reconciliation in a retail setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-211",
+      "term": {
+        "en": "Tax reconciliation — Banking",
+        "ar": "المطابقة الضريبية — المصارف"
+      },
+      "display": "Tax reconciliation — Banking",
+      "specialty": "banking",
+      "phoneticAr": "تاكس رإكونكيلياتيون بانكينج",
+      "definition": {
+        "ar": "مصطلح يصف المطابقة الضريبية في سياق المصارف؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing tax reconciliation in a banking setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-212",
+      "term": {
+        "en": "Tax reconciliation — Non-profit",
+        "ar": "المطابقة الضريبية — المنظمات غير الربحية"
+      },
+      "display": "Tax reconciliation — Non-profit",
+      "specialty": "nonprofit",
+      "phoneticAr": "تاكس رإكونكيلياتيون نون بروفيت",
+      "definition": {
+        "ar": "مصطلح يصف المطابقة الضريبية في سياق المنظمات غير الربحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing tax reconciliation in a non-profit setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-213",
+      "term": {
+        "en": "Budget variance analysis — Service",
+        "ar": "تحليل انحراف الموازنة — الخدمات"
+      },
+      "display": "Budget variance analysis — Service",
+      "specialty": "service",
+      "phoneticAr": "بودجإت فاريانكإ اناليسيس سإرفيكإ",
+      "definition": {
+        "ar": "مصطلح يصف تحليل انحراف الموازنة في سياق الخدمات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing budget variance analysis in a service setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-214",
+      "term": {
+        "en": "Budget variance analysis — Construction",
+        "ar": "تحليل انحراف الموازنة — المقاولات"
+      },
+      "display": "Budget variance analysis — Construction",
+      "specialty": "construction",
+      "phoneticAr": "بودجإت فاريانكإ اناليسيس كونستروكتيون",
+      "definition": {
+        "ar": "مصطلح يصف تحليل انحراف الموازنة في سياق المقاولات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing budget variance analysis in a construction setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-215",
+      "term": {
+        "en": "Budget variance analysis — Restaurant",
+        "ar": "تحليل انحراف الموازنة — المطاعم"
+      },
+      "display": "Budget variance analysis — Restaurant",
+      "specialty": "restaurant",
+      "phoneticAr": "بودجإت فاريانكإ اناليسيس رإستاورانت",
+      "definition": {
+        "ar": "مصطلح يصف تحليل انحراف الموازنة في سياق المطاعم؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing budget variance analysis in a restaurant setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-216",
+      "term": {
+        "en": "Budget variance analysis — Hotel",
+        "ar": "تحليل انحراف الموازنة — الفنادق"
+      },
+      "display": "Budget variance analysis — Hotel",
+      "specialty": "hotel",
+      "phoneticAr": "بودجإت فاريانكإ اناليسيس هوتإل",
+      "definition": {
+        "ar": "مصطلح يصف تحليل انحراف الموازنة في سياق الفنادق؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing budget variance analysis in a hotel setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-217",
+      "term": {
+        "en": "Budget variance analysis — Healthcare",
+        "ar": "تحليل انحراف الموازنة — الرعاية الصحية"
+      },
+      "display": "Budget variance analysis — Healthcare",
+      "specialty": "healthcare",
+      "phoneticAr": "بودجإت فاريانكإ اناليسيس هإالتهكارإ",
+      "definition": {
+        "ar": "مصطلح يصف تحليل انحراف الموازنة في سياق الرعاية الصحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing budget variance analysis in a healthcare setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-218",
+      "term": {
+        "en": "Budget variance analysis — Manufacturing",
+        "ar": "تحليل انحراف الموازنة — التصنيع"
+      },
+      "display": "Budget variance analysis — Manufacturing",
+      "specialty": "manufacturing",
+      "phoneticAr": "بودجإت فاريانكإ اناليسيس مانوفاكتورينج",
+      "definition": {
+        "ar": "مصطلح يصف تحليل انحراف الموازنة في سياق التصنيع؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing budget variance analysis in a manufacturing setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-219",
+      "term": {
+        "en": "Budget variance analysis — Retail",
+        "ar": "تحليل انحراف الموازنة — التجارة"
+      },
+      "display": "Budget variance analysis — Retail",
+      "specialty": "retail",
+      "phoneticAr": "بودجإت فاريانكإ اناليسيس رإتايل",
+      "definition": {
+        "ar": "مصطلح يصف تحليل انحراف الموازنة في سياق التجارة؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing budget variance analysis in a retail setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-220",
+      "term": {
+        "en": "Budget variance analysis — Banking",
+        "ar": "تحليل انحراف الموازنة — المصارف"
+      },
+      "display": "Budget variance analysis — Banking",
+      "specialty": "banking",
+      "phoneticAr": "بودجإت فاريانكإ اناليسيس بانكينج",
+      "definition": {
+        "ar": "مصطلح يصف تحليل انحراف الموازنة في سياق المصارف؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing budget variance analysis in a banking setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-221",
+      "term": {
+        "en": "Budget variance analysis — Non-profit",
+        "ar": "تحليل انحراف الموازنة — المنظمات غير الربحية"
+      },
+      "display": "Budget variance analysis — Non-profit",
+      "specialty": "nonprofit",
+      "phoneticAr": "بودجإت فاريانكإ اناليسيس نون بروفيت",
+      "definition": {
+        "ar": "مصطلح يصف تحليل انحراف الموازنة في سياق المنظمات غير الربحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing budget variance analysis in a non-profit setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-222",
+      "term": {
+        "en": "Cost of sales — Service",
+        "ar": "تكلفة المبيعات — الخدمات"
+      },
+      "display": "Cost of sales — Service",
+      "specialty": "service",
+      "phoneticAr": "كوست وف سالإس سإرفيكإ",
+      "definition": {
+        "ar": "مصطلح يصف تكلفة المبيعات في سياق الخدمات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing cost of sales in a service setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-223",
+      "term": {
+        "en": "Cost of sales — Construction",
+        "ar": "تكلفة المبيعات — المقاولات"
+      },
+      "display": "Cost of sales — Construction",
+      "specialty": "construction",
+      "phoneticAr": "كوست وف سالإس كونستروكتيون",
+      "definition": {
+        "ar": "مصطلح يصف تكلفة المبيعات في سياق المقاولات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing cost of sales in a construction setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-224",
+      "term": {
+        "en": "Cost of sales — Restaurant",
+        "ar": "تكلفة المبيعات — المطاعم"
+      },
+      "display": "Cost of sales — Restaurant",
+      "specialty": "restaurant",
+      "phoneticAr": "كوست وف سالإس رإستاورانت",
+      "definition": {
+        "ar": "مصطلح يصف تكلفة المبيعات في سياق المطاعم؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing cost of sales in a restaurant setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-225",
+      "term": {
+        "en": "Cost of sales — Hotel",
+        "ar": "تكلفة المبيعات — الفنادق"
+      },
+      "display": "Cost of sales — Hotel",
+      "specialty": "hotel",
+      "phoneticAr": "كوست وف سالإس هوتإل",
+      "definition": {
+        "ar": "مصطلح يصف تكلفة المبيعات في سياق الفنادق؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing cost of sales in a hotel setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-226",
+      "term": {
+        "en": "Cost of sales — Healthcare",
+        "ar": "تكلفة المبيعات — الرعاية الصحية"
+      },
+      "display": "Cost of sales — Healthcare",
+      "specialty": "healthcare",
+      "phoneticAr": "كوست وف سالإس هإالتهكارإ",
+      "definition": {
+        "ar": "مصطلح يصف تكلفة المبيعات في سياق الرعاية الصحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing cost of sales in a healthcare setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-227",
+      "term": {
+        "en": "Cost of sales — Manufacturing",
+        "ar": "تكلفة المبيعات — التصنيع"
+      },
+      "display": "Cost of sales — Manufacturing",
+      "specialty": "manufacturing",
+      "phoneticAr": "كوست وف سالإس مانوفاكتورينج",
+      "definition": {
+        "ar": "مصطلح يصف تكلفة المبيعات في سياق التصنيع؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing cost of sales in a manufacturing setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-228",
+      "term": {
+        "en": "Cost of sales — Retail",
+        "ar": "تكلفة المبيعات — التجارة"
+      },
+      "display": "Cost of sales — Retail",
+      "specialty": "retail",
+      "phoneticAr": "كوست وف سالإس رإتايل",
+      "definition": {
+        "ar": "مصطلح يصف تكلفة المبيعات في سياق التجارة؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing cost of sales in a retail setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-229",
+      "term": {
+        "en": "Cost of sales — Banking",
+        "ar": "تكلفة المبيعات — المصارف"
+      },
+      "display": "Cost of sales — Banking",
+      "specialty": "banking",
+      "phoneticAr": "كوست وف سالإس بانكينج",
+      "definition": {
+        "ar": "مصطلح يصف تكلفة المبيعات في سياق المصارف؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing cost of sales in a banking setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-230",
+      "term": {
+        "en": "Cost of sales — Non-profit",
+        "ar": "تكلفة المبيعات — المنظمات غير الربحية"
+      },
+      "display": "Cost of sales — Non-profit",
+      "specialty": "nonprofit",
+      "phoneticAr": "كوست وف سالإس نون بروفيت",
+      "definition": {
+        "ar": "مصطلح يصف تكلفة المبيعات في سياق المنظمات غير الربحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing cost of sales in a non-profit setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-231",
+      "term": {
+        "en": "Service charge allocation — Service",
+        "ar": "توزيع رسوم الخدمة — الخدمات"
+      },
+      "display": "Service charge allocation — Service",
+      "specialty": "service",
+      "phoneticAr": "سإرفيكإ كهارجإ اللوكاتيون سإرفيكإ",
+      "definition": {
+        "ar": "مصطلح يصف توزيع رسوم الخدمة في سياق الخدمات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing service charge allocation in a service setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-232",
+      "term": {
+        "en": "Service charge allocation — Construction",
+        "ar": "توزيع رسوم الخدمة — المقاولات"
+      },
+      "display": "Service charge allocation — Construction",
+      "specialty": "construction",
+      "phoneticAr": "سإرفيكإ كهارجإ اللوكاتيون كونستروكتيون",
+      "definition": {
+        "ar": "مصطلح يصف توزيع رسوم الخدمة في سياق المقاولات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing service charge allocation in a construction setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-233",
+      "term": {
+        "en": "Service charge allocation — Restaurant",
+        "ar": "توزيع رسوم الخدمة — المطاعم"
+      },
+      "display": "Service charge allocation — Restaurant",
+      "specialty": "restaurant",
+      "phoneticAr": "سإرفيكإ كهارجإ اللوكاتيون رإستاورانت",
+      "definition": {
+        "ar": "مصطلح يصف توزيع رسوم الخدمة في سياق المطاعم؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing service charge allocation in a restaurant setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-234",
+      "term": {
+        "en": "Service charge allocation — Hotel",
+        "ar": "توزيع رسوم الخدمة — الفنادق"
+      },
+      "display": "Service charge allocation — Hotel",
+      "specialty": "hotel",
+      "phoneticAr": "سإرفيكإ كهارجإ اللوكاتيون هوتإل",
+      "definition": {
+        "ar": "مصطلح يصف توزيع رسوم الخدمة في سياق الفنادق؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing service charge allocation in a hotel setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-235",
+      "term": {
+        "en": "Service charge allocation — Healthcare",
+        "ar": "توزيع رسوم الخدمة — الرعاية الصحية"
+      },
+      "display": "Service charge allocation — Healthcare",
+      "specialty": "healthcare",
+      "phoneticAr": "سإرفيكإ كهارجإ اللوكاتيون هإالتهكارإ",
+      "definition": {
+        "ar": "مصطلح يصف توزيع رسوم الخدمة في سياق الرعاية الصحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing service charge allocation in a healthcare setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-236",
+      "term": {
+        "en": "Service charge allocation — Manufacturing",
+        "ar": "توزيع رسوم الخدمة — التصنيع"
+      },
+      "display": "Service charge allocation — Manufacturing",
+      "specialty": "manufacturing",
+      "phoneticAr": "سإرفيكإ كهارجإ اللوكاتيون مانوفاكتورينج",
+      "definition": {
+        "ar": "مصطلح يصف توزيع رسوم الخدمة في سياق التصنيع؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing service charge allocation in a manufacturing setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-237",
+      "term": {
+        "en": "Service charge allocation — Retail",
+        "ar": "توزيع رسوم الخدمة — التجارة"
+      },
+      "display": "Service charge allocation — Retail",
+      "specialty": "retail",
+      "phoneticAr": "سإرفيكإ كهارجإ اللوكاتيون رإتايل",
+      "definition": {
+        "ar": "مصطلح يصف توزيع رسوم الخدمة في سياق التجارة؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing service charge allocation in a retail setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-238",
+      "term": {
+        "en": "Service charge allocation — Banking",
+        "ar": "توزيع رسوم الخدمة — المصارف"
+      },
+      "display": "Service charge allocation — Banking",
+      "specialty": "banking",
+      "phoneticAr": "سإرفيكإ كهارجإ اللوكاتيون بانكينج",
+      "definition": {
+        "ar": "مصطلح يصف توزيع رسوم الخدمة في سياق المصارف؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing service charge allocation in a banking setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-239",
+      "term": {
+        "en": "Service charge allocation — Non-profit",
+        "ar": "توزيع رسوم الخدمة — المنظمات غير الربحية"
+      },
+      "display": "Service charge allocation — Non-profit",
+      "specialty": "nonprofit",
+      "phoneticAr": "سإرفيكإ كهارجإ اللوكاتيون نون بروفيت",
+      "definition": {
+        "ar": "مصطلح يصف توزيع رسوم الخدمة في سياق المنظمات غير الربحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing service charge allocation in a non-profit setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-240",
+      "term": {
+        "en": "Inventory count variance — Service",
+        "ar": "فرق جرد المخزون — الخدمات"
+      },
+      "display": "Inventory count variance — Service",
+      "specialty": "service",
+      "phoneticAr": "ينفإنتوري كوونت فاريانكإ سإرفيكإ",
+      "definition": {
+        "ar": "مصطلح يصف فرق جرد المخزون في سياق الخدمات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing inventory count variance in a service setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-241",
+      "term": {
+        "en": "Inventory count variance — Construction",
+        "ar": "فرق جرد المخزون — المقاولات"
+      },
+      "display": "Inventory count variance — Construction",
+      "specialty": "construction",
+      "phoneticAr": "ينفإنتوري كوونت فاريانكإ كونستروكتيون",
+      "definition": {
+        "ar": "مصطلح يصف فرق جرد المخزون في سياق المقاولات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing inventory count variance in a construction setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-242",
+      "term": {
+        "en": "Inventory count variance — Restaurant",
+        "ar": "فرق جرد المخزون — المطاعم"
+      },
+      "display": "Inventory count variance — Restaurant",
+      "specialty": "restaurant",
+      "phoneticAr": "ينفإنتوري كوونت فاريانكإ رإستاورانت",
+      "definition": {
+        "ar": "مصطلح يصف فرق جرد المخزون في سياق المطاعم؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing inventory count variance in a restaurant setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-243",
+      "term": {
+        "en": "Inventory count variance — Hotel",
+        "ar": "فرق جرد المخزون — الفنادق"
+      },
+      "display": "Inventory count variance — Hotel",
+      "specialty": "hotel",
+      "phoneticAr": "ينفإنتوري كوونت فاريانكإ هوتإل",
+      "definition": {
+        "ar": "مصطلح يصف فرق جرد المخزون في سياق الفنادق؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing inventory count variance in a hotel setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-244",
+      "term": {
+        "en": "Inventory count variance — Healthcare",
+        "ar": "فرق جرد المخزون — الرعاية الصحية"
+      },
+      "display": "Inventory count variance — Healthcare",
+      "specialty": "healthcare",
+      "phoneticAr": "ينفإنتوري كوونت فاريانكإ هإالتهكارإ",
+      "definition": {
+        "ar": "مصطلح يصف فرق جرد المخزون في سياق الرعاية الصحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing inventory count variance in a healthcare setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-245",
+      "term": {
+        "en": "Inventory count variance — Manufacturing",
+        "ar": "فرق جرد المخزون — التصنيع"
+      },
+      "display": "Inventory count variance — Manufacturing",
+      "specialty": "manufacturing",
+      "phoneticAr": "ينفإنتوري كوونت فاريانكإ مانوفاكتورينج",
+      "definition": {
+        "ar": "مصطلح يصف فرق جرد المخزون في سياق التصنيع؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing inventory count variance in a manufacturing setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-246",
+      "term": {
+        "en": "Inventory count variance — Retail",
+        "ar": "فرق جرد المخزون — التجارة"
+      },
+      "display": "Inventory count variance — Retail",
+      "specialty": "retail",
+      "phoneticAr": "ينفإنتوري كوونت فاريانكإ رإتايل",
+      "definition": {
+        "ar": "مصطلح يصف فرق جرد المخزون في سياق التجارة؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing inventory count variance in a retail setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-247",
+      "term": {
+        "en": "Inventory count variance — Banking",
+        "ar": "فرق جرد المخزون — المصارف"
+      },
+      "display": "Inventory count variance — Banking",
+      "specialty": "banking",
+      "phoneticAr": "ينفإنتوري كوونت فاريانكإ بانكينج",
+      "definition": {
+        "ar": "مصطلح يصف فرق جرد المخزون في سياق المصارف؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing inventory count variance in a banking setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-248",
+      "term": {
+        "en": "Inventory count variance — Non-profit",
+        "ar": "فرق جرد المخزون — المنظمات غير الربحية"
+      },
+      "display": "Inventory count variance — Non-profit",
+      "specialty": "nonprofit",
+      "phoneticAr": "ينفإنتوري كوونت فاريانكإ نون بروفيت",
+      "definition": {
+        "ar": "مصطلح يصف فرق جرد المخزون في سياق المنظمات غير الربحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing inventory count variance in a non-profit setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-249",
+      "term": {
+        "en": "Warranty provision — Service",
+        "ar": "مخصص الضمان — الخدمات"
+      },
+      "display": "Warranty provision — Service",
+      "specialty": "service",
+      "phoneticAr": "واررانتي بروفيسيون سإرفيكإ",
+      "definition": {
+        "ar": "مصطلح يصف مخصص الضمان في سياق الخدمات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing warranty provision in a service setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-250",
+      "term": {
+        "en": "Warranty provision — Construction",
+        "ar": "مخصص الضمان — المقاولات"
+      },
+      "display": "Warranty provision — Construction",
+      "specialty": "construction",
+      "phoneticAr": "واررانتي بروفيسيون كونستروكتيون",
+      "definition": {
+        "ar": "مصطلح يصف مخصص الضمان في سياق المقاولات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing warranty provision in a construction setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-251",
+      "term": {
+        "en": "Warranty provision — Restaurant",
+        "ar": "مخصص الضمان — المطاعم"
+      },
+      "display": "Warranty provision — Restaurant",
+      "specialty": "restaurant",
+      "phoneticAr": "واررانتي بروفيسيون رإستاورانت",
+      "definition": {
+        "ar": "مصطلح يصف مخصص الضمان في سياق المطاعم؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing warranty provision in a restaurant setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-252",
+      "term": {
+        "en": "Warranty provision — Hotel",
+        "ar": "مخصص الضمان — الفنادق"
+      },
+      "display": "Warranty provision — Hotel",
+      "specialty": "hotel",
+      "phoneticAr": "واررانتي بروفيسيون هوتإل",
+      "definition": {
+        "ar": "مصطلح يصف مخصص الضمان في سياق الفنادق؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing warranty provision in a hotel setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-253",
+      "term": {
+        "en": "Warranty provision — Healthcare",
+        "ar": "مخصص الضمان — الرعاية الصحية"
+      },
+      "display": "Warranty provision — Healthcare",
+      "specialty": "healthcare",
+      "phoneticAr": "واررانتي بروفيسيون هإالتهكارإ",
+      "definition": {
+        "ar": "مصطلح يصف مخصص الضمان في سياق الرعاية الصحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing warranty provision in a healthcare setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-254",
+      "term": {
+        "en": "Warranty provision — Manufacturing",
+        "ar": "مخصص الضمان — التصنيع"
+      },
+      "display": "Warranty provision — Manufacturing",
+      "specialty": "manufacturing",
+      "phoneticAr": "واررانتي بروفيسيون مانوفاكتورينج",
+      "definition": {
+        "ar": "مصطلح يصف مخصص الضمان في سياق التصنيع؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing warranty provision in a manufacturing setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-255",
+      "term": {
+        "en": "Warranty provision — Retail",
+        "ar": "مخصص الضمان — التجارة"
+      },
+      "display": "Warranty provision — Retail",
+      "specialty": "retail",
+      "phoneticAr": "واررانتي بروفيسيون رإتايل",
+      "definition": {
+        "ar": "مصطلح يصف مخصص الضمان في سياق التجارة؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing warranty provision in a retail setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-256",
+      "term": {
+        "en": "Warranty provision — Banking",
+        "ar": "مخصص الضمان — المصارف"
+      },
+      "display": "Warranty provision — Banking",
+      "specialty": "banking",
+      "phoneticAr": "واررانتي بروفيسيون بانكينج",
+      "definition": {
+        "ar": "مصطلح يصف مخصص الضمان في سياق المصارف؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing warranty provision in a banking setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-257",
+      "term": {
+        "en": "Warranty provision — Non-profit",
+        "ar": "مخصص الضمان — المنظمات غير الربحية"
+      },
+      "display": "Warranty provision — Non-profit",
+      "specialty": "nonprofit",
+      "phoneticAr": "واررانتي بروفيسيون نون بروفيت",
+      "definition": {
+        "ar": "مصطلح يصف مخصص الضمان في سياق المنظمات غير الربحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing warranty provision in a non-profit setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-258",
+      "term": {
+        "en": "Prepaid expense amortisation — Service",
+        "ar": "إطفاء المصروف المقدم — الخدمات"
+      },
+      "display": "Prepaid expense amortisation — Service",
+      "specialty": "service",
+      "phoneticAr": "برإبايد إكسبإنسإ امورتيساتيون سإرفيكإ",
+      "definition": {
+        "ar": "مصطلح يصف إطفاء المصروف المقدم في سياق الخدمات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing prepaid expense amortisation in a service setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-259",
+      "term": {
+        "en": "Prepaid expense amortisation — Construction",
+        "ar": "إطفاء المصروف المقدم — المقاولات"
+      },
+      "display": "Prepaid expense amortisation — Construction",
+      "specialty": "construction",
+      "phoneticAr": "برإبايد إكسبإنسإ امورتيساتيون كونستروكتيون",
+      "definition": {
+        "ar": "مصطلح يصف إطفاء المصروف المقدم في سياق المقاولات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing prepaid expense amortisation in a construction setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-260",
+      "term": {
+        "en": "Prepaid expense amortisation — Restaurant",
+        "ar": "إطفاء المصروف المقدم — المطاعم"
+      },
+      "display": "Prepaid expense amortisation — Restaurant",
+      "specialty": "restaurant",
+      "phoneticAr": "برإبايد إكسبإنسإ امورتيساتيون رإستاورانت",
+      "definition": {
+        "ar": "مصطلح يصف إطفاء المصروف المقدم في سياق المطاعم؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing prepaid expense amortisation in a restaurant setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-261",
+      "term": {
+        "en": "Prepaid expense amortisation — Hotel",
+        "ar": "إطفاء المصروف المقدم — الفنادق"
+      },
+      "display": "Prepaid expense amortisation — Hotel",
+      "specialty": "hotel",
+      "phoneticAr": "برإبايد إكسبإنسإ امورتيساتيون هوتإل",
+      "definition": {
+        "ar": "مصطلح يصف إطفاء المصروف المقدم في سياق الفنادق؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing prepaid expense amortisation in a hotel setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-262",
+      "term": {
+        "en": "Prepaid expense amortisation — Healthcare",
+        "ar": "إطفاء المصروف المقدم — الرعاية الصحية"
+      },
+      "display": "Prepaid expense amortisation — Healthcare",
+      "specialty": "healthcare",
+      "phoneticAr": "برإبايد إكسبإنسإ امورتيساتيون هإالتهكارإ",
+      "definition": {
+        "ar": "مصطلح يصف إطفاء المصروف المقدم في سياق الرعاية الصحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing prepaid expense amortisation in a healthcare setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-263",
+      "term": {
+        "en": "Prepaid expense amortisation — Manufacturing",
+        "ar": "إطفاء المصروف المقدم — التصنيع"
+      },
+      "display": "Prepaid expense amortisation — Manufacturing",
+      "specialty": "manufacturing",
+      "phoneticAr": "برإبايد إكسبإنسإ امورتيساتيون مانوفاكتورينج",
+      "definition": {
+        "ar": "مصطلح يصف إطفاء المصروف المقدم في سياق التصنيع؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing prepaid expense amortisation in a manufacturing setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-264",
+      "term": {
+        "en": "Prepaid expense amortisation — Retail",
+        "ar": "إطفاء المصروف المقدم — التجارة"
+      },
+      "display": "Prepaid expense amortisation — Retail",
+      "specialty": "retail",
+      "phoneticAr": "برإبايد إكسبإنسإ امورتيساتيون رإتايل",
+      "definition": {
+        "ar": "مصطلح يصف إطفاء المصروف المقدم في سياق التجارة؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing prepaid expense amortisation in a retail setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-265",
+      "term": {
+        "en": "Prepaid expense amortisation — Banking",
+        "ar": "إطفاء المصروف المقدم — المصارف"
+      },
+      "display": "Prepaid expense amortisation — Banking",
+      "specialty": "banking",
+      "phoneticAr": "برإبايد إكسبإنسإ امورتيساتيون بانكينج",
+      "definition": {
+        "ar": "مصطلح يصف إطفاء المصروف المقدم في سياق المصارف؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing prepaid expense amortisation in a banking setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-266",
+      "term": {
+        "en": "Prepaid expense amortisation — Non-profit",
+        "ar": "إطفاء المصروف المقدم — المنظمات غير الربحية"
+      },
+      "display": "Prepaid expense amortisation — Non-profit",
+      "specialty": "nonprofit",
+      "phoneticAr": "برإبايد إكسبإنسإ امورتيساتيون نون بروفيت",
+      "definition": {
+        "ar": "مصطلح يصف إطفاء المصروف المقدم في سياق المنظمات غير الربحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing prepaid expense amortisation in a non-profit setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-267",
+      "term": {
+        "en": "Restricted cash margin — Service",
+        "ar": "هامش النقد المقيد — الخدمات"
+      },
+      "display": "Restricted cash margin — Service",
+      "specialty": "service",
+      "phoneticAr": "رإستريكتإد كاسه مارجين سإرفيكإ",
+      "definition": {
+        "ar": "مصطلح يصف هامش النقد المقيد في سياق الخدمات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing restricted cash margin in a service setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-268",
+      "term": {
+        "en": "Restricted cash margin — Construction",
+        "ar": "هامش النقد المقيد — المقاولات"
+      },
+      "display": "Restricted cash margin — Construction",
+      "specialty": "construction",
+      "phoneticAr": "رإستريكتإد كاسه مارجين كونستروكتيون",
+      "definition": {
+        "ar": "مصطلح يصف هامش النقد المقيد في سياق المقاولات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing restricted cash margin in a construction setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-269",
+      "term": {
+        "en": "Restricted cash margin — Restaurant",
+        "ar": "هامش النقد المقيد — المطاعم"
+      },
+      "display": "Restricted cash margin — Restaurant",
+      "specialty": "restaurant",
+      "phoneticAr": "رإستريكتإد كاسه مارجين رإستاورانت",
+      "definition": {
+        "ar": "مصطلح يصف هامش النقد المقيد في سياق المطاعم؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing restricted cash margin in a restaurant setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-270",
+      "term": {
+        "en": "Restricted cash margin — Hotel",
+        "ar": "هامش النقد المقيد — الفنادق"
+      },
+      "display": "Restricted cash margin — Hotel",
+      "specialty": "hotel",
+      "phoneticAr": "رإستريكتإد كاسه مارجين هوتإل",
+      "definition": {
+        "ar": "مصطلح يصف هامش النقد المقيد في سياق الفنادق؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing restricted cash margin in a hotel setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-271",
+      "term": {
+        "en": "Restricted cash margin — Healthcare",
+        "ar": "هامش النقد المقيد — الرعاية الصحية"
+      },
+      "display": "Restricted cash margin — Healthcare",
+      "specialty": "healthcare",
+      "phoneticAr": "رإستريكتإد كاسه مارجين هإالتهكارإ",
+      "definition": {
+        "ar": "مصطلح يصف هامش النقد المقيد في سياق الرعاية الصحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing restricted cash margin in a healthcare setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-272",
+      "term": {
+        "en": "Restricted cash margin — Manufacturing",
+        "ar": "هامش النقد المقيد — التصنيع"
+      },
+      "display": "Restricted cash margin — Manufacturing",
+      "specialty": "manufacturing",
+      "phoneticAr": "رإستريكتإد كاسه مارجين مانوفاكتورينج",
+      "definition": {
+        "ar": "مصطلح يصف هامش النقد المقيد في سياق التصنيع؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing restricted cash margin in a manufacturing setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-273",
+      "term": {
+        "en": "Restricted cash margin — Retail",
+        "ar": "هامش النقد المقيد — التجارة"
+      },
+      "display": "Restricted cash margin — Retail",
+      "specialty": "retail",
+      "phoneticAr": "رإستريكتإد كاسه مارجين رإتايل",
+      "definition": {
+        "ar": "مصطلح يصف هامش النقد المقيد في سياق التجارة؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing restricted cash margin in a retail setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-274",
+      "term": {
+        "en": "Restricted cash margin — Banking",
+        "ar": "هامش النقد المقيد — المصارف"
+      },
+      "display": "Restricted cash margin — Banking",
+      "specialty": "banking",
+      "phoneticAr": "رإستريكتإد كاسه مارجين بانكينج",
+      "definition": {
+        "ar": "مصطلح يصف هامش النقد المقيد في سياق المصارف؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing restricted cash margin in a banking setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-275",
+      "term": {
+        "en": "Restricted cash margin — Non-profit",
+        "ar": "هامش النقد المقيد — المنظمات غير الربحية"
+      },
+      "display": "Restricted cash margin — Non-profit",
+      "specialty": "nonprofit",
+      "phoneticAr": "رإستريكتإد كاسه مارجين نون بروفيت",
+      "definition": {
+        "ar": "مصطلح يصف هامش النقد المقيد في سياق المنظمات غير الربحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing restricted cash margin in a non-profit setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-276",
+      "term": {
+        "en": "Deferred revenue release — Service",
+        "ar": "تحرير الإيراد المؤجل — الخدمات"
+      },
+      "display": "Deferred revenue release — Service",
+      "specialty": "service",
+      "phoneticAr": "دإفإررإد رإفإنوإ رإلإاسإ سإرفيكإ",
+      "definition": {
+        "ar": "مصطلح يصف تحرير الإيراد المؤجل في سياق الخدمات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing deferred revenue release in a service setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-277",
+      "term": {
+        "en": "Deferred revenue release — Construction",
+        "ar": "تحرير الإيراد المؤجل — المقاولات"
+      },
+      "display": "Deferred revenue release — Construction",
+      "specialty": "construction",
+      "phoneticAr": "دإفإررإد رإفإنوإ رإلإاسإ كونستروكتيون",
+      "definition": {
+        "ar": "مصطلح يصف تحرير الإيراد المؤجل في سياق المقاولات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing deferred revenue release in a construction setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-278",
+      "term": {
+        "en": "Deferred revenue release — Restaurant",
+        "ar": "تحرير الإيراد المؤجل — المطاعم"
+      },
+      "display": "Deferred revenue release — Restaurant",
+      "specialty": "restaurant",
+      "phoneticAr": "دإفإررإد رإفإنوإ رإلإاسإ رإستاورانت",
+      "definition": {
+        "ar": "مصطلح يصف تحرير الإيراد المؤجل في سياق المطاعم؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing deferred revenue release in a restaurant setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-279",
+      "term": {
+        "en": "Deferred revenue release — Hotel",
+        "ar": "تحرير الإيراد المؤجل — الفنادق"
+      },
+      "display": "Deferred revenue release — Hotel",
+      "specialty": "hotel",
+      "phoneticAr": "دإفإررإد رإفإنوإ رإلإاسإ هوتإل",
+      "definition": {
+        "ar": "مصطلح يصف تحرير الإيراد المؤجل في سياق الفنادق؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing deferred revenue release in a hotel setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-280",
+      "term": {
+        "en": "Deferred revenue release — Healthcare",
+        "ar": "تحرير الإيراد المؤجل — الرعاية الصحية"
+      },
+      "display": "Deferred revenue release — Healthcare",
+      "specialty": "healthcare",
+      "phoneticAr": "دإفإررإد رإفإنوإ رإلإاسإ هإالتهكارإ",
+      "definition": {
+        "ar": "مصطلح يصف تحرير الإيراد المؤجل في سياق الرعاية الصحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing deferred revenue release in a healthcare setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-281",
+      "term": {
+        "en": "Deferred revenue release — Manufacturing",
+        "ar": "تحرير الإيراد المؤجل — التصنيع"
+      },
+      "display": "Deferred revenue release — Manufacturing",
+      "specialty": "manufacturing",
+      "phoneticAr": "دإفإررإد رإفإنوإ رإلإاسإ مانوفاكتورينج",
+      "definition": {
+        "ar": "مصطلح يصف تحرير الإيراد المؤجل في سياق التصنيع؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing deferred revenue release in a manufacturing setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-282",
+      "term": {
+        "en": "Deferred revenue release — Retail",
+        "ar": "تحرير الإيراد المؤجل — التجارة"
+      },
+      "display": "Deferred revenue release — Retail",
+      "specialty": "retail",
+      "phoneticAr": "دإفإررإد رإفإنوإ رإلإاسإ رإتايل",
+      "definition": {
+        "ar": "مصطلح يصف تحرير الإيراد المؤجل في سياق التجارة؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing deferred revenue release in a retail setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-283",
+      "term": {
+        "en": "Deferred revenue release — Banking",
+        "ar": "تحرير الإيراد المؤجل — المصارف"
+      },
+      "display": "Deferred revenue release — Banking",
+      "specialty": "banking",
+      "phoneticAr": "دإفإررإد رإفإنوإ رإلإاسإ بانكينج",
+      "definition": {
+        "ar": "مصطلح يصف تحرير الإيراد المؤجل في سياق المصارف؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing deferred revenue release in a banking setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-284",
+      "term": {
+        "en": "Deferred revenue release — Non-profit",
+        "ar": "تحرير الإيراد المؤجل — المنظمات غير الربحية"
+      },
+      "display": "Deferred revenue release — Non-profit",
+      "specialty": "nonprofit",
+      "phoneticAr": "دإفإررإد رإفإنوإ رإلإاسإ نون بروفيت",
+      "definition": {
+        "ar": "مصطلح يصف تحرير الإيراد المؤجل في سياق المنظمات غير الربحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing deferred revenue release in a non-profit setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-285",
+      "term": {
+        "en": "Capital expenditure review — Service",
+        "ar": "مراجعة الإنفاق الرأسمالي — الخدمات"
+      },
+      "display": "Capital expenditure review — Service",
+      "specialty": "service",
+      "phoneticAr": "كابيتال إكسبإنديتورإ رإفيإو سإرفيكإ",
+      "definition": {
+        "ar": "مصطلح يصف مراجعة الإنفاق الرأسمالي في سياق الخدمات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing capital expenditure review in a service setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-286",
+      "term": {
+        "en": "Capital expenditure review — Construction",
+        "ar": "مراجعة الإنفاق الرأسمالي — المقاولات"
+      },
+      "display": "Capital expenditure review — Construction",
+      "specialty": "construction",
+      "phoneticAr": "كابيتال إكسبإنديتورإ رإفيإو كونستروكتيون",
+      "definition": {
+        "ar": "مصطلح يصف مراجعة الإنفاق الرأسمالي في سياق المقاولات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing capital expenditure review in a construction setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-287",
+      "term": {
+        "en": "Capital expenditure review — Restaurant",
+        "ar": "مراجعة الإنفاق الرأسمالي — المطاعم"
+      },
+      "display": "Capital expenditure review — Restaurant",
+      "specialty": "restaurant",
+      "phoneticAr": "كابيتال إكسبإنديتورإ رإفيإو رإستاورانت",
+      "definition": {
+        "ar": "مصطلح يصف مراجعة الإنفاق الرأسمالي في سياق المطاعم؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing capital expenditure review in a restaurant setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-288",
+      "term": {
+        "en": "Capital expenditure review — Hotel",
+        "ar": "مراجعة الإنفاق الرأسمالي — الفنادق"
+      },
+      "display": "Capital expenditure review — Hotel",
+      "specialty": "hotel",
+      "phoneticAr": "كابيتال إكسبإنديتورإ رإفيإو هوتإل",
+      "definition": {
+        "ar": "مصطلح يصف مراجعة الإنفاق الرأسمالي في سياق الفنادق؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing capital expenditure review in a hotel setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-289",
+      "term": {
+        "en": "Capital expenditure review — Healthcare",
+        "ar": "مراجعة الإنفاق الرأسمالي — الرعاية الصحية"
+      },
+      "display": "Capital expenditure review — Healthcare",
+      "specialty": "healthcare",
+      "phoneticAr": "كابيتال إكسبإنديتورإ رإفيإو هإالتهكارإ",
+      "definition": {
+        "ar": "مصطلح يصف مراجعة الإنفاق الرأسمالي في سياق الرعاية الصحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing capital expenditure review in a healthcare setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-290",
+      "term": {
+        "en": "Capital expenditure review — Manufacturing",
+        "ar": "مراجعة الإنفاق الرأسمالي — التصنيع"
+      },
+      "display": "Capital expenditure review — Manufacturing",
+      "specialty": "manufacturing",
+      "phoneticAr": "كابيتال إكسبإنديتورإ رإفيإو مانوفاكتورينج",
+      "definition": {
+        "ar": "مصطلح يصف مراجعة الإنفاق الرأسمالي في سياق التصنيع؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing capital expenditure review in a manufacturing setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-291",
+      "term": {
+        "en": "Capital expenditure review — Retail",
+        "ar": "مراجعة الإنفاق الرأسمالي — التجارة"
+      },
+      "display": "Capital expenditure review — Retail",
+      "specialty": "retail",
+      "phoneticAr": "كابيتال إكسبإنديتورإ رإفيإو رإتايل",
+      "definition": {
+        "ar": "مصطلح يصف مراجعة الإنفاق الرأسمالي في سياق التجارة؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing capital expenditure review in a retail setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-292",
+      "term": {
+        "en": "Capital expenditure review — Banking",
+        "ar": "مراجعة الإنفاق الرأسمالي — المصارف"
+      },
+      "display": "Capital expenditure review — Banking",
+      "specialty": "banking",
+      "phoneticAr": "كابيتال إكسبإنديتورإ رإفيإو بانكينج",
+      "definition": {
+        "ar": "مصطلح يصف مراجعة الإنفاق الرأسمالي في سياق المصارف؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing capital expenditure review in a banking setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-293",
+      "term": {
+        "en": "Capital expenditure review — Non-profit",
+        "ar": "مراجعة الإنفاق الرأسمالي — المنظمات غير الربحية"
+      },
+      "display": "Capital expenditure review — Non-profit",
+      "specialty": "nonprofit",
+      "phoneticAr": "كابيتال إكسبإنديتورإ رإفيإو نون بروفيت",
+      "definition": {
+        "ar": "مصطلح يصف مراجعة الإنفاق الرأسمالي في سياق المنظمات غير الربحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing capital expenditure review in a non-profit setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-294",
+      "term": {
+        "en": "Purchase cut-off — Service",
+        "ar": "قطع المشتريات — الخدمات"
+      },
+      "display": "Purchase cut-off — Service",
+      "specialty": "service",
+      "phoneticAr": "بوركهاسإ كوت وفف سإرفيكإ",
+      "definition": {
+        "ar": "مصطلح يصف قطع المشتريات في سياق الخدمات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing purchase cut-off in a service setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-295",
+      "term": {
+        "en": "Purchase cut-off — Construction",
+        "ar": "قطع المشتريات — المقاولات"
+      },
+      "display": "Purchase cut-off — Construction",
+      "specialty": "construction",
+      "phoneticAr": "بوركهاسإ كوت وفف كونستروكتيون",
+      "definition": {
+        "ar": "مصطلح يصف قطع المشتريات في سياق المقاولات؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing purchase cut-off in a construction setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-296",
+      "term": {
+        "en": "Purchase cut-off — Restaurant",
+        "ar": "قطع المشتريات — المطاعم"
+      },
+      "display": "Purchase cut-off — Restaurant",
+      "specialty": "restaurant",
+      "phoneticAr": "بوركهاسإ كوت وفف رإستاورانت",
+      "definition": {
+        "ar": "مصطلح يصف قطع المشتريات في سياق المطاعم؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing purchase cut-off in a restaurant setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-297",
+      "term": {
+        "en": "Purchase cut-off — Hotel",
+        "ar": "قطع المشتريات — الفنادق"
+      },
+      "display": "Purchase cut-off — Hotel",
+      "specialty": "hotel",
+      "phoneticAr": "بوركهاسإ كوت وفف هوتإل",
+      "definition": {
+        "ar": "مصطلح يصف قطع المشتريات في سياق الفنادق؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing purchase cut-off in a hotel setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-298",
+      "term": {
+        "en": "Purchase cut-off — Healthcare",
+        "ar": "قطع المشتريات — الرعاية الصحية"
+      },
+      "display": "Purchase cut-off — Healthcare",
+      "specialty": "healthcare",
+      "phoneticAr": "بوركهاسإ كوت وفف هإالتهكارإ",
+      "definition": {
+        "ar": "مصطلح يصف قطع المشتريات في سياق الرعاية الصحية؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing purchase cut-off in a healthcare setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-299",
+      "term": {
+        "en": "Purchase cut-off — Manufacturing",
+        "ar": "قطع المشتريات — التصنيع"
+      },
+      "display": "Purchase cut-off — Manufacturing",
+      "specialty": "manufacturing",
+      "phoneticAr": "بوركهاسإ كوت وفف مانوفاكتورينج",
+      "definition": {
+        "ar": "مصطلح يصف قطع المشتريات في سياق التصنيع؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing purchase cut-off in a manufacturing setting; assess the relevant standard, contract and facts."
+      }
+    },
+    {
+      "id": "glossary-300",
+      "term": {
+        "en": "Purchase cut-off — Retail",
+        "ar": "قطع المشتريات — التجارة"
+      },
+      "display": "Purchase cut-off — Retail",
+      "specialty": "retail",
+      "phoneticAr": "بوركهاسإ كوت وفف رإتايل",
+      "definition": {
+        "ar": "مصطلح يصف قطع المشتريات في سياق التجارة؛ تُراجع المعالجة وفق المعيار والعقد والوقائع.",
+        "en": "An original learning term describing purchase cut-off in a retail setting; assess the relevant standard, contract and facts."
+      }
+    }
+  ]
+}

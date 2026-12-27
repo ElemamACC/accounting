@@ -1,8 +1,4 @@
-import { renderReferenceView } from './referenceView.js';
-import { renderArchiveLabView } from './archiveView.js';
-import { renderErpTaxZakatView } from './erpTaxZakatView.js';
-import { renderPackagesManagerView } from './packagesView.js';
-import { renderAboutAndInstallView } from './aboutView.js';
+import { VIEW_REGISTRY, type LazyViewName } from './viewRegistry.js';
 import {
   applyAuditAccessibility,
   formatSafeAttemptMeta,
@@ -10,9 +6,18 @@ import {
   formatSafeProjectTitle
 } from './auditHelper.js';
 import { refreshRuntimeConfig } from '../storage/packageStore.js';
+import { configureCloudflareAnalytics } from './analytics.js';
+import { getAttemptStepIds, migrateAttemptRecord } from '../domain/migrations.js';
+import {
+  isAssessmentErrorCode,
+  parseAdaptiveLearningData,
+  recordPracticeAnswer
+} from '../domain/adaptive.js';
+import type { AdaptiveLearningData } from '../domain/adaptive.js';
 import type { AppRuntimeConfig } from '../domain/packagesConfig.js';
 import type {
   AccountClass,
+  AttemptDraftRecord,
   AttemptMode,
   AttemptRecord,
   DocumentResponse,
@@ -30,14 +35,13 @@ import type {
   StepDef,
   UserSettings
 } from '../domain/types.js';
-import { validateProjectPackage } from '../domain/schemas.js';
+import { validateProjectPackage } from '../domain/projectValidation.js';
 import {
   RUBRIC_VERSION,
   classifyProficiency,
   computeTrialBalance,
   computeWeightedAttemptScore,
   evaluateOverallProficiency,
-  expectedBucketForAccount,
   gradeDocumentStep,
   gradeJournalStep,
   gradeSetupStep,
@@ -50,23 +54,26 @@ import {
 } from '../domain/statements.js';
 import {
   exportBackup,
+  getAttemptDraft,
   getSettings,
   importBackup,
   listAttempts,
+  deleteAttemptDraft,
   saveAttempt,
+  saveAttemptDraft,
   saveSettings
 } from '../storage/db.js';
 import { formatMoney, pickText, t, type UiKey } from '../i18n/strings.js';
 
 interface DraftLine {
   account: string;
-  side: Side;
+  side: Side | '';
   amountMajor: string;
 }
 
 interface SetupDraftItem {
-  class: AccountClass;
-  normalSide: Side;
+  class?: AccountClass;
+  normalSide?: Side;
 }
 
 interface ProjectOption {
@@ -112,7 +119,19 @@ type ActiveView =
   | 'archive'
   | 'erp'
   | 'packages'
-  | 'about';
+  | 'about'
+  | 'managerial'
+  | 'analysis'
+  | 'feasibility'
+  | 'assets'
+  | 'toolbox'
+  | 'treasury'
+  | 'trade'
+  | 'audit'
+  | 'readiness'
+  | 'library'
+  | 'practice'
+  | 'sectors';
 
 interface AppState {
   loading: boolean;
@@ -129,7 +148,7 @@ interface AppState {
   closingLines: DraftLine[];
   statementBuckets: Record<string, StatementBucket>;
   setupDraft: Record<string, SetupDraftItem>;
-  docDecision: 'accept' | 'reject';
+  docDecision: 'accept' | 'reject' | null;
   docReasons: Set<RejectReasonCode>;
   activeView: ActiveView;
   lastFeedback: {
@@ -155,21 +174,27 @@ const state: AppState = {
   closingLines: [],
   statementBuckets: {},
   setupDraft: {},
-  docDecision: 'accept',
+  docDecision: null,
   docReasons: new Set(),
   activeView: 'dashboard',
   lastFeedback: null
 };
 
-function makeEmptyLines(defaultAcc = ''): DraftLine[] {
+function makeEmptyLines(): DraftLine[] {
   return [
-    { account: defaultAcc, side: 'debit', amountMajor: '' },
-    { account: defaultAcc, side: 'credit', amountMajor: '' }
+    { account: '', side: '', amountMajor: '' },
+    { account: '', side: '', amountMajor: '' }
   ];
 }
 
 function getActiveSteps(): StepDef[] {
   if (!state.project) return [];
+  if (state.activeAttempt?.stepIds) {
+    const stepsById = new Map(state.project.steps.map((step) => [step.id, step]));
+    return state.activeAttempt.stepIds
+      .map((stepId) => stepsById.get(stepId))
+      .filter((step): step is StepDef => step !== undefined);
+  }
   if (state.activeAttempt && state.activeAttempt.projectVersion === '1.0.0') {
     return state.project.steps.filter(
       (s) => s.stage === 'journal' || s.stage === 'adjustment'
@@ -182,23 +207,94 @@ function getActiveSteps(): StepDef[] {
 }
 
 function resetStepInputs(): void {
-  const firstAcc = state.project?.accounts[0]?.code ?? '';
-  state.draftLines = makeEmptyLines(firstAcc);
-  state.closingLines = makeEmptyLines(firstAcc);
-  state.docDecision = 'accept';
+  state.draftLines = makeEmptyLines();
+  state.closingLines = makeEmptyLines();
+  state.docDecision = null;
   state.docReasons = new Set();
   state.lastFeedback = null;
 
-  const setupMap: Record<string, SetupDraftItem> = {};
-  const stmtMap: Record<string, StatementBucket> = {};
-  if (state.project) {
-    for (const acc of state.project.accounts) {
-      setupMap[acc.code] = { class: 'asset', normalSide: 'debit' };
-      stmtMap[acc.code] = 'current_asset';
+  state.setupDraft = {};
+  state.statementBuckets = {};
+}
+
+function persistCurrentDraft(): Promise<void> {
+  const attempt = state.activeAttempt;
+  const project = state.project;
+  const step = getActiveSteps()[state.currentStepIndex];
+  if (!attempt || !project || !step) return Promise.resolve();
+
+  const draft: AttemptDraftRecord = {
+    attemptId: attempt.attemptId,
+    projectId: project.id,
+    projectVersion: project.version,
+    stepId: step.id,
+    journalLines: state.draftLines.map((line) => ({ ...line })),
+    closingLines: state.closingLines.map((line) => ({ ...line })),
+    setup: Object.fromEntries(
+      Object.entries(state.setupDraft).map(([code, value]) => [code, { ...value }])
+    ),
+    statementBuckets: { ...state.statementBuckets },
+    documentDecision: state.docDecision,
+    documentReasons: Array.from(state.docReasons),
+    updatedAt: new Date().toISOString()
+  };
+  return saveAttemptDraft(draft);
+}
+
+function scheduleDraftSave(): void {
+  void persistCurrentDraft().catch((err: unknown) => {
+    state.error = err instanceof Error ? err.message : 'Draft save error';
+    render();
+  });
+}
+function recordAdaptiveGrade(
+  grade: { score: number; feedback: { code: string }[] },
+  attemptCompleted: boolean
+): void {
+  const attempt = state.activeAttempt;
+  if (!attempt || attempt.mode !== 'practice') return;
+  try {
+    const data: AdaptiveLearningData = parseAdaptiveLearningData(
+      localStorage.getItem('elemamacc-adaptive-learning-v1')
+    );
+    const updated = recordPracticeAnswer(
+      data,
+      attempt.attemptId,
+      new Date().toISOString(),
+      grade.feedback
+        .map((item) => item.code)
+        .filter(isAssessmentErrorCode),
+      grade.score,
+      attemptCompleted
+    );
+    localStorage.setItem(
+      'elemamacc-adaptive-learning-v1',
+      JSON.stringify(updated)
+    );
+    if (state.lastFeedback && data.focusedCategory && !updated.focusedCategory) {
+      state.lastFeedback.message +=
+        state.settings.lang === 'ar'
+          ? ' أُغلقت نقطة الضعف بعد ثلاثة تمارين متتالية بدرجة 80% فأكثر.'
+          : ' Weakness closed after three consecutive exercises scoring at least 80%.';
+    }
+  } catch (error) {
+    if (state.lastFeedback) {
+      const message =
+        error instanceof Error ? error.message : 'Unable to save adaptive progress.';
+      state.lastFeedback.message += ` ${state.settings.lang === 'ar' ? 'تعذر حفظ المسار التكيفي:' : 'Could not save adaptive progress:'} ${message}`;
     }
   }
-  state.setupDraft = setupMap;
-  state.statementBuckets = stmtMap;
+}
+
+async function loadAttemptsForProject(project: ProjectPackage): Promise<AttemptRecord[]> {
+  const attempts = await listAttempts();
+  const migrated = attempts.map((attempt) => migrateAttemptRecord(attempt, project));
+  await Promise.all(
+    migrated.map((attempt, index) =>
+      attempt === attempts[index] ? Promise.resolve() : saveAttempt(attempt)
+    )
+  );
+  return migrated;
 }
 
 function getStageLabel(stage: StepDef['stage'], lang: Lang): string {
@@ -275,7 +371,7 @@ async function switchProject(path: string): Promise<void> {
     if (!valid.ok) throw new Error(`Invalid project: ${valid.errors.join(', ')}`);
 
     state.project = valid.data;
-    state.allAttempts = await listAttempts();
+    state.allAttempts = await loadAttemptsForProject(state.project);
     state.attempts = state.allAttempts.filter((a) => a.projectId === state.project!.id);
     state.loading = false;
   } catch (err) {
@@ -293,6 +389,7 @@ async function startAttempt(mode: AttemptMode): Promise<void> {
     attemptId: `att-${Date.now()}`,
     projectId: state.project.id,
     projectVersion: state.project.version,
+    stepIds: getAttemptStepIds(state.project, state.project.version),
     rubricVersion: RUBRIC_VERSION,
     mode,
     status: 'in_progress',
@@ -301,18 +398,21 @@ async function startAttempt(mode: AttemptMode): Promise<void> {
     answers: [],
     finalScore: null
   };
+  state.error = null;
   await saveAttempt(attempt);
-  state.allAttempts = await listAttempts();
+  state.allAttempts = await loadAttemptsForProject(state.project);
   state.attempts = state.allAttempts.filter((a) => a.projectId === state.project!.id);
   state.activeAttempt = attempt;
   state.activeView = 'dashboard';
   state.currentStepIndex = 0;
   resetStepInputs();
+  await persistCurrentDraft();
   render();
 }
 
-function resumeAttempt(attempt: AttemptRecord): void {
+async function resumeAttempt(attempt: AttemptRecord): Promise<void> {
   if (!state.project) return;
+  state.error = null;
   state.activeAttempt = attempt;
   state.activeView = 'dashboard';
   const steps = getActiveSteps();
@@ -320,6 +420,31 @@ function resumeAttempt(attempt: AttemptRecord): void {
   const nextIdx = steps.findIndex((s) => !answeredIds.has(s.id));
   state.currentStepIndex = nextIdx === -1 ? steps.length : nextIdx;
   resetStepInputs();
+  try {
+    const draft = await getAttemptDraft(attempt.attemptId);
+    const draftIndex = draft
+      ? steps.findIndex((step) => step.id === draft.stepId)
+      : -1;
+    if (
+      draft &&
+      draft.projectId === state.project.id &&
+      draft.projectVersion === state.project.version &&
+      draftIndex >= 0 &&
+      !answeredIds.has(draft.stepId)
+    ) {
+      state.currentStepIndex = draftIndex;
+      state.draftLines = draft.journalLines.map((line) => ({ ...line }));
+      state.closingLines = draft.closingLines.map((line) => ({ ...line }));
+      state.setupDraft = Object.fromEntries(
+        Object.entries(draft.setup).map(([code, value]) => [code, { ...value }])
+      );
+      state.statementBuckets = { ...draft.statementBuckets };
+      state.docDecision = draft.documentDecision;
+      state.docReasons = new Set(draft.documentReasons);
+    }
+  } catch (err) {
+    state.error = err instanceof Error ? err.message : 'Draft restore error';
+  }
   render();
 }
 
@@ -327,7 +452,7 @@ function parseDraftLines(lines: DraftLine[], minorFactor: number): JournalLine[]
   const parsed: JournalLine[] = [];
   for (const line of lines) {
     const val = parseFloat(line.amountMajor);
-    if (line.account && Number.isFinite(val) && val > 0) {
+    if (line.account && line.side && Number.isFinite(val) && val > 0) {
       parsed.push({
         account: line.account,
         side: line.side,
@@ -349,15 +474,37 @@ async function handleSubmitStep(): Promise<void> {
   const prevTries = state.activeAttempt.answers.filter((a) => a.stepId === step.id).length;
 
   let answer: StepAnswer;
+  let submittedGrade: { score: number; feedback: { code: string }[] } | null = null;
 
   if (step.stage === 'setup') {
+    if (
+      state.project.accounts.some(
+        (acc) =>
+          !state.setupDraft[acc.code]?.class ||
+          !state.setupDraft[acc.code]?.normalSide
+      )
+    ) {
+      state.lastFeedback = {
+        score: 0,
+        passed: false,
+        message:
+          lang === 'ar'
+            ? 'صنّف كل حساب وحدد طبيعته قبل اعتماد الإجابة.'
+            : 'Classify every account and select its normal side before submitting.',
+        why: whyText
+      };
+      render();
+      return;
+    }
+
     const classifications = state.project.accounts.map((acc) => ({
       code: acc.code,
-      class: state.setupDraft[acc.code]?.class ?? 'asset',
-      normalSide: state.setupDraft[acc.code]?.normalSide ?? 'debit'
+      class: state.setupDraft[acc.code]?.class,
+      normalSide: state.setupDraft[acc.code]?.normalSide
     }));
     const response: SetupResponse = { kind: 'setup', classifications };
     const evalRes = gradeSetupStep(state.project.accounts, response);
+    submittedGrade = evalRes;
 
     answer = {
       stepId: step.id,
@@ -381,6 +528,19 @@ async function handleSubmitStep(): Promise<void> {
   } else if (step.stage === 'document' && step.documentId) {
     const doc = state.project.documents.find((d) => d.id === step.documentId);
     if (!doc) return;
+    if (!state.docDecision) {
+      state.lastFeedback = {
+        score: 0,
+        passed: false,
+        message:
+          lang === 'ar'
+            ? 'اختر قبول المستند أو رفضه قبل اعتماد الإجابة.'
+            : 'Choose whether to accept or reject the document before submitting.',
+        why: whyText
+      };
+      render();
+      return;
+    }
     const reasons = Array.from(state.docReasons);
     const response: DocumentResponse = {
       kind: 'document',
@@ -388,6 +548,7 @@ async function handleSubmitStep(): Promise<void> {
       reasons
     };
     const evalRes = gradeDocumentStep(doc, response);
+    submittedGrade = evalRes;
 
     answer = {
       stepId: step.id,
@@ -431,16 +592,31 @@ async function handleSubmitStep(): Promise<void> {
       .map((r) => r.account)
       .filter((a) => a.fsLine !== 'income_summary');
 
+    if (activeAccounts.some((acc) => !state.statementBuckets[acc.code])) {
+      state.lastFeedback = {
+        score: 0,
+        passed: false,
+        message:
+          lang === 'ar'
+            ? 'صنّف كل حساب ظاهر قبل اعتماد القوائم.'
+            : 'Classify every displayed account before submitting the statements.',
+        why: whyText
+      };
+      render();
+      return;
+    }
+
     const response: StatementsResponse = {
       kind: 'statements',
       classifications: activeAccounts.map((acc) => ({
         code: acc.code,
-        bucket: state.statementBuckets[acc.code] ?? 'current_asset'
+        bucket: state.statementBuckets[acc.code]
       })),
       closingLines: parsedClosing
     };
 
     const evalRes = gradeStatementsStep(state.project.accounts, priorEntries, response);
+    submittedGrade = evalRes;
 
     answer = {
       stepId: step.id,
@@ -483,6 +659,7 @@ async function handleSubmitStep(): Promise<void> {
       lines: parsedLines
     };
     const evalRes = gradeJournalStep(step, response);
+    submittedGrade = evalRes;
 
     answer = {
       stepId: step.id,
@@ -506,6 +683,13 @@ async function handleSubmitStep(): Promise<void> {
     };
   }
 
+  if (submittedGrade) {
+    const alreadyAnswered = state.activeAttempt.answers.filter(
+      (item) => item.stepId !== step.id
+    ).length;
+    recordAdaptiveGrade(submittedGrade, alreadyAnswered + 1 >= steps.length);
+  }
+
   if (state.activeAttempt.mode === 'exam' && prevTries > 0) {
     goNextStep();
     return;
@@ -522,6 +706,7 @@ async function handleSubmitStep(): Promise<void> {
   }
 
   await saveAttempt(state.activeAttempt);
+  await deleteAttemptDraft(state.activeAttempt.attemptId);
   state.allAttempts = await listAttempts();
   state.attempts = state.allAttempts.filter((a) => a.projectId === state.project!.id);
   render();
@@ -535,6 +720,7 @@ function goNextStep(): void {
   } else {
     state.currentStepIndex = steps.length;
   }
+  scheduleDraftSave();
   render();
 }
 
@@ -586,6 +772,19 @@ function renderHeader(lang: Lang): HTMLElement {
   actions.setAttribute('role', 'navigation');
   actions.setAttribute('aria-label', lang === 'ar' ? 'القائمة الرئيسية' : 'Main Navigation');
 
+  const drawerToggle = document.createElement('button');
+  drawerToggle.type = 'button';
+  drawerToggle.className = 'btn mobile-drawer-toggle';
+  drawerToggle.setAttribute('aria-expanded', 'false');
+  drawerToggle.setAttribute('aria-label', lang === 'ar' ? 'فتح القائمة' : 'Open menu');
+  drawerToggle.innerHTML =
+    '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg>';
+  drawerToggle.onclick = () => {
+    const expanded = actions.classList.toggle('drawer-open');
+    drawerToggle.setAttribute('aria-expanded', String(expanded));
+  };
+  actions.appendChild(drawerToggle);
+
   const learnBtn = document.createElement('button');
   learnBtn.className = `btn ${state.activeView === 'reference' ? 'btn-primary' : ''}`;
   learnBtn.setAttribute('data-tab', 'learn');
@@ -619,6 +818,28 @@ function renderHeader(lang: Lang): HTMLElement {
   };
   actions.appendChild(erpBtn);
 
+  for (const [viewName, labels] of [
+    ['managerial', { ar: 'المحاسبة الإدارية', en: 'Managerial accounting' }],
+    ['analysis', { ar: 'التحليل المالي', en: 'Financial analysis' }],
+    ['feasibility', { ar: 'مختبر الجدوى', en: 'Feasibility lab' }],
+    ['assets', { ar: 'الأصول الثابتة', en: 'Fixed assets' }],
+    ['toolbox', { ar: 'صندوق الأدوات', en: 'Finance toolbox' }],
+    ['treasury', { ar: 'الخزينة والإقفال', en: 'Treasury & close' }],
+    ['trade', { ar: 'الاعتمادات والعملات', en: 'Trade & FX' }],
+    ['audit', { ar: 'التدقيق والرقابة', en: 'Audit & controls' }]
+  ] as const) {
+    const toolBtn = document.createElement('button');
+    toolBtn.className = `btn ${state.activeView === viewName ? 'btn-primary' : ''}`;
+    toolBtn.setAttribute('data-tab', viewName);
+    toolBtn.textContent = labels[lang];
+    toolBtn.onclick = () => {
+      state.activeView = state.activeView === viewName ? 'dashboard' : viewName;
+      state.activeAttempt = null;
+      render();
+    };
+    actions.appendChild(toolBtn);
+  }
+
   const pkgBtn = document.createElement('button');
   pkgBtn.className = `btn ${state.activeView === 'packages' ? 'btn-primary' : ''}`;
   pkgBtn.setAttribute('data-tab', 'packages');
@@ -640,6 +861,39 @@ function renderHeader(lang: Lang): HTMLElement {
     render();
   };
   actions.appendChild(aboutBtn);
+
+  const readinessBtn = document.createElement('button');
+  readinessBtn.className = `btn ${state.activeView === 'readiness' ? 'btn-primary' : ''}`;
+  readinessBtn.setAttribute('data-tab', 'readiness');
+  readinessBtn.textContent = lang === 'ar' ? 'الجاهزية والأدوار' : 'Readiness & roles';
+  readinessBtn.onclick = () => {
+    state.activeView = state.activeView === 'readiness' ? 'dashboard' : 'readiness';
+    state.activeAttempt = null;
+    render();
+  };
+  actions.appendChild(readinessBtn);
+
+  const libraryBtn = document.createElement('button');
+  libraryBtn.className = `btn ${state.activeView === 'library' ? 'btn-primary' : ''}`;
+  libraryBtn.setAttribute('data-tab', 'library');
+  libraryBtn.textContent = lang === 'ar' ? 'المكتبة المرجعية' : 'Reference library';
+  libraryBtn.onclick = () => {
+    state.activeView = state.activeView === 'library' ? 'dashboard' : 'library';
+    state.activeAttempt = null;
+    render();
+  };
+  actions.appendChild(libraryBtn);
+
+  const practiceBtn = document.createElement('button');
+  practiceBtn.className = `btn ${state.activeView === 'practice' ? 'btn-primary' : ''}`;
+  practiceBtn.setAttribute('data-tab', 'practice');
+  practiceBtn.textContent = lang === 'ar' ? 'تدريب ميداني ومقابلات' : 'Field practice & interviews';
+  practiceBtn.onclick = () => {
+    state.activeView = state.activeView === 'practice' ? 'dashboard' : 'practice';
+    state.activeAttempt = null;
+    render();
+  };
+  actions.appendChild(practiceBtn);
 const guideLink = document.createElement('a');
   guideLink.className = 'btn';
   guideLink.href = './trainee-guide.html';
@@ -752,6 +1006,34 @@ function renderDashboard(lang: Lang): HTMLElement {
   switcherCard.appendChild(projGrid);
   container.appendChild(switcherCard);
 
+  const examInProgress =
+    state.activeAttempt?.mode === 'exam' ||
+    state.allAttempts.some(
+      (attempt) => attempt.mode === 'exam' && attempt.status === 'in_progress'
+    );
+  if (!examInProgress) {
+    const sectorCard = document.createElement('section');
+    sectorCard.className = 'card';
+    const sectorTitle = document.createElement('h3');
+    sectorTitle.textContent = lang === 'ar' ? 'تدريب مستقل على القطاعات' : 'Standalone sector practice';
+    const sectorDescription = document.createElement('p');
+    sectorDescription.textContent =
+      lang === 'ar'
+        ? 'استكشف حالات المقاولات والمطاعم والفنادق والرعاية الصحية. لا تدخل هذه الممارسة في درجات الاختبار أو الجاهزية.'
+        : 'Explore construction, restaurant, hotel and healthcare cases. This practice does not affect exam scores or readiness.';
+    const sectorButton = document.createElement('button');
+    sectorButton.type = 'button';
+    sectorButton.className = 'btn btn-primary';
+    sectorButton.style.minHeight = '44px';
+    sectorButton.textContent = lang === 'ar' ? 'فتح حالات القطاعات' : 'Open sector cases';
+    sectorButton.onclick = () => {
+      state.activeView = 'sectors';
+      render();
+    };
+    sectorCard.append(sectorTitle, sectorDescription, sectorButton);
+    container.appendChild(sectorCard);
+  }
+
   const safeTitle = formatSafeProjectTitle(state.project, lang);
   const card = document.createElement('div');
   card.className = 'card';
@@ -774,13 +1056,23 @@ function renderDashboard(lang: Lang): HTMLElement {
   practiceBtn.className = 'btn btn-primary';
   practiceBtn.style.minHeight = '44px';
   practiceBtn.textContent = `${t('startNewAttempt', lang)} (${t('modePractice', lang)})`;
-  practiceBtn.onclick = () => void startAttempt('practice');
+  practiceBtn.onclick = () => {
+    void startAttempt('practice').catch((err: unknown) => {
+      state.error = err instanceof Error ? err.message : 'Attempt start error';
+      render();
+    });
+  };
 
   const examBtn = document.createElement('button');
   examBtn.className = 'btn';
   examBtn.style.minHeight = '44px';
   examBtn.textContent = `${t('startNewAttempt', lang)} (${t('modeExam', lang)})`;
-  examBtn.onclick = () => void startAttempt('exam');
+  examBtn.onclick = () => {
+    void startAttempt('exam').catch((err: unknown) => {
+      state.error = err instanceof Error ? err.message : 'Attempt start error';
+      render();
+    });
+  };
 
   btnRow.append(practiceBtn, examBtn);
   card.appendChild(btnRow);
@@ -820,7 +1112,7 @@ function renderDashboard(lang: Lang): HTMLElement {
           : lang === 'ar'
             ? 'مراجعة'
             : 'Review';
-      actBtn.onclick = () => resumeAttempt(att);
+      actBtn.onclick = () => void resumeAttempt(att);
 
       row.append(info, actBtn);
       historyCard.appendChild(row);
@@ -879,7 +1171,7 @@ function renderSetupBoard(lang: Lang): HTMLElement {
   ];
 
   for (const acc of state.project.accounts) {
-    const current = state.setupDraft[acc.code] ?? { class: 'asset', normalSide: 'debit' };
+    const current = state.setupDraft[acc.code] ?? {};
     const itemCard = document.createElement('div');
     itemCard.style.border = '1px solid var(--border)';
     itemCard.style.borderRadius = '8px';
@@ -907,6 +1199,7 @@ function renderSetupBoard(lang: Lang): HTMLElement {
       btn.textContent = t(g.key, lang);
       btn.onclick = () => {
         state.setupDraft[acc.code] = { ...current, class: g.id };
+        scheduleDraftSave();
         render();
       };
       groupRow.appendChild(btn);
@@ -925,6 +1218,7 @@ function renderSetupBoard(lang: Lang): HTMLElement {
       sBtn.textContent = `${lang === 'ar' ? 'الطبيعة:' : 'Normal:'} ${t(side, lang)}`;
       sBtn.onclick = () => {
         state.setupDraft[acc.code] = { ...current, normalSide: side };
+        scheduleDraftSave();
         render();
       };
       sideRow.appendChild(sBtn);
@@ -965,20 +1259,23 @@ function renderJournalEditor(
 
   linesList.forEach((line, idx) => {
     const val = parseFloat(line.amountMajor);
-    if (Number.isFinite(val) && val > 0) {
+    if (line.account && line.side && Number.isFinite(val) && val > 0) {
       const minor = Math.round(val * minorFactor);
       if (line.side === 'debit') totalDebitMinor += minor;
       else totalCreditMinor += minor;
-      if (line.account) {
-        validLines.push({ account: line.account, side: line.side, amount: minor });
-      }
+      validLines.push({ account: line.account, side: line.side, amount: minor });
     }
 
     const tr = document.createElement('tr');
 
     const tdAcc = document.createElement('td');
+    tdAcc.dataset.label = t('account', lang);
     const selAcc = document.createElement('select');
     selAcc.style.minHeight = '44px';
+    const emptyAccount = document.createElement('option');
+    emptyAccount.value = '';
+    emptyAccount.textContent = lang === 'ar' ? 'اختر حساباً' : 'Select an account';
+    selAcc.appendChild(emptyAccount);
     for (const acc of state.project!.accounts) {
       const opt = document.createElement('option');
       opt.value = acc.code;
@@ -988,26 +1285,34 @@ function renderJournalEditor(
     }
     selAcc.onchange = () => {
       line.account = selAcc.value;
+      onMutate();
     };
     tdAcc.appendChild(selAcc);
 
     const tdSide = document.createElement('td');
-    const selSide = document.createElement('select');
-    selSide.style.minHeight = '44px';
+    tdSide.dataset.label = lang === 'ar' ? 'الطرف' : 'Side';
+    const sideOptions = document.createElement('div');
+    sideOptions.className = 'journal-side-options';
+    sideOptions.style.display = 'flex';
+    sideOptions.style.flexWrap = 'wrap';
+    sideOptions.style.gap = '0.35rem';
     for (const s of ['debit', 'credit'] as Side[]) {
-      const opt = document.createElement('option');
-      opt.value = s;
-      opt.textContent = t(s, lang);
-      if (s === line.side) opt.selected = true;
-      selSide.appendChild(opt);
+      const sideButton = document.createElement('button');
+      sideButton.type = 'button';
+      sideButton.className = `btn ${line.side === s ? 'btn-primary' : ''}`;
+      sideButton.style.minHeight = '44px';
+      sideButton.textContent = t(s, lang);
+      sideButton.setAttribute('aria-pressed', String(line.side === s));
+      sideButton.onclick = () => {
+        line.side = s;
+        onMutate();
+      };
+      sideOptions.appendChild(sideButton);
     }
-    selSide.onchange = () => {
-      line.side = selSide.value as Side;
-      onMutate();
-    };
-    tdSide.appendChild(selSide);
+    tdSide.appendChild(sideOptions);
 
     const tdAmt = document.createElement('td');
+    tdAmt.dataset.label = t('amount', lang);
     const inpAmt = document.createElement('input');
     inpAmt.type = 'number';
     inpAmt.inputMode = 'decimal';
@@ -1018,6 +1323,7 @@ function renderJournalEditor(
     inpAmt.placeholder = '0.000';
     inpAmt.oninput = () => {
       line.amountMajor = inpAmt.value;
+      scheduleDraftSave();
     };
     inpAmt.onchange = () => onMutate();
     tdAmt.appendChild(inpAmt);
@@ -1050,8 +1356,8 @@ function renderJournalEditor(
   addLineBtn.textContent = `+ ${t('addLine', lang)}`;
   addLineBtn.onclick = () => {
     linesList.push({
-      account: state.project!.accounts[0]?.code ?? '',
-      side: 'debit',
+      account: '',
+      side: '',
       amountMajor: ''
     });
     onMutate();
@@ -1143,8 +1449,7 @@ function renderStatementsWorkspace(lang: Lang): HTMLElement {
       acc.normalSide === 'debit'
         ? row.netDebit - row.netCredit
         : row.netCredit - row.netDebit;
-    const selectedBucket =
-      state.statementBuckets[acc.code] ?? expectedBucketForAccount(acc);
+    const selectedBucket = state.statementBuckets[acc.code];
 
     if (selectedBucket === 'current_asset' || selectedBucket === 'non_current_asset') {
       classifiedAssets += netAmt;
@@ -1186,6 +1491,7 @@ function renderStatementsWorkspace(lang: Lang): HTMLElement {
       btn.textContent = t(b.key, lang);
       btn.onclick = () => {
         state.statementBuckets[acc.code] = b.id;
+        scheduleDraftSave();
         render();
       };
       btnWrap.appendChild(btn);
@@ -1221,7 +1527,12 @@ function renderStatementsWorkspace(lang: Lang): HTMLElement {
       : '2. Closing Entries (Close Temporary Accounts via Income Summary 3900 to Retained Earnings 3200):';
   wrap.appendChild(closeTitle);
 
-  wrap.appendChild(renderJournalEditor(state.closingLines, lang, () => render()));
+  wrap.appendChild(
+    renderJournalEditor(state.closingLines, lang, () => {
+      scheduleDraftSave();
+      render();
+    })
+  );
   return wrap;
 }
 
@@ -1322,6 +1633,7 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
     acceptBtn.onclick = () => {
       state.docDecision = 'accept';
       state.docReasons.clear();
+      scheduleDraftSave();
       render();
     };
 
@@ -1331,6 +1643,7 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
     rejectBtn.textContent = lang === 'ar' ? 'رفض المستند (بلا قيد)' : 'Reject Document (No Entry)';
     rejectBtn.onclick = () => {
       state.docDecision = 'reject';
+      scheduleDraftSave();
       render();
     };
 
@@ -1363,6 +1676,7 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
         cb.onchange = () => {
           if (cb.checked) state.docReasons.add(r.code);
           else state.docReasons.delete(r.code);
+          scheduleDraftSave();
         };
 
         lbl.append(cb, document.createTextNode(r.label[lang]));
@@ -1371,7 +1685,12 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
       card.appendChild(box);
     }
   } else {
-    card.appendChild(renderJournalEditor(state.draftLines, lang, () => render()));
+    card.appendChild(
+      renderJournalEditor(state.draftLines, lang, () => {
+        scheduleDraftSave();
+        render();
+      })
+    );
   }
 
   const actionRow = document.createElement('div');
@@ -1410,6 +1729,196 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
   return container;
 }
 
+function renderLazyRoute(route: LazyViewName, lang: Lang, root: HTMLElement): void {
+  const placeholder = document.createElement('div');
+  placeholder.className = 'container';
+  placeholder.textContent = lang === 'ar' ? 'جاري تحميل الوحدة...' : 'Loading view...';
+  root.appendChild(placeholder);
+  root.appendChild(renderBottomNavigation(lang));
+
+  const close = () => {
+    state.activeView = 'dashboard';
+    render();
+  };
+  const loadView = async (): Promise<HTMLElement> => {
+    switch (route) {
+      case 'reference': {
+        const view = await VIEW_REGISTRY.reference();
+        return view.renderReferenceView(lang, close);
+      }
+      case 'archive': {
+        const view = await VIEW_REGISTRY.archive();
+        return view.renderArchiveLabView(lang, close);
+      }
+      case 'erp': {
+        const view = await VIEW_REGISTRY.erp();
+        return view.renderErpTaxZakatView(lang, close);
+      }
+      case 'packages': {
+        const view = await VIEW_REGISTRY.packages();
+        return view.renderPackagesManagerView(lang, state.allAttempts, close);
+      }
+      case 'about': {
+        const view = await VIEW_REGISTRY.about();
+        return view.renderAboutAndInstallView(
+          lang,
+          close,
+          state.appConfig?.integrations,
+          async () => {
+            state.settings = await getSettings();
+            applyDirection(state.settings.lang);
+            state.allAttempts = await listAttempts();
+            state.attempts = state.project
+              ? state.allAttempts.filter((attempt) => attempt.projectId === state.project!.id)
+              : [];
+          }
+        );
+      }
+      case 'managerial': {
+        const view = await VIEW_REGISTRY.managerial();
+        return view.renderManagerialView(lang, close);
+      }
+      case 'analysis': {
+        const view = await VIEW_REGISTRY.analysis();
+        return view.renderAnalysisView(lang, close);
+      }
+      case 'feasibility': {
+        const view = await VIEW_REGISTRY.feasibility();
+        return view.renderFeasibilityView(lang, close);
+      }
+      case 'assets': {
+        const view = await VIEW_REGISTRY.assets();
+        return view.renderAssetsView(lang, close);
+      }
+      case 'toolbox': {
+        const view = await VIEW_REGISTRY.toolbox();
+        return view.renderToolboxView(lang, close);
+      }
+      case 'treasury': {
+        const view = await VIEW_REGISTRY.treasury();
+        return view.renderTreasuryView(lang, close);
+      }
+      case 'trade': {
+        const view = await VIEW_REGISTRY.trade();
+        return view.renderTradeView(lang, close);
+      }
+      case 'audit': {
+        const view = await VIEW_REGISTRY.audit();
+        return view.renderAuditView(lang, close);
+      }
+      case 'readiness': {
+        const view = await VIEW_REGISTRY.readiness();
+        return view.renderReadinessView(lang, close, (category) => {
+          try {
+            const data = parseAdaptiveLearningData(
+              localStorage.getItem('elemamacc-adaptive-learning-v1')
+            );
+            data.focusedCategory = category;
+            localStorage.setItem(
+              'elemamacc-adaptive-learning-v1',
+              JSON.stringify(data)
+            );
+            state.activeView = 'dashboard';
+            state.activeAttempt = null;
+            void startAttempt('practice');
+          } catch (error) {
+            state.error =
+              error instanceof Error ? error.message : 'Unable to start focused practice.';
+            render();
+          }
+        });
+      }
+      case 'library': {
+        const view = await VIEW_REGISTRY.library();
+        return view.renderLibraryView(lang, close);
+      }
+      case 'practice': {
+        const view = await VIEW_REGISTRY.practice();
+        return view.renderPracticeView(lang, close);
+      }
+      case 'sectors': {
+        const view = await VIEW_REGISTRY.sectors();
+        return view.renderSectorCasesView(lang, close);
+      }
+    }
+  };
+
+  void loadView()
+    .then((view) => {
+      if (state.activeView === route && placeholder.isConnected) {
+        placeholder.replaceWith(view);
+      }
+    })
+    .catch((err: unknown) => {
+      if (state.activeView !== route) return;
+      state.error = err instanceof Error ? err.message : 'View loading error';
+      render();
+    });
+}
+
+function renderBottomNavigation(lang: Lang): HTMLElement {
+  const nav = document.createElement('nav');
+  nav.className = 'bottom-navigation';
+  nav.setAttribute('aria-label', lang === 'ar' ? 'التنقل الرئيسي' : 'Primary navigation');
+  const tabs: {
+    view: ActiveView;
+    label: { ar: string; en: string };
+    icon: string;
+  }[] = [
+    {
+      view: 'dashboard',
+      label: { ar: 'التدريب', en: 'Training' },
+      icon: '<path d="M4 3h12v14H4zM7 7h6M7 10h6M7 13h3"/>'
+    },
+    {
+      view: 'reference',
+      label: { ar: 'الأكاديمية', en: 'Academy' },
+      icon: '<path d="M3 4.5A2.5 2.5 0 0 1 5.5 2H17v15H5.5A2.5 2.5 0 0 0 3 19.5zM3 4.5v15"/>'
+    },
+    {
+      view: 'erp',
+      label: { ar: 'الأدوات', en: 'Tools' },
+      icon: '<path d="M4 3h12v14H4zM7 6h6M7 9h2M11 9h2M7 12h2M11 12h2"/>'
+    },
+    {
+      view: 'about',
+      label: { ar: 'مساري', en: 'My Path' },
+      icon: '<circle cx="10" cy="6" r="3"/><path d="M4 18a6 6 0 0 1 12 0M16 4h2v5"/>'
+    }
+  ];
+
+  for (const tab of tabs) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    const toolsSelected =
+      tab.view === 'erp' &&
+      (state.activeView === 'managerial' ||
+        state.activeView === 'analysis' ||
+        state.activeView === 'feasibility' ||
+        state.activeView === 'assets' ||
+        state.activeView === 'toolbox' ||
+        state.activeView === 'treasury' ||
+        state.activeView === 'trade' ||
+        state.activeView === 'audit' ||
+        state.activeView === 'practice');
+    const pathSelected =
+      tab.view === 'about' && state.activeView === 'readiness';
+    const academySelected = tab.view === 'reference' && state.activeView === 'library';
+    button.className = `bottom-navigation-tab ${state.activeView === tab.view || toolsSelected || pathSelected || academySelected ? 'is-active' : ''}`;
+    button.setAttribute('aria-label', tab.label[lang]);
+    button.setAttribute('aria-current', state.activeView === tab.view ? 'page' : 'false');
+    button.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${tab.icon}</svg><span>${tab.label[lang]}</span>`;
+    button.onclick = () => {
+      state.activeView = tab.view;
+      state.activeAttempt = null;
+      state.error = null;
+      render();
+    };
+    nav.appendChild(button);
+  }
+  return nav;
+}
+
 export function render(): void {
   const root = document.getElementById('app');
   if (!root) return;
@@ -1419,52 +1928,38 @@ export function render(): void {
   applyAuditAccessibility(root, lang);
   root.appendChild(renderHeader(lang));
 
-  if (state.activeView === 'reference') {
-    root.appendChild(
-      renderReferenceView(lang, () => {
-        state.activeView = 'dashboard';
-        render();
-      })
-    );
+  if (state.error) {
+    const err = document.createElement('div');
+    err.className = 'container';
+    err.innerHTML = `<div class="card" style="color:var(--danger)">${state.error}</div>`;
+    root.appendChild(err);
     return;
   }
 
-  if (state.activeView === 'archive') {
-    root.appendChild(
-      renderArchiveLabView(lang, () => {
-        state.activeView = 'dashboard';
-        render();
-      })
-    );
-    return;
-  }
-
-  if (state.activeView === 'erp') {
-    root.appendChild(
-      renderErpTaxZakatView(lang, () => {
-        state.activeView = 'dashboard';
-        render();
-      })
-    );
-    return;
-  }
-
-  if (state.activeView === 'packages') {
-    root.appendChild(
-      renderPackagesManagerView(lang, state.allAttempts, () => {
-        state.activeView = 'dashboard';
-        render();
-      })
-    );
-    return;
-  }
-  if (state.activeView === 'about') {
-    root.appendChild(
-      renderAboutAndInstallView(lang, () => {
-        state.activeView = 'dashboard';
-        render();
-      })
-    );
+  if (state.activeView !== 'dashboard') {
+    const examInProgress =
+      state.activeAttempt?.mode === 'exam' ||
+      state.allAttempts.some(
+        (attempt) => attempt.mode === 'exam' && attempt.status === 'in_progress'
+      );
+    if (
+      examInProgress &&
+      (state.activeView === 'reference' ||
+        state.activeView === 'readiness' ||
+        state.activeView === 'library' ||
+        state.activeView === 'practice' ||
+        state.activeView === 'sectors')
+    ) {
+      const restricted = document.createElement('div');
+      restricted.className = 'container';
+      restricted.textContent =
+        lang === 'ar'
+          ? 'الأكاديمية ومساري مخفيان أثناء محاولة الاختبار.'
+          : 'Academy and role-path content are hidden during an exam attempt.';
+      root.append(restricted, renderBottomNavigation(lang));
+      return;
+    }
+    renderLazyRoute(state.activeView, lang, root);
     return;
   }
 
@@ -1476,19 +1971,12 @@ export function render(): void {
     return;
   }
 
-  if (state.error) {
-    const err = document.createElement('div');
-    err.className = 'container';
-    err.innerHTML = `<div class="card" style="color:var(--danger)">${state.error}</div>`;
-    root.appendChild(err);
-    return;
-  }
-
   if (state.activeAttempt) {
     root.appendChild(renderStepWorkspace(lang));
   } else {
     root.appendChild(renderDashboard(lang));
   }
+  root.appendChild(renderBottomNavigation(lang));
 }
 
 export async function initApp(): Promise<void> {
@@ -1496,7 +1984,10 @@ export async function initApp(): Promise<void> {
     state.settings = await getSettings();
     applyDirection(state.settings.lang);
     const cfgRes = await refreshRuntimeConfig();
-state.appConfig = cfgRes.config;
+    state.appConfig = cfgRes.config;
+    configureCloudflareAnalytics(
+      state.appConfig.integrations.cloudflareAnalyticsToken
+    );
 
     const res = await fetch(state.selectedProjectPath);
     if (!res.ok) throw new Error('Failed to load project file');
@@ -1505,7 +1996,7 @@ state.appConfig = cfgRes.config;
     if (!valid.ok) throw new Error(`Invalid project: ${valid.errors.join(', ')}`);
 
     state.project = valid.data;
-    state.allAttempts = await listAttempts();
+    state.allAttempts = await loadAttemptsForProject(state.project);
     state.attempts = state.allAttempts.filter((a) => a.projectId === state.project!.id);
     state.loading = false;
   } catch (err) {
@@ -1513,4 +2004,85 @@ state.appConfig = cfgRes.config;
     state.error = err instanceof Error ? err.message : 'Initialization error';
   }
   render();
+  if (!state.error) showWelcomeTour();
+}
+
+function showWelcomeTour(): void {
+  const tourKey = 'elemamacc-welcome-tour-v2';
+  try {
+    if (localStorage.getItem(tourKey) === 'complete') return;
+  } catch {
+    return;
+  }
+  const lang = state.settings.lang;
+  const ar = lang === 'ar';
+  const steps = ar
+    ? [
+        ['ابدأ بالتدريب', 'اختر مشروعاً وجرّب المراحل مع حفظ محلي تلقائي للمسودة.'],
+        ['تعلّم وطبّق', 'استخدم الأكاديمية والمكتبة وبنك الحالات والتدريب المنفرد.'],
+        ['تابع تقدمك', 'صدّر نسخة JSON محلياً؛ ويمكن لصاحب الموقع تهيئة مزامنة Google Drive اختيارية.']
+      ]
+    : [
+        ['Start practicing', 'Choose a project and work through its stages; drafts are saved locally.'],
+        ['Learn and apply', 'Use the academy, library, case bank and standalone practice.'],
+        ['Keep your progress', 'Export a local JSON backup; the site owner may configure optional Google Drive sync.']
+      ];
+  const dialog = document.createElement('dialog');
+  dialog.setAttribute('aria-labelledby', 'welcome-tour-title');
+  dialog.style.maxWidth = 'min(92vw, 34rem)';
+  dialog.style.border = '1px solid var(--border)';
+  dialog.style.borderRadius = '0.75rem';
+  dialog.style.padding = '1.25rem';
+  const title = document.createElement('h2');
+  title.id = 'welcome-tour-title';
+  const description = document.createElement('p');
+  const controls = document.createElement('div');
+  controls.style.display = 'flex';
+  controls.style.flexWrap = 'wrap';
+  controls.style.gap = '0.5rem';
+  const next = document.createElement('button');
+  next.type = 'button';
+  next.className = 'btn btn-primary';
+  next.style.minHeight = '44px';
+  const skip = document.createElement('button');
+  skip.type = 'button';
+  skip.className = 'btn';
+  skip.style.minHeight = '44px';
+  skip.textContent = ar ? 'تخطي الجولة' : 'Skip tour';
+  let stepIndex = 0;
+  function finish(): void {
+    try {
+      localStorage.setItem(tourKey, 'complete');
+    } catch {
+      description.textContent = ar
+        ? 'تعذر حفظ تفضيل الجولة؛ يمكنك إغلاق النافذة.'
+        : 'The tour preference could not be saved; you may close this dialog.';
+    }
+    if (typeof dialog.close === 'function') dialog.close();
+    else dialog.removeAttribute('open');
+    dialog.remove();
+  }
+  function showStep(): void {
+    const step = steps[stepIndex]!;
+    title.textContent = ar ? `جولة البداية ${stepIndex + 1} من 3` : `Welcome tour ${stepIndex + 1} of 3`;
+    description.textContent = `${step[0]} — ${step[1]}`;
+    next.textContent = stepIndex === steps.length - 1
+      ? (ar ? 'ابدأ' : 'Get started')
+      : (ar ? 'التالي' : 'Next');
+  }
+  next.onclick = () => {
+    if (stepIndex === steps.length - 1) finish();
+    else {
+      stepIndex += 1;
+      showStep();
+    }
+  };
+  skip.onclick = finish;
+  dialog.addEventListener('cancel', finish);
+  controls.append(next, skip);
+  dialog.append(title, description, controls);
+  document.body.appendChild(dialog);
+  showStep();
+  if (typeof dialog.showModal === 'function') dialog.showModal();
+  else dialog.setAttribute('open', '');
 }

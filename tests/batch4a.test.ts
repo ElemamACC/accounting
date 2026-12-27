@@ -9,6 +9,7 @@ import {
   validateAppRuntimeConfig,
   validatePackageCatalog
 } from '../src/domain/packagesConfig.js';
+import { getAttemptStepIds, migrateAttemptRecord } from '../src/domain/migrations.js';
 import {
   getTotalInstalledBytes,
   installPackageAtomically,
@@ -58,6 +59,39 @@ describe('Batch 4A: On-Demand Packages, Atomic Cache & Safe config.json', () => 
     expect(catCheck.ok).toBe(true);
     if (!catCheck.ok) return;
     expect(catCheck.data.packages.length).toBeGreaterThanOrEqual(3);
+
+    const placeholderCatalog = structuredClone(rawCatalog);
+    placeholderCatalog.packages[0].sha256 = 'computed-at-runtime-or-verified-by-schema';
+    expect(validatePackageCatalog(placeholderCatalog).ok).toBe(false);
+  });
+
+  it('pins ordered step IDs while retaining the legacy v1 stage selection', () => {
+    const project = JSON.parse(rawServiceProjectText);
+    const stepIds = getAttemptStepIds(project, '1.0.0');
+    expect(stepIds.length).toBeGreaterThan(0);
+    expect(
+      project.steps
+        .filter((step: { stage: string }) => step.stage === 'journal' || step.stage === 'adjustment')
+        .map((step: { id: string }) => step.id)
+    ).toEqual(stepIds);
+
+    const migrated = migrateAttemptRecord(
+      {
+        schemaVersion: 1,
+        attemptId: 'legacy',
+        projectId: project.id,
+        projectVersion: '1.0.0',
+        rubricVersion: '1.0.0',
+        mode: 'practice',
+        status: 'in_progress',
+        startedAt: '2026-01-01T00:00:00Z',
+        updatedAt: '2026-01-01T00:00:00Z',
+        answers: [],
+        finalScore: null
+      },
+      project
+    );
+    expect(migrated.stepIds).toEqual(stepIds);
   });
 
   it('rejects malformed or out-of-bounds config.json and preserves the last valid config', () => {
@@ -76,6 +110,45 @@ describe('Batch 4A: On-Demand Packages, Atomic Cache & Safe config.json', () => 
     expect(rejected.updated).toBe(false);
     expect(rejected.config.contentVersion).toBe(validFirst.config.contentVersion);
     expect(rejected.config.limits.maxDecimalPlaces).toBe(6);
+  });
+
+  it('accepts optional privacy integrations only with safe public configuration', () => {
+    const legacyConfig = { ...rawConfig } as Record<string, unknown>;
+    delete legacyConfig.integrations;
+    const legacyResult = validateAppRuntimeConfig(legacyConfig);
+    expect(legacyResult.ok).toBe(true);
+    if (legacyResult.ok) {
+      expect(legacyResult.data.integrations.feedbackUrl).toBe('');
+    }
+
+    const configWithIntegrations = {
+      ...rawConfig,
+      integrations: {
+        googleDriveClientId: 'example.apps.googleusercontent.com',
+        cloudflareAnalyticsToken: '0123456789abcdef',
+        feedbackUrl: 'https://example.test/feedback'
+      }
+    };
+    const accepted = validateAppRuntimeConfig(configWithIntegrations);
+    expect(accepted.ok).toBe(true);
+    if (accepted.ok) {
+      expect(accepted.data.integrations.googleDriveClientId).toBe(
+        'example.apps.googleusercontent.com'
+      );
+    }
+
+    expect(
+      validateAppRuntimeConfig({
+        ...configWithIntegrations,
+        integrations: { ...configWithIntegrations.integrations, feedbackUrl: 'javascript:alert(1)' }
+      }).ok
+    ).toBe(false);
+    expect(
+      validateAppRuntimeConfig({
+        ...configWithIntegrations,
+        integrations: { ...configWithIntegrations.integrations, cloudflareAnalyticsToken: 'short' }
+      }).ok
+    ).toBe(false);
   });
 
   it('installs a package atomically after SHA-256 and schema verification, and leaves no partial state when interrupted', async () => {
@@ -103,6 +176,13 @@ describe('Batch 4A: On-Demand Packages, Atomic Cache & Safe config.json', () => 
     // Simulate complete valid download
     const okFetch = (async () =>
       new Response(rawServiceProjectText, { status: 200 })) as unknown as typeof fetch;
+
+    const mismatchRes = await installPackageAtomically(
+      { ...pkgMeta, sha256: '0'.repeat(64) },
+      okFetch
+    );
+    expect(mismatchRes.ok).toBe(false);
+    expect(listInstalledPackages()).toHaveLength(0);
 
     const okRes = await installPackageAtomically(pkgMeta, okFetch);
     expect(okRes.ok).toBe(true);

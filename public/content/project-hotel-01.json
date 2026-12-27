@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "id": "hotel-01",
+  "sector": "hotel",
+  "currency": { "code": "LYD", "minorUnit": 3 },
+  "serviceFeeTreatment": "training-assumption-collected-for-employees",
+  "cases": [
+    {
+      "id": "hotel-night-audit",
+      "title": { "ar": "الإشغال وتسوية إيراد الغرف", "en": "Occupancy and room revenue settlement" },
+      "rooms": 40,
+      "days": 31,
+      "soldRoomNights": 744,
+      "roomRevenueMinor": 148800000,
+      "concept": {
+        "ar": "الإشغال وADR وRevPAR مؤشرات تشغيلية؛ لا تُعامل رسوم الخدمة كإيراد في هذا الافتراض التدريبي.",
+        "en": "Occupancy, ADR, and RevPAR are operating metrics; this training case treats the service charge as collected for employees, not revenue."
+      },
+      "journalEntries": [
+        [
+          { "account": "cash", "side": "debit", "amount": 300000000 },
+          { "account": "capital", "side": "credit", "amount": 300000000 }
+        ],
+        [
+          { "account": "cash", "side": "debit", "amount": 15000000 },
+          { "account": "guest-deposits", "side": "credit", "amount": 15000000 }
+        ],
+        [
+          { "account": "bank", "side": "debit", "amount": 176488000 },
+          { "account": "guest-deposits", "side": "debit", "amount": 15000000 },
+          { "account": "accounts-receivable", "side": "debit", "amount": 30000000 },
+          { "account": "room-revenue", "side": "credit", "amount": 148800000 },
+          { "account": "food-revenue", "side": "credit", "amount": 40000000 },
+          { "account": "events-revenue", "side": "credit", "amount": 11200000 },
+          { "account": "service-fee-payable", "side": "credit", "amount": 20000000 },
+          { "account": "tourism-fee-payable", "side": "credit", "amount": 1488000 }
+        ],
+        [
+          { "account": "service-fee-payable", "side": "debit", "amount": 20000000 },
+          { "account": "bank", "side": "credit", "amount": 20000000 }
+        ]
+      ]
+    },
+    {
+      "id": "hotel-guest-advance",
+      "title": { "ar": "الحجوزات المقدمة ورسوم الخدمة", "en": "Guest deposits and service fees" },
+      "depositMinor": 15000000,
+      "serviceFeeMinor": 20000000,
+      "concept": {
+        "ar": "الحجز المقدم التزام عقد حتى تقديم الإقامة؛ ورسوم الخدمة التزام وفق افتراض العقد لصالح الموظفين.",
+        "en": "A booking advance remains a contract liability until the stay is provided; service fees remain payable under the employee-benefit assumption."
+      },
+      "journalEntries": [
+        [
+          { "account": "cash", "side": "debit", "amount": 15000000 },
+          { "account": "guest-deposit-liability", "side": "credit", "amount": 15000000 }
+        ],
+        [
+          { "account": "cash", "side": "debit", "amount": 20000000 },
+          { "account": "service-fee-payable", "side": "credit", "amount": 20000000 }
+        ]
+      ]
+    },
+    {
+      "id": "hotel-accrual-cutoff",
+      "title": { "ar": "قطع إيراد ليلة غير مفوترة", "en": "Unbilled night revenue cutoff" },
+      "unbilledRoomRevenueMinor": 10000000,
+      "concept": {
+        "ar": "يُثبت إيراد الإقامة عند تقديم الخدمة حتى إن لم تُصدر الفاتورة بعد، مع إثبات ذمم مقابلة.",
+        "en": "Recognize room revenue when the stay is provided even if the invoice has not yet been issued, with a corresponding receivable."
+      },
+      "journalEntries": [
+        [
+          { "account": "guest-receivable", "side": "debit", "amount": 10000000 },
+          { "account": "room-revenue", "side": "credit", "amount": 10000000 }
+        ]
+      ]
+    }
+  ]
+}

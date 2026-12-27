@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "cfoDisclaimer": {
+    "ar": "تقييم ذاتي وليس شهادة، ومنصب CFO يتطلب خبرة قيادية وميدانية.",
+    "en": "Self-assessment only, not a certificate. A CFO position requires leadership and field experience."
+  },
+  "roles": [
+    {
+      "id": "cashier",
+      "name": { "ar": "أمين الصندوق", "en": "Cashier" },
+      "daily": { "ar": "قبض وصرف بمستندات معتمدة، وجرد الخزينة، وإيداع المتحصلات.", "en": "Receive and pay against approved documents, count cash, and deposit collections." },
+      "weekly": { "ar": "مطابقة العهد واستعاضة النثرية.", "en": "Reconcile advances and replenish petty cash." },
+      "monthly": { "ar": "محضر جرد مفاجئ ومطابقة الصندوق مع الأستاذ.", "en": "Document surprise counts and reconcile cash with the ledger." },
+      "yearly": { "ar": "جرد 31 ديسمبر وتسوية العهد.", "en": "Perform the December 31 count and settle advances." },
+      "kpis": { "ar": ["فروق الجرد", "زمن الإيداع", "نسبة السندات المكتملة"], "en": ["Count variances", "Deposit turnaround", "Complete voucher rate"] },
+      "documents": { "ar": "ينفذ سندات القبض والصرف؛ يعتمد محضر الجرد مع مشرف مستقل.", "en": "Prepares receipts and payment vouchers; a separate supervisor approves the count report." }
+    },
+    {
+      "id": "receivables-payables",
+      "name": { "ar": "محاسب العملاء والموردين", "en": "Accounts receivable and payable accountant" },
+      "daily": { "ar": "تسجيل الفواتير والتحصيلات والمدفوعات.", "en": "Record invoices, collections and payments." },
+      "weekly": { "ar": "مراجعة أعمار الذمم وجدول السداد.", "en": "Review aging schedules and payment calendars." },
+      "monthly": { "ar": "مطابقة الكشوف وECL وقطع الفواتير.", "en": "Reconcile statements, assess ECL and review invoice cut-off." },
+      "yearly": { "ar": "مصادقات الأرصدة ومخصص آخر السنة.", "en": "Obtain balance confirmations and assess year-end provisions." },
+      "kpis": { "ar": ["DSO", "DPO", "نسبة المتأخرات", "فروق المطابقة"], "en": ["DSO", "DPO", "Past-due ratio", "Reconciliation differences"] },
+      "documents": { "ar": "يراجع الفاتورة وأمر الشراء وإذن الاستلام والإشعارات.", "en": "Reviews invoices, purchase orders, receiving notes and credit/debit memos." }
+    },
+    {
+      "id": "inventory-cost",
+      "name": { "ar": "محاسب المخزون والتكاليف", "en": "Inventory and cost accountant" },
+      "daily": { "ar": "ترحيل أذونات الاستلام والصرف.", "en": "Post goods receipts and inventory issues." },
+      "weekly": { "ar": "جرد دوري بالعينة ومتابعة الراكد.", "en": "Perform cycle counts and monitor slow-moving items." },
+      "monthly": { "ar": "تكلفة المبيعات والتحميل الصناعي وتحليل الانحرافات.", "en": "Calculate cost of sales, allocate production overhead and analyze variances." },
+      "yearly": { "ar": "الجرد الشامل وصافي القيمة القابلة للتحقق وفق IAS 2.", "en": "Conduct annual counts and assess net realizable value under IAS 2." },
+      "kpis": { "ar": ["دقة الجرد", "دوران المخزون", "نسبة الهدر"], "en": ["Inventory accuracy", "Inventory turnover", "Waste rate"] },
+      "documents": { "ar": "يراجع أذونات المخزن ومحاضر الجرد والإتلاف وأوامر التشغيل.", "en": "Reviews stores notes, count and disposal reports, and production orders." }
+    },
+    {
+      "id": "general-accountant",
+      "name": { "ar": "المحاسب العام", "en": "General accountant" },
+      "daily": { "ar": "قيود اليومية وأرشفة المستندات.", "en": "Prepare journal entries and archive supporting evidence." },
+      "weekly": { "ar": "مراجعة الحسابات المعلقة.", "en": "Review suspense accounts." },
+      "monthly": { "ar": "التسويات الجردية والتسوية البنكية وميزان المراجعة.", "en": "Post period-end adjustments, reconcile banks and prepare the trial balance." },
+      "yearly": { "ar": "قيود الإقفال ومسودة القوائم والإيضاحات.", "en": "Prepare closing entries and draft financial statements and notes." },
+      "kpis": { "ar": ["أيام الإقفال", "قيود التصحيح", "عمر المعلقات"], "en": ["Close days", "Correcting entries", "Suspense-item age"] },
+      "documents": { "ar": "يعد سندات القيد وجداول المستحقات والإهلاك.", "en": "Prepares journal vouchers and accrual and depreciation schedules." }
+    },
+    {
+      "id": "chief-accountant",
+      "name": { "ar": "رئيس الحسابات", "en": "Chief accountant" },
+      "daily": { "ar": "مراجعة القيود وتوزيع العمل.", "en": "Review journals and allocate work." },
+      "weekly": { "ar": "متابعة المطابقات المفتوحة.", "en": "Follow up on open reconciliations." },
+      "monthly": { "ar": "اعتماد ميزان المراجعة وحزمة الإقفال.", "en": "Approve the trial balance and close package." },
+      "yearly": { "ar": "تنسيق المراجعة الخارجية والإقرارات.", "en": "Coordinate the external audit and required returns." },
+      "kpis": { "ar": ["الالتزام بجدول الإقفال", "أخطاء ما بعد الإقفال"], "en": ["Close-calendar adherence", "Post-close errors"] },
+      "documents": { "ar": "يعتمد القيود والتسويات ضمن صلاحياته.", "en": "Approves journals and adjustments within delegated authority." }
+    },
+    {
+      "id": "financial-controller",
+      "name": { "ar": "المراقب المالي", "en": "Financial controller" },
+      "daily": { "ar": "متابعة النقد والصلاحيات والاستثناءات.", "en": "Monitor cash, authorities and exceptions." },
+      "weekly": { "ar": "إعداد تقرير السيولة لـ13 أسبوعاً.", "en": "Prepare a 13-week liquidity forecast." },
+      "monthly": { "ar": "تقرير الإدارة وتفسير الانحرافات واختبار الرقابة.", "en": "Prepare management reporting, explain variances and test controls." },
+      "yearly": { "ar": "الموازنة وقوائم آخر السنة وتقييم الرقابة.", "en": "Coordinate budgeting, year-end statements and control assessment." },
+      "kpis": { "ar": ["دقة التنبؤ", "انحراف الموازنة", "إغلاق ملاحظات الرقابة"], "en": ["Forecast accuracy", "Budget variance", "Control findings closed"] },
+      "documents": { "ar": "يعتمد حزمة التقارير ومصفوفة الصلاحيات.", "en": "Approves reporting packages and the authority matrix." }
+    },
+    {
+      "id": "cfo",
+      "name": { "ar": "المدير المالي CFO", "en": "Chief financial officer (CFO)" },
+      "daily": { "ar": "مركز النقد وقرارات التمويل العاجلة.", "en": "Review cash position and urgent funding decisions." },
+      "weekly": { "ar": "مراجعة خطة السيولة والمخاطر.", "en": "Review liquidity and risk plans." },
+      "monthly": { "ar": "أداء الأعمال ورأس المال العامل وشروط التمويل.", "en": "Review business performance, working capital and financing terms." },
+      "yearly": { "ar": "الاستراتيجية المالية والموازنة الرأسمالية وعرض القوائم على الإدارة.", "en": "Set financial strategy and capital budgets; present statements to governance." },
+      "kpis": { "ar": ["ROCE", "EBITDA", "CCC", "تغطية خدمة الدين"], "en": ["ROCE", "EBITDA", "CCC", "Debt-service coverage"] },
+      "documents": { "ar": "يعتمد الموازنة والتمويل والاستثمارات الكبرى.", "en": "Approves budgets, financing and major investments." }
+    },
+    {
+      "id": "internal-auditor",
+      "name": { "ar": "المراجع الداخلي", "en": "Internal auditor" },
+      "daily": { "ar": "فحص عينات ومتابعة البلاغات.", "en": "Test samples and follow up on reports." },
+      "weekly": { "ar": "تنفيذ برنامج المراجعة وأوراق العمل.", "en": "Execute the audit program and document workpapers." },
+      "monthly": { "ar": "تقرير الملاحظات ومتابعة خطط العمل.", "en": "Report findings and follow up on action plans." },
+      "yearly": { "ar": "تقييم المخاطر وخطة المراجعة السنوية.", "en": "Assess risks and prepare the annual audit plan." },
+      "kpis": { "ar": ["تنفيذ الخطة", "الملاحظات المتكررة والمتأخرة"], "en": ["Plan completion", "Repeated and overdue findings"] },
+      "documents": { "ar": "يراجع ولا يعتمد المعاملات التشغيلية حفاظاً على الاستقلالية.", "en": "Reviews but does not approve operational transactions, preserving independence." }
+    }
+  ]
+}

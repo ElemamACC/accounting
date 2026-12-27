@@ -39,8 +39,9 @@ describe('Batch 4B: Security Audit, Sanitization, Accessibility & Launch Readine
     expect(deps).not.toContain('angular');
   });
 
-  it('includes self-assessment disclaimer, review date, privacy, licenses, install guides, and rollback instructions in About view', () => {
-    expect(aboutViewSrc).toContain('2026-12-24');
+  it('includes self-assessment disclaimer, content-review caveat, privacy, licenses, install guides, and rollback instructions in About view', () => {
+    expect(aboutViewSrc).toContain('2026-12-26');
+    expect(aboutViewSrc).toContain('Accountant review required before publication');
     expect(aboutViewSrc).toContain('IndexedDB');
     expect(aboutViewSrc).toContain('Safari');
     expect(aboutViewSrc).toContain('Chrome');

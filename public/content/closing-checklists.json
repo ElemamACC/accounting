@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "disclaimer": {
+    "ar": "قائمة تدريبية عامة؛ تُكيّف حسب دورة المنشأة وصلاحياتها.",
+    "en": "General training checklist; adapt to the entity's close cycle and authorization matrix."
+  },
+  "monthly": [
+    {
+      "id": "cutoff",
+      "title": { "ar": "القطع", "en": "Cut-off" },
+      "action": { "ar": "تحديد آخر المستندات ومنع التأريخ الخلفي.", "en": "Identify final source documents and prevent backdating." },
+      "evidence": { "ar": "سجل أرقام القطع.", "en": "Cut-off sequence log." }
+    },
+    {
+      "id": "inventory",
+      "title": { "ar": "الجرد", "en": "Physical counts" },
+      "action": { "ar": "جرد الصندوق والمخزون والأصول ومعالجة الفروق.", "en": "Count cash, inventory and assets; investigate variances." },
+      "evidence": { "ar": "محاضر الجرد والفروق المعتمدة.", "en": "Signed count sheets and approved adjustments." }
+    },
+    {
+      "id": "reconciliations",
+      "title": { "ar": "المطابقات", "en": "Reconciliations" },
+      "action": { "ar": "مطابقة البنك والعملاء والموردين والحسابات الوسيطة.", "en": "Reconcile bank, receivables, payables and clearing accounts." },
+      "evidence": { "ar": "جداول مطابقة بلا فروق غير مفسرة.", "en": "Reconciliation schedules with no unexplained differences." }
+    },
+    {
+      "id": "adjustments",
+      "title": { "ar": "التسويات", "en": "Adjustments" },
+      "action": { "ar": "إثبات الاستحقاقات والمقدمات والإهلاك والمخصصات وفروق العملة.", "en": "Post accruals, prepayments, depreciation, provisions and FX differences." },
+      "evidence": { "ar": "قيود مدعومة بمستندات وجداول.", "en": "Journal entries supported by source documents and schedules." }
+    },
+    {
+      "id": "review",
+      "title": { "ar": "المراجعة", "en": "Review" },
+      "action": { "ar": "مراجعة ميزان المراجعة وتحليل التغيرات بواسطة شخص غير المُعد.", "en": "Review the adjusted trial balance and movements by someone other than the preparer." },
+      "evidence": { "ar": "اعتماد المراجع وتسوية البنود.", "en": "Reviewer sign-off and resolved review points." }
+    },
+    {
+      "id": "close",
+      "title": { "ar": "إقفال الفترة", "en": "Period close" },
+      "action": { "ar": "قفل الفترة وإعداد القوائم والإيضاحات المطلوبة.", "en": "Lock the period and prepare the required statements and disclosures." },
+      "evidence": { "ar": "ميزان بعد الإقفال وحزمة التقارير.", "en": "Post-close trial balance and reporting package." }
+    }
+  ],
+  "annualAdditional": [
+    { "ar": "قيود الإقفال وترحيل الأرصدة.", "en": "Year-end closing entries and balance carry-forward." },
+    { "ar": "مسودة القوائم والإيضاحات ومسانداتها.", "en": "Draft financial statements, disclosures and supporting schedules." }
+  ]
+}

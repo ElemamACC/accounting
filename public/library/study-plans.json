@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "disclaimer": { "ar": "خطط إرشادية قابلة للتعديل حسب الخبرة والوقت المتاح؛ لا تمثل ضماناً لوظيفة أو شهادة.", "en": "Suggested plans to adapt to experience and available time; they do not guarantee employment or certification." },
+  "plans": [
+    {
+      "id": "30-day",
+      "days": 30,
+      "title": { "ar": "خطة تأسيس لمدة 30 يوماً", "en": "30-day foundations plan" },
+      "weeks": [
+        { "week": 1, "focus": { "ar": "أساسيات القيد والدورة المحاسبية وشجرة الحسابات.", "en": "Journal basics, accounting cycle and chart of accounts." }, "practice": { "ar": "أنشئ شجرة من ثلاثة مستويات وصنف 20 حساباً.", "en": "Build a three-level chart and classify 20 accounts." } },
+        { "week": 2, "focus": { "ar": "المستندات والمبيعات والمشتريات والذمم والمخزون.", "en": "Source documents, sales, purchasing, receivables, payables and inventory." }, "practice": { "ar": "حل حالات الفاتورة والاستلام والتحصيل والتسوية والجرد.", "en": "Practice invoice, receipt, collection, reconciliation and count cases." } },
+        { "week": 3, "focus": { "ar": "التسويات والإقفال والقوائم والتدفقات النقدية.", "en": "Adjustments, close, financial statements and cash flows." }, "practice": { "ar": "أعد ميزان مراجعة وتسوية بنكية وتدفقات مباشرة وغير مباشرة.", "en": "Prepare a trial balance, bank reconciliation and direct and indirect cash flows." } },
+        { "week": 4, "focus": { "ar": "التدريب القطاعي والمراجعة الذاتية.", "en": "Sector practice and self-review." }, "practice": { "ar": "حل حالات قطاعية، وسجل الأخطاء المتكررة، واكتب خطة تحسين أسبوعية.", "en": "Complete sector cases, log recurring errors and write a weekly improvement plan." } }
+      ]
+    },
+    {
+      "id": "60-day",
+      "days": 60,
+      "title": { "ar": "خطة تطبيقية لمدة 60 يوماً", "en": "60-day applied plan" },
+      "weeks": [
+        { "week": 1, "focus": { "ar": "مبادئ المحاسبة وشجرة الحسابات.", "en": "Accounting principles and account structure." }, "practice": { "ar": "صنف الحسابات وابن شجرة من ثلاثة مستويات.", "en": "Classify accounts and build a three-level chart." } },
+        { "week": 2, "focus": { "ar": "المستندات والقيود اليومية.", "en": "Source documents and journals." }, "practice": { "ar": "راجع عينات فواتير واربط كل حدث بقيده.", "en": "Review sample invoices and map each event to its journal." } },
+        { "week": 3, "focus": { "ar": "الذمم والتحصيلات والمدفوعات.", "en": "Receivables, collections and payments." }, "practice": { "ar": "أنشئ أعمار ذمم وسجل مطابقة مورد.", "en": "Build an aging schedule and reconcile a supplier account." } },
+        { "week": 4, "focus": { "ar": "المخزون والتكاليف والجرد.", "en": "Inventory, costing and counts." }, "practice": { "ar": "حل حالات GRNI والعجز والهدر وانحراف المواد.", "en": "Practice GRNI, shortage, waste and material-variance cases." } },
+        { "week": 5, "focus": { "ar": "الإقفال والقوائم والتدفقات النقدية.", "en": "Close, financial statements and cash flows." }, "practice": { "ar": "أنجز إقفالاً تجريبياً وفسر التغيرات.", "en": "Complete a mock close and explain movements." } },
+        { "week": 6, "focus": { "ar": "تحليل مالي وموازنة وتوقع نقدي.", "en": "Financial analysis, budgeting and cash forecasting." }, "practice": { "ar": "ابن سيناريو سيولة وموازنة مرنة ومؤشرات رأس المال العامل.", "en": "Build a liquidity scenario, flexible budget and working-capital metrics." } },
+        { "week": 7, "focus": { "ar": "معايير مختارة ومخاطر ورقابة.", "en": "Selected standards, risks and controls." }, "practice": { "ar": "راجع IFRS 18 و15 و16 و9 وحلل ضوابط دورة المشتريات.", "en": "Review IFRS 18, 15, 16 and 9 and assess purchasing-cycle controls." } },
+        { "week": 8, "focus": { "ar": "محاكاة عمل ومراجعة نقاط الضعف.", "en": "Work simulation and weakness review." }, "practice": { "ar": "نفذ تحدي الإقفال وسجل أمثلة إنجاز ومجالات تحتاج تدريباً إضافياً.", "en": "Run the close challenge and record accomplishment examples and areas needing more practice." } }
+      ]
+    }
+  ]
+}

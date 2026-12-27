@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png', 'content/*.json'],
+      includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png'],
       manifest: {
         name: 'ElemamACC - المدرب المحاسبي التفاعلي',
         short_name: 'ElemamACC',
@@ -43,7 +43,7 @@ export default defineConfig({
         clientsClaim: true,
         skipWaiting: true,
         cleanupOutdatedCaches: true,
-        globPatterns: ['**/*.{js,css,html,svg,png,json}'],
+        globPatterns: ['**/*.{js,css,html,svg,png}'],
         runtimeCaching: [
           {
             urlPattern: /\/config\.json$/,
@@ -57,7 +57,22 @@ export default defineConfig({
             urlPattern: /\/content\/.*\.json$/,
             handler: 'CacheFirst',
             options: {
-              cacheName: 'content-cache-v1'
+              cacheName: 'elemamacc-library-v1'
+            }
+          },
+          {
+            urlPattern: /\/library\/.*\.json$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'elemamacc-library-v1'
+            }
+          },
+          {
+            urlPattern: /\/catalog\.json$/,
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'catalog-cache-v1',
+              networkTimeoutSeconds: 5
             }
           }
         ]
