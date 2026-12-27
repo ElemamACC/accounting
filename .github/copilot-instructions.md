@@ -1,5 +1,5 @@
 عقد التنفيذ الرئيسي: ElemamACC من 1.0.0 إلى 2.0.0
-26 ديسمبر 2026. الحالة: معتمد (B0 إلى B16)، النسخة المحدثة بالإضافات الوظيفية والمالية والتعليمية. لا يتضمن هذا المستند أي كود.
+27 ديسمبر 2026. الحالة: معتمد (B0 إلى B16)، النسخة المحدثة بالإضافات الوظيفية والمالية والتعليمية، مع القسم (ح). لا يتضمن هذا المستند أي كود.
 تحفظات تدخل في العقد
 •	الأساس أولاً. الإصدار الحالي يحسب التدفقات النقدية غير المباشرة خطأً، ويمنح درجات للقيم الافتراضية. لا يبدأ أي قطاع قبل إصلاح ذلك (B0 إلى B4).
 •	التحقق من SHA-256 غير مفعل فعلياً: ملف catalog.json يحوي نصاً بديلاً بدل البصمة.
@@ -39,7 +39,9 @@ B1	تصحيح التدفقات النقدية
 + مع عرض IFRS 18 وبداية غير المباشرة من الربح التشغيلي	src/domain/statements.ts, types.ts, schemas.ts, مشاريع JSON الثلاثة, tests/cashflow.test.ts
 B2	نزاهة التقييم والمستندات	src/domain/engine.ts, src/ui/app.ts, tests/integrity.test.ts
 B3	حفظ المسودة والتخزين الدائم	src/storage/db.ts, src/main.ts, vite.config.ts, e2e/offline.spec.ts
-B4	بنية التحميل الكسول والمخطط 2	src/ui/viewRegistry.ts, src/ui/views/{dashboard,solve,summary}View.ts, src/domain/migrations.ts, src/storage/packageStore.ts, scripts/{compile-schemas,hash-packages,check-budget}.mjs, public/{catalog,config}.json
+B4	بنية التحميل الكسول والمخطط 2
+[+ (ح1) رموز التصميم Bento-Grid والوضعان والخطوط وtabular-nums، وSkeleton وToast]	src/ui/viewRegistry.ts, src/ui/views/{dashboard,solve,summary}View.ts, src/domain/migrations.ts, src/storage/packageStore.ts, scripts/{compile-schemas,hash-packages,check-budget}.mjs, public/{catalog,config}.json
++ src/ui/styles/tokens.css, src/ui/components/{skeleton,toast}.ts, public/fonts/
 B5	المقاولات	public/content/project-construction-01.json, src/domain/sectors/construction.ts, tests/sector-construction.test.ts
 B6	المطاعم	project-restaurant-01.json, sectors/restaurant.ts, tests/sector-restaurant.test.ts
 B7	الفنادق	project-hotel-01.json, sectors/hotel.ts, tests/sector-hotel.test.ts
@@ -49,8 +51,10 @@ B9	الإدارية والتحليل المالي
 + src/domain/{budget,feasibility}.ts, src/ui/views/feasibilityView.ts, public/content/feasibility-01.json, tests/feasibility.test.ts
 B10	الأصول وIFRS 16 وأدوات اليوم
 + مقاييس التقييم الاستثماري، والخزينة والتنبؤ النقدي ورأس المال العامل، وقوائم الإقفال
-+ (ز) سجل الأصول الثابتة والاستبعاد والهبوط (IAS 36) وتصدير CSV	src/domain/{fixedAssets,leases,finance}.ts, src/ui/views/{assets,toolbox}View.ts, src/ui/print.css, tests/assets-finance.test.ts
++ (ز) سجل الأصول الثابتة والاستبعاد والهبوط (IAS 36) وتصدير CSV
+[+ (ح3) محرك تصفية المعايير حسب النشاط وبطاقة القراءة ذات 4 أجزاء]	src/domain/{fixedAssets,leases,finance}.ts, src/ui/views/{assets,toolbox}View.ts, src/ui/print.css, tests/assets-finance.test.ts
 + src/domain/{treasury,closing}.ts, public/content/closing-checklists.json, tests/treasury-closing.test.ts
++ src/domain/standardsFilter.ts, src/ui/views/standardCardView.ts, tests/standards-filter.test.ts
 B11	الاعتمادات والعملات والرواتب والتسوية البنكية
 + دورة LC كاملة، وخطابات الضمان، والتسهيلات وأوراق القبض، والتسوية المتقدمة، والضريبة المؤجلة والمطابقة الضريبية والزكوية
 + (ز) فروق العملة عند السداد الجزئي (IAS 21) وتصدير CSV	src/domain/{trade,fx,payroll,bankRec}.ts, src/ui/views/tradeView.ts, tests/trade-payroll.test.ts
@@ -60,19 +64,31 @@ B12	المراجعة والتدقيق
 + src/domain/controls.ts, public/content/forensic-controls.json, tests/controls.test.ts
 B13	بطاقات الأهداف والجاهزية والشارات
 + مصفوفة الأدوار الوظيفية والمسار التكيفي
-+ (ز) تقرير تشخيص نقاط الضعف وحلقة الإتقان، والجولة الترحيبية، وبطاقة الإنجاز	src/domain/readiness.ts, src/ui/views/readinessView.ts, tests/readiness.test.ts
++ (ز) تقرير تشخيص نقاط الضعف وحلقة الإتقان، والجولة الترحيبية، وبطاقة الإنجاز
+[+ (ح2) 5 مساحات عمل معزولة، وخريطة طريق المحاسب]	src/domain/readiness.ts, src/ui/views/readinessView.ts, tests/readiness.test.ts
 + src/domain/adaptive.ts, public/library/role-blueprints.json, tests/adaptive.test.ts
++ src/domain/{workspaces,roadmap}.ts, src/ui/views/{workspace,roadmap}View.ts, public/library/workspaces.json, tests/workspaces.test.ts
 B14	القاموس ومكتبة المراجع
 + المراجعة السريعة قبل المقابلة، ودليل معادلات Excel، وأدلة الأدوار
-+ (ز) التنزيل الكامل أوفلاين وتصدير CSV	public/library/{glossary,references,summaries,sector-guides,chart-encyclopedia}.json, src/ui/views/libraryView.ts, tests/library.test.ts
++ (ز) التنزيل الكامل أوفلاين وتصدير CSV
+[+ (ح2، ح3) محتوى المساحات، و15 معياراً على الأقل و10 مبادئ وفروض و25 تمريناً، ورادار التعديلات]
+[+ (ح4، ح5) تحليل البيانات (المحتوى العلمي)، ودليل منصات الذكاء الاصطناعي ومكتبة الأوامر]	public/library/{glossary,references,summaries,sector-guides,chart-encyclopedia}.json, src/ui/views/libraryView.ts, tests/library.test.ts
 + public/library/{cheat-sheets,excel-formulas}.json
++ public/library/{standards,principles,exercises,standards-radar}.json, tests/academy.test.ts
++ public/library/{data-analysis,ai-guide,ai-prompts}.json
 B15	التحديات والمقابلات والخطط ومحاكاة ERP
 + مهارات الميدان: محاكاة أسبوع الإقفال وحالات السيولة
-+ (ز) 3 حالات مآزق واقعية (GRNI، عجز مخزني، تعثر مورد) وتصدير CSV	public/library/{drills,interview,study-plans}.json, src/domain/{streak,erpSim}.ts, src/ui/views/practiceView.ts
++ (ز) 3 حالات مآزق واقعية (GRNI، عجز مخزني، تعثر مورد) وتصدير CSV
+[+ (ح4) التطبيقات التفاعلية الثلاثة وملفات CSV ونماذج الحل]	public/library/{drills,interview,study-plans}.json, src/domain/{streak,erpSim}.ts, src/ui/views/practiceView.ts
 + public/library/field-cases.json, tests/field-cases.test.ts
++ src/domain/{aging,pareto,invoiceAnomalies}.ts, src/ui/views/dataLabView.ts, public/data/*.csv, tests/data-lab.test.ts
 B16	تدقيق الإطلاق
 + تدقيق الميزانية لكل الوحدات الجديدة
-+ (ز) خيارا الحفظ المحلي وGoogle Drive، وتحليلات الزوار، والتنزيل الكامل أوفلاين، والنسخ الاحتياطي JSON، وزر الملاحظات، وSEO/Open Graph	tests/upgrade-v1.test.ts, README.md, public/trainee-guide.html
++ (ز) خيارا الحفظ المحلي وGoogle Drive، وتحليلات الزوار، والتنزيل الكامل أوفلاين، والنسخ الاحتياطي JSON، وزر الملاحظات، وSEO/Open Graph
+[+ (ح1) صفحة البداية 80/20، والبحث السريع، ونافذة «تحميل التطبيق 📲»]
+[+ (ح5، ح6) واجهة قسم الذكاء الاصطناعي، ومنشئ السيرة الذاتية وبوابة الوظائف والوسيط الاختياري]	tests/upgrade-v1.test.ts, README.md, public/trainee-guide.html
++ src/ui/views/{home,install}View.ts, src/domain/search.ts
++ src/domain/cv/, src/ui/views/{cv,jobs,aiGuide}View.ts, src/services/cloudProxy.ts, public/library/{cv-phrases,jobs-samples}.json, public/config.json, tests/cv.test.ts
 في B4 تُحفظ مع كل محاولة قائمة معرّفات خطواتها، بدل شرط رقم الإصدار المكتوب في app.ts. وتُترجم مخططات Ajv وقت البناء، فيصغر الملف ويمكن إزالة unsafe-eval من CSP.
 سبب الملفات الإضافية (البند 8): فصل منطق كل وحدة جديدة واختبارها، وإبقاء محتواها خارج الحزمة الأولية.
 القطاعات الجديدة وأرقامها المستهدفة
@@ -285,3 +301,48 @@ KPIs	تنفيذ الخطة، والملاحظات المتكررة والمتأ�
 4. مهارات ميدانية وتصدير Excel (B10 وB11 وB13 وB14 وB15): إضافة سجل الأصول الثابتة والاستبعاد والهبوط (IAS 36)، وتسوية فروق العملة عند السداد الجزئي (IAS 21)، و3 حالات مآزق واقعية في field-cases.json (بضاعة مستلمة دون فاتورة GRNI، عجز مخزني، تعثر مورد)، مع تصدير الجداول بصيغة CSV UTF-8 BOM وزر نسخ احتياطي لملف الإنجاز (JSON).
 5. حلقة إتقان نقاط الضعف والتقارير التشخيصية (B13): توسيع المسار التكيفي ليصدر «تقرير تشخيص نقاط الضعف» للمهارات التي تقل نسبة إتقانها عن 75%، ويفتح جلسة تقوية مركّزة من تمارين مماثلة لنفس نوع الخطأ، ولا تُغلق نقطة الضعف إلا بعد اجتياز 3 تمارين متتالية بنسبة 80% فأكثر مع تحديث مؤشر الإتقان في «مساري».
 6. تجربة المستخدم الأولى والنمو (B13 وB16): جولة ترحيبية اختيارية من 3 خطوات لأول زيارة، وزر توليد بطاقة ملخص إنجاز قابلة للمشاركة (مع التنويه المعتمد للتقييم الذاتي)، وزر إرسال ملاحظات المتدربين (قابل للتهيئة في config.json)، ووسوم SEO/Open Graph.
+ح. الواجهة الجديدة والأكاديمية وتحليل البيانات والذكاء الاصطناعي والسيرة الذاتية
+تخضع لقواعد العقد المشترك: كل وحدة جديدة بـ dynamic import، والحزمة الأولية لا تتجاوز 150 KB، ولا أرقام أو معايير مختلقة، ولا يظهر للمستخدم كود تقني أو JSON أو رقم خطأ، والرسائل عربية وإنجليزية مبسطة.
+ح1. الهوية البصرية وصفحة البداية (B4 وB16)
+•	التصميم: Clean Bento-Grid بوضع ليلي (#0B1120) ونهاري (#F8FAFC)، ونيلي عميق (#1E1B4B) للمسار المحاسبي، وزمردي (#10B981) للإنجاز.
+•	الخطوط: Cairo أو IBM Plex Sans Arabic للعربية وInter للاتينية، مع tabular-nums لجميع الأرقام.
+•	صفحة البداية: 80% للمسار المحاسبي التخصصي وشريط الإنجاز الذكي، و20% بطاقة عرضية مضغوطة أسفل الواجهة لمنشئ السيرة الذاتية لكل المهن دون تسجيل دخول.
+•	عناصر الواجهة: بحث سريع، وشاشات تحميل نابضة (Skeleton)، وإشعارات عائمة (Toast)، ونافذة «تحميل التطبيق 📲» تكتشف Android وWindows وiOS وmacOS وتعرض دليل التثبيت المناسب.
+ح2. مساحات العمل وخريطة الطريق (B13 وB14)
+•	5 مساحات معزولة: المحاسبة المالية، والتكاليف والمخزون، والضرائب والزكاة، والمراجعة والتدقيق، والتحليل المالي والموازنات. كل مساحة بنظام Bento-Grid تعرض أدوات تخصصها ومعاييره وتمارينه حصراً.
+•	خريطة طريق المحاسب: خريطة تفاعلية يُحفظ تقدمها في التخزين المحلي.
+ح3. الأكاديمية التفاعلية ورادار التعديلات (B10 وB14)
+•	المحتوى: 15 معياراً على الأقل من IFRS/IAS مع مقارنة US GAAP والفروق الجوهرية وIFRS 18، و10 مبادئ وفروض، و25 تمريناً محلولاً.
+•	العرض: تصفية حسب طبيعة النشاط (تجاري، صناعي، خدمي، مقاولات، تقنية) داخل بطاقة قراءة من 4 أجزاء.
+•	الرادار: «رادار التعديلات المحاسبية» وشارة (🆕 محدّث).
+ح4. تحليل البيانات المالية للمحاسبين (B14 وB15)
+•	الوحدة: 4 وحدات في 12 ساعة تدريبية تغطي تنظيف البيانات، وPower Query، وPivot Tables، ولوحات Power BI، وأساسيات SQL.
+•	3 تطبيقات تفاعلية: أعمار الديون (Aging)، وتحليل باريتو 80/20 للربحية، واكتشاف الفواتير المكررة والشاذة.
+•	بيانات التدريب: ملفات CSV UTF-8 BOM قابلة للتنزيل مع نموذج الحل.
+ح5. الذكاء الاصطناعي التطبيقي للمحاسبين (B14 وB16)
+•	دليل المنصات المجانية: ChatGPT وClaude وGemini وCopilot وPerplexity، لكل منها أيقونة واستخدامها المحاسبي الأمثل ورابط فتح مباشر.
+•	مكتبة الأوامر: 20 أمراً احترافياً على الأقل، تُنسخ بضغطة واحدة.
+•	الأمان والسرية: تعمية بيانات العملاء قبل الإدخال، والتحقق البشري من كل ناتج.
+ح6. منشئ السيرة الذاتية الذكي وبوابة الوظائف (B16)
+•	المنشئ: يعمل محلياً بخصوصية 100%، بشاشة مقسومة WYSIWYG (ورقة A4 حية) ومؤشر تقدم، وتكيف تلقائي حسب المهنة المدخلة.
+•	الملفات: استيراد من PDF وWord (.docx) محلياً عند الطلب، ونسخ احتياطي بصيغة (.elemam)، وتصدير نظيف بالطباعة (@media print) وبصيغة Word.
+•	الوسيط السحابي: اختياري ومعزول، بعنوان قابل للتهيئة في config.json، بحد 5 طلبات صياغة يومياً، وتخزين مؤقت للوظائف وتحديثات المعايير.
+•	البديل المحلي: مكتبة جمل ومهارات جاهزة ووظائف محلية، تعمل دون توقف عند انقطاع الإنترنت أو عدم وجود وسيط.
+ح7. ضوابط تنفيذ أضافتها اللجنة (قابلة للمراجعة)
+•	التباين: #1E1B4B على #0B1120 تباينه 1.18:1 فلا يُستخدم للنص أو الأيقونات؛ يكون خلفية لنص أبيض، ويُستعمل ليلاً لون أفتح مثل #A5B4FC. و#10B981 على #F8FAFC تباينه 2.42:1، فيُستعمل للنص #047857.
+•	الخطوط: تُستضاف داخل المشروع بصيغة woff2 مقتطعة مع font-display: swap، لتعمل دون اتصال.
+•	الصفحة على الهاتف: تقع صفحة 80/20 داخل تبويب «التدريب»، ولا يغطي الشريط السفلي بطاقة السيرة. النسبة إرشادية عند 360px.
+•	المحتوى التعليمي: أمثلة SQL ومعادلات Excel مادة تعليمية مقصودة تُعرض مشروحة، ولا تعد مخالفة لسياسة منع إظهار الكود التقني.
+•	النشاط: المطاعم والفنادق والمستشفيات تندرج تحت «خدمي»، و«تقنية» تصنيف قراءة دون مشروع تدريبي جديد.
+•	الرادار: كل تعديل بمصدر رسمي وتاريخ سريان وتاريخ تحقق، وتزول شارة 🆕 بعد مدة تُضبط في config.json.
+•	الفواتير الشاذة: النتيجة مؤشر يستدعي الفحص وليست إثبات خطأ أو احتيال.
+•	منصات AI: الخطط المجانية وحدودها تتغير، فيظهر تاريخ آخر تحقق. فتح الروابط يتطلب اتصالاً.
+•	خصوصية السيرة: الوسيط معطل افتراضياً، ولا تُرسل بيانات إلا بموافقة صريحة تسبق الإرسال. يُفرض حد الطلبات في الخادم، ولا تُحفظ مفاتيح سرية في config.json.
+•	الاستيراد: يراجع المستخدم النص المستخرج قبل اعتماده؛ الملفات الممسوحة ضوئياً غير مدعومة، وترتيب النص العربي في PDF قد يختل.
+•	الوظائف المحلية: تُوسم «أمثلة تدريبية» ولا تُقدم كشواغر حقيقية. أي شاغر حقيقي يُعرض بمصدره وتاريخه.
+•	تجزئة الدفعات: B16 على ثلاثة أجزاء: أ السيرة والوظائف، ب الذكاء الاصطناعي وصفحة البداية، ج تدقيق الإطلاق. لكل جزء اعتماد وناتج npm run check.
+القبول
+•	npm run budget ينجح بعد إضافة كل وحدة، وتعمل الوحدات المنزلة دون اتصال.
+•	اختبارات آلية لنتائج Aging وباريتو والفواتير المكررة مقابل نماذج الحل.
+•	مراجعة محاسب لمحتوى المعايير ومقارنة US GAAP قبل النشر.
+•	تصدير السيرة واستيراد ملف (.elemam) يعيدان البيانات دون فقد.
