@@ -12,7 +12,7 @@ export interface SectorPracticeCase {
 export interface SectorCasePackage {
   schemaVersion: 1;
   id: string;
-  sector: 'construction' | 'restaurant' | 'hotel' | 'healthcare';
+  sector: 'construction' | 'restaurant' | 'hotel' | 'healthcare' | 'customs' | 'concrete';
   currency: { code: string; minorUnit: number };
   cases: SectorPracticeCase[];
 }
@@ -91,7 +91,9 @@ export function isSectorCasePackage(value: unknown): value is SectorCasePackage 
     (value.sector === 'construction' ||
       value.sector === 'restaurant' ||
       value.sector === 'hotel' ||
-      value.sector === 'healthcare') &&
+      value.sector === 'healthcare' ||
+      value.sector === 'customs' ||
+      value.sector === 'concrete') &&
     isObject(value.currency) &&
     typeof value.currency.code === 'string' &&
     /^[A-Z]{3}$/.test(value.currency.code) &&

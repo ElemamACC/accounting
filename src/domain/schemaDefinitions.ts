@@ -176,7 +176,7 @@ export const sectorCasePackageSchema = {
   properties: {
     schemaVersion: { type: 'integer', const: 1 },
     id: { type: 'string', minLength: 1 },
-    sector: { type: 'string', enum: ['construction', 'restaurant', 'hotel', 'healthcare'] },
+    sector: { type: 'string', enum: ['construction', 'restaurant', 'hotel', 'healthcare', 'customs', 'concrete'] },
     currency: {
       type: 'object',
       required: ['code', 'minorUnit'],

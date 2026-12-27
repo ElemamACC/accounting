@@ -55,7 +55,7 @@ describe('reference library content', () => {
       departments: { title: { ar: string; en: string } }[];
       sectors: { id: string; title: { ar: string; en: string }; principles: { ar: string; en: string }; entries: { ar: string; en: string }; kpis: { ar: string[]; en: string[] } }[];
     }>('sector-guides');
-    expect(guides.sectors).toHaveLength(7);
+    expect(guides.sectors).toHaveLength(9);
     for (const guide of guides.sectors) {
       expect(guide.title.ar).toBeTruthy();
       expect(guide.title.en).toBeTruthy();

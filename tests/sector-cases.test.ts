@@ -4,7 +4,14 @@ import { describe, expect, it } from 'vitest';
 import { isSectorCasePackage } from '../src/domain/sectorCases.js';
 import { validateProjectPackage } from '../src/domain/projectValidation.js';
 
-const sectors = ['construction', 'restaurant', 'hotel', 'healthcare'] as const;
+const sectors = [
+  'construction',
+  'restaurant',
+  'hotel',
+  'healthcare',
+  'customs',
+  'concrete'
+] as const;
 
 describe('sector case packages', () => {
   it('uses the project schema only for the three core training packages', () => {
@@ -38,9 +45,9 @@ describe('sector case packages', () => {
 
   it('rejects unbalanced entries and duplicate case identifiers', () => {
     const raw: unknown = JSON.parse(
-      readFileSync(resolve(process.cwd(), 'public/content/project-construction-01.json'), 'utf8')
+      readFileSync(resolve(process.cwd(), 'public/content/project-customs-01.json'), 'utf8')
     );
-    if (!isSectorCasePackage(raw)) throw new Error('Expected valid construction cases');
+    if (!isSectorCasePackage(raw)) throw new Error('Expected valid customs cases');
 
     const unbalanced = structuredClone(raw);
     const firstLine = unbalanced.cases[0]?.journalEntries?.[0]?.[0];

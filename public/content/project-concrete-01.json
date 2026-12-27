@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "concrete-01",
+  "sector": "concrete",
+  "currency": { "code": "LYD", "minorUnit": 3 },
+  "cases": [
+    {
+      "id": "concrete-batch-production",
+      "title": { "ar": "إنتاج الخرسانة الجاهزة", "en": "Ready-Mix Concrete Production" },
+      "concept": {
+        "ar": "معالجة تكاليف خلطات الخرسانة (الأسمنت، الرمل، الحصمة، الإضافات) وتشغيل المحطة بقيمة 338 د.ل لكل م³.",
+        "en": "Accounting for concrete mix and batching plant production cost of 338 LYD per m³."
+      },
+      "journalEntries": [
+        [
+          { "account": "raw-materials-inventory", "side": "debit", "amount": 33800000 },
+          { "account": "payables", "side": "credit", "amount": 33800000 }
+        ],
+        [
+          { "account": "work-in-process", "side": "debit", "amount": 33800000 },
+          { "account": "raw-materials-inventory", "side": "credit", "amount": 33800000 }
+        ]
+      ]
+    },
+    {
+      "id": "concrete-delivery",
+      "title": { "ar": "توصيل الخرسانة الجاهزة", "en": "Ready-Mix Concrete Delivery" },
+      "concept": {
+        "ar": "إثبات تكلفة التوصيل بالخلاطات بقيمة 27 د.ل لكل م³ خارج المخزون.",
+        "en": "Recording delivery cost of 27 LYD per m³ outside inventory."
+      },
+      "journalEntries": [
+        [
+          { "account": "delivery-expense", "side": "debit", "amount": 2700000 },
+          { "account": "cash", "side": "credit", "amount": 2700000 }
+        ]
+      ]
+    },
+    {
+      "id": "concrete-revenue",
+      "title": { "ar": "إيرادات ومستخلصات الخرسانة", "en": "Concrete Revenue & Billings" },
+      "concept": {
+        "ar": "إثبات إيراد بيع الخرسانة بقيمة 500 د.ل لكل م³ وتحقيق ربح 135 د.ل لكل م³.",
+        "en": "Recording concrete revenue of 500 LYD per m³ achieving 135 LYD profit per m³."
+      },
+      "journalEntries": [
+        [
+          { "account": "receivable", "side": "debit", "amount": 50000000 },
+          { "account": "contract-revenue", "side": "credit", "amount": 50000000 }
+        ],
+        [
+          { "account": "cost-of-goods-sold", "side": "debit", "amount": 36500000 },
+          { "account": "work-in-process", "side": "credit", "amount": 36500000 }
+        ]
+      ]
+    }
+  ]
+}
