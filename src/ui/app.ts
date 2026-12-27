@@ -1,4 +1,5 @@
 import { VIEW_REGISTRY, type LazyViewName } from './viewRegistry.js';
+import { createSkeleton } from './components/skeleton.js';
 import {
   applyAuditAccessibility,
   formatSafeAttemptMeta,
@@ -36,22 +37,6 @@ import type {
   UserSettings
 } from '../domain/types.js';
 import { validateProjectPackage } from '../domain/projectValidation.js';
-import {
-  RUBRIC_VERSION,
-  classifyProficiency,
-  computeTrialBalance,
-  computeWeightedAttemptScore,
-  evaluateOverallProficiency,
-  gradeDocumentStep,
-  gradeJournalStep,
-  gradeSetupStep,
-  gradeStatementsStep,
-  isBalanced
-} from '../domain/engine.js';
-import {
-  IFRS18_AND_SMES_NOTE,
-  buildFinancialStatementsFromEntries
-} from '../domain/statements.js';
 import {
   exportBackup,
   getAttemptDraft,
@@ -313,7 +298,11 @@ function getStageLabel(stage: StepDef['stage'], lang: Lang): string {
 }
 
 function getLevelLabel(score: number, lang: Lang): string {
-  const level: ProficiencyLevel = classifyProficiency(score);
+  const level: ProficiencyLevel =
+    score >= 90 ? 'excellent' :
+      score >= 75 ? 'very_good' :
+        score >= 65 ? 'good' :
+          score >= 50 ? 'intermediate' : 'beginner';
   const labels: Record<ProficiencyLevel, { ar: string; en: string }> = {
     beginner: { ar: 'مبتدئ', en: 'Beginner' },
     intermediate: { ar: 'متوسط', en: 'Intermediate' },
@@ -383,6 +372,7 @@ async function switchProject(path: string): Promise<void> {
 
 async function startAttempt(mode: AttemptMode): Promise<void> {
   if (!state.project) return;
+  const { RUBRIC_VERSION } = await import('../domain/engine.js');
   const now = new Date().toISOString();
   const attempt: AttemptRecord = {
     schemaVersion: 1,
@@ -464,6 +454,7 @@ function parseDraftLines(lines: DraftLine[], minorFactor: number): JournalLine[]
 }
 async function handleSubmitStep(): Promise<void> {
   if (!state.project || !state.activeAttempt) return;
+  const engine = await import('../domain/engine.js');
   const steps = getActiveSteps();
   const step = steps[state.currentStepIndex];
   if (!step) return;
@@ -503,7 +494,7 @@ async function handleSubmitStep(): Promise<void> {
       normalSide: state.setupDraft[acc.code]?.normalSide
     }));
     const response: SetupResponse = { kind: 'setup', classifications };
-    const evalRes = gradeSetupStep(state.project.accounts, response);
+    const evalRes = engine.gradeSetupStep(state.project.accounts, response);
     submittedGrade = evalRes;
 
     answer = {
@@ -547,7 +538,7 @@ async function handleSubmitStep(): Promise<void> {
       decision: state.docDecision,
       reasons
     };
-    const evalRes = gradeDocumentStep(doc, response);
+    const evalRes = engine.gradeDocumentStep(doc, response);
     submittedGrade = evalRes;
 
     answer = {
@@ -572,7 +563,7 @@ async function handleSubmitStep(): Promise<void> {
     };
   } else if (step.stage === 'statements') {
     const parsedClosing = parseDraftLines(state.closingLines, minorFactor);
-    if (parsedClosing.length > 0 && !isBalanced(parsedClosing)) {
+    if (parsedClosing.length > 0 && !engine.isBalanced(parsedClosing)) {
       state.lastFeedback = {
         score: 0,
         passed: false,
@@ -587,7 +578,7 @@ async function handleSubmitStep(): Promise<void> {
     }
 
     const priorEntries = getPriorJournalEntries(state.currentStepIndex);
-    const tb = computeTrialBalance(state.project.accounts, priorEntries);
+    const tb = engine.computeTrialBalance(state.project.accounts, priorEntries);
     const activeAccounts = tb.rows
       .map((r) => r.account)
       .filter((a) => a.fsLine !== 'income_summary');
@@ -615,7 +606,7 @@ async function handleSubmitStep(): Promise<void> {
       closingLines: parsedClosing
     };
 
-    const evalRes = gradeStatementsStep(state.project.accounts, priorEntries, response);
+    const evalRes = engine.gradeStatementsStep(state.project.accounts, priorEntries, response);
     submittedGrade = evalRes;
 
     answer = {
@@ -640,7 +631,7 @@ async function handleSubmitStep(): Promise<void> {
   } else {
     const parsedLines = parseDraftLines(state.draftLines, minorFactor);
 
-    if (parsedLines.length > 0 && !isBalanced(parsedLines)) {
+    if (parsedLines.length > 0 && !engine.isBalanced(parsedLines)) {
       state.lastFeedback = {
         score: 0,
         passed: false,
@@ -658,7 +649,7 @@ async function handleSubmitStep(): Promise<void> {
       kind: 'journal',
       lines: parsedLines
     };
-    const evalRes = gradeJournalStep(step, response);
+    const evalRes = engine.gradeJournalStep(step, response);
     submittedGrade = evalRes;
 
     answer = {
@@ -702,7 +693,7 @@ async function handleSubmitStep(): Promise<void> {
 
   if (filtered.length >= steps.length) {
     state.activeAttempt.status = 'completed';
-    state.activeAttempt.finalScore = computeWeightedAttemptScore(steps, filtered);
+    state.activeAttempt.finalScore = engine.computeWeightedAttemptScore(steps, filtered);
   }
 
   await saveAttempt(state.activeAttempt);
@@ -935,15 +926,56 @@ const guideLink = document.createElement('a');
   };
 
   actions.append(exportBtn, importBtn, langBtn);
+  const themeBtn = document.createElement('button');
+  themeBtn.type = 'button';
+  themeBtn.className = 'btn';
+  themeBtn.setAttribute('aria-label', lang === 'ar' ? 'تغيير المظهر' : 'Toggle appearance');
+  themeBtn.textContent =
+    document.documentElement.dataset.theme === 'dark'
+      ? lang === 'ar' ? 'الوضع النهاري' : 'Light'
+      : lang === 'ar' ? 'الوضع الليلي' : 'Dark';
+  themeBtn.onclick = async () => {
+    const view = await VIEW_REGISTRY.homeExperience();
+    view.toggleTheme(lang);
+    render();
+  };
+  actions.appendChild(themeBtn);
   header.append(brand, actions);
   return header;
 }
 
 function renderDashboard(lang: Lang): HTMLElement {
   const container = document.createElement('div');
-  container.className = 'container';
+  container.className = 'container dashboard-bento';
 
   if (!state.project) return container;
+
+  const homeMount = document.createElement('div');
+  homeMount.className = 'dashboard-experience-mount';
+  container.appendChild(homeMount);
+  void VIEW_REGISTRY.homeExperience()
+    .then((view) => {
+      if (!homeMount.isConnected) return;
+      homeMount.replaceWith(view.renderHomeExperience(
+        lang,
+        state.allAttempts,
+        (route) => {
+          state.activeView = route;
+          state.activeAttempt = null;
+          render();
+        },
+        () => {
+          localStorage.setItem('elemamacc-library-tab', 'academyExtras');
+          localStorage.setItem('elemamacc-academy-tab', 'careerTools');
+          state.activeView = 'library';
+          state.activeAttempt = null;
+          render();
+        }
+      ));
+    })
+    .catch(() => {
+      homeMount.textContent = lang === 'ar' ? 'تعذر تحميل الصفحة الرئيسية.' : 'Home could not be loaded.';
+    });
 
   if (state.appConfig && state.appConfig.announcements.length > 0) {
     const firstNotice = state.appConfig.announcements[0];
@@ -958,7 +990,30 @@ function renderDashboard(lang: Lang): HTMLElement {
     }
   }
 
-  const overall = evaluateOverallProficiency(state.allAttempts, 3);
+  const bestByProject = new Map<string, number>();
+  for (const attempt of state.allAttempts) {
+    if (attempt.mode !== 'exam' || attempt.status !== 'completed' || attempt.finalScore === null) continue;
+    const previous = bestByProject.get(attempt.projectId);
+    if (previous === undefined || attempt.finalScore > previous) {
+      bestByProject.set(attempt.projectId, attempt.finalScore);
+    }
+  }
+  const averageScore =
+    bestByProject.size >= 3
+      ? Math.round((Array.from(bestByProject.values()).reduce((sum, score) => sum + score, 0) / bestByProject.size) * 100) / 100
+      : null;
+  const overall = {
+    eligible: averageScore !== null,
+    completedDistinctProjects: bestByProject.size,
+    requiredDistinctProjects: 3,
+    averageScore,
+    level: averageScore === null ? null : (
+      averageScore >= 90 ? 'excellent' :
+        averageScore >= 75 ? 'very_good' :
+          averageScore >= 65 ? 'good' :
+            averageScore >= 50 ? 'intermediate' : 'beginner'
+    ) as ProficiencyLevel | null
+  };
   const overallCard = document.createElement('div');
   overallCard.className = 'card';
   overallCard.innerHTML = overall.eligible && overall.level
@@ -1129,9 +1184,7 @@ function renderSummary(lang: Lang): HTMLElement {
   if (!state.project || !state.activeAttempt) return container;
 
   const steps = getActiveSteps();
-  const finalScore =
-    state.activeAttempt.finalScore ??
-    computeWeightedAttemptScore(steps, state.activeAttempt.answers);
+  const finalScore = state.activeAttempt.finalScore ?? 0;
 
   const card = document.createElement('div');
   card.className = 'card';
@@ -1364,7 +1417,7 @@ function renderJournalEditor(
   };
   wrap.appendChild(addLineBtn);
 
-  const balanced = isBalanced(validLines);
+  const balanced = totalDebitMinor === totalCreditMinor;
   const totalsBar = document.createElement('div');
   totalsBar.className = 'totals-bar';
   totalsBar.innerHTML = `
@@ -1379,19 +1432,44 @@ function renderJournalEditor(
 }
 
 function renderStatementsWorkspace(lang: Lang): HTMLElement {
+  const placeholder = createSkeleton(lang === 'ar' ? 'جاري إعداد القوائم...' : 'Preparing statements...');
+  void Promise.all([
+    import('../domain/engine.js'),
+    import('../domain/statements.js')
+  ])
+    .then(([engine, statements]) => {
+      const workspace = renderStatementsWorkspaceContent(lang, engine, statements);
+      placeholder.replaceWith(workspace);
+    })
+    .catch(() => {
+      placeholder.replaceChildren();
+      placeholder.setAttribute('aria-busy', 'false');
+      placeholder.textContent =
+        lang === 'ar'
+          ? 'تعذر تحميل بيانات القوائم. أعد فتح هذه الخطوة.'
+          : 'Statement data could not be loaded. Reopen this step.';
+    });
+  return placeholder;
+}
+
+function renderStatementsWorkspaceContent(
+  lang: Lang,
+  engine: typeof import('../domain/engine.js'),
+  statements: typeof import('../domain/statements.js')
+): HTMLElement {
   const wrap = document.createElement('div');
   if (!state.project) return wrap;
 
   const priorEntries = getPriorJournalEntries(state.currentStepIndex);
-  const tb = computeTrialBalance(state.project.accounts, priorEntries);
-  const fs = buildFinancialStatementsFromEntries(state.project.accounts, priorEntries);
+  const tb = engine.computeTrialBalance(state.project.accounts, priorEntries);
+  const fs = statements.buildFinancialStatementsFromEntries(state.project.accounts, priorEntries);
   const minor = state.project.currency.minorUnit;
   const code = state.project.currency.code;
 
   const noteBox = document.createElement('div');
   noteBox.className = 'feedback-box';
   noteBox.style.marginBottom = '1rem';
-  noteBox.innerHTML = `<strong>${IFRS18_AND_SMES_NOTE[lang]}</strong>`;
+  noteBox.innerHTML = `<strong>${statements.IFRS18_AND_SMES_NOTE[lang]}</strong>`;
   wrap.appendChild(noteBox);
 
   const summaryGrid = document.createElement('div');
@@ -1730,9 +1808,8 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
 }
 
 function renderLazyRoute(route: LazyViewName, lang: Lang, root: HTMLElement): void {
-  const placeholder = document.createElement('div');
-  placeholder.className = 'container';
-  placeholder.textContent = lang === 'ar' ? 'جاري تحميل الوحدة...' : 'Loading view...';
+  const placeholder = createSkeleton(lang === 'ar' ? 'جاري تحميل الوحدة...' : 'Loading module...');
+  placeholder.classList.add('container');
   root.appendChild(placeholder);
   root.appendChild(renderBottomNavigation(lang));
 
@@ -1981,6 +2058,8 @@ export function render(): void {
 
 export async function initApp(): Promise<void> {
   try {
+    document.documentElement.dataset.theme =
+      localStorage.getItem('elemamacc-theme') === 'dark' ? 'dark' : 'light';
     state.settings = await getSettings();
     applyDirection(state.settings.lang);
     const cfgRes = await refreshRuntimeConfig();

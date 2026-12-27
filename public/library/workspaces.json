@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "workspaces": [
+    {
+      "id": "financial-accounting",
+      "title": { "ar": "المحاسبة المالية", "en": "Financial accounting" },
+      "description": { "ar": "مساحة مستقلة للقيود والتسويات والقوائم والمعايير المالية.", "en": "A focused space for entries, adjustments, statements, and financial reporting standards." },
+      "tools": ["journals", "reconciliations", "statements"],
+      "standardIds": ["ias-1", "ias-7", "ifrs-15", "ifrs-18"],
+      "exerciseIds": ["standard-01", "standard-02", "standard-03", "standard-04", "standard-05"]
+    },
+    {
+      "id": "costs-inventory",
+      "title": { "ar": "التكاليف والمخزون", "en": "Costs and inventory" },
+      "description": { "ar": "مساحة للتكاليف الصناعية والمخزون والانحرافات.", "en": "A focused space for production costs, inventory, and variances." },
+      "tools": ["inventory-costing", "variance-analysis", "break-even"],
+      "standardIds": ["ias-2", "ias-16", "ias-36"],
+      "exerciseIds": ["standard-06", "standard-07", "standard-08", "standard-09", "standard-10"]
+    },
+    {
+      "id": "tax-zakat",
+      "title": { "ar": "الضرائب والزكاة", "en": "Tax and zakat" },
+      "description": { "ar": "مساحة للتسويات الضريبية والتعلم الزكوي مع توضيح الافتراضات.", "en": "A focused space for tax reconciliations and educational zakat exercises with stated assumptions." },
+      "tools": ["tax-reconciliation", "deferred-tax", "zakat-workpaper"],
+      "standardIds": ["ias-12", "ias-8", "ias-10"],
+      "exerciseIds": ["standard-11", "standard-12", "standard-13", "standard-14", "standard-15"]
+    },
+    {
+      "id": "audit-controls",
+      "title": { "ar": "المراجعة والتدقيق", "en": "Audit and controls" },
+      "description": { "ar": "مساحة للمخاطر والرقابة والأدلة وإجراءات المراجعة.", "en": "A focused space for risk, controls, evidence, and audit procedures." },
+      "tools": ["control-matrix", "audit-evidence", "close-checklist"],
+      "standardIds": ["ias-10", "ias-24", "ifrs-9"],
+      "exerciseIds": ["standard-16", "standard-17", "standard-18", "standard-19", "standard-20"]
+    },
+    {
+      "id": "analysis-budgets",
+      "title": { "ar": "التحليل المالي والموازنات", "en": "Financial analysis and budgets" },
+      "description": { "ar": "مساحة للتحليل والنسب والتنبؤات والموازنة.", "en": "A focused space for financial analysis, ratios, forecasts, and budgets." },
+      "tools": ["financial-ratios", "cash-forecast", "master-budget"],
+      "standardIds": ["ias-7", "ifrs-16", "ifrs-18"],
+      "exerciseIds": ["standard-21", "standard-22", "standard-23", "standard-24", "standard-25"]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+.standard-card {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-raised);
+}
+
+.standard-card summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.standard-card section {
+  border-inline-start: 3px solid var(--accent-readable);
+  padding-inline-start: 0.75rem;
+}
+
+.standard-card small {
+  display: block;
+  color: var(--muted);
+}

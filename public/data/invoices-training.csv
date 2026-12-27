@@ -1,0 +1,4 @@
+﻿id,supplier,invoiceNumber,amountMinor
+INV-001,North Co,A-1,20000
+INV-002,North Co,A-1,20000
+INV-003,South Co,B-9,80000

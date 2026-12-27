@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "notice": {
+    "ar": "أمثلة تدريبية مصطنعة وليست شواغر حقيقية. لا تتواصل معها على أنها فرص عمل.",
+    "en": "Synthetic training examples, not real vacancies. Do not treat them as employment opportunities."
+  },
+  "examples": [
+    {"id":"sample-accounting-assistant","role":{"ar":"مثال تدريبي: مساعد حسابات","en":"Training example: Accounts assistant"},"skills":{"ar":["تنظيم الفواتير","مطابقة المستندات","إعداد جداول متابعة"],"en":["Organize invoices","Match supporting documents","Prepare tracking schedules"]}},
+    {"id":"sample-data-analyst","role":{"ar":"مثال تدريبي: محلل بيانات مبتدئ","en":"Training example: Junior data analyst"},"skills":{"ar":["تنظيف بيانات مصطنعة","إعداد جداول محورية","تلخيص النتائج"],"en":["Clean synthetic data","Prepare pivot tables","Summarize findings"]}},
+    {"id":"sample-operations-coordinator","role":{"ar":"مثال تدريبي: منسق عمليات","en":"Training example: Operations coordinator"},"skills":{"ar":["تنظيم الجداول","متابعة إجراءات العمل","توثيق الملاحظات"],"en":["Organize schedules","Track workflows","Document observations"]}}
+  ]
+}

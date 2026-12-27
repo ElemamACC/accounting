@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "reviewNote": {
+    "ar": "قد تتغير الخطط المجانية والحدود. تاريخ إعداد هذه البطاقة 2026-12-27؛ لم يُتحقق من توافر الخطط أو حدودها عبر اتصال خارجي. راجع صفحة كل مزود.",
+    "en": "Free plans and limits may change. This guide was prepared on 2026-12-27; availability and limits were not independently checked online. Confirm on each provider’s site."
+  },
+  "platforms": [
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "icon": "C",
+      "url": "https://chatgpt.com/",
+      "bestUse": { "ar": "صياغة مسودات الشرح، تنظيم قوائم المراجعة، وتوليد أسئلة تدريبية عامة.", "en": "Drafting explanations, organizing review checklists, and creating general practice questions." }
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "icon": "A",
+      "url": "https://claude.ai/",
+      "bestUse": { "ar": "تلخيص نصوص عامة ومراجعة وضوح المسودات الطويلة.", "en": "Summarizing general text and reviewing clarity in longer drafts." }
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "icon": "G",
+      "url": "https://gemini.google.com/",
+      "bestUse": { "ar": "اقتراح أسئلة استكشافية ومقارنة أفكار عامة للتحليل.", "en": "Suggesting exploratory questions and comparing general analytical ideas." }
+    },
+    {
+      "id": "copilot",
+      "name": "Microsoft Copilot",
+      "icon": "M",
+      "url": "https://copilot.microsoft.com/",
+      "bestUse": { "ar": "شرح مفاهيم عامة وصياغة خطوات عمل قابلة للمراجعة.", "en": "Explaining general concepts and drafting reviewable workflow steps." }
+    },
+    {
+      "id": "perplexity",
+      "name": "Perplexity",
+      "icon": "P",
+      "url": "https://www.perplexity.ai/",
+      "bestUse": { "ar": "بدء البحث عن مصادر عامة؛ تحقق بنفسك من المصدر الرسمي قبل الاعتماد.", "en": "Starting research into public sources; verify the authoritative source yourself before relying on it." }
+    }
+  ],
+  "security": {
+    "ar": [
+      "أزل أسماء العملاء وأرقام الحسابات والمعرفات وأي تفاصيل تسمح بإعادة التعرف قبل الإدخال.",
+      "لا تدخل بيانات رواتب أو معاملات سرية أو ملفات منشأة غير منشورة.",
+      "تحقق بشرياً من كل ناتج مقابل مستندات المنشأة والمعيار أو المصدر الرسمي.",
+      "المخرجات احتمالية وقد تتضمن أخطاء أو مراجع غير صحيحة؛ لا تعتمدها آلياً."
+    ],
+    "en": [
+      "Remove client names, account numbers, identifiers, and details that could re-identify people before entry.",
+      "Do not enter payroll data, confidential transactions, or unpublished company files.",
+      "A human must verify every output against entity records and the authoritative standard or source.",
+      "Outputs can be wrong or cite invalid sources; never rely on them automatically."
+    ]
+  }
+}

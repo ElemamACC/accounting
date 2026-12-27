@@ -6,6 +6,7 @@ import {
   OFFLINE_JSON_FILES
 } from '../../storage/libraryStore.js';
 import type { Lang } from '../../domain/types.js';
+import { VIEW_REGISTRY } from '../viewRegistry.js';
 
 type LibraryTab =
   | 'glossary'
@@ -14,7 +15,12 @@ type LibraryTab =
   | 'guides'
   | 'chart'
   | 'cheats'
-  | 'excel';
+  | 'excel'
+  | 'workspaces'
+  | 'roadmap'
+  | 'academyExtras'
+  | 'dataLab'
+  | 'careerTools';
 
 interface GlossaryTerm {
   id: string;
@@ -24,7 +30,7 @@ interface GlossaryTerm {
   definition?: { ar: string; en: string };
 }
 
-const FILES: Record<LibraryTab, string> = {
+const FILES: Partial<Record<LibraryTab, string>> = {
   glossary: './library/glossary.json',
   references: './library/references.json',
   summaries: './library/summaries.json',
@@ -60,9 +66,18 @@ export function renderLibraryView(lang: Lang, onBack: () => void): HTMLElement {
     { id: 'guides', ar: 'أدلة الأنشطة', en: 'Activity guides' },
     { id: 'chart', ar: 'موسوعة الحسابات', en: 'Chart encyclopedia' },
     { id: 'cheats', ar: 'المراجعة السريعة', en: 'Quick review sheets' },
-    { id: 'excel', ar: 'معادلات Excel', en: 'Excel formulas' }
+    { id: 'excel', ar: 'معادلات Excel', en: 'Excel formulas' },
+    { id: 'workspaces', ar: 'مساحات العمل', en: 'Workspaces' },
+    { id: 'roadmap', ar: 'خريطة الطريق', en: 'Roadmap' },
+    { id: 'academyExtras', ar: 'الأكاديمية التفاعلية', en: 'Interactive academy' },
+    { id: 'dataLab', ar: 'تحليل البيانات', en: 'Data analysis' },
+    { id: 'careerTools', ar: 'السيرة الذاتية والذكاء الاصطناعي', en: 'CV and applied AI' }
   ];
-  let activeTab: LibraryTab = 'glossary';
+  const requestedTab = localStorage.getItem('elemamacc-library-tab');
+  let activeTab: LibraryTab = tabLabels.some((tab) => tab.id === requestedTab)
+    ? requestedTab as LibraryTab
+    : 'glossary';
+  if (requestedTab) localStorage.removeItem('elemamacc-library-tab');
 
   async function loadTab(tab: LibraryTab): Promise<void> {
     activeTab = tab;
@@ -71,11 +86,58 @@ export function renderLibraryView(lang: Lang, onBack: () => void): HTMLElement {
       button.setAttribute('aria-current', button.dataset.libraryTab === tab ? 'page' : 'false');
     }
     host.replaceChildren();
+    if (tab === 'workspaces') {
+      try {
+        const view = await VIEW_REGISTRY.workspace();
+        host.replaceChildren(await view.renderWorkspaceView(lang, () => void loadTab('glossary')));
+      } catch {
+        host.textContent = ar ? 'تعذر فتح مساحات العمل.' : 'Workspaces could not be opened.';
+      }
+      return;
+    }
+    if (tab === 'careerTools') {
+      try {
+        const view = await VIEW_REGISTRY.careerTools();
+        host.replaceChildren(view.renderCareerToolsView(lang, () => void loadTab('glossary')));
+      } catch {
+        host.textContent = ar ? 'تعذر فتح أدوات السيرة والمهارات.' : 'Career tools could not be opened.';
+      }
+      return;
+    }
+    if (tab === 'dataLab') {
+      try {
+        const view = await VIEW_REGISTRY.dataLab();
+        host.replaceChildren(await view.renderDataLabView(lang, () => void loadTab('glossary')));
+      } catch {
+        host.textContent = ar ? 'تعذر فتح تحليل البيانات.' : 'The data analysis tools could not be opened.';
+      }
+      return;
+    }
+    if (tab === 'academyExtras') {
+      try {
+        const view = await VIEW_REGISTRY.academyExtras();
+        host.replaceChildren(view.renderLearningExtrasView(lang, () => void loadTab('glossary')));
+      } catch {
+        host.textContent = ar ? 'تعذر فتح الأكاديمية.' : 'The academy could not be opened.';
+      }
+      return;
+    }
+    if (tab === 'roadmap') {
+      try {
+        const view = await VIEW_REGISTRY.roadmap();
+        host.replaceChildren(view.renderRoadmapView(lang, () => void loadTab('glossary')));
+      } catch {
+        host.textContent = ar ? 'تعذر فتح خريطة الطريق.' : 'The roadmap could not be opened.';
+      }
+      return;
+    }
     const loading = document.createElement('p');
     loading.textContent = ar ? 'جاري تحميل المحتوى عند الطلب...' : 'Loading requested content...';
     host.appendChild(loading);
     try {
-      const response = await fetch(FILES[tab]);
+      const path = FILES[tab];
+      if (!path) throw new Error('Library section is unavailable.');
+      const response = await fetch(path);
       if (!response.ok) {
         throw new Error(`Failed to load ${tab} (${response.status}).`);
       }

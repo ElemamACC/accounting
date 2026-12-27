@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "asOfDate": "2026-04-15",
+  "aging": [
+    { "id": "AR-101", "dueDate": "2026-04-20", "outstandingAmountMinor": 10000 },
+    { "id": "AR-102", "dueDate": "2026-04-01", "outstandingAmountMinor": 20000 },
+    { "id": "AR-103", "dueDate": "2026-03-01", "outstandingAmountMinor": 30000 },
+    { "id": "AR-104", "dueDate": "2026-01-15", "outstandingAmountMinor": 40000 },
+    { "id": "AR-105", "dueDate": "2025-12-01", "outstandingAmountMinor": 50000 }
+  ],
+  "pareto": [
+    { "id": "Services", "revenueMinor": 150000, "costMinor": 90000 },
+    { "id": "Products", "revenueMinor": 90000, "costMinor": 50000 },
+    { "id": "Contracts", "revenueMinor": 70000, "costMinor": 65000 },
+    { "id": "Delivery", "revenueMinor": 20000, "costMinor": 25000 }
+  ],
+  "invoiceThresholdMinor": 50000,
+  "invoices": [
+    { "id": "INV-001", "supplier": "North Co", "invoiceNumber": "A-1", "amountMinor": 20000 },
+    { "id": "INV-002", "supplier": "North Co", "invoiceNumber": "A-1", "amountMinor": 20000 },
+    { "id": "INV-003", "supplier": "South Co", "invoiceNumber": "B-9", "amountMinor": 80000 }
+  ],
+  "trainingNote": {
+    "ar": "بيانات توضيحية مصطنعة للتدريب، لا تمثل مورداً أو عميلاً حقيقياً.",
+    "en": "Synthetic illustrative training data; it does not represent a real supplier or customer."
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "title": { "ar": "تحليل البيانات المالية للمحاسبين", "en": "Financial Data Analysis for Accountants" },
+  "totalHours": 12,
+  "units": [
+    {
+      "id": "cleaning",
+      "hours": 3,
+      "title": { "ar": "تنظيف البيانات والتحقق منها", "en": "Data cleaning and validation" },
+      "topics": {
+        "ar": ["توحيد أنواع الحقول والتواريخ", "معالجة الفراغات والتكرار", "اختبارات الاكتمال والاتساق", "توثيق التحويلات"],
+        "en": ["Normalize field types and dates", "Handle blanks and duplicates", "Completeness and consistency checks", "Document transformations"]
+      }
+    },
+    {
+      "id": "power-query",
+      "hours": 3,
+      "title": { "ar": "Power Query والتحويل القابل للتكرار", "en": "Power Query and repeatable transformation" },
+      "topics": {
+        "ar": ["استيراد مصادر متعددة", "تطبيق خطوات تنظيف قابلة للتحديث", "دمج الجداول ومطابقة المفاتيح", "مراجعة نتائج التحويل"],
+        "en": ["Import multiple sources", "Apply refreshable cleaning steps", "Merge tables and match keys", "Review transformation results"]
+      }
+    },
+    {
+      "id": "pivot-power-bi",
+      "hours": 3,
+      "title": { "ar": "Pivot Tables ولوحات Power BI", "en": "Pivot tables and Power BI dashboards" },
+      "topics": {
+        "ar": ["تلخيص البيانات بمحاور مناسبة", "اختيار مقاييس قابلة للتفسير", "تصميم لوحة واضحة", "اختبار المرشحات والإجماليات"],
+        "en": ["Summarize data with meaningful dimensions", "Choose interpretable measures", "Design a clear dashboard", "Test filters and totals"]
+      }
+    },
+    {
+      "id": "sql-basics",
+      "hours": 3,
+      "title": { "ar": "أساسيات SQL للمحاسبين", "en": "SQL basics for accountants" },
+      "topics": {
+        "ar": ["اختيار الأعمدة والصفوف", "الربط بين الجداول", "التجميع والتصفية", "التحقق من النتائج والإجماليات"],
+        "en": ["Select columns and rows", "Join related tables", "Aggregate and filter", "Validate results and totals"]
+      }
+    }
+  ],
+  "practiceTools": ["aging", "profitability-pareto", "duplicate-and-anomalous-invoices"]
+}

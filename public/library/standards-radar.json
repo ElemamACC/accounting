@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "note": {
+    "ar": "تاريخ السريان بحسب الإصدارات المنشورة؛ تحقق من التعديلات والانتقال في المصدر الرسمي قبل التطبيق. تاريخ هذه المراجعة لم يُتحقق منه عبر اتصال خارجي.",
+    "en": "Effective dates reflect published information; verify amendments and transition in the official source before application. This review date was not independently checked online."
+  },
+  "updates": [
+    {
+      "id": "ifrs-18",
+      "name": { "ar": "IFRS 18 — العرض والإفصاح في القوائم المالية", "en": "IFRS 18 — Presentation and Disclosure in Financial Statements" },
+      "effectiveDate": "2027-01-01",
+      "sourceUrl": "https://www.ifrs.org/issued-standards/list-of-standards/ifrs-18-presentation-and-disclosure-in-financial-statements/",
+      "note": { "ar": "يسري للفترات السنوية التي تبدأ في أو بعد 1 يناير 2027. يغيّر العرض والإفصاح ويتضمن تعديلات مرتبطة على IAS 7؛ راجع الأحكام الانتقالية.", "en": "Effective for annual periods beginning on or after 1 January 2027. Changes presentation and disclosure and includes related IAS 7 amendments; review transition requirements." }
+    },
+    {
+      "id": "ifrs-19",
+      "name": { "ar": "IFRS 19 — الشركات التابعة دون مساءلة عامة: الإفصاحات", "en": "IFRS 19 — Subsidiaries without Public Accountability: Disclosures" },
+      "effectiveDate": "2027-01-01",
+      "sourceUrl": "https://www.ifrs.org/issued-standards/list-of-standards/ifrs-19-subsidiaries-without-public-accountability-disclosures/",
+      "note": { "ar": "يتيح متطلبات إفصاح مخفضة لبعض الشركات التابعة المؤهلة، مع استمرار متطلبات الاعتراف والقياس في IFRS. تحقق من شروط الأهلية والنطاق.", "en": "Provides reduced disclosures for eligible subsidiaries while retaining IFRS recognition and measurement requirements. Verify eligibility and scope." }
+    }
+  ]
+}

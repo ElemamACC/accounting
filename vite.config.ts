@@ -12,7 +12,7 @@ export default defineConfig({
         name: 'ElemamACC - المدرب المحاسبي التفاعلي',
         short_name: 'ElemamACC',
         description: 'منصة تدريب وتقييم ذاتي للمحاسبين وفق معايير IFRS 18',
-        theme_color: '#0f766e',
+        theme_color: '#0b1120',
         background_color: '#f8fafc',
         display: 'standalone',
         start_url: './',
@@ -43,7 +43,7 @@ export default defineConfig({
         clientsClaim: true,
         skipWaiting: true,
         cleanupOutdatedCaches: true,
-        globPatterns: ['**/*.{js,css,html,svg,png}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,csv,json}'],
         runtimeCaching: [
           {
             urlPattern: /\/config\.json$/,

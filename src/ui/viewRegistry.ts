@@ -15,7 +15,13 @@ export const VIEW_REGISTRY = {
   readiness: () => import('./views/readinessView.js'),
   library: () => import('./views/libraryView.js'),
   practice: () => import('./views/practiceView.js'),
-  sectors: () => import('./views/sectorCasesView.js')
+  sectors: () => import('./views/sectorCasesView.js'),
+  workspace: () => import('./views/workspaceView.js'),
+  roadmap: () => import('./views/roadmapView.js'),
+  academyExtras: () => import('./views/learningExtrasView.js'),
+  dataLab: () => import('./views/dataLabView.js'),
+  homeExperience: () => import('./views/homeView.js'),
+  careerTools: () => import('./views/careerToolsView.js')
 } as const;
 
-export type LazyViewName = keyof typeof VIEW_REGISTRY;
+export type LazyViewName = Exclude<keyof typeof VIEW_REGISTRY, 'workspace' | 'roadmap' | 'academyExtras' | 'dataLab' | 'homeExperience' | 'careerTools'>;
