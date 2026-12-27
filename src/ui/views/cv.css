@@ -1,0 +1,99 @@
+.cv-builder {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.cv-builder-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.cv-form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.cv-form label {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+
+.cv-form input,
+.cv-form textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.cv-form textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.cv-paper {
+  width: 100%;
+  min-height: 420px;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 8px 26px rgba(15, 23, 42, 0.08);
+  overflow-wrap: anywhere;
+}
+
+.cv-paper p {
+  white-space: pre-wrap;
+}
+
+.cv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.cv-ai-area {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.cv-extracted-text {
+  width: 100%;
+  min-height: 10rem;
+}
+
+@media (max-width: 700px) {
+  .cv-builder-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  .cv-paper,
+  .cv-paper * {
+    visibility: visible !important;
+  }
+
+  .cv-paper {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0;
+    padding: 16mm;
+    border: 0;
+    box-shadow: none;
+    color: #0f172a;
+    background: #ffffff;
+  }
+}

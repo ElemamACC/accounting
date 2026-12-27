@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "principles": [
+    {"id":"accrual","title":{"ar":"أساس الاستحقاق","en":"Accrual basis"},"explanation":{"ar":"تُثبت آثار المعاملات عند حدوثها لا عند قبض النقد أو دفعه، مع مراعاة الاستثناءات المعيارية.","en":"Recognize transaction effects when they occur rather than only when cash is received or paid, subject to standard requirements."}},
+    {"id":"going-concern","title":{"ar":"الاستمرارية","en":"Going concern"},"explanation":{"ar":"تُعد القوائم على افتراض استمرار النشاط ما لم توجد نية أو ضرورة للتصفية أو وقف الأعمال.","en":"Financial statements use a going-concern basis unless liquidation or cessation is intended or unavoidable."}},
+    {"id":"consistency","title":{"ar":"الثبات في العرض والسياسات","en":"Consistency"},"explanation":{"ar":"يحافظ على قابلية المقارنة، ولا يمنع التغيير الذي يفرضه معيار أو يقدم معلومات أوثق وأكثر ملاءمة.","en":"Supports comparability without preventing changes required by a standard or producing more reliable and relevant information."}},
+    {"id":"materiality","title":{"ar":"الأهمية النسبية","en":"Materiality"},"explanation":{"ar":"تُقيّم المعلومات بحسب قدرة حذفها أو تحريفها على التأثير في قرارات المستخدمين.","en":"Information is material when omission or misstatement could influence users’ decisions."}},
+    {"id":"faithful-representation","title":{"ar":"التمثيل الصادق","en":"Faithful representation"},"explanation":{"ar":"تقدم المعلومات وصفاً كاملاً ومحايداً وخالياً من الأخطاء الجوهرية للظاهرة الاقتصادية.","en":"Information provides a complete, neutral, and free-from-material-error depiction of an economic phenomenon."}},
+    {"id":"comparability","title":{"ar":"القابلية للمقارنة","en":"Comparability"},"explanation":{"ar":"تساعد المستخدم على ملاحظة أوجه التشابه والاختلاف عبر المنشآت والفترات.","en":"Helps users identify similarities and differences across entities and periods."}},
+    {"id":"verifiability","title":{"ar":"القابلية للتحقق","en":"Verifiability"},"explanation":{"ar":"يمكن لمراقبين مستقلين ومطلعين التوصل إلى توافق معقول حول أن الوصف يمثل الظاهرة.","en":"Independent, knowledgeable observers can reach reasonable agreement that a depiction represents the phenomenon."}},
+    {"id":"timeliness","title":{"ar":"التوقيت المناسب","en":"Timeliness"},"explanation":{"ar":"تتاح المعلومات في وقت يسمح لمستخدميها بالتأثير في قراراتهم.","en":"Information is available in time to influence users’ decisions."}},
+    {"id":"understandability","title":{"ar":"القابلية للفهم","en":"Understandability"},"explanation":{"ar":"تُصنف المعلومات وتعرض بوضوح واختصار، مع افتراض مستخدم مطلع يجتهد في القراءة.","en":"Information is classified and presented clearly and concisely for users with reasonable knowledge who study it diligently."}},
+    {"id":"substance","title":{"ar":"الجوهر الاقتصادي","en":"Economic substance"},"explanation":{"ar":"يعكس التقرير الجوهر الاقتصادي للمعاملة لا شكلها القانوني وحده عندما يختلفان.","en":"Reporting reflects the economic substance of a transaction rather than legal form alone when they differ."}}
+  ]
+}

@@ -31,6 +31,7 @@ export interface AppIntegrations {
   googleDriveClientId: string;
   cloudflareAnalyticsToken: string;
   feedbackUrl: string;
+  aiProxyUrl?: string;
 }
 
 export interface AppRuntimeConfig {
@@ -88,7 +89,8 @@ export const DEFAULT_RUNTIME_CONFIG: AppRuntimeConfig = {
   integrations: {
     googleDriveClientId: '',
     cloudflareAnalyticsToken: '',
-    feedbackUrl: ''
+    feedbackUrl: '',
+    aiProxyUrl: ''
   }
 };
 
@@ -175,7 +177,9 @@ export function validateAppRuntimeConfig(
         ? rawIntegrations.cloudflareAnalyticsToken
         : '',
     feedbackUrl:
-      typeof rawIntegrations.feedbackUrl === 'string' ? rawIntegrations.feedbackUrl : ''
+      typeof rawIntegrations.feedbackUrl === 'string' ? rawIntegrations.feedbackUrl : '',
+    aiProxyUrl:
+      typeof rawIntegrations.aiProxyUrl === 'string' ? rawIntegrations.aiProxyUrl : ''
   };
   if (
     (rawIntegrations.googleDriveClientId !== undefined &&
@@ -189,7 +193,9 @@ export function validateAppRuntimeConfig(
     (integrations.cloudflareAnalyticsToken !== '' &&
       !/^[A-Za-z0-9_-]{10,}$/.test(integrations.cloudflareAnalyticsToken)) ||
     (rawIntegrations.feedbackUrl !== undefined &&
-      typeof rawIntegrations.feedbackUrl !== 'string')
+      typeof rawIntegrations.feedbackUrl !== 'string') ||
+    (rawIntegrations.aiProxyUrl !== undefined &&
+      typeof rawIntegrations.aiProxyUrl !== 'string')
   ) {
     return { ok: false, error: 'Invalid integrations configuration values' };
   }
@@ -201,6 +207,16 @@ export function validateAppRuntimeConfig(
       }
     } catch {
       return { ok: false, error: 'Feedback URL must be a public HTTPS URL' };
+    }
+  }
+  if (integrations.aiProxyUrl) {
+    try {
+      const proxyUrl = new URL(integrations.aiProxyUrl);
+      if (proxyUrl.protocol !== 'https:' || proxyUrl.username || proxyUrl.password) {
+        return { ok: false, error: 'AI proxy URL must be a public HTTPS URL' };
+      }
+    } catch {
+      return { ok: false, error: 'AI proxy URL must be a public HTTPS URL' };
     }
   }
 

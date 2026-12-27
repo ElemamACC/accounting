@@ -1,0 +1,33 @@
+.dashboard-experience {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.dashboard-experience-mount {
+  grid-column: 1 / -1;
+}
+
+.dashboard-experience > .dashboard-hero {
+  grid-column: span 9;
+}
+
+.dashboard-experience > .cv-promo {
+  grid-column: span 3;
+}
+
+.dashboard-experience > .card {
+  margin-bottom: 0;
+}
+
+@media (max-width: 640px) {
+  .dashboard-experience {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-experience > .dashboard-hero,
+  .dashboard-experience > .cv-promo {
+    grid-column: 1;
+  }
+}

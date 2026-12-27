@@ -1,0 +1,26 @@
+.workspace-grid,
+.bento-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 0.8rem;
+  margin-top: 1rem;
+}
+
+.workspace-card,
+.standard-card {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-raised);
+}
+
+.workspace-card h3,
+.standard-card h3 {
+  margin-top: 0;
+}
+
+.workspace-card p,
+.standard-card p {
+  overflow-wrap: anywhere;
+}

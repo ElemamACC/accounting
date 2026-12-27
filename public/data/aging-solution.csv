@@ -1,0 +1,6 @@
+﻿bucket,count,amountMinor
+current,1,10000
+days1To30,1,20000
+days31To60,1,30000
+days61To90,1,40000
+over90,1,50000

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "phrases": [
+    {"role":"accounting","skills":{"ar":["إعداد التسويات ومطابقات الحسابات","توثيق القيود والمستندات المؤيدة","تحليل الانحرافات وإعداد التقارير"],"en":["Prepare reconciliations and account analyses","Document journal entries and supporting evidence","Analyze variances and prepare reports"]}},
+    {"role":"healthcare","skills":{"ar":["تنسيق سير العمل ومتابعة جودة الخدمة","توثيق الإجراءات وحماية سرية المستفيدين","التواصل مع فرق متعددة التخصصات"],"en":["Coordinate workflows and monitor service quality","Document procedures and protect client confidentiality","Communicate across multidisciplinary teams"]}},
+    {"role":"engineering","skills":{"ar":["تنظيم متطلبات المشروع ومتابعة التنفيذ","توثيق الاختبارات والملاحظات الفنية","التنسيق بين الفرق والموردين"],"en":["Organize project requirements and track delivery","Document tests and technical findings","Coordinate across teams and suppliers"]}},
+    {"role":"education","skills":{"ar":["تصميم أنشطة تعلم مناسبة للأهداف","متابعة تقدم المتعلمين وتقديم تغذية راجعة","إعداد موارد تعليمية واضحة"],"en":["Design learning activities aligned to objectives","Track learner progress and provide feedback","Prepare clear learning resources"]}},
+    {"role":"operations","skills":{"ar":["تحسين إجراءات العمل ومتابعة مؤشرات الأداء","تنسيق الموارد والجداول التشغيلية","توثيق المخاطر والإجراءات التصحيحية"],"en":["Improve workflows and monitor performance measures","Coordinate resources and operating schedules","Document risks and corrective actions"]}},
+    {"role":"general","skills":{"ar":["التواصل المهني والعمل التعاوني","تنظيم الأولويات والالتزام بالمواعيد","التعلم المستمر وحل المشكلات"],"en":["Professional communication and collaboration","Prioritize work and meet agreed deadlines","Continuous learning and problem solving"]}}
+  ]
+}

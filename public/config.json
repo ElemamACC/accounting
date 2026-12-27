@@ -15,7 +15,8 @@
   "integrations": {
     "googleDriveClientId": "",
     "cloudflareAnalyticsToken": "",
-    "feedbackUrl": ""
+    "feedbackUrl": "",
+    "aiProxyUrl": ""
   },
   "announcements": [
     {
