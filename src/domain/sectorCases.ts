@@ -1,10 +1,11 @@
 import type { JournalLine, LocalizedText } from './types.js';
+import { validateSectorCasesFn } from './generatedSectorCasesValidator.js';
 
 export interface SectorPracticeCase {
   id: string;
   title: LocalizedText;
   concept: LocalizedText;
-  journalEntries: JournalLine[][];
+  journalEntries?: JournalLine[][];
   [key: string]: unknown;
 }
 
@@ -74,11 +75,14 @@ function isSectorPracticeCase(value: unknown): value is SectorPracticeCase {
     value.id.length > 0 &&
     isLocalizedText(value.title) &&
     isLocalizedText(value.concept) &&
-    isJournalEntries(value.journalEntries)
+    (value.journalEntries === undefined ||
+      (Array.isArray(value.journalEntries) &&
+        (value.journalEntries.length === 0 || isJournalEntries(value.journalEntries))))
   );
 }
 
 export function isSectorCasePackage(value: unknown): value is SectorCasePackage {
+  if (!validateSectorCasesFn(value)) return false;
   return (
     isObject(value) &&
     value.schemaVersion === 1 &&

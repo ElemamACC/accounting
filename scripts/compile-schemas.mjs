@@ -6,7 +6,8 @@ import standaloneCode from 'ajv/dist/standalone/index.js';
 import {
   attemptSchema,
   backupSchema,
-  projectSchema
+  projectSchema,
+  sectorCasePackageSchema
 } from '../src/domain/schemaDefinitions.ts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -14,11 +15,13 @@ const ajv = new Ajv({ allErrors: true, code: { esm: true, source: true } });
 ajv.addSchema(projectSchema, 'project');
 ajv.addSchema(attemptSchema, 'attempt');
 ajv.addSchema(backupSchema, 'backup');
+ajv.addSchema(sectorCasePackageSchema, 'sectorCases');
 
 const targets = [
   ['project', 'generatedProjectValidator.js'],
   ['attempt', 'generatedAttemptValidator.js'],
-  ['backup', 'generatedBackupValidator.js']
+  ['backup', 'generatedBackupValidator.js'],
+  ['sectorCases', 'generatedSectorCasesValidator.js']
 ];
 
 for (const [schemaId, fileName] of targets) {

@@ -46,7 +46,7 @@
         ],
         [
           { "account": "receivable", "side": "debit", "amount": 127500000 },
-          { "account": "retention", "side": "debit", "amount": 7500000 },
+          { "account": "retention-receivable", "side": "debit", "amount": 7500000 },
           { "account": "contract-liability", "side": "debit", "amount": 15000000 },
           { "account": "contract-asset", "side": "debit", "amount": 25000000 },
           { "account": "contract-revenue", "side": "credit", "amount": 175000000 }
@@ -72,12 +72,17 @@
     {
       "id": "construction-retention",
       "title": { "ar": "المستخلص الختامي وتحرير المحتجز", "en": "Final certificate and retention release" },
+      "openingRetentionReceivableMinor": 25000000,
       "retentionReleasedMinor": 25000000,
       "concept": {
-        "ar": "عند استحقاق المحتجز والتحصيل، يُخفض أصل الذمم ويُثبت النقد دون إعادة إثبات الإيراد.",
-        "en": "When retention becomes due and is collected, reduce the receivable and recognize cash without recognizing revenue again."
+        "ar": "تمرين مستقل يبدأ برصيد افتتاحي للمحتجز قدره 25,000؛ عند تحريره وتحصيله يُخفض أصل الذمم ويُثبت النقد دون إعادة إثبات الإيراد.",
+        "en": "This independent exercise starts with an opening retention receivable of 25,000; release and collection reduce the receivable and recognize cash without recognizing revenue again."
       },
       "journalEntries": [
+        [
+          { "account": "retention-receivable", "side": "debit", "amount": 25000000 },
+          { "account": "opening-equity", "side": "credit", "amount": 25000000 }
+        ],
         [
           { "account": "cash", "side": "debit", "amount": 25000000 },
           { "account": "retention-receivable", "side": "credit", "amount": 25000000 }

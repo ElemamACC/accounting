@@ -36,7 +36,15 @@
     <link rel="apple-touch-icon" href="./icon-192.png" />
   </head>
   <body>
-    <div id="app" role="main"></div>
+    <div id="app" role="main">
+      <div class="container" role="status" aria-busy="true" aria-label="جاري التحميل">
+        <div class="skeleton-stack" aria-hidden="true">
+          <span class="skeleton-line" style="width: 72%"></span>
+          <span class="skeleton-line" style="width: 100%"></span>
+          <span class="skeleton-line" style="width: 86%"></span>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

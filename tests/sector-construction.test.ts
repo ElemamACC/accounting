@@ -28,10 +28,10 @@ describe('Construction sector', () => {
 
     expect(outcome.recognizedRevenueMinor).toBe(175_000_000);
     expect(outcome.estimatedContractProfitMinor).toBe(100_000_000);
-    expect(outcome.contractAssetMinor).toBe(25_000_000);
+    expect(outcome.netContractPositionMinor).toBe(-10_000_000);
     expect(outcome.cashMinor).toBe(145_400_000);
     expect(outcome.profitMinor).toBe(26_000_000);
-    expect(outcome.assetsMinor).toBe(271_000_000);
+    expect(outcome.assetsMinor).toBe(246_000_000);
     expect(outcome.liabilitiesAndEquityMinor).toBe(outcome.assetsMinor);
     expect(outcome.trialBalanceTotalMinor).toBe(422_400_000);
   });
@@ -45,6 +45,10 @@ describe('Construction sector', () => {
         expect(isBalanced(entry)).toBe(true);
       }
     }
+    expect(sectorPackage.cases[1].openingRetentionReceivableMinor).toBe(25_000_000);
+    expect(sectorPackage.cases[1].journalEntries[0]).toContainEqual(
+      { account: 'retention-receivable', side: 'debit', amount: 25_000_000 }
+    );
     expect(sectorPackage.cases[2].lossProvisionMinor).toBe(45_000_000);
     expect(estimateExpectedLossProvisionMinor(500_000_000, 560_000_000, 15_000_000))
       .toBe(45_000_000);

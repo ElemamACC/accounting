@@ -14,13 +14,21 @@
       "employeeMealsMinor": 700000,
       "inventoryShortageMinor": 500000,
       "concept": {
-        "ar": "تُفصل عمولة البطاقات عن المبيعات؛ ويُعرض مؤشر Food Cost وفق التعريف التدريبي دون الهدر ووجبات الموظفين.",
-        "en": "Separate card fees from sales; calculate Food Cost using the training definition, excluding waste and staff meals."
+        "ar": "الحالة الكاملة تشمل تمويل المنشأة والمعدات والمخزون والمبيعات والتسوية والاستهلاك والهدر ووجبات الموظفين والأجور والإيجار والسداد والإهلاك. يُفصل رسم البطاقة ويُحسب Food Cost وفق التعريف التدريبي.",
+        "en": "The complete case records capital, equipment, inventory, sales, settlement, consumption, waste, staff meals, wages, rent, supplier payments, and depreciation. Card fees are separate and Food Cost follows the training definition."
       },
       "journalEntries": [
         [
           { "account": "cash", "side": "debit", "amount": 80000000 },
           { "account": "capital", "side": "credit", "amount": 80000000 }
+        ],
+        [
+          { "account": "equipment", "side": "debit", "amount": 24000000 },
+          { "account": "cash", "side": "credit", "amount": 24000000 }
+        ],
+        [
+          { "account": "inventory", "side": "debit", "amount": 30000000 },
+          { "account": "accounts-payable", "side": "credit", "amount": 30000000 }
         ],
         [
           { "account": "cash", "side": "debit", "amount": 20000000 },
@@ -38,6 +46,22 @@
           { "account": "staff-meals-expense", "side": "debit", "amount": 700000 },
           { "account": "inventory-shortage-expense", "side": "debit", "amount": 500000 },
           { "account": "inventory", "side": "credit", "amount": 16000000 }
+        ],
+        [
+          { "account": "wages-expense", "side": "debit", "amount": 12000000 },
+          { "account": "cash", "side": "credit", "amount": 12000000 }
+        ],
+        [
+          { "account": "rent-expense", "side": "debit", "amount": 6000000 },
+          { "account": "cash", "side": "credit", "amount": 6000000 }
+        ],
+        [
+          { "account": "accounts-payable", "side": "debit", "amount": 20000000 },
+          { "account": "cash", "side": "credit", "amount": 20000000 }
+        ],
+        [
+          { "account": "depreciation-expense", "side": "debit", "amount": 400000 },
+          { "account": "accumulated-depreciation", "side": "credit", "amount": 400000 }
         ]
       ]
     },
@@ -48,15 +72,9 @@
       "portions": 50,
       "expectedCostPerPortionMinor": 25000,
       "concept": {
-        "ar": "تُحسب تكلفة الحصة من مكونات الوصفة الفعلية المعيارية وعدد الحصص القابلة للبيع.",
-        "en": "Compute standard portion cost from recipe ingredient quantities and saleable servings."
-      },
-      "journalEntries": [
-        [
-          { "account": "food-inventory", "side": "debit", "amount": 1250000 },
-          { "account": "accounts-payable", "side": "credit", "amount": 1250000 }
-        ]
-      ]
+        "ar": "تحليل معياري بلا قيد مستقل: 1,250 ÷ 50 حصة = 25 للوحدة. لا يُعاد إثبات مشتريات أو مخزون الحالة الأولى.",
+        "en": "A standard-cost analysis without a separate journal entry: 1,250 divided by 50 portions equals 25 per portion. It does not duplicate purchases or inventory from the base case."
+      }
     },
     {
       "id": "restaurant-waste-control",
@@ -64,16 +82,9 @@
       "wasteMinor": 800000,
       "shortageMinor": 500000,
       "concept": {
-        "ar": "الهدر والعجز كلاهما يخفض المخزون، لكن يُفصلان في التحليل للتمييز بين التشغيل والرقابة.",
-        "en": "Both waste and shortages reduce inventory, but track them separately to distinguish operations from control failures."
-      },
-      "journalEntries": [
-        [
-          { "account": "waste-expense", "side": "debit", "amount": 800000 },
-          { "account": "inventory-shortage-expense", "side": "debit", "amount": 500000 },
-          { "account": "food-inventory", "side": "credit", "amount": 1300000 }
-        ]
-      ]
+        "ar": "تحليل بلا قيد إضافي: يُفصل الهدر التشغيلي عن عجز الجرد الرقابي، وكلاهما مسجل مرة واحدة في الحالة الأولى.",
+        "en": "Analysis only: distinguish operating waste from control-related stock shortages; both are already recorded once in the base case."
+      }
     }
   ]
 }
