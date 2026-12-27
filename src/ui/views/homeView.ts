@@ -2,19 +2,16 @@ import { showToast } from '../components/toast.js';
 import type { AttemptRecord, Lang } from '../../domain/types.js';
 import './home.css';
 
-type HomeRoute =
-  | 'dashboard'
-  | 'reference'
-  | 'library'
-  | 'analysis'
-  | 'feasibility'
-  | 'readiness'
-  | 'about';
-
 interface DeferredInstallPrompt extends Event {
   prompt(): Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 }
+
+type HomeRoute =
+  | 'dashboard' | 'reference' | 'archive' | 'erp' | 'packages' | 'about'
+  | 'managerial' | 'analysis' | 'feasibility' | 'assets' | 'toolbox'
+  | 'treasury' | 'trade' | 'audit' | 'readiness' | 'library' | 'practice'
+  | 'sectors' | 'cv';
 
 let deferredInstallPrompt: DeferredInstallPrompt | null = null;
 window.addEventListener('beforeinstallprompt', (event: Event) => {
@@ -33,10 +30,81 @@ export function toggleTheme(lang: Lang): void {
   );
 }
 
+export function renderDrawer(
+  lang: Lang,
+  activeRoute: HomeRoute,
+  hasActiveAttempt: boolean,
+  onNavigate: (route: HomeRoute) => void,
+  onExport: () => void,
+  onImport: () => void
+): HTMLElement {
+  const ar = lang === 'ar';
+  const drawer = document.createElement('nav');
+  drawer.setAttribute('aria-label', ar ? 'القائمة الرئيسية' : 'Main navigation');
+  const routes: { route: HomeRoute; ar: string; en: string }[] = [
+    { route: 'dashboard', ar: 'التدريب والمشاريع', en: 'Practice projects' },
+    { route: 'reference', ar: 'تعلّم (المرجع)', en: 'Learn (Reference)' },
+    { route: 'archive', ar: 'مختبر الأرشفة وقوالب Excel', en: 'Archive Lab & Excel' },
+    { route: 'erp', ar: 'ERP والضريبة والزكاة', en: 'ERP, VAT & Zakat' },
+    { route: 'managerial', ar: 'المحاسبة الإدارية', en: 'Managerial accounting' },
+    { route: 'analysis', ar: 'التحليل المالي', en: 'Financial analysis' },
+    { route: 'feasibility', ar: 'مختبر الجدوى', en: 'Feasibility lab' },
+    { route: 'assets', ar: 'الأصول الثابتة', en: 'Fixed assets' },
+    { route: 'toolbox', ar: 'صندوق الأدوات', en: 'Finance toolbox' },
+    { route: 'treasury', ar: 'الخزينة والإقفال', en: 'Treasury & close' },
+    { route: 'trade', ar: 'الاعتمادات والعملات', en: 'Trade & FX' },
+    { route: 'audit', ar: 'التدقيق والرقابة', en: 'Audit & controls' },
+    { route: 'packages', ar: 'الحزم والتحديثات', en: 'Packages & Updates' },
+    { route: 'about', ar: 'حول والتثبيت', en: 'About & Install' },
+    { route: 'readiness', ar: 'الجاهزية والأدوار', en: 'Readiness & roles' },
+    { route: 'library', ar: 'المكتبة المرجعية', en: 'Reference library' },
+    { route: 'practice', ar: 'تدريب ميداني ومقابلات', en: 'Field practice & interviews' },
+    { route: 'sectors', ar: 'حالات القطاعات', en: 'Sector cases' },
+    { route: 'cv', ar: 'منشئ السيرة الذاتية', en: 'CV builder' }
+  ];
+  for (const item of routes) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `btn ${activeRoute === item.route ? 'btn-primary' : ''}`;
+    button.textContent = item[lang];
+    button.onclick = () => onNavigate(
+      activeRoute === item.route && item.route !== 'dashboard' ? 'dashboard' : item.route
+    );
+    drawer.appendChild(button);
+  }
+  if (hasActiveAttempt || activeRoute !== 'dashboard') {
+    const home = document.createElement('button');
+    home.type = 'button';
+    home.className = 'btn';
+    home.textContent = ar ? 'الرئيسية' : 'Home';
+    home.onclick = () => onNavigate('dashboard');
+    drawer.appendChild(home);
+  }
+  const exportButton = document.createElement('button');
+  exportButton.type = 'button';
+  exportButton.className = 'btn';
+  exportButton.textContent = ar ? 'تصدير نسخة احتياطية' : 'Export backup';
+  exportButton.onclick = onExport;
+  const importButton = document.createElement('button');
+  importButton.type = 'button';
+  importButton.className = 'btn';
+  importButton.textContent = ar ? 'استيراد نسخة احتياطية' : 'Import backup';
+  importButton.onclick = onImport;
+  drawer.append(exportButton, importButton);
+  const guide = document.createElement('a');
+  guide.className = 'btn';
+  guide.href = './trainee-guide.html';
+  guide.target = '_blank';
+  guide.rel = 'noopener noreferrer';
+  guide.textContent = ar ? 'دليل المتدرب' : 'Trainee Guide';
+  drawer.appendChild(guide);
+  return drawer;
+}
+
 export function renderHomeExperience(
   lang: Lang,
   attempts: AttemptRecord[],
-  onNavigate: (route: HomeRoute) => void,
+  announcement: string | null,
   onOpenCv: () => void
 ): HTMLElement {
   const ar = lang === 'ar';
@@ -63,49 +131,13 @@ export function renderHomeExperience(
   progress.max = 3;
   progress.value = Math.min(examProjects.size, 3);
   progress.setAttribute('aria-label', progressLabel.textContent);
-  const search = document.createElement('input');
-  search.type = 'search';
-  search.className = 'quick-search';
-  search.placeholder = ar ? 'بحث سريع عن وحدة أو أداة...' : 'Quick search for a module or tool...';
-  search.setAttribute('aria-label', search.placeholder);
-  const results = document.createElement('div');
-  results.className = 'quick-search-results';
-  results.setAttribute('role', 'list');
-  const targets: { route: HomeRoute; ar: string; en: string }[] = [
-    { route: 'dashboard', ar: 'التدريب والمشاريع', en: 'Practice projects' },
-    { route: 'reference', ar: 'الأكاديمية', en: 'Academy' },
-    { route: 'library', ar: 'المكتبة والمعايير', en: 'Library and standards' },
-    { route: 'analysis', ar: 'التحليل المالي', en: 'Financial analysis' },
-    { route: 'feasibility', ar: 'دراسة الجدوى', en: 'Feasibility study' },
-    { route: 'readiness', ar: 'مساري الوظيفي', en: 'My career path' },
-    { route: 'about', ar: 'التثبيت والمعلومات', en: 'Install and information' }
-  ];
-  search.oninput = () => {
-    const query = search.value.trim().toLocaleLowerCase();
-    results.replaceChildren();
-    if (!query) return;
-    for (const target of targets.filter((item) =>
-      `${item.ar} ${item.en}`.toLocaleLowerCase().includes(query)
-    )) {
-      const result = document.createElement('button');
-      result.type = 'button';
-      result.className = 'btn';
-      result.setAttribute('role', 'listitem');
-      result.textContent = target[lang];
-      result.onclick = () => onNavigate(target.route);
-      results.appendChild(result);
-    }
-  };
-  heroCopy.append(title, description, progressLabel, progress, search, results);
-  const heroActions = document.createElement('div');
-  const install = document.createElement('button');
-  install.type = 'button';
-  install.className = 'btn';
-  install.style.minHeight = '44px';
-  install.textContent = ar ? 'تحميل التطبيق 📲' : 'Install app 📲';
-  install.onclick = () => openInstallDialog(lang);
-  heroActions.appendChild(install);
-  hero.append(heroCopy, heroActions);
+  const ifrsNotice = document.createElement('p');
+  ifrsNotice.className = 'dashboard-ifrs-notice';
+  ifrsNotice.textContent = announcement ?? (ar
+    ? 'تنبيه: يبدأ سريان IFRS 18 للفترات التي تبدأ في 1 يناير 2027 أو بعده.'
+    : 'Notice: IFRS 18 applies to periods beginning on or after 1 January 2027.');
+  heroCopy.append(title, description, progressLabel, progress, ifrsNotice);
+  hero.appendChild(heroCopy);
 
   const cv = document.createElement('section');
   cv.className = 'card cv-promo';
@@ -125,7 +157,7 @@ export function renderHomeExperience(
   return experience;
 }
 
-function openInstallDialog(lang: Lang): void {
+export function openInstallDialog(lang: Lang): void {
   const ar = lang === 'ar';
   const agent = navigator.userAgent.toLocaleLowerCase();
   const platform = /android/.test(agent)
