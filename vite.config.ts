@@ -43,7 +43,7 @@ export default defineConfig({
         clientsClaim: true,
         skipWaiting: true,
         cleanupOutdatedCaches: true,
-        globPatterns: ['**/*.{js,css,html,svg,png,csv,json}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,csv,json,woff2}'],
         runtimeCaching: [
           {
             urlPattern: /\/config\.json$/,
