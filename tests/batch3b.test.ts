@@ -74,6 +74,9 @@ describe('Batch 3B: Cloud ERP Flows, Terminology Matrix, VAT & Zakat', () => {
     expect(ZAKAT_DISCLAIMER_NOTE.ar).toContain('ليس فتوى');
     expect(ZAKAT_DISCLAIMER_NOTE.en).toContain('not a religious fatwa');
     expect(ZAKAT_SOURCE_META.ratePercent).toBe(2.5);
+    expect(ZAKAT_SOURCE_META.hijriRatePercent).toBe(2.5);
+    expect(ZAKAT_SOURCE_META.gregorianRatePercent).toBe(2.577);
+    expect(ZAKAT_SOURCE_META.source.en).toContain('FAS 39');
     expect(ZAKAT_SOURCE_META.verifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 
     // Assets 120,000 - Liab 20,000 = Base 100,000 >= Nisab 15,000 => Zakat 2,500

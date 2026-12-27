@@ -69,15 +69,17 @@ export const ERP_REGIONAL_VAT_NOTE: LocalizedText = {
 };
 
 export const ZAKAT_DISCLAIMER_NOTE: LocalizedText = {
-  ar: 'تنويه شرعي ومحاسبي: تختلف طرق احتساب وعاء الزكاة باختلاف المذاهب الفقهية والهيئات الشرعية والأنظمة المحلية. هذا التمرين تدريبي محاسبي بحت وفق معيار AAOIFI FAS 9 وليس فتوى شرعية.',
-  en: 'Shariah & Accounting Notice: Zakat base calculation methods vary across jurisprudential schools, Shariah boards, and local regulations. This exercise is purely educational under AAOIFI FAS 9 and is not a religious fatwa.'
+  ar: 'تنويه شرعي ومحاسبي: تختلف طرق احتساب وعاء الزكاة باختلاف المذاهب والهيئات والأنظمة. هذا تمرين تدريبي وفق AAOIFI FAS 39 وليس فتوى. النسبة الإرشادية 2.5% للسنة الهجرية، وتقارب 2.577% عند احتساب سنة ميلادية.',
+  en: 'Shariah & Accounting Notice: Zakat-base methods vary by jurisprudential school, board, and jurisdiction. This is an educational example under AAOIFI FAS 39 and is not a religious fatwa. The indicative rate is 2.5% for a Hijri year and approximately 2.577% when annualized over a Gregorian year.'
 };
 
 export const ZAKAT_SOURCE_META = {
   ratePercent: 2.5,
+  hijriRatePercent: 2.5,
+  gregorianRatePercent: 2.577,
   source: {
-    ar: 'معيار المحاسبة المالية رقم (9) الصادر عن هيئة المحاسبة والمراجعة للمؤسسات المالية الإسلامية (AAOIFI FAS 9) واللائحة التنفيذية لجباية الزكاة (ZATCA)',
-    en: 'AAOIFI Financial Accounting Standard No. 9 (FAS 9) & ZATCA Zakat Implementing Regulations'
+    ar: 'معيار المحاسبة المالية رقم (39) الصادر عن هيئة المحاسبة والمراجعة للمؤسسات المالية الإسلامية (AAOIFI FAS 39) واللائحة التنفيذية لجباية الزكاة (ZATCA)',
+    en: 'AAOIFI Financial Accounting Standard No. 39 (FAS 39) & ZATCA Zakat Implementing Regulations'
   },
   verifiedAt: '2026-12-24'
 };

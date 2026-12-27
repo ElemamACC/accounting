@@ -23,7 +23,7 @@ export interface ConstructionOutcome {
   completionPercent: number;
   recognizedRevenueMinor: number;
   estimatedContractProfitMinor: number;
-  contractAssetMinor: number;
+  netContractPositionMinor: number;
   cashMinor: number;
   receivablesMinor: number;
   inventoryMinor: number;
@@ -75,7 +75,10 @@ export function calculateConstructionOutcome(
   );
   const estimatedContractProfitMinor =
     input.contractMinor - input.estimatedTotalCostMinor;
-  const contractAssetMinor = recognizedRevenueMinor - input.certifiedMinor;
+  const netContractPositionMinor =
+    recognizedRevenueMinor -
+    input.certifiedMinor -
+    (input.customerAdvanceMinor - input.advanceRecoveredMinor);
   const cashMinor =
     input.capitalMinor +
     input.customerAdvanceMinor +
@@ -98,15 +101,14 @@ export function calculateConstructionOutcome(
     cashMinor +
     receivablesMinor +
     inventoryMinor +
-    contractAssetMinor +
+    Math.max(0, netContractPositionMinor) +
     input.equipmentMinor -
     input.depreciationMinor;
   const liabilitiesAndEquityMinor =
     input.materialPurchasesMinor +
     input.subcontractorCostMinor -
     input.supplierPaymentsMinor +
-    input.customerAdvanceMinor -
-    input.advanceRecoveredMinor +
+    Math.max(0, -netContractPositionMinor) +
     input.capitalMinor +
     profitMinor;
   const totalExpensesMinor =
@@ -119,7 +121,7 @@ export function calculateConstructionOutcome(
     cashMinor +
     receivablesMinor +
     inventoryMinor +
-    contractAssetMinor +
+    Math.max(0, recognizedRevenueMinor - input.certifiedMinor) +
     input.equipmentMinor +
     totalExpensesMinor;
 
@@ -127,7 +129,7 @@ export function calculateConstructionOutcome(
     completionPercent: input.completionPercent,
     recognizedRevenueMinor,
     estimatedContractProfitMinor,
-    contractAssetMinor,
+    netContractPositionMinor,
     cashMinor,
     receivablesMinor,
     inventoryMinor,

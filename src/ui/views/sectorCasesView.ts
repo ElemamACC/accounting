@@ -76,15 +76,26 @@ export function renderSectorCasesView(lang: Lang, onBack: () => void): HTMLEleme
     caseTitle.textContent = scenario.title[lang];
     const concept = document.createElement('p');
     concept.textContent = scenario.concept[lang];
+    const entries = scenario.journalEntries ?? [];
     const reveal = document.createElement('button');
     reveal.type = 'button';
     reveal.className = 'btn btn-primary';
     reveal.style.minHeight = '44px';
-    reveal.textContent = ar ? 'إظهار فكرة الحل والقيود' : 'Reveal solution and entries';
+    reveal.textContent = entries.length
+      ? ar ? 'إظهار فكرة الحل والقيود' : 'Reveal solution and entries'
+      : ar ? 'إظهار التحليل' : 'Reveal analysis';
 
     const solution = document.createElement('div');
     solution.hidden = true;
-    for (const [entryIndex, entry] of scenario.journalEntries.entries()) {
+    if (entries.length === 0) {
+      const analysisOnly = document.createElement('p');
+      analysisOnly.className = 'feedback-box';
+      analysisOnly.textContent = ar
+        ? 'تحليل دون قيد مستقل؛ لا تُكرر معاملات الحالة الأساسية.'
+        : 'Analysis only; no separate entry is posted, so base-case transactions are not duplicated.';
+      solution.appendChild(analysisOnly);
+    }
+    for (const [entryIndex, entry] of entries.entries()) {
       const fieldset = document.createElement('fieldset');
       fieldset.className = 'card';
       const legend = document.createElement('legend');
@@ -133,12 +144,12 @@ export function renderSectorCasesView(lang: Lang, onBack: () => void): HTMLEleme
     reveal.onclick = () => {
       solution.hidden = !solution.hidden;
       reveal.textContent = solution.hidden
-        ? ar
-          ? 'إظهار فكرة الحل والقيود'
-          : 'Reveal solution and entries'
+        ? entries.length
+          ? ar ? 'إظهار فكرة الحل والقيود' : 'Reveal solution and entries'
+          : ar ? 'إظهار التحليل' : 'Reveal analysis'
         : ar
-          ? 'إخفاء الحل'
-          : 'Hide solution';
+          ? entries.length ? 'إخفاء الحل' : 'إخفاء التحليل'
+          : entries.length ? 'Hide solution' : 'Hide analysis';
     };
     caseCard.append(caseTitle, concept, reveal, solution);
     caseCard.hidden = false;
@@ -154,14 +165,41 @@ export function renderSectorCasesView(lang: Lang, onBack: () => void): HTMLEleme
     caseSelect.replaceChildren();
 
     try {
-      const response = await fetch(sector.path);
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const raw: unknown = await response.json();
-      if (!isSectorCasePackage(raw) || raw.sector !== sector.id) {
-        throw new Error('Invalid sector case package or unbalanced journal entry.');
+      let raw: unknown;
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        const requestUrl = attempt === 0
+          ? sector.path
+          : `${sector.path}?refresh=${Date.now()}`;
+        const response = await fetch(requestUrl, { cache: attempt === 0 ? 'default' : 'no-store' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        try {
+          raw = await response.json();
+        } catch (parseError) {
+          console.error('Sector case package returned invalid JSON', parseError);
+          if (attempt === 1) throw new Error('Sector package JSON remained invalid after update.');
+          const registration = await navigator.serviceWorker?.getRegistration();
+          try {
+            await registration?.update();
+          } catch (updateError) {
+            console.error('Service worker update failed before sector-case retry', updateError);
+          }
+          continue;
+        }
+        if (isSectorCasePackage(raw) && raw.sector === sector.id) break;
+        if (attempt === 1) throw new Error('Sector package schema validation failed after update.');
+
+        const registration = await navigator.serviceWorker?.getRegistration();
+        try {
+          await registration?.update();
+        } catch (updateError) {
+          console.error('Service worker update failed before sector-case retry', updateError);
+        }
       }
       if (currentRequest !== requestId) return;
 
+      if (!isSectorCasePackage(raw) || raw.sector !== sector.id) {
+        throw new Error('Sector package schema validation failed.');
+      }
       currentPackage = raw;
       raw.cases.forEach((scenario, index) => {
         const option = document.createElement('option');
@@ -175,9 +213,10 @@ export function renderSectorCasesView(lang: Lang, onBack: () => void): HTMLEleme
       renderSelectedCase();
     } catch (error) {
       if (currentRequest !== requestId) return;
+      console.error('Unable to load sector case package', error);
       status.textContent = ar
-        ? `تعذر تحميل الحالات: ${error instanceof Error ? error.message : 'خطأ غير معروف'}`
-        : `Could not load cases: ${error instanceof Error ? error.message : 'Unknown error'}`;
+        ? 'تعذر تحميل حالات التدريب. تحقق من الاتصال أو أعد المحاولة.'
+        : 'Training cases could not be loaded. Check your connection or try again.';
     }
   }
 

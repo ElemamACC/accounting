@@ -118,6 +118,20 @@ type ActiveView =
   | 'practice'
   | 'sectors';
 
+const VALID_VIEWS = new Set<ActiveView>([
+  'dashboard', 'reference', 'archive', 'erp', 'packages', 'about', 'managerial',
+  'analysis', 'feasibility', 'assets', 'toolbox', 'treasury', 'trade', 'audit',
+  'readiness', 'library', 'practice', 'sectors'
+]);
+
+window.addEventListener('hashchange', () => {
+  const route = window.location.hash.slice(1) as ActiveView;
+  if (!VALID_VIEWS.has(route)) return;
+  state.activeView = route;
+  state.error = null;
+  render();
+});
+
 interface AppState {
   loading: boolean;
   error: string | null;
@@ -164,6 +178,37 @@ const state: AppState = {
   activeView: 'dashboard',
   lastFeedback: null
 };
+
+function showErrorToast(message: string): void {
+  let toast = document.getElementById('app-error-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'app-error-toast';
+    toast.className = 'app-toast';
+    toast.setAttribute('role', 'alert');
+    document.body.appendChild(toast);
+  }
+  toast.textContent = message;
+  toast.hidden = false;
+  window.setTimeout(() => {
+    toast?.remove();
+  }, 6000);
+}
+
+function reportFailure(error: unknown, arMessage: string, enMessage: string): void {
+  console.error('Application operation failed', error);
+  state.error = null;
+  showErrorToast(state.settings.lang === 'ar' ? arMessage : enMessage);
+}
+
+function clearAttemptForNavigation(): void {
+  if (
+    state.activeAttempt?.mode !== 'exam' ||
+    state.activeAttempt.status !== 'in_progress'
+  ) {
+    state.activeAttempt = null;
+  }
+}
 
 function makeEmptyLines(): DraftLine[] {
   return [
@@ -228,8 +273,11 @@ function persistCurrentDraft(): Promise<void> {
 
 function scheduleDraftSave(): void {
   void persistCurrentDraft().catch((err: unknown) => {
-    state.error = err instanceof Error ? err.message : 'Draft save error';
-    render();
+    reportFailure(
+      err,
+      'تعذر حفظ المسودة على هذا الجهاز.',
+      'The draft could not be saved on this device.'
+    );
   });
 }
 function recordAdaptiveGrade(
@@ -264,9 +312,10 @@ function recordAdaptiveGrade(
     }
   } catch (error) {
     if (state.lastFeedback) {
-      const message =
-        error instanceof Error ? error.message : 'Unable to save adaptive progress.';
-      state.lastFeedback.message += ` ${state.settings.lang === 'ar' ? 'تعذر حفظ المسار التكيفي:' : 'Could not save adaptive progress:'} ${message}`;
+      console.error('Unable to save adaptive progress', error);
+      state.lastFeedback.message += state.settings.lang === 'ar'
+        ? ' تعذر حفظ تقدم المسار التكيفي.'
+        : ' Adaptive progress could not be saved.';
     }
   }
 }
@@ -345,6 +394,14 @@ function getPriorJournalEntries(upToIndex: number): JournalLine[][] {
 }
 
 async function switchProject(path: string): Promise<void> {
+  if (state.activeAttempt?.mode === 'exam' && state.activeAttempt.status === 'in_progress') {
+    showErrorToast(
+      state.settings.lang === 'ar'
+        ? 'أكمل محاولة الاختبار قبل تغيير المشروع.'
+        : 'Complete the active exam before switching projects.'
+    );
+    return;
+  }
   state.loading = true;
   state.error = null;
   state.selectedProjectPath = path;
@@ -365,7 +422,13 @@ async function switchProject(path: string): Promise<void> {
     state.loading = false;
   } catch (err) {
     state.loading = false;
-    state.error = err instanceof Error ? err.message : 'Project load error';
+    state.activeView = 'dashboard';
+    state.error = null;
+    reportFailure(
+      err,
+      'تعذر تحميل المشروع. تحقق من الحزمة وحاول مجدداً.',
+      'The project could not be loaded. Check the package and try again.'
+    );
   }
   render();
 }
@@ -433,7 +496,12 @@ async function resumeAttempt(attempt: AttemptRecord): Promise<void> {
       state.docReasons = new Set(draft.documentReasons);
     }
   } catch (err) {
-    state.error = err instanceof Error ? err.message : 'Draft restore error';
+    console.error('Unable to restore attempt draft', err);
+    showErrorToast(
+      state.settings.lang === 'ar'
+        ? 'تعذر استعادة المسودة؛ بقيت المحاولة محفوظة.'
+        : 'The draft could not be restored; the saved attempt remains available.'
+    );
   }
   render();
 }
@@ -745,7 +813,11 @@ function handleImportClick(): void {
       }
       render();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Import failed');
+      reportFailure(
+        err,
+        'تعذر استيراد النسخة الاحتياطية. لم تتغير بياناتك.',
+        'The backup could not be imported. Your data was not changed.'
+      );
     }
   };
   input.click();
@@ -756,7 +828,28 @@ function renderHeader(lang: Lang): HTMLElement {
 
   const brand = document.createElement('div');
   brand.className = 'brand';
-  brand.innerHTML = `<h1>ElemamACC • ${t('appName', lang)}</h1><p>${t('tagline', lang)}</p>`;
+  brand.innerHTML = `<h1>ElemamACC</h1><p>${t('tagline', lang)}</p>`;
+
+  const searchWrap = document.createElement('div');
+  searchWrap.className = 'header-search';
+  const searchInput = document.createElement('input');
+  searchInput.type = 'search';
+  searchInput.setAttribute('aria-label', lang === 'ar' ? 'بحث سريع' : 'Quick search');
+  searchInput.placeholder = lang === 'ar' ? 'بحث سريع…' : 'Quick search…';
+  searchInput.onfocus = () => {
+    void import('./components/quickSearch.js')
+      .then(({ initializeQuickSearch }) =>
+        initializeQuickSearch(searchInput, lang, (route) => {
+          clearAttemptForNavigation();
+          state.activeView = route;
+          render();
+        })
+      )
+      .catch((error: unknown) =>
+        reportFailure(error, 'تعذر تحميل البحث السريع.', 'Quick search could not be loaded.')
+      );
+  };
+  searchWrap.appendChild(searchInput);
 
   const actions = document.createElement('div');
   actions.className = 'header-actions';
@@ -776,13 +869,25 @@ function renderHeader(lang: Lang): HTMLElement {
   };
   actions.appendChild(drawerToggle);
 
+  const installBtn = document.createElement('button');
+  installBtn.type = 'button';
+  installBtn.className = 'btn topbar-control topbar-install';
+  installBtn.setAttribute('aria-label', lang === 'ar' ? 'تحميل التطبيق' : 'Install the app');
+  installBtn.textContent = '⬇';
+  installBtn.onclick = () => {
+    clearAttemptForNavigation();
+    state.activeView = 'about';
+    render();
+  };
+  actions.appendChild(installBtn);
+
   const learnBtn = document.createElement('button');
   learnBtn.className = `btn ${state.activeView === 'reference' ? 'btn-primary' : ''}`;
   learnBtn.setAttribute('data-tab', 'learn');
   learnBtn.textContent = lang === 'ar' ? 'تعلّم (المرجع)' : 'Learn (Reference)';
   learnBtn.onclick = () => {
     state.activeView = state.activeView === 'reference' ? 'dashboard' : 'reference';
-    state.activeAttempt = null;
+    clearAttemptForNavigation();
     render();
   };
   actions.appendChild(learnBtn);
@@ -793,7 +898,7 @@ function renderHeader(lang: Lang): HTMLElement {
   archiveBtn.textContent = lang === 'ar' ? 'مختبر الأرشفة وقوالب Excel' : 'Archive Lab & Excel';
   archiveBtn.onclick = () => {
     state.activeView = state.activeView === 'archive' ? 'dashboard' : 'archive';
-    state.activeAttempt = null;
+    clearAttemptForNavigation();
     render();
   };
   actions.appendChild(archiveBtn);
@@ -804,7 +909,7 @@ function renderHeader(lang: Lang): HTMLElement {
   erpBtn.textContent = lang === 'ar' ? 'ERP والضريبة والزكاة' : 'ERP, VAT & Zakat';
   erpBtn.onclick = () => {
     state.activeView = state.activeView === 'erp' ? 'dashboard' : 'erp';
-    state.activeAttempt = null;
+    clearAttemptForNavigation();
     render();
   };
   actions.appendChild(erpBtn);
@@ -825,7 +930,7 @@ function renderHeader(lang: Lang): HTMLElement {
     toolBtn.textContent = labels[lang];
     toolBtn.onclick = () => {
       state.activeView = state.activeView === viewName ? 'dashboard' : viewName;
-      state.activeAttempt = null;
+      clearAttemptForNavigation();
       render();
     };
     actions.appendChild(toolBtn);
@@ -837,7 +942,7 @@ function renderHeader(lang: Lang): HTMLElement {
   pkgBtn.textContent = lang === 'ar' ? 'الحزم والتحديثات' : 'Packages & Updates';
   pkgBtn.onclick = () => {
     state.activeView = state.activeView === 'packages' ? 'dashboard' : 'packages';
-    state.activeAttempt = null;
+    clearAttemptForNavigation();
     render();
   };
   actions.appendChild(pkgBtn);
@@ -848,7 +953,7 @@ function renderHeader(lang: Lang): HTMLElement {
   aboutBtn.textContent = lang === 'ar' ? 'حول والتثبيت' : 'About & Install';
   aboutBtn.onclick = () => {
     state.activeView = state.activeView === 'about' ? 'dashboard' : 'about';
-    state.activeAttempt = null;
+    clearAttemptForNavigation();
     render();
   };
   actions.appendChild(aboutBtn);
@@ -859,7 +964,7 @@ function renderHeader(lang: Lang): HTMLElement {
   readinessBtn.textContent = lang === 'ar' ? 'الجاهزية والأدوار' : 'Readiness & roles';
   readinessBtn.onclick = () => {
     state.activeView = state.activeView === 'readiness' ? 'dashboard' : 'readiness';
-    state.activeAttempt = null;
+    clearAttemptForNavigation();
     render();
   };
   actions.appendChild(readinessBtn);
@@ -870,7 +975,7 @@ function renderHeader(lang: Lang): HTMLElement {
   libraryBtn.textContent = lang === 'ar' ? 'المكتبة المرجعية' : 'Reference library';
   libraryBtn.onclick = () => {
     state.activeView = state.activeView === 'library' ? 'dashboard' : 'library';
-    state.activeAttempt = null;
+    clearAttemptForNavigation();
     render();
   };
   actions.appendChild(libraryBtn);
@@ -881,7 +986,7 @@ function renderHeader(lang: Lang): HTMLElement {
   practiceBtn.textContent = lang === 'ar' ? 'تدريب ميداني ومقابلات' : 'Field practice & interviews';
   practiceBtn.onclick = () => {
     state.activeView = state.activeView === 'practice' ? 'dashboard' : 'practice';
-    state.activeAttempt = null;
+    clearAttemptForNavigation();
     render();
   };
   actions.appendChild(practiceBtn);
@@ -897,7 +1002,7 @@ const guideLink = document.createElement('a');
     homeBtn.className = 'btn';
     homeBtn.textContent = lang === 'ar' ? 'الرئيسية' : 'Home';
     homeBtn.onclick = () => {
-      state.activeAttempt = null;
+      clearAttemptForNavigation();
       state.activeView = 'dashboard';
       render();
     };
@@ -916,8 +1021,9 @@ const guideLink = document.createElement('a');
 
   const langBtn = document.createElement('button');
   langBtn.id = 'btn-toggle-lang';
-  langBtn.className = 'btn';
-  langBtn.textContent = t('languageToggle', lang);
+  langBtn.className = 'btn topbar-control';
+  langBtn.setAttribute('aria-label', t('languageToggle', lang));
+  langBtn.textContent = lang === 'ar' ? 'EN' : 'ع';
   langBtn.onclick = async () => {
     state.settings.lang = lang === 'ar' ? 'en' : 'ar';
     applyDirection(state.settings.lang);
@@ -928,19 +1034,17 @@ const guideLink = document.createElement('a');
   actions.append(exportBtn, importBtn, langBtn);
   const themeBtn = document.createElement('button');
   themeBtn.type = 'button';
-  themeBtn.className = 'btn';
+  themeBtn.className = 'btn topbar-control';
   themeBtn.setAttribute('aria-label', lang === 'ar' ? 'تغيير المظهر' : 'Toggle appearance');
   themeBtn.textContent =
-    document.documentElement.dataset.theme === 'dark'
-      ? lang === 'ar' ? 'الوضع النهاري' : 'Light'
-      : lang === 'ar' ? 'الوضع الليلي' : 'Dark';
+    document.documentElement.dataset.theme === 'dark' ? '☀' : '☾';
   themeBtn.onclick = async () => {
     const view = await VIEW_REGISTRY.homeExperience();
     view.toggleTheme(lang);
     render();
   };
   actions.appendChild(themeBtn);
-  header.append(brand, actions);
+  header.append(brand, searchWrap, actions);
   return header;
 }
 
@@ -961,20 +1065,25 @@ function renderDashboard(lang: Lang): HTMLElement {
         state.allAttempts,
         (route) => {
           state.activeView = route;
-          state.activeAttempt = null;
+          clearAttemptForNavigation();
           render();
         },
         () => {
           localStorage.setItem('elemamacc-library-tab', 'academyExtras');
           localStorage.setItem('elemamacc-academy-tab', 'careerTools');
           state.activeView = 'library';
-          state.activeAttempt = null;
+          clearAttemptForNavigation();
           render();
         }
       ));
     })
-    .catch(() => {
-      homeMount.textContent = lang === 'ar' ? 'تعذر تحميل الصفحة الرئيسية.' : 'Home could not be loaded.';
+    .catch((error: unknown) => {
+      console.error('Home experience could not be loaded', error);
+      const message = lang === 'ar' ? 'تعذر تحميل الصفحة الرئيسية.' : 'Home could not be loaded.';
+      homeMount.textContent = message;
+      showErrorToast(message);
+      state.activeView = 'dashboard';
+      state.error = null;
     });
 
   if (state.appConfig && state.appConfig.announcements.length > 0) {
@@ -1113,8 +1222,7 @@ function renderDashboard(lang: Lang): HTMLElement {
   practiceBtn.textContent = `${t('startNewAttempt', lang)} (${t('modePractice', lang)})`;
   practiceBtn.onclick = () => {
     void startAttempt('practice').catch((err: unknown) => {
-      state.error = err instanceof Error ? err.message : 'Attempt start error';
-      render();
+      reportFailure(err, 'تعذر بدء التدريب. حاول مجدداً.', 'Practice could not start. Try again.');
     });
   };
 
@@ -1124,8 +1232,7 @@ function renderDashboard(lang: Lang): HTMLElement {
   examBtn.textContent = `${t('startNewAttempt', lang)} (${t('modeExam', lang)})`;
   examBtn.onclick = () => {
     void startAttempt('exam').catch((err: unknown) => {
-      state.error = err instanceof Error ? err.message : 'Attempt start error';
-      render();
+      reportFailure(err, 'تعذر بدء الاختبار. حاول مجدداً.', 'The exam could not start. Try again.');
     });
   };
 
@@ -1202,7 +1309,7 @@ function renderSummary(lang: Lang): HTMLElement {
   backBtn.style.minHeight = '44px';
   backBtn.textContent = lang === 'ar' ? 'العودة للوحة الرئيسية' : 'Back to Dashboard';
   backBtn.onclick = () => {
-    state.activeAttempt = null;
+    clearAttemptForNavigation();
     render();
   };
 
@@ -1441,7 +1548,8 @@ function renderStatementsWorkspace(lang: Lang): HTMLElement {
       const workspace = renderStatementsWorkspaceContent(lang, engine, statements);
       placeholder.replaceWith(workspace);
     })
-    .catch(() => {
+    .catch((error: unknown) => {
+      console.error('Statement workspace failed to load', error);
       placeholder.replaceChildren();
       placeholder.setAttribute('aria-busy', 'false');
       placeholder.textContent =
@@ -1813,8 +1921,19 @@ function renderLazyRoute(route: LazyViewName, lang: Lang, root: HTMLElement): vo
   root.appendChild(placeholder);
   root.appendChild(renderBottomNavigation(lang));
 
+  const toolRoutes: ActiveView[] = [
+    'managerial', 'analysis', 'feasibility', 'assets', 'toolbox', 'treasury', 'trade', 'audit'
+  ];
+  const backTarget: ActiveView =
+    toolRoutes.includes(route as ActiveView)
+      ? 'erp'
+      : route === 'library'
+        ? 'reference'
+        : route === 'readiness'
+          ? 'about'
+          : 'dashboard';
   const close = () => {
-    state.activeView = 'dashboard';
+    state.activeView = backTarget;
     render();
   };
   const loadView = async (): Promise<HTMLElement> => {
@@ -1899,9 +2018,11 @@ function renderLazyRoute(route: LazyViewName, lang: Lang, root: HTMLElement): vo
             state.activeAttempt = null;
             void startAttempt('practice');
           } catch (error) {
-            state.error =
-              error instanceof Error ? error.message : 'Unable to start focused practice.';
-            render();
+            reportFailure(
+              error,
+              'تعذر بدء جلسة التقوية.',
+              'The focused practice session could not start.'
+            );
           }
         });
       }
@@ -1928,8 +2049,14 @@ function renderLazyRoute(route: LazyViewName, lang: Lang, root: HTMLElement): vo
     })
     .catch((err: unknown) => {
       if (state.activeView !== route) return;
-      state.error = err instanceof Error ? err.message : 'View loading error';
+      state.activeView = 'dashboard';
+      state.error = null;
       render();
+      reportFailure(
+        err,
+        'تعذر فتح هذه الوحدة. أُعيدت إلى التدريب.',
+        'This module could not be opened. Returned to training.'
+      );
     });
 }
 
@@ -1945,22 +2072,22 @@ function renderBottomNavigation(lang: Lang): HTMLElement {
     {
       view: 'dashboard',
       label: { ar: 'التدريب', en: 'Training' },
-      icon: '<path d="M4 3h12v14H4zM7 7h6M7 10h6M7 13h3"/>'
+      icon: '<rect x="4" y="2" width="12" height="16" rx="2"/><path d="M7 5h6M7 9h1M10 9h1M13 9h.1M7 12h1M10 12h1M13 12h.1M7 15h1M10 15h4"/>'
     },
     {
       view: 'reference',
       label: { ar: 'الأكاديمية', en: 'Academy' },
-      icon: '<path d="M3 4.5A2.5 2.5 0 0 1 5.5 2H17v15H5.5A2.5 2.5 0 0 0 3 19.5zM3 4.5v15"/>'
+      icon: '<path d="M5 3h12v14H5a2 2 0 0 0-2 2V5a2 2 0 0 1 2-2zM7 7h8M7 10h8M7 13h5"/>'
     },
     {
       view: 'erp',
       label: { ar: 'الأدوات', en: 'Tools' },
-      icon: '<path d="M4 3h12v14H4zM7 6h6M7 9h2M11 9h2M7 12h2M11 12h2"/>'
+      icon: '<path d="M10 3v2M4 6h12M6 6l-3 6h6L6 6zM14 6l-3 6h6l-3-6zM10 14v3M6 17h8"/>'
     },
     {
       view: 'about',
       label: { ar: 'مساري', en: 'My Path' },
-      icon: '<circle cx="10" cy="6" r="3"/><path d="M4 18a6 6 0 0 1 12 0M16 4h2v5"/>'
+      icon: '<path d="M3 16l5-5 3 2 6-7M13 6h4v4"/>'
     }
   ];
 
@@ -1987,7 +2114,7 @@ function renderBottomNavigation(lang: Lang): HTMLElement {
     button.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${tab.icon}</svg><span>${tab.label[lang]}</span>`;
     button.onclick = () => {
       state.activeView = tab.view;
-      state.activeAttempt = null;
+      clearAttemptForNavigation();
       state.error = null;
       render();
     };
@@ -1999,6 +2126,15 @@ function renderBottomNavigation(lang: Lang): HTMLElement {
 export function render(): void {
   const root = document.getElementById('app');
   if (!root) return;
+  const currentHash = window.location.hash.slice(1);
+  if (currentHash !== state.activeView) {
+    const replace = !currentHash || !VALID_VIEWS.has(currentHash as ActiveView);
+    window.history[replace ? 'replaceState' : 'pushState'](
+      { route: state.activeView },
+      '',
+      `#${state.activeView}`
+    );
+  }
   root.innerHTML = '';
 
   const lang = state.settings.lang;
@@ -2008,8 +2144,13 @@ export function render(): void {
   if (state.error) {
     const err = document.createElement('div');
     err.className = 'container';
-    err.innerHTML = `<div class="card" style="color:var(--danger)">${state.error}</div>`;
+    const message = document.createElement('div');
+    message.className = 'card';
+    message.style.color = 'var(--danger)';
+    message.textContent = state.error;
+    err.appendChild(message);
     root.appendChild(err);
+    root.appendChild(renderBottomNavigation(lang));
     return;
   }
 
@@ -2080,88 +2221,19 @@ export async function initApp(): Promise<void> {
     state.loading = false;
   } catch (err) {
     state.loading = false;
-    state.error = err instanceof Error ? err.message : 'Initialization error';
+    state.error = null;
+    reportFailure(
+      err,
+      'تعذر بدء التطبيق. أعد تحميل الصفحة أو تحقق من الاتصال.',
+      'The app could not start. Reload the page or check your connection.'
+    );
   }
   render();
-  if (!state.error) showWelcomeTour();
-}
-
-function showWelcomeTour(): void {
-  const tourKey = 'elemamacc-welcome-tour-v2';
-  try {
-    if (localStorage.getItem(tourKey) === 'complete') return;
-  } catch {
-    return;
+  if (!state.error) {
+    void import('./components/welcomeTour.js')
+      .then(({ showWelcomeTour }) => showWelcomeTour(state.settings.lang))
+      .catch((error: unknown) =>
+        reportFailure(error, 'تعذر تحميل جولة البداية.', 'The welcome tour could not be loaded.')
+      );
   }
-  const lang = state.settings.lang;
-  const ar = lang === 'ar';
-  const steps = ar
-    ? [
-        ['ابدأ بالتدريب', 'اختر مشروعاً وجرّب المراحل مع حفظ محلي تلقائي للمسودة.'],
-        ['تعلّم وطبّق', 'استخدم الأكاديمية والمكتبة وبنك الحالات والتدريب المنفرد.'],
-        ['تابع تقدمك', 'صدّر نسخة JSON محلياً؛ ويمكن لصاحب الموقع تهيئة مزامنة Google Drive اختيارية.']
-      ]
-    : [
-        ['Start practicing', 'Choose a project and work through its stages; drafts are saved locally.'],
-        ['Learn and apply', 'Use the academy, library, case bank and standalone practice.'],
-        ['Keep your progress', 'Export a local JSON backup; the site owner may configure optional Google Drive sync.']
-      ];
-  const dialog = document.createElement('dialog');
-  dialog.setAttribute('aria-labelledby', 'welcome-tour-title');
-  dialog.style.maxWidth = 'min(92vw, 34rem)';
-  dialog.style.border = '1px solid var(--border)';
-  dialog.style.borderRadius = '0.75rem';
-  dialog.style.padding = '1.25rem';
-  const title = document.createElement('h2');
-  title.id = 'welcome-tour-title';
-  const description = document.createElement('p');
-  const controls = document.createElement('div');
-  controls.style.display = 'flex';
-  controls.style.flexWrap = 'wrap';
-  controls.style.gap = '0.5rem';
-  const next = document.createElement('button');
-  next.type = 'button';
-  next.className = 'btn btn-primary';
-  next.style.minHeight = '44px';
-  const skip = document.createElement('button');
-  skip.type = 'button';
-  skip.className = 'btn';
-  skip.style.minHeight = '44px';
-  skip.textContent = ar ? 'تخطي الجولة' : 'Skip tour';
-  let stepIndex = 0;
-  function finish(): void {
-    try {
-      localStorage.setItem(tourKey, 'complete');
-    } catch {
-      description.textContent = ar
-        ? 'تعذر حفظ تفضيل الجولة؛ يمكنك إغلاق النافذة.'
-        : 'The tour preference could not be saved; you may close this dialog.';
-    }
-    if (typeof dialog.close === 'function') dialog.close();
-    else dialog.removeAttribute('open');
-    dialog.remove();
-  }
-  function showStep(): void {
-    const step = steps[stepIndex]!;
-    title.textContent = ar ? `جولة البداية ${stepIndex + 1} من 3` : `Welcome tour ${stepIndex + 1} of 3`;
-    description.textContent = `${step[0]} — ${step[1]}`;
-    next.textContent = stepIndex === steps.length - 1
-      ? (ar ? 'ابدأ' : 'Get started')
-      : (ar ? 'التالي' : 'Next');
-  }
-  next.onclick = () => {
-    if (stepIndex === steps.length - 1) finish();
-    else {
-      stepIndex += 1;
-      showStep();
-    }
-  };
-  skip.onclick = finish;
-  dialog.addEventListener('cancel', finish);
-  controls.append(next, skip);
-  dialog.append(title, description, controls);
-  document.body.appendChild(dialog);
-  showStep();
-  if (typeof dialog.showModal === 'function') dialog.showModal();
-  else dialog.setAttribute('open', '');
 }

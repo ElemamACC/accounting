@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   DEFAULT_RUNTIME_CONFIG,
   canDeletePackageVersion,
@@ -188,6 +188,30 @@ describe('Batch 4A: On-Demand Packages, Atomic Cache & Safe config.json', () => 
     expect(okRes.ok).toBe(true);
     expect(listInstalledPackages()).toHaveLength(1);
     expect(getTotalInstalledBytes()).toBeGreaterThan(0);
+
+    let downloadCount = 0;
+    const staleThenFreshFetch = (async () => {
+      downloadCount += 1;
+      return new Response(
+        downloadCount === 1 ? '{"stale":true}' : rawServiceProjectText,
+        { status: 200 }
+      );
+    }) as unknown as typeof fetch;
+    const update = vi.fn(async () => undefined);
+    vi.stubGlobal('navigator', {
+      serviceWorker: {
+        getRegistration: async () => ({ update })
+      }
+    });
+    try {
+      const retried = await installPackageAtomically(pkgMeta, staleThenFreshFetch);
+      expect(retried.ok).toBe(true);
+      expect(downloadCount).toBe(2);
+      expect(update).toHaveBeenCalledTimes(1);
+      expect(listInstalledPackages()).toHaveLength(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('blocks deleting a package version linked to an in-progress attempt, and allows deleting once completed', async () => {

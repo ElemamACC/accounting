@@ -23,12 +23,12 @@
         ],
         [
           { "account": "cash", "side": "debit", "amount": 15000000 },
-          { "account": "guest-deposits", "side": "credit", "amount": 15000000 }
+          { "account": "guest-deposit-liability", "side": "credit", "amount": 15000000 }
         ],
         [
           { "account": "bank", "side": "debit", "amount": 176488000 },
-          { "account": "guest-deposits", "side": "debit", "amount": 15000000 },
-          { "account": "accounts-receivable", "side": "debit", "amount": 30000000 },
+          { "account": "guest-deposit-liability", "side": "debit", "amount": 15000000 },
+          { "account": "guest-receivable", "side": "debit", "amount": 30000000 },
           { "account": "room-revenue", "side": "credit", "amount": 148800000 },
           { "account": "food-revenue", "side": "credit", "amount": 40000000 },
           { "account": "events-revenue", "side": "credit", "amount": 11200000 },
@@ -38,6 +38,30 @@
         [
           { "account": "service-fee-payable", "side": "debit", "amount": 20000000 },
           { "account": "bank", "side": "credit", "amount": 20000000 }
+        ],
+        [
+          { "account": "furniture", "side": "debit", "amount": 120000000 },
+          { "account": "cash", "side": "credit", "amount": 120000000 }
+        ],
+        [
+          { "account": "inventory", "side": "debit", "amount": 18000000 },
+          { "account": "accounts-payable", "side": "credit", "amount": 18000000 }
+        ],
+        [
+          { "account": "consumption-expense", "side": "debit", "amount": 14000000 },
+          { "account": "inventory", "side": "credit", "amount": 14000000 }
+        ],
+        [
+          { "account": "wages-expense", "side": "debit", "amount": 50000000 },
+          { "account": "cash", "side": "credit", "amount": 50000000 }
+        ],
+        [
+          { "account": "utilities-expense", "side": "debit", "amount": 16000000 },
+          { "account": "cash", "side": "credit", "amount": 16000000 }
+        ],
+        [
+          { "account": "depreciation-expense", "side": "debit", "amount": 2000000 },
+          { "account": "accumulated-depreciation", "side": "credit", "amount": 2000000 }
         ]
       ]
     },
@@ -47,19 +71,9 @@
       "depositMinor": 15000000,
       "serviceFeeMinor": 20000000,
       "concept": {
-        "ar": "الحجز المقدم التزام عقد حتى تقديم الإقامة؛ ورسوم الخدمة التزام وفق افتراض العقد لصالح الموظفين.",
-        "en": "A booking advance remains a contract liability until the stay is provided; service fees remain payable under the employee-benefit assumption."
-      },
-      "journalEntries": [
-        [
-          { "account": "cash", "side": "debit", "amount": 15000000 },
-          { "account": "guest-deposit-liability", "side": "credit", "amount": 15000000 }
-        ],
-        [
-          { "account": "cash", "side": "debit", "amount": 20000000 },
-          { "account": "service-fee-payable", "side": "credit", "amount": 20000000 }
-        ]
-      ]
+        "ar": "تحليل للعلاقة بين الحجز المقدم والتزام العقد ورسوم الخدمة؛ معاملات الفترة مثبتة مرة واحدة في حالة المراجعة الليلية.",
+        "en": "Analysis of guest advances, contract liabilities, and service fees; period transactions are recorded once in the night-audit case."
+      }
     },
     {
       "id": "hotel-accrual-cutoff",

@@ -169,6 +169,48 @@ export const projectSchema = {
   }
 } as const;
 
+export const sectorCasePackageSchema = {
+  type: 'object',
+  required: ['schemaVersion', 'id', 'sector', 'currency', 'cases'],
+  additionalProperties: true,
+  properties: {
+    schemaVersion: { type: 'integer', const: 1 },
+    id: { type: 'string', minLength: 1 },
+    sector: { type: 'string', enum: ['construction', 'restaurant', 'hotel', 'healthcare'] },
+    currency: {
+      type: 'object',
+      required: ['code', 'minorUnit'],
+      additionalProperties: true,
+      properties: {
+        code: { type: 'string', pattern: '^[A-Z]{3}$' },
+        minorUnit: { type: 'integer', minimum: 0, maximum: 6 }
+      }
+    },
+    cases: {
+      type: 'array',
+      minItems: 3,
+      items: {
+        type: 'object',
+        required: ['id', 'title', 'concept'],
+        additionalProperties: true,
+        properties: {
+          id: { type: 'string', minLength: 1 },
+          title: localizedTextSchema,
+          concept: localizedTextSchema,
+          journalEntries: {
+            type: 'array',
+            items: {
+              type: 'array',
+              minItems: 2,
+              items: journalLineSchema
+            }
+          }
+        }
+      }
+    }
+  }
+} as const;
+
 export const attemptSchema = {
   type: 'object',
   required: [

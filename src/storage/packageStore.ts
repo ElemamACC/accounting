@@ -102,8 +102,37 @@ export async function installPackageAtomically(
   fetcher: typeof fetch = globalThis.fetch,
   cacheStorage?: CacheStorage
 ): Promise<{ ok: true; project: ProjectPackage } | { ok: false; error: string }> {
+  return installPackageAttempt(pkgMeta, fetcher, cacheStorage, 0);
+}
+
+async function installPackageAttempt(
+  pkgMeta: CatalogPackageItem,
+  fetcher: typeof fetch,
+  cacheStorage: CacheStorage | undefined,
+  validationRetry: number
+): Promise<{ ok: true; project: ProjectPackage } | { ok: false; error: string }> {
+  const retryAfterValidationFailure = async (
+    error: string
+  ): Promise<{ ok: true; project: ProjectPackage } | { ok: false; error: string }> => {
+    if (validationRetry > 0) return { ok: false, error };
+    try {
+      if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+        const registration = await navigator.serviceWorker.getRegistration();
+        await registration?.update();
+      }
+    } catch (updateError) {
+      console.error('Service worker update failed before package validation retry', updateError);
+    }
+    return installPackageAttempt(pkgMeta, fetcher, cacheStorage, validationRetry + 1);
+  };
+
   try {
-    const res = await fetcher(pkgMeta.path);
+    const requestUrl = validationRetry === 0
+      ? pkgMeta.path
+      : `${pkgMeta.path}?refresh=${Date.now()}`;
+    const res = await fetcher(requestUrl, {
+      cache: validationRetry === 0 ? 'default' : 'no-store'
+    });
     if (!res.ok) {
       return { ok: false, error: `Download interrupted or failed (HTTP ${res.status})` };
     }
@@ -114,22 +143,24 @@ export async function installPackageAtomically(
 
     const actualHash = await computeSha256Hex(rawText);
     if (!/^[a-f0-9]{64}$/i.test(pkgMeta.sha256)) {
-      return { ok: false, error: 'Catalog package is missing a valid SHA-256 digest' };
+      return retryAfterValidationFailure('Catalog package is missing a valid SHA-256 digest');
     }
     if (actualHash.toLowerCase() !== pkgMeta.sha256.toLowerCase()) {
-      return { ok: false, error: 'SHA-256 integrity mismatch; package rejected' };
+      return retryAfterValidationFailure('SHA-256 integrity mismatch; package rejected');
     }
 
     let parsed: unknown;
     try {
       parsed = JSON.parse(rawText);
     } catch {
-      return { ok: false, error: 'Incomplete or malformed JSON payload' };
+      return retryAfterValidationFailure('Incomplete or malformed JSON payload');
     }
 
     const validSchema = validateProjectPackage(parsed);
     if (!validSchema.ok) {
-      return { ok: false, error: `Schema validation failed: ${validSchema.errors.join(', ')}` };
+      return retryAfterValidationFailure(
+        `Schema validation failed: ${validSchema.errors.join(', ')}`
+      );
     }
 
     if (validSchema.data.id !== pkgMeta.id || validSchema.data.version !== pkgMeta.version) {

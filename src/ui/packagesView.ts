@@ -97,11 +97,12 @@ export function renderPackagesManagerView(
             ? 'تم تحديث الإعدادات الحية بنجاح دون المساس بمحاولاتك الجارية.'
             : 'Runtime configuration updated safely without altering active attempts.';
       } else {
+        console.error('Runtime configuration refresh failed', res.error);
         statusKind = 'error';
         statusMessage =
           lang === 'ar'
-            ? `تعذر التحديث أو الملف غير صالح؛ تم الإبقاء على آخر إعداد صالح (${res.error ?? ''}).`
-            : `Update rejected or unavailable; kept last valid config (${res.error ?? ''}).`;
+            ? 'تعذر التحديث؛ أُبقيت الإعدادات السابقة دون تغيير.'
+            : 'The update could not be applied; previous settings were kept.';
       }
       renderBody();
     };
@@ -175,11 +176,12 @@ export function renderPackagesManagerView(
               ? `تم تنزيل وتفعيل حزمة (${pkg.title.ar}) بعد التحقق من التجزئة والمخطط.`
               : `Downloaded and activated (${pkg.title.en}) after hash and schema verification.`;
         } else {
+          console.error('Package download or validation failed', res.error);
           statusKind = 'error';
           statusMessage =
             lang === 'ar'
-              ? `فشل التنزيل أو التحقق؛ لم يتم حفظ أي بيانات ناقصة (${res.error}).`
-              : `Download or verification failed; no partial data saved (${res.error}).`;
+              ? 'تعذر تنزيل الحزمة أو التحقق منها. بياناتك الحالية لم تتغير.'
+              : 'The package could not be downloaded or verified. Your existing data was not changed.';
         }
         renderBody();
       };
@@ -216,7 +218,11 @@ export function renderPackagesManagerView(
                 : 'Package removed and storage freed.';
           } else {
             statusKind = 'error';
-            statusMessage = rm.error;
+            console.error('Unable to remove installed package', rm.error);
+            statusMessage =
+              lang === 'ar'
+                ? 'تعذر حذف الحزمة؛ تحقق من وجود محاولة نشطة ثم أعد المحاولة.'
+                : 'The package could not be removed. Check for an active attempt and try again.';
           }
           renderBody();
         };
@@ -232,8 +238,14 @@ export function renderPackagesManagerView(
     try {
       const cat = await fetchPackageCatalog();
       catalogItems = cat.packages;
-    } catch {
+    } catch (error) {
+      console.error('Package catalog could not be loaded', error);
       catalogItems = [];
+      statusKind = 'error';
+      statusMessage =
+        lang === 'ar'
+          ? 'تعذر تحميل قائمة الحزم. تحقق من الاتصال أو أعد المحاولة.'
+          : 'The package list could not be loaded. Check your connection or try again.';
     } finally {
       loadingCatalog = false;
       renderBody();

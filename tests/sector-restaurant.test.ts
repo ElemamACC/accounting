@@ -22,6 +22,19 @@ function isBalanced(lines: JournalLine[]): boolean {
   return debit > 0 && debit === credit;
 }
 
+function balancesFromEntries(
+  entries: JournalLine[][]
+): Map<string, number> {
+  const balances = new Map<string, number>();
+  for (const entry of entries) {
+    for (const line of entry) {
+      const signedAmount = line.side === 'debit' ? line.amount : -line.amount;
+      balances.set(line.account, (balances.get(line.account) ?? 0) + signedAmount);
+    }
+  }
+  return balances;
+}
+
 describe('Restaurant sector', () => {
   it('matches the Food Cost, profit, inventory, cash, trial balance, and assets benchmarks', () => {
     const outcome = calculateRestaurantOutcome(RESTAURANT_BASE_CASE);
@@ -34,7 +47,38 @@ describe('Restaurant sector', () => {
     expect(outcome.assetsMinor).toBe(105_000_000);
   });
 
-  it('calculates standard recipe costs with half-up rounding and includes balanced bilingual cases', () => {
+  it('derives the contract totals from the complete case journal', () => {
+    const balances = balancesFromEntries(sectorPackage.cases[0].journalEntries);
+    const cashMinor = (balances.get('cash') ?? 0) + (balances.get('bank') ?? 0);
+    const inventoryMinor = balances.get('inventory') ?? 0;
+    const assetsMinor =
+      cashMinor +
+      inventoryMinor +
+      (balances.get('equipment') ?? 0) +
+      (balances.get('accumulated-depreciation') ?? 0);
+    const profitMinor =
+      -(balances.get('sales') ?? 0) -
+      [...balances.entries()]
+        .filter(([account]) => account.endsWith('-expense') || account === 'food-cost')
+        .reduce((sum, [, balance]) => sum + balance, 0);
+    const trialBalanceMinor = [...balances.values()].reduce(
+      (sum, balance) => sum + Math.max(0, balance),
+      0
+    );
+    const liabilitiesAndEquityMinor =
+      -(balances.get('accounts-payable') ?? 0) -
+      (balances.get('capital') ?? 0) +
+      profitMinor;
+
+    expect(cashMinor).toBe(67_400_000);
+    expect(inventoryMinor).toBe(14_000_000);
+    expect(profitMinor).toBe(15_000_000);
+    expect(assetsMinor).toBe(105_000_000);
+    expect(liabilitiesAndEquityMinor).toBe(assetsMinor);
+    expect(trialBalanceMinor).toBe(140_400_000);
+  });
+
+  it('calculates standard recipe costs with half-up rounding and accepts analysis-only cases', () => {
     expect(calculateRecipeCostMinor(1_250_000, 50)).toBe(25_000);
     expect(calculateRecipeCostMinor(5, 2)).toBe(3);
     expect(sectorPackage.cases).toHaveLength(3);
@@ -42,9 +86,11 @@ describe('Restaurant sector', () => {
     for (const scenario of sectorPackage.cases) {
       expect(scenario.concept.ar).toBeTruthy();
       expect(scenario.concept.en).toBeTruthy();
-      for (const entry of scenario.journalEntries) {
+      for (const entry of scenario.journalEntries ?? []) {
         expect(isBalanced(entry)).toBe(true);
       }
     }
+    expect(sectorPackage.cases[1].journalEntries).toBeUndefined();
+    expect(sectorPackage.cases[2].journalEntries).toBeUndefined();
   });
 });
