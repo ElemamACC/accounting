@@ -158,3 +158,50 @@
 .hero-ifrs-alert, .hero-ifrs-alert * { background: rgba(255,255,255,0.15) !important; color: #ffffff !important; border-color: rgba(255,255,255,0.3) !important; }
 .home-experience .callout, .dashboard-shell .callout { width: 100% !important; max-width: 100% !important; flex: 1 1 100% !important; display: block !important; }
 @media (max-width: 640px) { header a, header span, [class*='brand'] { white-space: nowrap !important; overflow: visible !important; text-overflow: unset !important; flex-shrink: 0 !important; } header input { max-width: 140px !important; } }
+
+/* === Phase 1: Zero-Defect Visual & Mobile Polish === */
+.dashboard-hero {
+  display: grid !important;
+  grid-template-columns: 1fr auto !important;
+  align-items: center !important;
+  gap: 14px !important;
+  padding: 18px 20px !important;
+  border-radius: 14px !important;
+}
+.hero-ifrs-alert, .hero-ifrs-alert * {
+  background: rgba(15, 23, 42, 0.35) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  border-radius: 10px !important;
+  padding: 8px 14px !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  white-space: normal !important;
+}
+/* ضمان عرض 100% لأي تنبيه IFRS 18 أسفل البطاقات بدون انضغاط عمودي */
+.home-experience > .callout,
+.home-experience [role="status"],
+.dashboard-shell > .callout,
+.home-view .callout {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 100% !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+}
+@media (max-width: 640px) {
+  .dashboard-hero {
+    grid-template-columns: 1fr !important;
+  }
+  header a, header span, [class*="brand"] {
+    white-space: nowrap !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+    flex-shrink: 0 !important;
+  }
+  header input[type="search"], header input {
+    max-width: 135px !important;
+  }
+}
