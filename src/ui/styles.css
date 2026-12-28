@@ -335,12 +335,15 @@ textarea {
 
 .dashboard-bento > 
 
-.dashboard-bento > .cv-promo {
-  grid-column: span 3;
+.dashboard-bento > .dashboard-hero {
+  grid-column: 1 / -1;
+  margin-bottom: 0;
 }
 
-.dashboard-bento > .card {
-  grid-column: span 6;
+.dashboard-bento > .bento-card,
+.dashboard-bento > .cv-promo,
+.dashboard-bento > .card:not(.dashboard-hero) {
+  grid-column: span 3;
   margin-bottom: 0;
 }
 
