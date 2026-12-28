@@ -714,37 +714,3 @@ dialog.install-dialog::backdrop {
     stroke: #10b981;
   }
 }
-
-/* === Phase 1: Clean Topbar, Full-Width Notices & Mobile Polish === */
-.app-header {
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 1000 !important;
-  height: 48px !important;
-  min-height: 48px !important;
-  max-height: 48px !important;
-}
-.brand h1 {
-  white-space: nowrap !important;
-  overflow: visible !important;
-  text-overflow: unset !important;
-}
-.dashboard-bento > .feedback-box,
-.dashboard-bento > .callout {
-  grid-column: 1 / -1 !important;
-  width: 100% !important;
-}
-main, .container {
-  padding-bottom: 104px !important;
-}
-@media (max-width: 640px) {
-  .brand { flex: 0 0 auto !important; }
-  .brand h1 { font-size: 0.95rem !important; }
-  .header-search input { max-width: 135px !important; min-height: 36px !important; }
-  .header-actions > .btn { display: inline-flex !important; min-width: 38px !important; min-height: 38px !important; padding: 0 0.45rem !important; }
-  .bottom-navigation-tab { font-size: 12px !important; }
-}
-
-.dashboard-bento > .card .grid-2 { grid-template-columns: minmax(0, 1fr); }
-
-#training-projects-section .btn { align-items: flex-start !important; text-align: start !important; }
