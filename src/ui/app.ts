@@ -1,4 +1,4 @@
-﻿import { VIEW_REGISTRY, type LazyViewName } from './viewRegistry.js';
+import { VIEW_REGISTRY, type LazyViewName } from './viewRegistry.js';
 import { createSkeleton } from './components/skeleton.js';
 import {
   applyAuditAccessibility,
