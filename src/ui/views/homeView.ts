@@ -42,88 +42,118 @@ export function renderHomeExperience(
   const ar = lang === 'ar';
   const experience = document.createElement('section');
   experience.className = 'dashboard-experience';
+
+  /* Top hero bar: welcome message, progress percentage, and IFRS 18 notice as one horizontal row (100% width) */
   const hero = document.createElement('section');
   hero.className = 'card dashboard-hero';
-  const heroCopy = document.createElement('div');
-  const title = document.createElement('h2');
-  title.textContent = ar ? 'ابدأ مسارك المحاسبي' : 'Start your accounting path';
-  const description = document.createElement('p');
-  description.textContent = ar
-    ? 'تدريب عملي تدريجي، ومسار إنجاز محفوظ محلياً على جهازك.'
-    : 'Practical step-by-step training with progress saved locally on your device.';
+
+  const welcome = document.createElement('div');
+  welcome.className = 'hero-welcome';
+  const welcomeTitle = document.createElement('h2');
+  welcomeTitle.textContent = ar ? 'أهلاً بك في ElemamACC' : 'Welcome to ElemamACC';
+  const welcomeText = document.createElement('p');
+  welcomeText.textContent = ar ? 'تدريب عملي تدرجي بمسار محفوظ محلياً على جهازك.' : 'Practical step-by-step training with progress saved locally on your device.';
+  welcome.append(welcomeTitle, welcomeText);
+
   const examProjects = new Set(
-    attempts.filter((attempt) => attempt.mode === 'exam' && attempt.status === 'completed')
-      .map((attempt) => attempt.projectId)
+    attempts.filter((attempt) => attempt.mode === 'exam' && attempt.status === 'completed').map((attempt) => attempt.projectId)
   );
+  const percent = Math.round((Math.min(examProjects.size, 3) / 3) * 100);
+  const progressBox = document.createElement('div');
+  progressBox.className = 'hero-progress';
   const progressLabel = document.createElement('p');
-  progressLabel.textContent = ar
-    ? `تقدم الاختبارات الأساسية: ${examProjects.size} من 3 مشاريع`
-    : `Core exam progress: ${examProjects.size} of 3 projects`;
+  progressLabel.textContent = ar ? `نسبة التقدم: ${percent}%` : `Progress: ${percent}%`;
   const progress = document.createElement('progress');
   progress.max = 3;
   progress.value = Math.min(examProjects.size, 3);
   progress.setAttribute('aria-label', progressLabel.textContent);
-  const search = document.createElement('input');
-  search.type = 'search';
-  search.className = 'quick-search';
-  search.placeholder = ar ? 'بحث سريع عن وحدة أو أداة...' : 'Quick search for a module or tool...';
-  search.setAttribute('aria-label', search.placeholder);
-  const results = document.createElement('div');
-  results.className = 'quick-search-results';
-  results.setAttribute('role', 'list');
-  const targets: { route: HomeRoute; ar: string; en: string }[] = [
-    { route: 'dashboard', ar: 'التدريب والمشاريع', en: 'Practice projects' },
-    { route: 'reference', ar: 'الأكاديمية', en: 'Academy' },
-    { route: 'library', ar: 'المكتبة والمعايير', en: 'Library and standards' },
-    { route: 'analysis', ar: 'التحليل المالي', en: 'Financial analysis' },
-    { route: 'feasibility', ar: 'دراسة الجدوى', en: 'Feasibility study' },
-    { route: 'readiness', ar: 'مساري الوظيفي', en: 'My career path' },
-    { route: 'about', ar: 'التثبيت والمعلومات', en: 'Install and information' }
-  ];
-  search.oninput = () => {
-    const query = search.value.trim().toLocaleLowerCase();
-    results.replaceChildren();
-    if (!query) return;
-    for (const target of targets.filter((item) =>
-      `${item.ar} ${item.en}`.toLocaleLowerCase().includes(query)
-    )) {
-      const result = document.createElement('button');
-      result.type = 'button';
-      result.className = 'btn';
-      result.setAttribute('role', 'listitem');
-      result.textContent = target[lang];
-      result.onclick = () => onNavigate(target.route);
-      results.appendChild(result);
-    }
-  };
-  heroCopy.append(title, description, progressLabel, progress, search, results);
-  const heroActions = document.createElement('div');
-  const install = document.createElement('button');
-  install.type = 'button';
-  install.className = 'btn';
-  install.style.minHeight = '44px';
-  install.textContent = ar ? 'تحميل التطبيق 📲' : 'Install app 📲';
-  install.onclick = () => openInstallDialog(lang);
-  heroActions.appendChild(install);
-  hero.append(heroCopy, heroActions);
+  const progressPercent = document.createElement('span');
+  progressPercent.className = 'hero-progress-percent';
+  progressPercent.textContent = `${percent}%`;
+  progressBox.append(progressLabel, progress, progressPercent);
 
-  const cv = document.createElement('section');
-  cv.className = 'card cv-promo';
-  const cvTitle = document.createElement('h3');
-  cvTitle.textContent = ar ? 'سيرتك الذاتية' : 'Your CV';
-  const cvText = document.createElement('p');
-  cvText.textContent = ar
-    ? 'أنشئ سيرة ذاتية محلياً دون تسجيل دخول.'
-    : 'Create a CV locally, with no sign-in.';
-  const cvButton = document.createElement('button');
-  cvButton.type = 'button';
-  cvButton.className = 'btn';
-  cvButton.textContent = ar ? 'فتح المنشئ' : 'Open builder';
-  cvButton.onclick = onOpenCv;
-  cv.append(cvTitle, cvText, cvButton);
-  experience.append(hero, cv);
+  const ifrsAlert = document.createElement('div');
+  ifrsAlert.className = 'hero-ifrs-alert';
+  ifrsAlert.setAttribute('role', 'note');
+  const ifrsText = document.createElement('p');
+  ifrsText.textContent = ar ? 'تنبيه IFRS 18: القوائم المالية تُطبّق وفق IFRS 18' : 'IFRS 18 alert: statements are prepared under IFRS 18';
+  ifrsAlert.appendChild(ifrsText);
+
+  hero.append(welcome, progressBox, ifrsAlert);
+  experience.appendChild(hero);
+
+  const createIcon = (d: string) => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('width', '18');
+    svg.setAttribute('height', '18');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.style.flexShrink = '0';
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+    svg.appendChild(path);
+    return svg;
+  };
+
+  const icons = {
+    dashboard: 'M4 6h16M4 12h16m-7 6h7',
+    reference: 'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z',
+    library: 'M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5z',
+    analysis: 'M18 20V10 M12 20V4 M6 20v-6',
+    feasibility: 'M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z',
+    readiness: 'M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2 M8.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M20 8v6 M23 11h-6',
+    about: 'M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z M12 16v-4 M12 8h.01',
+    cv: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'
+  };
+
+  const createCard = (titleText: string, descText: string, iconPath: string, route: HomeRoute | 'cv', isPrimary = false, isCv = false) => {
+    const card = document.createElement('div');
+    card.className = `card bento-card ${isCv ? 'cv-promo bento-cv' : ''}`;
+    card.appendChild(createIcon(iconPath));
+    const h3 = document.createElement('h3');
+    h3.textContent = titleText;
+    card.appendChild(h3);
+    const p = document.createElement('p');
+    p.textContent = descText;
+    card.appendChild(p);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `btn ${isPrimary ? 'btn-primary' : ''}`;
+    btn.appendChild(createIcon(iconPath));
+    const span = document.createElement('span');
+    span.textContent = ar ? 'فتح' : 'Open';
+    btn.appendChild(span);
+    btn.onclick = () => {
+      if (isCv) {
+        location.hash = '#cv';
+        onOpenCv();
+      } else {
+        onNavigate(route as HomeRoute);
+      }
+    };
+    card.appendChild(btn);
+    return card;
+  };
+
+  experience.append(
+    createCard(ar ? 'الأنشطة التسعة' : '9 Activities', ar ? 'مشاريع التدريب والاختبارات العملية' : 'Training projects & exams', icons.dashboard, 'dashboard', true),
+    createCard(ar ? 'الأكاديمية' : 'Academy', ar ? 'المعايير الدولية والمراجع المحاسبية' : 'International standards', icons.reference, 'reference'),
+    createCard(ar ? 'دراسة الجدوى' : 'Feasibility', ar ? 'أداة التدفقات النقدية والجدوى' : 'Cash flow & feasibility tool', icons.feasibility, 'feasibility'),
+    createCard(ar ? 'السيرة الذاتية' : 'Your CV', ar ? 'أنشئ سيرة ذاتية محلياً' : 'Create CV locally', icons.cv, 'about', false, true),
+    createCard(ar ? 'المكتبة' : 'Library', ar ? 'مستندات ومعايير المحاسبة' : 'IFRS documents', icons.library, 'library'),
+    createCard(ar ? 'التحليل المالي' : 'Financial Analysis', ar ? 'نسب وتحليلات القوائم' : 'Financial ratios', icons.analysis, 'analysis'),
+    createCard(ar ? 'مساري الوظيفي' : 'Career Path', ar ? 'تقييم الجاهزية المهنية' : 'Readiness assessment', icons.readiness, 'readiness'),
+    createCard(ar ? 'التثبيت والمعلومات' : 'Install & Info', ar ? 'معلومات التطبيق وخيارات التثبيت' : 'App info & install', icons.about, 'about')
+  );
+
   return experience;
 }
+
+
 
 function openInstallDialog(lang: Lang): void {
   const ar = lang === 'ar';

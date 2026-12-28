@@ -9,25 +9,91 @@
   grid-column: 1 / -1;
 }
 
-.dashboard-experience > .dashboard-hero {
-  grid-column: span 9;
+/* Top hero bar: welcome, progress percentage and IFRS 18 alert as one horizontal row spanning 100% */
+.dashboard-hero {
+  grid-column: 1 / -1;
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 1rem;
 }
 
-.dashboard-experience > .cv-promo {
-  grid-column: span 3;
+.hero-welcome,
+.hero-progress,
+.hero-ifrs-alert {
+  flex: 1 1 0%;
+  min-width: 0;
 }
 
-.dashboard-experience > .card {
-  margin-bottom: 0;
+.hero-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.hero-progress progress {
+  width: 100%;
+}
+
+.hero-progress-percent {
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.hero-ifrs-alert {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  font-size: 0.85rem;
+}
+
+.bento-card {
+  grid-column: span 4;
+  margin-bottom: 0 !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.bento-card.cv-promo,
+.bento-cv {
+  border-color: #10B981 !important;
+  background: #ecfdf5;
+}
+
+.bento-card.cv-promo h3,
+.bento-card.cv-promo p {
+  color: #064e3b;
+}
+
+:root[data-theme='dark'] .bento-card.cv-promo {
+  border-color: #065f46 !important;
+  background: #064e3b;
+}
+
+:root[data-theme='dark'] .bento-card.cv-promo h3,
+:root[data-theme='dark'] .bento-card.cv-promo p {
+  color: #d1fae5;
 }
 
 @media (max-width: 640px) {
-  .dashboard-experience {
-    grid-template-columns: minmax(0, 1fr);
+  body {
+    padding-bottom: 96px !important;
   }
 
-  .dashboard-experience > .dashboard-hero,
-  .dashboard-experience > .cv-promo {
-    grid-column: 1;
+  .dashboard-experience {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-bottom: 96px !important;
+  }
+
+  .bento-card {
+    grid-column: span 1 !important;
   }
 }
+

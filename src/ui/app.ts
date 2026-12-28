@@ -828,7 +828,7 @@ function renderHeader(lang: Lang): HTMLElement {
 
   const brand = document.createElement('div');
   brand.className = 'brand';
-  brand.innerHTML = `<h1>ElemamACC</h1><p>${t('tagline', lang)}</p>`;
+  brand.innerHTML = `<h1>ElemamACC</h1>`;
 
   const searchWrap = document.createElement('div');
   searchWrap.className = 'header-search';
@@ -856,19 +856,6 @@ function renderHeader(lang: Lang): HTMLElement {
   actions.setAttribute('role', 'navigation');
   actions.setAttribute('aria-label', lang === 'ar' ? 'القائمة الرئيسية' : 'Main Navigation');
 
-  const drawerToggle = document.createElement('button');
-  drawerToggle.type = 'button';
-  drawerToggle.className = 'btn mobile-drawer-toggle';
-  drawerToggle.setAttribute('aria-expanded', 'false');
-  drawerToggle.setAttribute('aria-label', lang === 'ar' ? 'فتح القائمة' : 'Open menu');
-  drawerToggle.innerHTML =
-    '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg>';
-  drawerToggle.onclick = () => {
-    const expanded = actions.classList.toggle('drawer-open');
-    drawerToggle.setAttribute('aria-expanded', String(expanded));
-  };
-  actions.appendChild(drawerToggle);
-
   const installBtn = document.createElement('button');
   installBtn.type = 'button';
   installBtn.className = 'btn topbar-control topbar-install';
@@ -879,145 +866,18 @@ function renderHeader(lang: Lang): HTMLElement {
     state.activeView = 'about';
     render();
   };
-  actions.appendChild(installBtn);
 
-  const learnBtn = document.createElement('button');
-  learnBtn.className = `btn ${state.activeView === 'reference' ? 'btn-primary' : ''}`;
-  learnBtn.setAttribute('data-tab', 'learn');
-  learnBtn.textContent = lang === 'ar' ? 'تعلّم (المرجع)' : 'Learn (Reference)';
-  learnBtn.onclick = () => {
-    state.activeView = state.activeView === 'reference' ? 'dashboard' : 'reference';
-    clearAttemptForNavigation();
+  const themeBtn = document.createElement('button');
+  themeBtn.type = 'button';
+  themeBtn.className = 'btn topbar-control';
+  themeBtn.setAttribute('aria-label', lang === 'ar' ? 'تغيير المظهر' : 'Toggle appearance');
+  themeBtn.textContent =
+    document.documentElement.dataset.theme === 'dark' ? '☀' : '☾';
+  themeBtn.onclick = async () => {
+    const view = await VIEW_REGISTRY.homeExperience();
+    view.toggleTheme(lang);
     render();
   };
-  actions.appendChild(learnBtn);
-
-  const archiveBtn = document.createElement('button');
-  archiveBtn.className = `btn ${state.activeView === 'archive' ? 'btn-primary' : ''}`;
-  archiveBtn.setAttribute('data-tab', 'archive');
-  archiveBtn.textContent = lang === 'ar' ? 'مختبر الأرشفة وقوالب Excel' : 'Archive Lab & Excel';
-  archiveBtn.onclick = () => {
-    state.activeView = state.activeView === 'archive' ? 'dashboard' : 'archive';
-    clearAttemptForNavigation();
-    render();
-  };
-  actions.appendChild(archiveBtn);
-
-  const erpBtn = document.createElement('button');
-  erpBtn.className = `btn ${state.activeView === 'erp' ? 'btn-primary' : ''}`;
-  erpBtn.setAttribute('data-tab', 'erp');
-  erpBtn.textContent = lang === 'ar' ? 'ERP والضريبة والزكاة' : 'ERP, VAT & Zakat';
-  erpBtn.onclick = () => {
-    state.activeView = state.activeView === 'erp' ? 'dashboard' : 'erp';
-    clearAttemptForNavigation();
-    render();
-  };
-  actions.appendChild(erpBtn);
-
-  for (const [viewName, labels] of [
-    ['managerial', { ar: 'المحاسبة الإدارية', en: 'Managerial accounting' }],
-    ['analysis', { ar: 'التحليل المالي', en: 'Financial analysis' }],
-    ['feasibility', { ar: 'مختبر الجدوى', en: 'Feasibility lab' }],
-    ['assets', { ar: 'الأصول الثابتة', en: 'Fixed assets' }],
-    ['toolbox', { ar: 'صندوق الأدوات', en: 'Finance toolbox' }],
-    ['treasury', { ar: 'الخزينة والإقفال', en: 'Treasury & close' }],
-    ['trade', { ar: 'الاعتمادات والعملات', en: 'Trade & FX' }],
-    ['audit', { ar: 'التدقيق والرقابة', en: 'Audit & controls' }]
-  ] as const) {
-    const toolBtn = document.createElement('button');
-    toolBtn.className = `btn ${state.activeView === viewName ? 'btn-primary' : ''}`;
-    toolBtn.setAttribute('data-tab', viewName);
-    toolBtn.textContent = labels[lang];
-    toolBtn.onclick = () => {
-      state.activeView = state.activeView === viewName ? 'dashboard' : viewName;
-      clearAttemptForNavigation();
-      render();
-    };
-    actions.appendChild(toolBtn);
-  }
-
-  const pkgBtn = document.createElement('button');
-  pkgBtn.className = `btn ${state.activeView === 'packages' ? 'btn-primary' : ''}`;
-  pkgBtn.setAttribute('data-tab', 'packages');
-  pkgBtn.textContent = lang === 'ar' ? 'الحزم والتحديثات' : 'Packages & Updates';
-  pkgBtn.onclick = () => {
-    state.activeView = state.activeView === 'packages' ? 'dashboard' : 'packages';
-    clearAttemptForNavigation();
-    render();
-  };
-  actions.appendChild(pkgBtn);
-
-  const aboutBtn = document.createElement('button');
-  aboutBtn.className = `btn ${state.activeView === 'about' ? 'btn-primary' : ''}`;
-  aboutBtn.setAttribute('data-tab', 'about');
-  aboutBtn.textContent = lang === 'ar' ? 'حول والتثبيت' : 'About & Install';
-  aboutBtn.onclick = () => {
-    state.activeView = state.activeView === 'about' ? 'dashboard' : 'about';
-    clearAttemptForNavigation();
-    render();
-  };
-  actions.appendChild(aboutBtn);
-
-  const readinessBtn = document.createElement('button');
-  readinessBtn.className = `btn ${state.activeView === 'readiness' ? 'btn-primary' : ''}`;
-  readinessBtn.setAttribute('data-tab', 'readiness');
-  readinessBtn.textContent = lang === 'ar' ? 'الجاهزية والأدوار' : 'Readiness & roles';
-  readinessBtn.onclick = () => {
-    state.activeView = state.activeView === 'readiness' ? 'dashboard' : 'readiness';
-    clearAttemptForNavigation();
-    render();
-  };
-  actions.appendChild(readinessBtn);
-
-  const libraryBtn = document.createElement('button');
-  libraryBtn.className = `btn ${state.activeView === 'library' ? 'btn-primary' : ''}`;
-  libraryBtn.setAttribute('data-tab', 'library');
-  libraryBtn.textContent = lang === 'ar' ? 'المكتبة المرجعية' : 'Reference library';
-  libraryBtn.onclick = () => {
-    state.activeView = state.activeView === 'library' ? 'dashboard' : 'library';
-    clearAttemptForNavigation();
-    render();
-  };
-  actions.appendChild(libraryBtn);
-
-  const practiceBtn = document.createElement('button');
-  practiceBtn.className = `btn ${state.activeView === 'practice' ? 'btn-primary' : ''}`;
-  practiceBtn.setAttribute('data-tab', 'practice');
-  practiceBtn.textContent = lang === 'ar' ? 'تدريب ميداني ومقابلات' : 'Field practice & interviews';
-  practiceBtn.onclick = () => {
-    state.activeView = state.activeView === 'practice' ? 'dashboard' : 'practice';
-    clearAttemptForNavigation();
-    render();
-  };
-  actions.appendChild(practiceBtn);
-const guideLink = document.createElement('a');
-  guideLink.className = 'btn';
-  guideLink.href = './trainee-guide.html';
-  guideLink.target = '_blank';
-  guideLink.rel = 'noopener noreferrer';
-  guideLink.textContent = lang === 'ar' ? 'دليل المتدرب' : 'Trainee Guide';
-  actions.appendChild(guideLink);
-  if (state.activeAttempt || state.activeView !== 'dashboard') {
-    const homeBtn = document.createElement('button');
-    homeBtn.className = 'btn';
-    homeBtn.textContent = lang === 'ar' ? 'الرئيسية' : 'Home';
-    homeBtn.onclick = () => {
-      clearAttemptForNavigation();
-      state.activeView = 'dashboard';
-      render();
-    };
-    actions.appendChild(homeBtn);
-  }
-
-  const exportBtn = document.createElement('button');
-  exportBtn.className = 'btn';
-  exportBtn.textContent = t('exportBackup', lang);
-  exportBtn.onclick = () => void handleExport();
-
-  const importBtn = document.createElement('button');
-  importBtn.className = 'btn';
-  importBtn.textContent = t('importBackup', lang);
-  importBtn.onclick = () => handleImportClick();
 
   const langBtn = document.createElement('button');
   langBtn.id = 'btn-toggle-lang';
@@ -1031,19 +891,7 @@ const guideLink = document.createElement('a');
     render();
   };
 
-  actions.append(exportBtn, importBtn, langBtn);
-  const themeBtn = document.createElement('button');
-  themeBtn.type = 'button';
-  themeBtn.className = 'btn topbar-control';
-  themeBtn.setAttribute('aria-label', lang === 'ar' ? 'تغيير المظهر' : 'Toggle appearance');
-  themeBtn.textContent =
-    document.documentElement.dataset.theme === 'dark' ? '☀' : '☾';
-  themeBtn.onclick = async () => {
-    const view = await VIEW_REGISTRY.homeExperience();
-    view.toggleTheme(lang);
-    render();
-  };
-  actions.appendChild(themeBtn);
+  actions.append(installBtn, themeBtn, langBtn);
   header.append(brand, searchWrap, actions);
   return header;
 }

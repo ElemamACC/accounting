@@ -1,0 +1,286 @@
+// audit-platform-part2.mjs
+// الجزء الثاني: الزاحف الشامل وتوليد التقرير التفصيلي بكل صغيرة وكبيرة
+import { chromium } from 'playwright';
+import fs from 'fs';
+import path from 'path';
+import {
+  BASE_URL,
+  VIEWPORTS,
+  NAV_TIMEOUT,
+  MAX_CRAWL_PAGES,
+  MAX_UI_PER_PAGE,
+  outDir,
+  shotDir,
+  normalizeUrl,
+  isSameApp,
+  collectPageDiagnostics,
+  simulateAccountingInput,
+  attachListeners
+} from './audit-platform-part1.mjs';
+
+const browser = await chromium.launch({ headless: true });
+const context = await browser.newContext({
+  viewport: { width: VIEWPORTS[0].width, height: VIEWPORTS[0].height }
+});
+const page = await context.newPage();
+
+page.on('dialog', async (dialog) => {
+  await dialog.dismiss().catch(() => {});
+});
+
+const report = {
+  baseUrl: BASE_URL,
+  auditedAt: new Date().toISOString(),
+  totalPagesCrawled: 0,
+  totalInteractiveTested: 0,
+  externalLinksChecked: [],
+  targets: []
+};
+
+const visitedUrls = new Set();
+const urlQueue = [{ url: normalizeUrl(BASE_URL), label: 'الصفحة الرئيسية', depth: 0 }];
+const externalUrlsSet = new Set();
+let globalIndex = 0;
+
+async function extractLinks(page) {
+  return page.$$eval('a[href]', (els) =>
+    els.map((a) => ({
+      href: a.href,
+      label: (a.innerText || a.getAttribute('aria-label') || a.textContent || '').trim().slice(0, 80)
+    }))
+  );
+}
+
+// 1. الزحف الشامل لجميع الصفحات
+while (urlQueue.length > 0 && visitedUrls.size < MAX_CRAWL_PAGES) {
+  const current = urlQueue.shift();
+  if (!current.url || visitedUrls.has(current.url)) continue;
+  visitedUrls.add(current.url);
+
+  globalIndex += 1;
+  const pageIndex = globalIndex;
+  const bucket = { consoleErrors: [], pageErrors: [], failedRequests: [], httpErrors: [] };
+  const detach = attachListeners(page, bucket);
+
+  const pageEntry = {
+    index: pageIndex,
+    type: 'page',
+    depth: current.depth,
+    label: current.label || current.url,
+    url: current.url,
+    viewports: {},
+    formulaTest: null,
+    ...bucket
+  };
+
+  try {
+    for (const vp of VIEWPORTS) {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto(current.url, { waitUntil: 'domcontentloaded', timeout: NAV_TIMEOUT });
+      await page.waitForTimeout(450);
+
+      if (vp.name === 'desktop') {
+        const foundLinks = await extractLinks(page);
+        for (const item of foundLinks) {
+          if (!item.href || item.href.startsWith('javascript:') || item.href.startsWith('mailto:')) continue;
+          if (isSameApp(item.href)) {
+            const norm = normalizeUrl(item.href);
+            if (norm && !visitedUrls.has(norm)) {
+              urlQueue.push({ url: norm, label: item.label || norm, depth: current.depth + 1 });
+            }
+          } else if (item.href.startsWith('http')) {
+            externalUrlsSet.add(item.href);
+          }
+        }
+
+        pageEntry.formulaTest = await simulateAccountingInput(page);
+      }
+
+      const diag = await collectPageDiagnostics(page, vp.name);
+      const shot = path.join(shotDir, `${String(pageIndex).padStart(3, '0')}_page_${vp.name}.png`);
+      await page.screenshot({ path: shot, fullPage: true });
+      pageEntry.viewports[vp.name] = { ...diag, screenshot: shot };
+    }
+  } catch (e) {
+    pageEntry.fatalError = String(e);
+  }
+
+  detach();
+  report.targets.push(pageEntry);
+  report.totalPagesCrawled += 1;
+
+  // 2. فحص جميع العناصر التفاعلية داخل كل صفحة
+  try {
+    await page.setViewportSize({ width: VIEWPORTS[0].width, height: VIEWPORTS[0].height });
+    await page.goto(current.url, { waitUntil: 'domcontentloaded', timeout: NAV_TIMEOUT });
+    await page.waitForTimeout(400);
+
+    const interactiveSelector = 'button, [role="button"], [role="tab"], .tool-card, .card [data-tool], [data-target], details > summary';
+    const candidates = await page.$$eval(interactiveSelector, (els) =>
+      els
+        .map((el, idx) => {
+          const rect = el.getBoundingClientRect();
+          const style = getComputedStyle(el);
+          const visible = rect.width > 8 && rect.height > 8 && style.display !== 'none' && style.visibility !== 'hidden';
+          const label = (el.innerText || el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 70);
+          return { idx, visible, label, tag: el.tagName.toLowerCase() };
+        })
+        .filter((x) => x.visible && x.label.length > 0)
+    );
+
+    const testedSignatures = new Set();
+    const limit = Math.min(candidates.length, MAX_UI_PER_PAGE);
+
+    for (let i = 0; i < limit; i++) {
+      const cand = candidates[i];
+      const sig = `${cand.tag}:${cand.label}`;
+      if (testedSignatures.has(sig)) continue;
+      testedSignatures.add(sig);
+
+      globalIndex += 1;
+      const uiBucket = { consoleErrors: [], pageErrors: [], failedRequests: [], httpErrors: [] };
+      const detachUi = attachListeners(page, uiBucket);
+
+      const uiEntry = {
+        index: globalIndex,
+        type: 'interactive',
+        parentUrl: current.url,
+        label: `${current.label} -> [${cand.label}]`,
+        viewports: {},
+        formulaTest: null,
+        ...uiBucket
+      };
+
+      try {
+        await page.setViewportSize({ width: VIEWPORTS[0].width, height: VIEWPORTS[0].height });
+        await page.goto(current.url, { waitUntil: 'domcontentloaded', timeout: NAV_TIMEOUT });
+        await page.waitForTimeout(300);
+
+        const locators = page.locator(interactiveSelector);
+        if (cand.idx < (await locators.count())) {
+          const target = locators.nth(cand.idx);
+          await target.scrollIntoViewIfNeeded().catch(() => {});
+          await target.click({ timeout: 4000 });
+          await page.waitForTimeout(500);
+
+          const newUrl = normalizeUrl(page.url());
+          if (newUrl && isSameApp(newUrl) && !visitedUrls.has(newUrl)) {
+            urlQueue.push({ url: newUrl, label: cand.label, depth: current.depth + 1 });
+          }
+
+          uiEntry.formulaTest = await simulateAccountingInput(page);
+
+          for (const vp of VIEWPORTS) {
+            await page.setViewportSize({ width: vp.width, height: vp.height });
+            await page.waitForTimeout(250);
+            const diag = await collectPageDiagnostics(page, vp.name);
+            const shot = path.join(shotDir, `${String(globalIndex).padStart(3, '0')}_ui_${vp.name}.png`);
+            await page.screenshot({ path: shot, fullPage: true });
+            uiEntry.viewports[vp.name] = { ...diag, screenshot: shot };
+          }
+        }
+      } catch (e) {
+        uiEntry.fatalError = String(e);
+      }
+
+      detachUi();
+      report.targets.push(uiEntry);
+      report.totalInteractiveTested += 1;
+    }
+  } catch {}
+}
+
+// 3. فحص الروابط الخارجية
+for (const extUrl of [...externalUrlsSet].slice(0, 30)) {
+  try {
+    const res = await page.request.head(extUrl, { timeout: 8000 }).catch(() => null);
+    const status = res ? res.status() : 'unreachable';
+    report.externalLinksChecked.push({ url: extUrl, status });
+  } catch {
+    report.externalLinksChecked.push({ url: extUrl, status: 'error' });
+  }
+}
+
+await browser.close();
+
+const jsonPath = path.join(outDir, 'report.json');
+fs.writeFileSync(jsonPath, JSON.stringify(report, null, 2));
+
+// توليد تقرير Markdown تفصيلي يذكر كل صغيرة وكبيرة بالاسم والموقع
+const lines = [
+  `# التقرير الشامل الدقيق (كل صغيرة وكبيرة في المنصة)`,
+  `- **رابط المنصة:** ${BASE_URL}`,
+  `- **تاريخ الفحص:** ${report.auditedAt}`,
+  `- **إجمالي الصفحات المفحوصة:** ${report.totalPagesCrawled}`,
+  `- **إجمالي العناصر التفاعلية المفحوصة:** ${report.totalInteractiveTested}`,
+  ``
+];
+
+for (const t of report.targets) {
+  const details = [];
+  if (t.fatalError) details.push(`خطأ فادح: ${t.fatalError}`);
+  if (t.consoleErrors.length) details.push(`أخطاء Console (${t.consoleErrors.length}): ${t.consoleErrors.slice(0, 2).join(' ; ')}`);
+  if (t.pageErrors.length) details.push(`أخطاء برمجية (${t.pageErrors.length}): ${t.pageErrors.slice(0, 2).join(' ; ')}`);
+  if (t.httpErrors.length) details.push(`أخطاء HTTP (${t.httpErrors.length})`);
+
+  for (const [vpName, vp] of Object.entries(t.viewports || {})) {
+    if (vp.isEmptyPage) details.push(`[${vpName}] صفحة فارغة`);
+    if (!vp.isRtlPage) details.push(`[${vpName}] اتجاه الصفحة ليس RTL`);
+    if (vp.hasHorizontalOverflow) details.push(`[${vpName}] تمدد أفقي عام (${vp.scrollWidth}px > ${vp.clientWidth}px)`);
+    if (vp.brokenImagesCount) details.push(`[${vpName}] صور معطوبة: ${vp.brokenImages.join(', ')}`);
+    if (vp.missingAltImages > 0) details.push(`[${vpName}] صور بدون Alt: ${vp.missingAltImages}`);
+
+    const tokKeys = Object.keys(vp.tokenHits || {});
+    if (tokKeys.length) details.push(`[${vpName}] قيم غير صالحة: ${tokKeys.join(', ')}`);
+
+    const ui = vp.designIssues || {};
+    if (ui.truncatedTexts?.length) details.push(`[${vpName}] نصوص مقصوصة (...): ${ui.truncatedTexts.join(' ، ')}`);
+    if (ui.overflowingTexts?.length) details.push(`[${vpName}] نصوص/معادلات خارجة عن الإطار: ${ui.overflowingTexts.join(' ، ')}`);
+    if (ui.clippedElements?.length) details.push(`[${vpName}] عناصر مقصوصة خارج الشاشة: ${ui.clippedElements.join(' ، ')}`);
+    if (ui.overlappingPairs?.length) details.push(`[${vpName}] عناصر متداخلة: ${ui.overlappingPairs.join(' ، ')}`);
+    if (ui.smallTouchTargets?.length) details.push(`[${vpName}] أزرار صغيرة جداً: ${ui.smallTouchTargets.join(' ، ')}`);
+    if (ui.tinyFonts?.length) details.push(`[${vpName}] خطوط صغيرة (<11px): ${ui.tinyFonts.join(' ، ')}`);
+    if (ui.duplicateConsecutiveLines?.length) details.push(`[${vpName}] تكرار نصوص متتالية: ${ui.duplicateConsecutiveLines.join(' ، ')}`);
+    if (ui.ltrInsideRtlWarnings?.length) details.push(`[${vpName}] معادلات إنجليزية بدون dir=ltr: ${ui.ltrInsideRtlWarnings.join(' ، ')}`);
+    if (ui.unscrollableTables > 0) details.push(`[${vpName}] جداول عريضة بدون تمرير: ${ui.unscrollableTables}`);
+    if (ui.contrastWarnings > 0) details.push(`[${vpName}] عناصر ذات تباين ألوان ضعيف: ${ui.contrastWarnings}`);
+    if (ui.unlabeledInputs > 0) details.push(`[${vpName}] حقول إدخال بدون تسمية: ${ui.unlabeledInputs}`);
+  }
+
+  const ft = t.formulaTest;
+  let simInfo = '';
+  if (ft) {
+    simInfo = ` [حقول: ${ft.inputsFilled}${ft.clickedCalcButton ? ` | زر: "${ft.clickedCalcButton}"` : ''}]`;
+    const postTokens = Object.keys(ft.postCalcTokens || {});
+    if (postTokens.length) details.push(`خطأ معادلات (1000): ${postTokens.join(', ')}`);
+    const zeroTokens = Object.keys(ft.zeroDivisionTokens || {});
+    if (zeroTokens.length) details.push(`خطأ قسمة على صفر (0): ${zeroTokens.join(', ')}`);
+    const negTokens = Object.keys(ft.negativeInputTokens || {});
+    if (negTokens.length) details.push(`خطأ أرقام سالبة (-500): ${negTokens.join(', ')}`);
+  }
+
+  if (details.length === 0) {
+    lines.push(`### #${t.index} [${t.type}] ${t.label} — سليم بالكامل${simInfo}`);
+  } else {
+    lines.push(`### #${t.index} [${t.type}] ${t.label}${simInfo}`);
+    for (const d of details) {
+      lines.push(`  - ${d}`);
+    }
+  }
+  lines.push(``);
+}
+
+const brokenExt = report.externalLinksChecked.filter((x) => x.status !== 200 && x.status !== 301 && x.status !== 302);
+if (brokenExt.length > 0) {
+  lines.push(`## روابط خارجية معطوبة`);
+  for (const b of brokenExt) {
+    lines.push(`- ${b.url} (الحالة: ${b.status})`);
+  }
+}
+
+const mdPath = path.join(outDir, 'report.md');
+fs.writeFileSync(mdPath, lines.join('\n'));
+
+console.log(`اكتمل الفحص الشامل بنجاح! راجع مجلد ${outDir}:`);
+console.log(`- التقرير التفصيلي المقروء: ${mdPath}`);
+console.log(`- التقرير البرمجي الخام: ${jsonPath}`);
