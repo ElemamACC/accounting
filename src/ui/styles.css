@@ -350,12 +350,33 @@ textarea {
   margin-bottom: 0;
 }
 
+.dashboard-bento > .callout {
+  grid-column: 1 / -1;
+  padding: 0.4rem 0.75rem;
+  margin: 0;
+  font-size: 0.76rem;
+}
+
 .dashboard-bento > .card:not(.dashboard-hero):not(.bento-card) {
-  grid-column: span 6;
+  grid-column: span 3;
+  padding: 0.65rem 0.75rem;
   margin-bottom: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  font-size: 0.82rem;
+}
+
+.dashboard-bento > .card:not(.dashboard-hero):not(.bento-card) h2,
+.dashboard-bento > .card:not(.dashboard-hero):not(.bento-card) h3 {
+  font-size: 0.9rem;
+  margin: 0 0 0.25rem;
+}
+
+.dashboard-bento > .card:not(.dashboard-hero):not(.bento-card) p {
+  font-size: 0.75rem;
+  margin: 0.15rem 0;
+  line-height: 1.3;
 }
 
 .dashboard-bento > .card:not(.dashboard-hero):not(.bento-card) .btn {
