@@ -1,4 +1,4 @@
-import type { AccountDef, JournalLine, ProjectPackage, StepAnswer } from './types.js';
+﻿import type { AccountDef, JournalLine, ProjectPackage, StepAnswer } from './types.js';
 import { computeTrialBalance } from './engine.js';
 
 export const IFRS18_AND_SMES_NOTE = {
@@ -145,7 +145,7 @@ export function buildFinancialStatementsFromEntries(
             else operatingExpenses += netBalance;
           }
       }
-      if (acc.class === 'expense' && (acc.code === '5040' || acc.code === '5300')) {
+      if (acc.class === 'expense' && (acc.code === '5040' || acc.code === '5300' || (acc.code === '5200' && acc.name.en.includes('Credit Loss')))) {
         nonCashDepreciation += netBalance;
       }
     } else {
@@ -324,3 +324,4 @@ export function buildFinancialStatements(
   }
   return buildFinancialStatementsFromEntries(project.accounts, entries);
 }
+

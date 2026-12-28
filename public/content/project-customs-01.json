@@ -1,4 +1,4 @@
-{
+﻿{
   "schemaVersion": 1,
   "id": "customs-01",
   "sector": "customs",
@@ -32,32 +32,32 @@
     },
     {
       "id": "customs-duty-declaration",
-      "title": { "ar": "إقرار الجمارك وحساب CIF", "en": "Customs Declaration & CIF Calculation" },
+      "title": { "ar": "سداد بنود الإقرار الجمركي على وعاء CIF من عهدة المستورد", "en": "Paying Declaration Items (CIF Basis) from Client Advance" },
       "concept": {
-        "ar": "إثبات قيمة CIF البالغة 55,000 د.ل ورسوم الوارد والخدمات والإحصاء والأرضيات.",
-        "en": "Recording CIF value of 55,000 LYD with duties, service fees and port storage."
+        "ar": "تُحتسب الرسوم الجمركية (5,500 د.ل) ورسوم الخدمات (550 د.ل) وأرضيات الميناء (1,950 د.ل) على وعاء CIF البالغ 55,000 د.ل، وتُسدد جميعها خصماً من حساب عهدة العميل باعتبار المكتب وكيلاً وفق IFRS 15.",
+        "en": "Customs duties (5,500 LYD), service fees (550 LYD), and port storage (1,950 LYD) calculated on 55,000 LYD CIF value are paid directly against client-advance under IFRS 15 agent rules."
       },
       "journalEntries": [
         [
-          { "account": "customs-duties-expense", "side": "debit", "amount": 5500000 },
+          { "account": "client-advance", "side": "debit", "amount": 5500000 },
           { "account": "cash", "side": "credit", "amount": 5500000 }
         ],
         [
-          { "account": "service-fees-expense", "side": "debit", "amount": 550000 },
+          { "account": "client-advance", "side": "debit", "amount": 550000 },
           { "account": "cash", "side": "credit", "amount": 550000 }
         ],
         [
-          { "account": "port-storage-expense", "side": "debit", "amount": 1950000 },
+          { "account": "client-advance", "side": "debit", "amount": 1950000 },
           { "account": "cash", "side": "credit", "amount": 1950000 }
         ]
       ]
     },
     {
       "id": "customs-final-settlement",
-      "title": { "ar": "التسوية الختامية للعهد الجمركية", "en": "Final Customs Advance Settlement" },
+      "title": { "ar": "التسوية الختامية للعهد الجمركية وإثبات الأتعاب", "en": "Final Customs Advance Settlement & Fee Billing" },
       "concept": {
-        "ar": "تصفية رصيد عهدة العملاء ورد المبلغ الفاضل للعميل.",
-        "en": "Clearing client advance balance and returning excess funds."
+        "ar": "رد الفائض النقدي غير المستخدم من العهدة للعميل، وإصدار فاتورة أتعاب التخليص الصافية كمصدر وحيد لإيراد المكتب.",
+        "en": "Refunding unused advance cash to the client and billing net clearance fees as the office's sole revenue."
       },
       "journalEntries": [
         [
@@ -66,7 +66,7 @@
         ],
         [
           { "account": "receivable", "side": "debit", "amount": 1500000 },
-          { "account": "revenue", "side": "credit", "amount": 1500000 }
+          { "account": "customs-fees-revenue", "side": "credit", "amount": 1500000 }
         ]
       ]
     }

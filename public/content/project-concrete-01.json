@@ -1,4 +1,4 @@
-{
+﻿{
   "schemaVersion": 1,
   "id": "concrete-01",
   "sector": "concrete",
@@ -6,28 +6,29 @@
   "cases": [
     {
       "id": "concrete-batch-production",
-      "title": { "ar": "إنتاج الخرسانة الجاهزة", "en": "Ready-Mix Concrete Production" },
+      "title": { "ar": "إنتاج الخرسانة الجاهزة (المواد + تشغيل المحطة)", "en": "Ready-Mix Concrete Production (Materials + Plant Overhead)" },
       "concept": {
-        "ar": "معالجة تكاليف خلطات الخرسانة (الأسمنت، الرمل، الحصمة، الإضافات) وتشغيل المحطة بقيمة 338 د.ل لكل م³.",
-        "en": "Accounting for concrete mix and batching plant production cost of 338 LYD per m³."
+        "ar": "معالجة تكاليف خلطات الخرسانة (270 د.ل مواد خام: أسمنت، رمل، حصمة، إضافات + 68 د.ل تكاليف تشغيل وإهلاك محطة الخلط) بإجمالي 338 د.ل لكل م³.",
+        "en": "Accounting for concrete mix raw materials (270 LYD: cement, sand, aggregate, admixtures) plus batching plant overhead & depreciation (68 LYD) totaling 338 LYD per m³."
       },
       "journalEntries": [
         [
-          { "account": "raw-materials-inventory", "side": "debit", "amount": 33800000 },
-          { "account": "payables", "side": "credit", "amount": 33800000 }
+          { "account": "raw-materials-inventory", "side": "debit", "amount": 27000000 },
+          { "account": "payables", "side": "credit", "amount": 27000000 }
         ],
         [
           { "account": "work-in-process", "side": "debit", "amount": 33800000 },
-          { "account": "raw-materials-inventory", "side": "credit", "amount": 33800000 }
+          { "account": "raw-materials-inventory", "side": "credit", "amount": 27000000 },
+          { "account": "manufacturing-overhead", "side": "credit", "amount": 6800000 }
         ]
       ]
     },
     {
       "id": "concrete-delivery",
-      "title": { "ar": "توصيل الخرسانة الجاهزة", "en": "Ready-Mix Concrete Delivery" },
+      "title": { "ar": "توصيل الخرسانة الجاهزة بالخلاطات", "en": "Ready-Mix Concrete Mixer Delivery" },
       "concept": {
-        "ar": "إثبات تكلفة التوصيل بالخلاطات بقيمة 27 د.ل لكل م³ خارج المخزون.",
-        "en": "Recording delivery cost of 27 LYD per m³ outside inventory."
+        "ar": "إثبات تكلفة التوصيل بالخلاطات إلى موقع الصب بقيمة 27 د.ل لكل م³ كمصروف توزيع خارج تكلفة المخزون وفق IAS 2.",
+        "en": "Recording mixer truck delivery cost of 27 LYD per m³ as distribution expense outside inventory cost under IAS 2."
       },
       "journalEntries": [
         [
@@ -38,10 +39,10 @@
     },
     {
       "id": "concrete-revenue",
-      "title": { "ar": "إيرادات ومستخلصات الخرسانة", "en": "Concrete Revenue & Billings" },
+      "title": { "ar": "إيرادات ومستخلصات الخرسانة وتكلفة المبيعات", "en": "Concrete Revenue, Billings & COGS" },
       "concept": {
-        "ar": "إثبات إيراد بيع الخرسانة بقيمة 500 د.ل لكل م³ وتحقيق ربح 135 د.ل لكل م³.",
-        "en": "Recording concrete revenue of 500 LYD per m³ achieving 135 LYD profit per m³."
+        "ar": "إثبات إيراد توريد الخرسانة بقيمة 500 د.ل لكل م³ عند الصب والتسليم، وإقفال تكلفة الإنتاج (338 د.ل/م³) في تكلفة المبيعات.",
+        "en": "Recognizing concrete supply revenue of 500 LYD per m³ upon pour/delivery and transferring production cost (338 LYD/m³) to COGS."
       },
       "journalEntries": [
         [
@@ -49,8 +50,8 @@
           { "account": "contract-revenue", "side": "credit", "amount": 50000000 }
         ],
         [
-          { "account": "cost-of-goods-sold", "side": "debit", "amount": 36500000 },
-          { "account": "work-in-process", "side": "credit", "amount": 36500000 }
+          { "account": "cost-of-goods-sold", "side": "debit", "amount": 33800000 },
+          { "account": "work-in-process", "side": "credit", "amount": 33800000 }
         ]
       ]
     }
