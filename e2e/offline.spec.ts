@@ -1,15 +1,37 @@
 import { test, expect } from '@playwright/test';
 
-test('works offline and switches language cleanly', async ({ page, context }) => {
+test('desktop navigation, hash routing, and offline library', async ({ page, context }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto('http://localhost:4173/');
   await expect(page.locator('header')).toContainText('ElemamACC');
+
+  // Verify 10 bento cards are rendered without clipping
+  const cards = page.locator('.dashboard-experience .bento-card');
+  await expect(cards).toHaveCount(10);
+
+  // Verify direct hash navigation to CV and back button
+  await page.goto('http://localhost:4173/#cv');
+  await expect(page.locator('.cv-builder')).toBeVisible();
+  await page.click('.container > .btn');
+  await expect(page.locator('.dashboard-experience')).toBeVisible();
 
   // Switch language to English and verify LTR
   await page.click('#btn-toggle-lang');
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
 
-  // Go offline and verify UI remains interactive
+  // Go offline and verify navigation remains interactive
   await context.setOffline(true);
-  await page.click('.bottom-navigation-tab:nth-child(2)');
+  await page.goto('http://localhost:4173/#erp');
   await expect(page.locator('.card').first()).toBeVisible();
+});
+
+test('mobile 360px layout has no horizontal overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('http://localhost:4173/');
+  await expect(page.locator('.bottom-navigation')).toBeVisible();
+
+  const hasOverflow = await page.evaluate(() => {
+    return document.documentElement.scrollWidth > window.innerWidth;
+  });
+  expect(hasOverflow).toBe(false);
 });
