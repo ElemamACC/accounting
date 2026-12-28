@@ -692,3 +692,9 @@ dialog.install-dialog::backdrop {
     stroke: #10b981;
   }
 }
+
+/* Audit fixes */
+.app-header { z-index: 1000; }
+.brand-title, .logo-text, header a, header span { white-space: nowrap; overflow: visible; text-overflow: unset; flex-shrink: 0; }
+main, .app-main, .workspace-shell { padding-bottom: 104px !important; }
+@media (max-width: 768px) { nav button, nav a, .bottom-nav button, .bottom-nav a { font-size: 12px !important; } }
