@@ -36,3 +36,5 @@ Thumbs.db
 *.swp
 audit-platform-part*.mjs
 audit-output/
+*.rar
+full-code-snapshot.txt
