@@ -1,4 +1,4 @@
-﻿@import './styles/tokens.css';
+@import './styles/tokens.css';
 
 @font-face {
   font-family: Cairo;
@@ -84,7 +84,6 @@ body {
 
 .header-actions { display: flex !important; align-items: center; gap: 0.4rem; flex-shrink: 0; }
 
-
 .brand h1 {
   margin: 0;
   font-size: 1.25rem;
@@ -96,8 +95,6 @@ body {
   font-size: 0.85rem;
   color: var(--muted);
 }
-
-
 
 .header-search {
   flex: 1 1 12rem;
@@ -336,9 +333,7 @@ textarea {
   align-items: start;
 }
 
-.dashboard-bento > .dashboard-hero {
-  grid-column: span 9;
-}
+.dashboard-bento > 
 
 .dashboard-bento > .cv-promo {
   grid-column: span 3;
@@ -347,18 +342,6 @@ textarea {
 .dashboard-bento > .card {
   grid-column: span 6;
   margin-bottom: 0;
-}
-
-.dashboard-hero {
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: nowrap !important;
-  width: 100% !important;
-  align-items: center !important;
-  gap: 1rem;
-  border-color: transparent;
-  background: linear-gradient(135deg, var(--accent) 0%, #312e81 100%);
-  color: #ffffff;
 }
 
 .dashboard-hero > *,
@@ -578,9 +561,7 @@ dialog.install-dialog::backdrop {
     grid-column: 1;
   }
 
-  .dashboard-hero {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  
 
   table.journal-table,
   table.journal-table tbody,
@@ -690,7 +671,6 @@ dialog.install-dialog::backdrop {
     stroke: #10b981;
   }
 }
-
 
 /* === Phase 1: Clean Topbar, Full-Width Notices & Mobile Polish === */
 .app-header {
