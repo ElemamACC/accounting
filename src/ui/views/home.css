@@ -1,61 +1,64 @@
-/* Full-width 4-Column x 2-Row Bento Grid */
+/* Guaranteed 4-Column x 2-Row Bento Grid */
 
-.dashboard-experience {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.75rem;
-  width: 100%;
+.dashboard-bento .dashboard-experience {
+  grid-column: 1 / -1 !important;
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  grid-auto-flow: row !important;
+  gap: 0.75rem !important;
+  width: 100% !important;
 }
 
-.dashboard-hero {
-  grid-column: 1 / -1;
-  display: flex;
+.dashboard-bento .dashboard-experience .dashboard-hero {
+  grid-column: 1 / -1 !important;
+  display: flex !important;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem 1.25rem;
   padding: 0.85rem 1.15rem;
-  margin: 0;
+  margin: 0 !important;
   border-radius: 14px;
   background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
   color: #f8fafc;
 }
 
-.dashboard-hero h2 {
+.dashboard-bento .dashboard-experience .dashboard-hero h2 {
   margin: 0;
   font-size: 1.1rem;
   font-weight: 800;
   color: #ffffff;
 }
 
-.dashboard-hero p {
+.dashboard-bento .dashboard-experience .dashboard-hero p {
   margin: 0.15rem 0 0;
   font-size: 0.8rem;
   color: #cbd5e1;
 }
 
-.bento-card {
-  display: grid;
+.dashboard-bento .dashboard-experience .bento-card {
+  grid-column: span 1 !important;
+  display: grid !important;
   grid-template-columns: 28px 1fr;
   grid-template-rows: auto auto 1fr;
   column-gap: 0.55rem;
   row-gap: 0.3rem;
   align-items: center;
   padding: 0.75rem 0.85rem;
-  margin: 0;
+  margin: 0 !important;
   border-radius: 12px;
   min-width: 0;
+  width: 100%;
   transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
-.bento-card:hover {
+.dashboard-bento .dashboard-experience .bento-card:hover {
   transform: translateY(-2px);
   border-color: var(--primary, #0f766e);
   box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
 }
 
-.bento-card > svg {
+.dashboard-bento .dashboard-experience .bento-card > svg {
   grid-column: 1;
   grid-row: 1;
   width: 26px;
@@ -66,7 +69,7 @@
   color: var(--primary, #0f766e);
 }
 
-.bento-card > h3 {
+.dashboard-bento .dashboard-experience .bento-card > h3 {
   grid-column: 2;
   grid-row: 1;
   margin: 0;
@@ -75,7 +78,7 @@
   line-height: 1.25;
 }
 
-.bento-card > p {
+.dashboard-bento .dashboard-experience .bento-card > p {
   grid-column: 1 / -1;
   grid-row: 2;
   margin: 0.1rem 0 0.4rem;
@@ -88,7 +91,7 @@
   overflow: hidden;
 }
 
-.bento-card > .btn {
+.dashboard-bento .dashboard-experience .bento-card > .btn {
   grid-column: 1 / -1;
   grid-row: 3;
   align-self: end;
@@ -102,29 +105,29 @@
   gap: 0.35rem;
 }
 
-.bento-card > .btn svg {
+.dashboard-bento .dashboard-experience .bento-card > .btn svg {
   width: 14px;
   height: 14px;
 }
 
 @media (max-width: 1024px) {
-  .dashboard-experience {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .dashboard-bento .dashboard-experience {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 }
 
 @media (max-width: 540px) {
-  .dashboard-experience {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem;
+  .dashboard-bento .dashboard-experience {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.5rem !important;
   }
 
-  .bento-card {
+  .dashboard-bento .dashboard-experience .bento-card {
     padding: 0.6rem;
     grid-template-columns: 22px 1fr;
   }
 
-  .bento-card > h3 {
+  .dashboard-bento .dashboard-experience .bento-card > h3 {
     font-size: 0.82rem;
   }
 }
