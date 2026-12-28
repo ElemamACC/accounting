@@ -746,3 +746,5 @@ main, .container {
 }
 
 .dashboard-bento > .card .grid-2 { grid-template-columns: minmax(0, 1fr); }
+
+#training-projects-section .btn { align-items: flex-start !important; text-align: start !important; }

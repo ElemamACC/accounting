@@ -2,14 +2,7 @@ import { showToast } from '../components/toast.js';
 import type { AttemptRecord, Lang } from '../../domain/types.js';
 import './home.css';
 
-type HomeRoute =
-  | 'dashboard'
-  | 'reference'
-  | 'library'
-  | 'analysis'
-  | 'feasibility'
-  | 'readiness'
-  | 'about';
+type HomeRoute = 'dashboard' | 'reference' | 'library' | 'analysis' | 'feasibility' | 'readiness' | 'about' | 'erp' | 'sectors';
 
 interface DeferredInstallPrompt extends Event {
   prompt(): Promise<void>;
@@ -84,8 +77,8 @@ export function renderHomeExperience(
 
   const createIcon = (d: string) => {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('width', '18');
-    svg.setAttribute('height', '18');
+    svg.setAttribute('width', '20');
+    svg.setAttribute('height', '20');
     svg.setAttribute('viewBox', '0 0 24 24');
     svg.setAttribute('fill', 'none');
     svg.setAttribute('stroke', 'currentColor');
@@ -99,15 +92,17 @@ export function renderHomeExperience(
     return svg;
   };
 
-  const icons = {
-    dashboard: 'M4 6h16M4 12h16m-7 6h7',
+    const icons = {
+    dashboard: 'M3 3h7v7H3z M14 3h7v7h-7z M14 14h7v7h-7z M3 14h7v7H3z',
     reference: 'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z',
-    library: 'M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5z',
-    analysis: 'M18 20V10 M12 20V4 M6 20v-6',
-    feasibility: 'M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z',
-    readiness: 'M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2 M8.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M20 8v6 M23 11h-6',
-    about: 'M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z M12 16v-4 M12 8h.01',
-    cv: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'
+    erp: 'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z',
+    cv: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+    library: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20 M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z M8 7h8 M8 11h6',
+    analysis: 'M18 20V10 M12 20V4 M6 20v-6 M3 20h18',
+    feasibility: 'M12 2v20 M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6',
+    ai: 'M12 2a4 4 0 0 1 4 4v2h2a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4h-2v2a4 4 0 0 1-8 0v-2H6a4 4 0 0 1-4-4v-4a4 4 0 0 1 4-4h2V6a4 4 0 0 1 4-4z M9 13h.01 M15 13h.01',
+    readiness: 'M22 11.08V12a10 10 0 1 1-5.93-9.14 M22 4L12 14.01l-3-3',
+    about: 'M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z M12 16v-4 M12 8h.01'
   };
 
   const createCard = (titleText: string, descText: string, iconPath: string, route: HomeRoute | 'cv', isPrimary = false, isCv = false) => {
@@ -140,6 +135,8 @@ export function renderHomeExperience(
   };
 
   experience.append(
+    createCard(ar ? 'الأدوات الشاملة' : 'All Tools & ERP', ar ? 'ERP، الضرائب، الزكاة، الخزينة والتدقيق' : 'ERP, Tax, Zakat, Treasury & Audit', icons.erp, 'erp'),
+    (() => { const c = createCard(ar ? 'الذكاء الاصطناعي' : 'Applied AI', ar ? 'دليل المنصات ومكتبة الأوامر المحاسبية' : 'AI tools & prompt library', icons.ai, 'library'); c.querySelector('button')!.onclick = () => { localStorage.setItem('elemamacc-library-tab', 'careerTools'); localStorage.setItem('elemamacc-career-tab', 'ai'); onNavigate('library'); }; return c; })(),
     createCard(ar ? 'الأنشطة التسعة' : '9 Activities', ar ? 'مشاريع التدريب والاختبارات العملية' : 'Training projects & exams', icons.dashboard, 'dashboard', true),
     createCard(ar ? 'الأكاديمية' : 'Academy', ar ? 'المعايير الدولية والمراجع المحاسبية' : 'International standards', icons.reference, 'reference'),
     createCard(ar ? 'دراسة الجدوى' : 'Feasibility', ar ? 'أداة التدفقات النقدية والجدوى' : 'Cash flow & feasibility tool', icons.feasibility, 'feasibility'),
