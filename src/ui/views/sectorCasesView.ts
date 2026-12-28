@@ -1,4 +1,4 @@
-import { isSectorCasePackage, type SectorCasePackage } from '../../domain/sectorCases.js';
+﻿import { isSectorCasePackage, type SectorCasePackage } from '../../domain/sectorCases.js';
 import type { Lang } from '../../domain/types.js';
 import { formatMoney } from '../../i18n/strings.js';
 
@@ -9,9 +9,7 @@ const SECTORS = [
   { id: 'healthcare', path: './content/project-healthcare-01.json', ar: 'الرعاية الصحية', en: 'Healthcare' },
   { id: 'customs', path: './content/project-customs-01.json', ar: 'التخليص الجمركي', en: 'Customs clearance' },
   { id: 'concrete', path: './content/project-concrete-01.json', ar: 'الخرسانة الجاهزة', en: 'Ready-mix concrete' },
-  { id: 'trade', path: './content/project-trade-01.json', ar: 'التجاري', en: 'Commercial' },
-  { id: 'services', path: './content/project-services-01.json', ar: 'الخدمي', en: 'Service' },
-  { id: 'industrial', path: './content/project-industrial-01.json', ar: 'الصناعي', en: 'Industrial' }
+  
 ] as const;
 
 export function renderSectorCasesView(lang: Lang, onBack: () => void): HTMLElement {
@@ -230,3 +228,4 @@ export function renderSectorCasesView(lang: Lang, onBack: () => void): HTMLEleme
   void loadSector();
   return container;
 }
+

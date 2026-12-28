@@ -1,4 +1,4 @@
-@import './styles/tokens.css';
+﻿@import './styles/tokens.css';
 
 @font-face {
   font-family: Cairo;
@@ -82,9 +82,7 @@ body {
   max-height: 48px !important;
 }
 
-.header-actions {
-  display: none !important;
-}
+.header-actions { display: flex !important; align-items: center; gap: 0.4rem; flex-shrink: 0; }
 
 
 .brand h1 {
@@ -693,69 +691,33 @@ dialog.install-dialog::backdrop {
   }
 }
 
-/* Audit fixes */
-.app-header { z-index: 1000; }
-.brand-title, .logo-text, header a, header span { white-space: nowrap; overflow: visible; text-overflow: unset; flex-shrink: 0; }
-main, .app-main, .workspace-shell { padding-bottom: 104px !important; }
-@media (max-width: 768px) { nav button, nav a, .bottom-nav button, .bottom-nav a { font-size: 12px !important; } }
 
-/* === Zero-Defect Audit & UX Upgrade === */
+/* === Phase 1: Clean Topbar, Full-Width Notices & Mobile Polish === */
 .app-header {
   position: sticky !important;
   top: 0 !important;
   z-index: 1000 !important;
   height: 48px !important;
   min-height: 48px !important;
+  max-height: 48px !important;
 }
-.app-header .brand, .app-header a, .brand-title, .logo-text {
+.brand h1 {
   white-space: nowrap !important;
   overflow: visible !important;
   text-overflow: unset !important;
-  flex-shrink: 0 !important;
-  max-width: none !important;
 }
-/* إصلاح شريط الترحيب وتنبيه IFRS 18 الأفقي */
-.hero-banner, .welcome-banner, .home-hero {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 12px !important;
+.dashboard-bento > .feedback-box,
+.dashboard-bento > .callout {
+  grid-column: 1 / -1 !important;
   width: 100% !important;
 }
-.hero-banner *, .welcome-banner * {
-  color: inherit;
+main, .container {
+  padding-bottom: 104px !important;
 }
-.ifrs-alert, .ifrs-banner, [class*="ifrs"], [class*="notice"], [class*="alert"] {
-  width: 100% !important;
-  max-width: 100% !important;
-  min-width: 100% !important;
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  white-space: normal !important;
-  word-break: normal !important;
-  box-sizing: border-box !important;
-}
-/* إصلاح شريط التنقل السفلي على الهاتف ومنع التداخل */
-@media (max-width: 768px) {
-  .bottom-nav, .mobile-nav, nav[aria-label*="تنقل"], nav[class*="bottom"] {
-    position: fixed !important;
-    bottom: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    top: auto !important;
-    z-index: 999 !important;
-    width: 100% !important;
-  }
-  .bottom-nav button, .bottom-nav a, .mobile-nav button, .mobile-nav a {
-    font-size: 12px !important;
-  }
-  .hero-banner > div:empty, .welcome-banner > div:empty {
-    display: none !important;
-  }
-}
-main, .app-main, .workspace-shell, .home-view {
-  padding-top: 12px !important;
-  padding-bottom: 112px !important;
+@media (max-width: 640px) {
+  .brand { flex: 0 0 auto !important; }
+  .brand h1 { font-size: 0.95rem !important; }
+  .header-search input { max-width: 135px !important; min-height: 36px !important; }
+  .header-actions > .btn { display: inline-flex !important; min-width: 38px !important; min-height: 38px !important; padding: 0 0.45rem !important; }
+  .bottom-navigation-tab { font-size: 12px !important; }
 }
