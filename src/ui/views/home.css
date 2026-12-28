@@ -97,3 +97,58 @@
   }
 }
 
+
+/* === Exact Class Fixes for Zero-Defect UI === */
+.dashboard-hero {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding: 16px !important;
+}
+.hero-ifrs-alert {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-radius: 10px !important;
+  padding: 8px 14px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  width: auto !important;
+  max-width: 100% !important;
+}
+.hero-ifrs-alert * {
+  color: #ffffff !important;
+}
+/* إصلاح عمود تنبيه IFRS 18 الضيق أسفل الشبكة */
+.home-experience .callout,
+.home-experience [role="status"],
+.home-experience .ifrs-note,
+.dashboard-shell .callout {
+  width: 100% !important;
+  max-width: 100% !important;
+  flex: 1 1 100% !important;
+  display: block !important;
+}
+/* منع قص شعار ElemamACC في الشريط العلوي على الهاتف */
+@media (max-width: 640px) {
+  .topbar-brand, .app-topbar .brand, header .brand, .topbar a:first-child {
+    font-size: 15px !important;
+    min-width: max-content !important;
+    white-space: nowrap !important;
+    overflow: visible !important;
+  }
+  .topbar-search, .app-topbar input[type="search"], header input {
+    max-width: 150px !important;
+    min-width: 110px !important;
+  }
+  .dashboard-hero {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+  .hero-welcome, .hero-progress, .hero-ifrs-alert {
+    width: 100% !important;
+    text-align: start !important;
+  }
+}
