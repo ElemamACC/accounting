@@ -1900,7 +1900,12 @@ function renderLazyRoute(route: LazyViewName, lang: Lang, root: HTMLElement): vo
         back.className = 'btn';
         back.style.marginBottom = '0.75rem';
         back.textContent = lang === 'ar' ? 'العودة للوحة الرئيسية' : 'Back to Dashboard';
-        back.onclick = close;
+        back.onclick = () => {
+          if (location.hash === '#cv') {
+            history.replaceState(null, '', '#dashboard');
+          }
+          close();
+        };
         wrap.append(back, await view.renderCVView(lang));
         return wrap;
       }

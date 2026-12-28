@@ -357,6 +357,13 @@ textarea {
   font-size: 0.76rem;
 }
 
+.dashboard-bento > .callout {
+  grid-column: 1 / -1;
+  padding: 0.4rem 0.75rem;
+  margin: 0;
+  font-size: 0.76rem;
+}
+
 .dashboard-bento > .card:not(.dashboard-hero):not(.bento-card) {
   grid-column: span 3;
   padding: 0.65rem 0.75rem;
