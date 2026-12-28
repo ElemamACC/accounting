@@ -333,20 +333,21 @@ async function loadAttemptsForProject(project: ProjectPackage): Promise<AttemptR
 
 function formatSmartJournalHint(feedback: { code: string; detail?: string }[], accounts: ProjectPackage['accounts'], lang: Lang): string {
   const ar = lang === 'ar';
-  const accMap = new Map(accounts.map((a) => [a.code, ${a.code} ()]));
+  const accMap = new Map(accounts.map((a) => [a.code, `${a.code} (${pickText(a.name, lang)})`]));
   const notes: string[] = [];
   for (const item of feedback) {
     const label = item.detail ? (accMap.get(item.detail) ?? item.detail) : '';
     if (item.code === 'WRONG_SIDE' && label) {
-      notes.push(ar ? • الحساب  صحيح، لكنه مسجل في الطرف العكسي (مدين/دائن). : • Account  is right, but placed on the opposite side (Debit/Credit).);
+      notes.push(ar ? `• الحساب ${label} صحيح، لكنه مسجل في الطرف العكسي (مدين/دائن).` : `• Account ${label} is right, but placed on the opposite side (Debit/Credit).`);
     } else if (item.code === 'WRONG_AMOUNT' && label) {
-      notes.push(ar ? • طرف الحساب  صحيح، لكن المبلغ يحتاج مراجعة. : • Side for  is right, but the amount needs checking.);
+      notes.push(ar ? `• طرف الحساب ${label} صحيح، لكن المبلغ يحتاج مراجعة.` : `• Side for ${label} is right, but the amount needs checking.`);
     } else if (item.code === 'WRONG_ACCOUNT' && label) {
-      notes.push(ar ? • القيد يتطلب استخدام الحساب . : • This entry requires account .);
+      notes.push(ar ? `• القيد يتطلب استخدام الحساب ${label}.` : `• This entry requires account ${label}.`);
     }
   }
   return notes.length > 0 ? '\n' + notes.slice(0, 3).join('\n') : '';
 }
+
 function getStageLabel(stage: StepDef['stage'], lang: Lang): string {
   switch (stage) {
     case 'setup':
@@ -2111,3 +2112,4 @@ window.addEventListener('keydown', (e: KeyboardEvent) => {
     }
   }
 });
+
