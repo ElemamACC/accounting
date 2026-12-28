@@ -1,4 +1,4 @@
-import { VIEW_REGISTRY, type LazyViewName } from './viewRegistry.js';
+﻿import { VIEW_REGISTRY, type LazyViewName } from './viewRegistry.js';
 import { createSkeleton } from './components/skeleton.js';
 import {
   applyAuditAccessibility,
@@ -331,6 +331,22 @@ async function loadAttemptsForProject(project: ProjectPackage): Promise<AttemptR
   return migrated;
 }
 
+function formatSmartJournalHint(feedback: { code: string; detail?: string }[], accounts: ProjectPackage['accounts'], lang: Lang): string {
+  const ar = lang === 'ar';
+  const accMap = new Map(accounts.map((a) => [a.code, ${a.code} ()]));
+  const notes: string[] = [];
+  for (const item of feedback) {
+    const label = item.detail ? (accMap.get(item.detail) ?? item.detail) : '';
+    if (item.code === 'WRONG_SIDE' && label) {
+      notes.push(ar ? • الحساب  صحيح، لكنه مسجل في الطرف العكسي (مدين/دائن). : • Account  is right, but placed on the opposite side (Debit/Credit).);
+    } else if (item.code === 'WRONG_AMOUNT' && label) {
+      notes.push(ar ? • طرف الحساب  صحيح، لكن المبلغ يحتاج مراجعة. : • Side for  is right, but the amount needs checking.);
+    } else if (item.code === 'WRONG_ACCOUNT' && label) {
+      notes.push(ar ? • القيد يتطلب استخدام الحساب . : • This entry requires account .);
+    }
+  }
+  return notes.length > 0 ? '\n' + notes.slice(0, 3).join('\n') : '';
+}
 function getStageLabel(stage: StepDef['stage'], lang: Lang): string {
   switch (stage) {
     case 'setup':
@@ -2085,3 +2101,13 @@ export async function initApp(): Promise<void> {
       );
   }
 }
+
+window.addEventListener('keydown', (e: KeyboardEvent) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    const searchEl = document.querySelector<HTMLInputElement>('.header-search input');
+    if (searchEl) {
+      e.preventDefault();
+      searchEl.focus();
+    }
+  }
+});
