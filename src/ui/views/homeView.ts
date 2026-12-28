@@ -155,7 +155,7 @@ export function renderHomeExperience(
 
 
 
-function openInstallDialog(lang: Lang): void {
+export function openInstallDialog(lang: Lang): void {
   const ar = lang === 'ar';
   const agent = navigator.userAgent.toLocaleLowerCase();
   const platform = /android/.test(agent)

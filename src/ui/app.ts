@@ -881,9 +881,13 @@ function renderHeader(lang: Lang): HTMLElement {
   installBtn.setAttribute('aria-label', lang === 'ar' ? 'تحميل التطبيق' : 'Install the app');
   installBtn.textContent = '⬇';
   installBtn.onclick = () => {
-    clearAttemptForNavigation();
-    state.activeView = 'about';
-    render();
+    void VIEW_REGISTRY.homeExperience()
+      .then((view) => view.openInstallDialog(lang))
+      .catch(() => {
+        clearAttemptForNavigation();
+        state.activeView = 'about';
+        render();
+      });
   };
 
   const themeBtn = document.createElement('button');
@@ -1792,7 +1796,7 @@ function renderLazyRoute(route: LazyViewName, lang: Lang, root: HTMLElement): vo
   const backTarget: ActiveView =
     toolRoutes.includes(route as ActiveView)
       ? 'erp'
-      : route === 'cv' ? 'cv' : route === 'library'
+      : route === 'library'
         ? 'reference'
         : route === 'readiness'
           ? 'about'
@@ -1968,8 +1972,7 @@ function renderBottomNavigation(lang: Lang): HTMLElement {
       icon: '<path d="M10 3v2M4 6h12M6 6l-3 6h6L6 6zM14 6l-3 6h6l-3-6zM10 14v3M6 17h8"/>'
     },
     {
-      view: 'about',
-      label: { ar: 'مساري', en: 'My Path' },
+      view: 'readiness', label: { ar: 'مساري', en: 'My Path' },
       icon: '<path d="M3 16l5-5 3 2 6-7M13 6h4v4"/>'
     }
   ];
@@ -1989,7 +1992,7 @@ function renderBottomNavigation(lang: Lang): HTMLElement {
         state.activeView === 'audit' ||
         state.activeView === 'practice');
     const pathSelected =
-      tab.view === 'about' && state.activeView === 'readiness';
+      tab.view === 'readiness' && state.activeView === 'about';
     const academySelected = tab.view === 'reference' && state.activeView === 'library';
     button.className = `bottom-navigation-tab ${state.activeView === tab.view || toolsSelected || pathSelected || academySelected ? 'is-active' : ''}`;
     button.setAttribute('aria-label', tab.label[lang]);
@@ -2110,6 +2113,10 @@ export async function initApp(): Promise<void> {
       'تعذر بدء التطبيق. أعد تحميل الصفحة أو تحقق من الاتصال.',
       'The app could not start. Reload the page or check your connection.'
     );
+  }
+  const initialRoute = window.location.hash.slice(1) as ActiveView;
+  if (VALID_VIEWS.has(initialRoute)) {
+    state.activeView = initialRoute;
   }
   render();
   if (!state.error) {

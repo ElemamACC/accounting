@@ -1,7 +1,68 @@
-﻿import { isSectorCasePackage, type SectorCasePackage } from '../../domain/sectorCases.js';
+import { isSectorCasePackage, type SectorCasePackage } from '../../domain/sectorCases.js';
 import type { Lang } from '../../domain/types.js';
 import { formatMoney } from '../../i18n/strings.js';
 
+const SECTOR_ACCOUNT_LABELS: Record<string, { ar: string; en: string }> = {
+  'cash': { ar: 'النقدية بالصندوق', en: 'Cash' },
+  'bank': { ar: 'النقدية بالمصرف', en: 'Bank' },
+  'capital': { ar: 'رأس المال', en: 'Capital' },
+  'opening-equity': { ar: 'رصيد حقوق الملكية الافتتاحي', en: 'Opening Equity' },
+  'equipment': { ar: 'الأجهزة والمعدات', en: 'Equipment' },
+  'furniture': { ar: 'الأثاث والتجهيزات', en: 'Furniture' },
+  'accumulated-depreciation': { ar: 'مجمع الإهلاك', en: 'Accumulated Depreciation' },
+  'depreciation-expense': { ar: 'مصروف الإهلاك', en: 'Depreciation Expense' },
+  'inventory': { ar: 'المخزون', en: 'Inventory' },
+  'raw-materials-inventory': { ar: 'مخزون المواد الخام', en: 'Raw Materials Inventory' },
+  'work-in-process': { ar: 'إنتاج تحت التشغيل (WIP)', en: 'Work in Process' },
+  'drug-inventory': { ar: 'مخزون الأدوية', en: 'Drug Inventory' },
+  'receivable': { ar: 'الذمم المدينة (العملاء)', en: 'Accounts Receivable' },
+  'retention-receivable': { ar: 'محتجزات الضمان المدينة', en: 'Retention Receivable' },
+  'insurance-receivable': { ar: 'ذمم شركات التأمين', en: 'Insurance Receivable' },
+  'guest-receivable': { ar: 'ذمم النزلاء', en: 'Guest Receivable' },
+  'payables': { ar: 'الدائنون (الموردون)', en: 'Accounts Payable' },
+  'accounts-payable': { ar: 'الذمم الدائنة (الموردون)', en: 'Accounts Payable' },
+  'client-advance': { ar: 'عهدة المستورد (التزام)', en: 'Client Customs Advance' },
+  'contract-liability': { ar: 'التزام عقد (دفعات مقدمة)', en: 'Contract Liability' },
+  'contract-asset': { ar: 'أصل عقد (أعمال غير مفوترة)', en: 'Contract Asset' },
+  'guest-deposit-liability': { ar: 'حجوزات نزلاء مقدمة', en: 'Guest Deposit Liability' },
+  'service-fee-payable': { ar: 'رسوم خدمة مستحقة للموظفين', en: 'Service Fee Payable' },
+  'tourism-fee-payable': { ar: 'رسم سياحي مستحق', en: 'Tourism Fee Payable' },
+  'onerous-contract-provision': { ar: 'مخصص عقد متوقع الخسارة', en: 'Onerous Contract Provision' },
+  'ecl-allowance': { ar: 'مخصص خسائر ائتمانية (ECL)', en: 'ECL Allowance' },
+  'contract-revenue': { ar: 'إيرادات العقود والمبيعات', en: 'Contract Revenue' },
+  'customs-fees-revenue': { ar: 'إيراد أتعاب التخليص الجمركي', en: 'Customs Clearance Fee Revenue' },
+  'service-revenue': { ar: 'إيرادات الخدمات الطبية', en: 'Service Revenue' },
+  'claim-denial-contra-revenue': { ar: 'مرفوضات مطالبات تأمين (مقابل إيراد)', en: 'Claim Denial Contra-Revenue' },
+  'room-revenue': { ar: 'إيراد الغرف', en: 'Room Revenue' },
+  'food-revenue': { ar: 'إيراد الأغذية والمشروبات', en: 'Food & Beverage Revenue' },
+  'events-revenue': { ar: 'إيراد القاعات والفعاليات', en: 'Events Revenue' },
+  'sales': { ar: 'إيرادات المبيعات', en: 'Sales Revenue' },
+  'cost-of-goods-sold': { ar: 'تكلفة البضاعة المباعة', en: 'Cost of Goods Sold' },
+  'manufacturing-overhead': { ar: 'تكاليف تشغيل محطة الخلط', en: 'Batching Plant Overhead' },
+  'delivery-expense': { ar: 'مصروف التوصيل بالخلاطات', en: 'Mixer Delivery Expense' },
+  'materials-expense': { ar: 'مصروف مواد الموقع', en: 'Site Materials Expense' },
+  'wages-expense': { ar: 'مصروف الأجور والرواتب', en: 'Wages Expense' },
+  'subcontractor-expense': { ar: 'مصروف مقاولي الباطن', en: 'Subcontractor Expense' },
+  'administrative-expense': { ar: 'مصروفات إدارية وعمومية', en: 'Administrative Expense' },
+  'onerous-contract-expense': { ar: 'خسارة عقد متوقع الخسارة', en: 'Onerous Contract Expense' },
+  'card-clearing': { ar: 'حساب تسوية البطاقات', en: 'Card Clearing' },
+  'card-fee-expense': { ar: 'عمولات نقاط البيع والبطاقات', en: 'Card Fee Expense' },
+  'food-cost': { ar: 'تكلفة الغذاء المعيارية', en: 'Standard Food Cost' },
+  'waste-expense': { ar: 'مصروف الهدر الغذائي', en: 'Food Waste Expense' },
+  'staff-meals-expense': { ar: 'مصروف وجبات الموظفين', en: 'Staff Meals Expense' },
+  'inventory-shortage-expense': { ar: 'مصروف عجز الجرد', en: 'Inventory Shortage Expense' },
+  'rent-expense': { ar: 'مصروف الإيجار', en: 'Rent Expense' },
+  'consumption-expense': { ar: 'مصروف الاستهلاك التشغيلي', en: 'Operating Consumption Expense' },
+  'utilities-expense': { ar: 'مصروف المرافق والطاقة', en: 'Utilities Expense' },
+  'ecl-expense': { ar: 'مصروف خسائر ائتمانية متوقعة', en: 'ECL Expense' },
+  'expiry-expense': { ar: 'مصروف أدوية منتهية الصلاحية', en: 'Expired Medicines Expense' }
+};
+
+function formatSectorAccount(code: string, lang: Lang): string {
+  const mapped = SECTOR_ACCOUNT_LABELS[code];
+  if (!mapped) return code;
+  return lang === 'ar' ? `${mapped.ar} (${code})` : mapped.en;
+}
 const SECTORS = [
   { id: 'construction', path: './content/project-construction-01.json', ar: 'المقاولات', en: 'Construction' },
   { id: 'restaurant', path: './content/project-restaurant-01.json', ar: 'المطاعم', en: 'Restaurants' },
@@ -123,7 +184,7 @@ export function renderSectorCasesView(lang: Lang, onBack: () => void): HTMLEleme
         const account = document.createElement('th');
         account.scope = 'row';
         account.style.overflowWrap = 'anywhere';
-        account.textContent = line.account;
+        account.textContent = formatSectorAccount(line.account, lang);
         const debit = document.createElement('td');
         debit.style.overflowWrap = 'anywhere';
         debit.textContent =

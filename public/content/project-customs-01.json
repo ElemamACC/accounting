@@ -65,7 +65,7 @@
           { "account": "cash", "side": "credit", "amount": 500000 }
         ],
         [
-          { "account": "receivable", "side": "debit", "amount": 1500000 },
+          { "account": "client-advance", "side": "debit", "amount": 1500000 },
           { "account": "customs-fees-revenue", "side": "credit", "amount": 1500000 }
         ]
       ]

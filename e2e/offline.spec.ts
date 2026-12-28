@@ -10,6 +10,6 @@ test('works offline and switches language cleanly', async ({ page, context }) =>
 
   // Go offline and verify UI remains interactive
   await context.setOffline(true);
-  await page.click('[data-tab="learn"]');
-  await expect(page.locator('table')).toBeVisible();
+  await page.click('.bottom-navigation-tab:nth-child(2)');
+  await expect(page.locator('.card').first()).toBeVisible();
 });

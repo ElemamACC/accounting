@@ -9,7 +9,16 @@ type QuickSearchRoute =
   | 'sectors'
   | 'feasibility'
   | 'packages'
-  | 'about';
+  | 'about'
+  | 'cv'
+  | 'managerial'
+  | 'assets'
+  | 'toolbox'
+  | 'treasury'
+  | 'trade'
+  | 'audit'
+  | 'practice'
+  | 'archive';
 
 const SEARCHABLE_VIEWS: {
   view: QuickSearchRoute;
@@ -19,12 +28,21 @@ const SEARCHABLE_VIEWS: {
   { view: 'dashboard', ar: 'التدريب', en: 'Training' },
   { view: 'reference', ar: 'الأكاديمية', en: 'Academy' },
   { view: 'erp', ar: 'الأدوات', en: 'Tools' },
-  { view: 'readiness', ar: 'مساري', en: 'My Path' },
+  { view: 'readiness', ar: 'مساري والجاهزية', en: 'My Path & Readiness' },
+  { view: 'cv', ar: 'منشئ السيرة الذاتية', en: 'CV Builder' },
   { view: 'library', ar: 'المكتبة المرجعية', en: 'Reference library' },
   { view: 'sectors', ar: 'حالات القطاعات', en: 'Sector cases' },
   { view: 'feasibility', ar: 'مختبر الجدوى', en: 'Feasibility lab' },
+  { view: 'managerial', ar: 'المحاسبة الإدارية والتعادل', en: 'Managerial & Break-even' },
+  { view: 'assets', ar: 'سجل الأصول الثابتة', en: 'Fixed Assets Register' },
+  { view: 'toolbox', ar: 'صندوق الأدوات المالية', en: 'Finance Toolbox' },
+  { view: 'treasury', ar: 'الخزينة والتدفقات النقدية', en: 'Treasury & Cash Forecast' },
+  { view: 'trade', ar: 'الاعتمادات والرواتب والعملات', en: 'Trade, Payroll & FX' },
+  { view: 'audit', ar: 'تحدي التدقيق والرقابة', en: 'Audit & Controls Challenge' },
+  { view: 'practice', ar: 'التدريب العملي والمحاكاة', en: 'Practice & Simulations' },
+  { view: 'archive', ar: 'مختبر الأرشفة المحاسبية', en: 'Accounting Archive Lab' },
   { view: 'packages', ar: 'الحزم والتحديثات', en: 'Packages and updates' },
-  { view: 'about', ar: 'تحميل التطبيق', en: 'Install the app' }
+  { view: 'about', ar: 'حول المنصة ودليل التثبيت', en: 'About & Install Guide' }
 ];
 
 export function initializeQuickSearch(
@@ -45,6 +63,9 @@ export function initializeQuickSearch(
   input.insertAdjacentElement('afterend', list);
   input.onchange = () => {
     const match = SEARCHABLE_VIEWS.find((item) => item[lang] === input.value);
-    if (match) onNavigate(match.view);
+    if (match) {
+      onNavigate(match.view);
+      input.value = '';
+    }
   };
 }

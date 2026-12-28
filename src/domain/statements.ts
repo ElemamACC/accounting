@@ -152,9 +152,6 @@ export function buildFinancialStatementsFromEntries(
             else operatingExpenses += netBalance;
           }
       }
-      if (acc.class === 'expense' && (acc.code === '5040' || acc.code === '5300' || (acc.code === '5200' && acc.name.en.includes('Credit Loss')))) {
-        nonCashDepreciation += netBalance;
-      }
     } else {
       switch (acc.fsLine) {
         case 'current_asset':
@@ -204,6 +201,7 @@ export function buildFinancialStatementsFromEntries(
   let investingCashFlow = 0;
   let financingCashFlow = 0;
 
+  let nonCashInvestingPayables = 0;
   const markedCashAccounts = accounts.filter((account) => account.isCash);
   const hasStandardCashAccount = accounts.some(
     (account) =>
@@ -236,6 +234,14 @@ export function buildFinancialStatementsFromEntries(
         if (def) {
           counterClasses.add(def.class);
           counterFsLines.add(def.fsLine);
+        }
+      }
+    }
+
+    if (counterFsLines.has('non_current_asset')) {
+      for (const line of entry) {
+        if (accMap.get(line.account)?.fsLine === 'current_liability') {
+          nonCashInvestingPayables += line.side === 'credit' ? line.amount : -line.amount;
         }
       }
     }
@@ -290,9 +296,19 @@ export function buildFinancialStatementsFromEntries(
     }
   }
 
-  const indirectOperatingCF = directOperatingCF;
+  payablesAndAccrualsChange -= nonCashInvestingPayables;
+  nonCashDepreciation = contraAssets;
   const indirectWorkingCapitalAdjustments =
-    indirectOperatingCF - operatingProfit - nonCashDepreciation;
+    receivablesChange +
+    inventoryChange +
+    prepaymentsChange +
+    payablesAndAccrualsChange +
+    unearnedRevenueChange;
+  const indirectOperatingCF =
+    operatingProfit +
+    nonCashDepreciation +
+    indirectWorkingCapitalAdjustments -
+    incomeTax;
 
   const indirectNetCashChange = indirectOperatingCF + investingCashFlow + financingCashFlow;
 

@@ -95,6 +95,17 @@ describe('Cash flow statement reconciliation', () => {
     expect(statements.cashFlowStatement.direct.netCashChange).toBe(cashChange);
     expect(statements.cashFlowStatement.indirect.netCashChange).toBe(cashChange);
     expect(cashChange).toBe(expectedCashChanges[file]);
+    expect(statements.cashFlowStatement.direct.operatingCashFlow).toBe(
+      statements.cashFlowStatement.indirect.operatingCashFlow
+    );
+    const wc = statements.cashFlowStatement.indirect.workingCapitalDetails;
+    const wcSum =
+      wc.receivablesChange +
+      wc.inventoryChange +
+      wc.prepaymentsChange +
+      wc.payablesAndAccrualsChange +
+      wc.unearnedRevenueChange;
+    expect(wcSum).toBe(statements.cashFlowStatement.indirect.workingCapitalAdjustments);
     expect(statements.cashFlowStatement.direct.netCashChange).toBe(
       statements.cashFlowStatement.indirect.netCashChange
     );
