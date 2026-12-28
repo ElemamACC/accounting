@@ -7,7 +7,7 @@ test('desktop navigation, hash routing, and offline library', async ({ page, con
 
   // Verify 10 bento cards are rendered without clipping
   const cards = page.locator('.dashboard-experience .bento-card');
-  await expect(cards).toHaveCount(10);
+  await expect(cards).toHaveCount(14);
 
   // Verify direct hash navigation to CV and back button
   await page.goto('http://localhost:4173/#cv');

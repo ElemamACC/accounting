@@ -342,10 +342,7 @@ textarea {
   align-items: stretch !important;
 }
 
-.dashboard-bento > .bento-card,
-.dashboard-bento > .cv-promo { grid-column: span 6;
-  margin-bottom: 0;
-}
+
 
 .dashboard-bento > .callout {
   grid-column: 1 / -1;
