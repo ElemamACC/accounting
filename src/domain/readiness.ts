@@ -47,7 +47,9 @@ const REQUIRED_PROJECTS = [
   'construction-01',
   'restaurant-01',
   'hotel-01',
-  'healthcare-01'
+  'healthcare-01',
+  'customs-01',
+  'concrete-01'
 ] as const;
 
 const OBJECTIVES = [
@@ -84,7 +86,7 @@ const OBJECTIVES = [
     badge: { ar: 'المشرف المالي للتقييم الذاتي', en: 'Financial supervisor self-assessment' },
     goal: { ar: 'راجع المشاريع وتحدي التدقيق وقرارات السيولة.', en: 'Review complete project evidence, audit findings and liquidity decisions.' },
     practicalImpact: { ar: 'تدرّب على المراجعة والتصعيد خلال دورة التقارير.', en: 'Practice review and escalation across a reporting cycle.' },
-    passCriterion: { ar: 'معدل أول محاولة للمشاريع السبعة 90 فأكثر واجتياز التدقيق والسيولة.', en: 'Seven project first-attempt scores average >=90, audit challenge and liquidity decisions passed.' }
+    passCriterion: { ar: 'معدل أول محاولة للمشاريع التسعة 90 فأكثر واجتياز التدقيق والسيولة.', en: 'Nine project first-attempt scores average >=90, audit challenge and liquidity decisions passed.' }
   }
 ] as const;
 

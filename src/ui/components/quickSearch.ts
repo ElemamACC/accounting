@@ -62,7 +62,11 @@ export function initializeQuickSearch(
   input.setAttribute('list', list.id);
   input.insertAdjacentElement('afterend', list);
   input.onchange = () => {
-    const match = SEARCHABLE_VIEWS.find((item) => item[lang] === input.value);
+    const q = input.value.trim().toLocaleLowerCase();
+    if (!q) return;
+    const match =
+      SEARCHABLE_VIEWS.find((item) => item[lang].toLocaleLowerCase() === q) ??
+      SEARCHABLE_VIEWS.find((item) => item[lang].toLocaleLowerCase().includes(q));
     if (match) {
       onNavigate(match.view);
       input.value = '';

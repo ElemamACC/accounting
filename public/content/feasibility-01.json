@@ -19,7 +19,8 @@
     "sellingPriceMinor": 30000,
     "variableCostPerUnitMinor": 16000,
     "annualFixedCashCostsMinor": 16000000,
-    "annualDepreciationMinor": 20000000,
+    "annualDepreciationMinor": 18000000,
+    "salvageValueMinor": 10000000,
     "taxRatePercent": 20,
     "scenarios": [
       { "name": "pessimistic", "units": 3200 },

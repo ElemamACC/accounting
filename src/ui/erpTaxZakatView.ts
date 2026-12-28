@@ -62,6 +62,31 @@ export function renderErpTaxZakatView(lang: Lang, onBack: () => void): HTMLEleme
   topCard.append(titleWrap, backBtn);
   container.appendChild(topCard);
 
+  const toolsGrid = document.createElement('div');
+  toolsGrid.className = 'grid-2';
+  toolsGrid.style.marginBottom = '1rem';
+  const subTools: { hash: string; ar: string; en: string }[] = [
+    { hash: '#managerial', ar: 'المحاسبة الإدارية والتعادل', en: 'Managerial & Break-Even' },
+    { hash: '#analysis', ar: 'النسب والتحليل المالي', en: 'Financial Ratios & Analysis' },
+    { hash: '#feasibility', ar: 'مختبر دراسات الجدوى', en: 'Feasibility Study Lab' },
+    { hash: '#assets', ar: 'سجل الأصول وIAS 36', en: 'Fixed Assets & IAS 36' },
+    { hash: '#toolbox', ar: 'IFRS 16 والتقييم الاستثماري', en: 'IFRS 16 & NPV/IRR' },
+    { hash: '#treasury', ar: 'الخزينة والتنبؤ والإقفال', en: 'Treasury & Close Checklist' },
+    { hash: '#trade', ar: 'الاعتمادات والرواتب وIAS 21', en: 'LC, Payroll & IAS 21' },
+    { hash: '#audit', ar: 'تحدي التدقيق والرقابة', en: 'Audit & Controls Challenge' },
+    { hash: '#archive', ar: 'مختبر الأرشفة وقوالب Excel', en: 'Archive Lab & Excel Templates' }
+  ];
+  for (const tool of subTools) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn';
+    btn.style.minHeight = '44px';
+    btn.textContent = lang === 'ar' ? tool.ar : tool.en;
+    btn.onclick = () => { window.location.hash = tool.hash; };
+    toolsGrid.appendChild(btn);
+  }
+  container.appendChild(toolsGrid);
+
   const navBar = document.createElement('div');
   navBar.style.display = 'flex';
   navBar.style.flexWrap = 'wrap';

@@ -14,6 +14,7 @@ export interface FeasibilityInput {
   variableCostPerUnitMinor: number;
   annualFixedCashCostsMinor: number;
   annualDepreciationMinor: number;
+  salvageValueMinor?: number;
   taxRatePercent: number;
   scenarios: FeasibilityScenario[];
 }
@@ -93,8 +94,7 @@ export function estimateFeasibility(
         (_, index) =>
           annualOperatingCashFlowMinor +
           (index + 1 === input.workingCapitalRecoveryYear
-            ? input.initialWorkingCapitalMinor
-            : 0)
+            ? input.initialWorkingCapitalMinor : 0) + (index + 1 === input.years ? (input.salvageValueMinor ?? 0) : 0)
       );
       return {
         name: scenario.name,

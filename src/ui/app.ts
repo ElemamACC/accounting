@@ -1462,11 +1462,19 @@ function renderStatementsWorkspaceContent(
       </p>
     </div>
     <div class="doc-box" style="margin:0;">
-      <strong>${lang === 'ar' ? 'التدفقات النقدية (IAS 7) وحقوق الملكية' : 'Cash Flows (IAS 7) & Equity'}</strong>
-      <p style="margin:0.4rem 0 0; font-size:0.9rem;">
-        ${lang === 'ar' ? 'التدفقات التشغيلية:' : 'Operating Cash Flow:'} <strong><bdi dir="ltr">${formatMoney(fs.cashFlowStatement.indirect.operatingCashFlow, minor, code, lang)}</bdi></strong><br/>
-        ${lang === 'ar' ? 'التدفقات الاستثمارية:' : 'Investing Cash Flow:'} <strong><bdi dir="ltr">${formatMoney(fs.cashFlowStatement.indirect.investingCashFlow, minor, code, lang)}</bdi></strong><br/>
-        ${lang === 'ar' ? 'التدفقات التمويلية:' : 'Financing Cash Flow:'} <strong><bdi dir="ltr">${formatMoney(fs.cashFlowStatement.indirect.financingCashFlow, minor, code, lang)}</bdi></strong><br/>
+      <strong>${lang === 'ar' ? 'التدفقات النقدية (IAS 7 / IFRS 18) وحقوق الملكية' : 'Cash Flows (IAS 7 / IFRS 18) & Equity'}</strong>
+      <p style="margin:0.4rem 0 0; font-size:0.88rem;">
+        ${lang === 'ar' ? 'الربح التشغيلي:' : 'Operating Profit:'} <bdi dir="ltr">${formatMoney(fs.cashFlowStatement.indirect.operatingProfit, minor, code, lang)}</bdi><br/>
+        ${lang === 'ar' ? '+ الإهلاك (غير نقدي):' : '+ Depreciation:'} <bdi dir="ltr">${formatMoney(fs.cashFlowStatement.indirect.nonCashDepreciation, minor, code, lang)}</bdi><br/>
+        ${lang === 'ar' ? '± تغير رأس المال العامل:' : '± Working Capital Change:'} <bdi dir="ltr">${formatMoney(fs.cashFlowStatement.indirect.workingCapitalAdjustments, minor, code, lang)}</bdi>
+        <small style="display:block; color:var(--muted);">
+          (${lang === 'ar' ? 'ذمم:' : 'AR:'} <bdi dir="ltr">${formatMoney(fs.cashFlowStatement.indirect.workingCapitalDetails.receivablesChange, minor, code, lang)}</bdi> |
+          ${lang === 'ar' ? 'مخزون:' : 'Inv:'} <bdi dir="ltr">${formatMoney(fs.cashFlowStatement.indirect.workingCapitalDetails.inventoryChange, minor, code, lang)}</bdi> |
+          ${lang === 'ar' ? 'موردون:' : 'AP:'} <bdi dir="ltr">${formatMoney(fs.cashFlowStatement.indirect.workingCapitalDetails.payablesAndAccrualsChange, minor, code, lang)}</bdi>)
+        </small>
+        ${lang === 'ar' ? 'صافي التدفق التشغيلي:' : 'Net Operating Cash Flow:'} <strong><bdi dir="ltr">${formatMoney(fs.cashFlowStatement.indirect.operatingCashFlow, minor, code, lang)}</bdi></strong><br/>
+        ${lang === 'ar' ? 'الاستثماري:' : 'Investing:'} <strong><bdi dir="ltr">${formatMoney(fs.cashFlowStatement.indirect.investingCashFlow, minor, code, lang)}</bdi></strong> |
+        ${lang === 'ar' ? 'التمويلي:' : 'Financing:'} <strong><bdi dir="ltr">${formatMoney(fs.cashFlowStatement.indirect.financingCashFlow, minor, code, lang)}</bdi></strong><br/>
         ${lang === 'ar' ? 'حقوق الملكية الختامية:' : 'Ending Equity:'} <strong><bdi dir="ltr">${formatMoney(fs.equityStatement.endingTotalEquity, minor, code, lang)}</bdi></strong>
       </p>
     </div>
