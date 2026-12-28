@@ -937,6 +937,7 @@ function renderDashboard(lang: Lang): HTMLElement {
         () => {
           localStorage.setItem('elemamacc-library-tab', 'academyExtras');
           localStorage.setItem('elemamacc-academy-tab', 'careerTools');
+          localStorage.setItem('elemamacc-career-tab', 'cv');
           state.activeView = 'library';
           clearAttemptForNavigation();
           render();
