@@ -115,13 +115,14 @@ type ActiveView =
   | 'audit'
   | 'readiness'
   | 'library'
+  | 'cv'
   | 'practice'
   | 'sectors';
 
 const VALID_VIEWS = new Set<ActiveView>([
   'dashboard', 'reference', 'archive', 'erp', 'packages', 'about', 'managerial',
   'analysis', 'feasibility', 'assets', 'toolbox', 'treasury', 'trade', 'audit',
-  'readiness', 'library', 'practice', 'sectors'
+  'readiness', 'library', 'practice', 'sectors', 'cv'
 ]);
 
 window.addEventListener('hashchange', () => {
@@ -935,10 +936,7 @@ function renderDashboard(lang: Lang): HTMLElement {
           render();
         },
         () => {
-          localStorage.setItem('elemamacc-library-tab', 'careerTools');
-          localStorage.setItem('elemamacc-academy-tab', 'careerTools');
-          localStorage.setItem('elemamacc-career-tab', 'cv');
-          state.activeView = 'library';
+          state.activeView = 'cv';
           clearAttemptForNavigation();
           render();
         }
@@ -1794,7 +1792,7 @@ function renderLazyRoute(route: LazyViewName, lang: Lang, root: HTMLElement): vo
   const backTarget: ActiveView =
     toolRoutes.includes(route as ActiveView)
       ? 'erp'
-      : route === 'library'
+      : route === 'cv' ? 'cv' : route === 'library'
         ? 'reference'
         : route === 'readiness'
           ? 'about'
@@ -1892,6 +1890,19 @@ function renderLazyRoute(route: LazyViewName, lang: Lang, root: HTMLElement): vo
             );
           }
         });
+      }
+      case 'cv': {
+        const view = await VIEW_REGISTRY.cv();
+        const wrap = document.createElement('div');
+        wrap.className = 'container';
+        const back = document.createElement('button');
+        back.type = 'button';
+        back.className = 'btn';
+        back.style.marginBottom = '0.75rem';
+        back.textContent = lang === 'ar' ? 'العودة للوحة الرئيسية' : 'Back to Dashboard';
+        back.onclick = close;
+        wrap.append(back, await view.renderCVView(lang));
+        return wrap;
       }
       case 'library': {
         const view = await VIEW_REGISTRY.library();
