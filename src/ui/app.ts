@@ -744,6 +744,7 @@ async function handleSubmitStep(): Promise<void> {
       score: evalRes.score
     };
 
+    const smartHint = evalRes.score < 100 && state.activeAttempt.mode === 'practice' ? formatSmartJournalHint(evalRes.feedback, state.project.accounts, lang) : '';
     state.lastFeedback = {
       score: evalRes.score,
       passed: evalRes.score === 100,
@@ -753,8 +754,8 @@ async function handleSubmitStep(): Promise<void> {
             ? 'قيد محاسبي صحيح ومتوازن 100%!'
             : '100% Correct and balanced journal entry!'
           : lang === 'ar'
-            ? `الدرجة: ${evalRes.score}/100 — راجع أطراف القيد والمبالغ.`
-            : `Score: ${evalRes.score}/100 — Review accounts, sides, and amounts.`,
+            ? `الدرجة: ${evalRes.score}/100 — راجع أطراف القيد والمبالغ.${smartHint}`
+            : `Score: ${evalRes.score}/100 — Review accounts, sides, and amounts.${smartHint}`,
       why: whyText
     };
   }

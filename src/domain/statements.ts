@@ -1,4 +1,4 @@
-﻿import type { AccountDef, JournalLine, ProjectPackage, StepAnswer } from './types.js';
+import type { AccountDef, JournalLine, ProjectPackage, StepAnswer } from './types.js';
 import { computeTrialBalance } from './engine.js';
 
 export const IFRS18_AND_SMES_NOTE = {
@@ -62,6 +62,13 @@ export interface FullFinancialStatements {
       operatingProfit: number;
       nonCashDepreciation: number;
       workingCapitalAdjustments: number;
+      workingCapitalDetails: {
+        receivablesChange: number;
+        inventoryChange: number;
+        prepaymentsChange: number;
+        payablesAndAccrualsChange: number;
+        unearnedRevenueChange: number;
+      };
       operatingCashFlow: number;
       investingCashFlow: number;
       financingCashFlow: number;
@@ -248,6 +255,41 @@ export function buildFinancialStatementsFromEntries(
   const directOperatingCF = operatingCashInflows - operatingCashOutflows;
   const directNetCashChange = directOperatingCF + investingCashFlow + financingCashFlow;
 
+    let receivablesChange = 0;
+  let inventoryChange = 0;
+  let prepaymentsChange = 0;
+  let payablesAndAccrualsChange = 0;
+  let unearnedRevenueChange = 0;
+
+  for (const row of tb.rows) {
+    const acc = row.account;
+    if (acc.isCash || cashCodes.has(acc.code)) continue;
+    const netBal =
+      acc.normalSide === 'debit'
+        ? row.netDebit - row.netCredit
+        : row.netCredit - row.netDebit;
+
+    if (acc.fsLine === 'current_asset') {
+      if (acc.code === '1100' || acc.code === '1110') {
+        receivablesChange -= netBal;
+      } else if (acc.code === '1200' || acc.code === '1210' || acc.code === '1220' || acc.code === '1230') {
+        if (acc.name.en.toLowerCase().includes('prepaid')) {
+          prepaymentsChange -= netBal;
+        } else {
+          inventoryChange -= netBal;
+        }
+      } else {
+        prepaymentsChange -= netBal;
+      }
+    } else if (acc.fsLine === 'current_liability') {
+      if (acc.code === '2210' || acc.name.en.toLowerCase().includes('unearned')) {
+        unearnedRevenueChange += netBal;
+      } else {
+        payablesAndAccrualsChange += netBal;
+      }
+    }
+  }
+
   const indirectOperatingCF = directOperatingCF;
   const indirectWorkingCapitalAdjustments =
     indirectOperatingCF - operatingProfit - nonCashDepreciation;
@@ -302,7 +344,14 @@ export function buildFinancialStatementsFromEntries(
       indirect: {
         operatingProfit,
         nonCashDepreciation,
-        workingCapitalAdjustments: indirectWorkingCapitalAdjustments,
+                workingCapitalAdjustments: indirectWorkingCapitalAdjustments,
+        workingCapitalDetails: {
+          receivablesChange,
+          inventoryChange,
+          prepaymentsChange,
+          payablesAndAccrualsChange,
+          unearnedRevenueChange
+        },
         operatingCashFlow: indirectOperatingCF,
         investingCashFlow,
         financingCashFlow,
