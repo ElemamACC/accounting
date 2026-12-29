@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "app": "accounting-trainer-pwa",
-  "generatedAt": "2026-12-27",
+  "generatedAt": "2026-12-29",
   "packages": [
     {
       "id": "service-01",
@@ -49,6 +49,22 @@
       "description": {
         "ar": "مخزون المواد الخام، الإنتاج تحت التشغيل WIP، التكاليف الصناعية غير المباشرة، والإنتاج التام.",
         "en": "Raw materials, Work in Process (WIP), manufacturing overhead allocation, and finished goods."
+      }
+    },
+    {
+      "id": "ecommerce-01",
+      "version": "2.0.0",
+      "type": "merchandising",
+      "path": "./content/project-ecommerce-01.json",
+      "sizeBytes": 9993,
+      "sha256": "489e5bb082d15974ca10ad670b5088a4feb39c49077c658e2ad2754afb73176b",
+      "title": {
+        "ar": "منصة المتجر الرقمي — التجارة الإلكترونية وبوابات الدفع",
+        "en": "Digital Store Platform — E-Commerce & Payment Gateways"
+      },
+      "description": {
+        "ar": "عمولات بوابات الدفع، الوكيل مقابل الأصيل (IFRS 15)، والتزامات المرتجعات.",
+        "en": "Payment gateway fees, Agent vs Principal (IFRS 15), and refund liabilities."
       }
     }
   ]
