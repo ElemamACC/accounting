@@ -31,9 +31,7 @@ export function openCertificateDialog(lang: Lang, completedCount: number, highes
 
   const input = d.querySelector('#cert-name-input') as HTMLInputElement;
   const previewName = d.querySelector('#cert-preview-name') as HTMLElement;
-  input.oninput = () => {
-    previewName.textContent = input.value.trim() || (ar ? 'اسم المتدرب' : 'Trainee Name');
-  };
+  input.oninput = () => { previewName.textContent = input.value.trim() || (ar ? 'اسم المتدرب' : 'Trainee Name'); };
 
   const actions = document.createElement('div');
   actions.style.cssText = 'display:flex;gap:0.5rem;justify-content:flex-end;flex-wrap:wrap;';
