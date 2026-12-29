@@ -1,3 +1,4 @@
+import { createSquircleIcon, UI_ICONS, type BadgeTone } from '../components/iconBadges.js';
 import '../print.css';
 import { createSpeechController } from '../speech.js';
 import { toCsvUtf8Bom } from '../../domain/treasury.js';
@@ -59,19 +60,19 @@ export function renderLibraryView(lang: Lang, onBack: () => void): HTMLElement {
   tabs.style.flexWrap = 'wrap';
   tabs.style.gap = '0.5rem';
   const host = document.createElement('section');
-  const tabLabels: { id: LibraryTab; ar: string; en: string }[] = [
-    { id: 'glossary', ar: 'القاموس', en: 'Glossary' },
-    { id: 'references', ar: 'مراجع رسمية', en: 'Official references' },
-    { id: 'summaries', ar: 'ملخصات المعايير', en: 'Standard summaries' },
-    { id: 'guides', ar: 'أدلة الأنشطة', en: 'Activity guides' },
-    { id: 'chart', ar: 'موسوعة الحسابات', en: 'Chart encyclopedia' },
-    { id: 'cheats', ar: 'المراجعة السريعة', en: 'Quick review sheets' },
-    { id: 'excel', ar: 'معادلات Excel', en: 'Excel formulas' },
-    { id: 'workspaces', ar: 'مساحات العمل', en: 'Workspaces' },
-    { id: 'roadmap', ar: 'خريطة الطريق', en: 'Roadmap' },
-    { id: 'academyExtras', ar: 'الأكاديمية التفاعلية', en: 'Interactive academy' },
-    { id: 'dataLab', ar: 'تحليل البيانات', en: 'Data analysis' },
-    { id: 'careerTools', ar: 'السيرة الذاتية والذكاء الاصطناعي', en: 'CV and applied AI' }
+  const tabLabels: { id: LibraryTab; ar: string; en: string; icon: string; tone: BadgeTone }[] = [
+    { id: 'glossary', ar: 'القاموس', en: 'Glossary', icon: UI_ICONS.academy, tone: 'teal' },
+    { id: 'references', ar: 'مراجع رسمية', en: 'Official references', icon: UI_ICONS.summaries, tone: 'sky' },
+    { id: 'summaries', ar: 'ملخصات المعايير', en: 'Standard summaries', icon: UI_ICONS.summaries, tone: 'indigo' },
+    { id: 'guides', ar: 'أدلة الأنشطة', en: 'Activity guides', icon: UI_ICONS.commercial, tone: 'amber' },
+    { id: 'chart', ar: 'موسوعة الحسابات', en: 'Chart encyclopedia', icon: UI_ICONS.calc, tone: 'emerald' },
+    { id: 'cheats', ar: 'المراجعة السريعة', en: 'Quick review sheets', icon: UI_ICONS.sparkle, tone: 'rose' },
+    { id: 'excel', ar: 'معادلات Excel', en: 'Excel formulas', icon: UI_ICONS.calc, tone: 'emerald' },
+    { id: 'workspaces', ar: 'مساحات العمل', en: 'Workspaces', icon: UI_ICONS.service, tone: 'slate' },
+    { id: 'roadmap', ar: 'خريطة الطريق', en: 'Roadmap', icon: UI_ICONS.customs, tone: 'violet' },
+    { id: 'academyExtras', ar: 'الأكاديمية التفاعلية', en: 'Interactive academy', icon: UI_ICONS.academy, tone: 'teal' },
+    { id: 'dataLab', ar: 'تحليل البيانات', en: 'Data analysis', icon: UI_ICONS.calc, tone: 'sky' },
+    { id: 'careerTools', ar: 'الذكاء الاصطناعي', en: 'Applied AI', icon: UI_ICONS.career, tone: 'violet' }
   ];
   const requestedTab = localStorage.getItem('elemamacc-library-tab');
   let activeTab: LibraryTab = tabLabels.some((tab) => tab.id === requestedTab)
@@ -97,8 +98,7 @@ export function renderLibraryView(lang: Lang, onBack: () => void): HTMLElement {
     }
     if (tab === 'careerTools') {
       try {
-        const view = await VIEW_REGISTRY.careerTools();
-        host.replaceChildren(view.renderCareerToolsView(lang, () => void loadTab('glossary')));
+        const view = await import('./aiGuideView.js'); host.replaceChildren(await view.renderAIGuideView(lang));
       } catch {
         host.textContent = ar ? 'تعذر فتح أدوات السيرة والمهارات.' : 'Career tools could not be opened.';
       }
@@ -480,7 +480,7 @@ export function renderLibraryView(lang: Lang, onBack: () => void): HTMLElement {
     button.className = 'btn';
     button.style.minHeight = '44px';
     button.dataset.libraryTab = label.id;
-    button.textContent = label[lang];
+    button.classList.add("icon-pill-btn");button.append(createSquircleIcon(label.icon,label.tone,24),document.createTextNode(label[lang]));
     button.onclick = () => void loadTab(label.id);
     tabs.appendChild(button);
   }
@@ -520,7 +520,73 @@ export function renderLibraryView(lang: Lang, onBack: () => void): HTMLElement {
       offline.disabled = false;
     }
   };
-  container.append(back, heading, offline, progress, downloadStatus, tabs, host);
+  const navRow = document.createElement('div');
+  navRow.style.cssText = 'display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.75rem;';
+  const homeBtn = document.createElement('button');
+  homeBtn.type = 'button';
+  homeBtn.className = 'btn btn-primary';
+  homeBtn.style.minHeight = '44px';
+  homeBtn.textContent = ar ? '→ العودة للرئيسية' : '← Back to Home';
+  homeBtn.onclick = () => { window.location.hash = '#dashboard'; };
+  navRow.append(back, homeBtn);
+  const dlBox = document.createElement('div');
+  dlBox.className = 'doc-box';
+  dlBox.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;margin:0.5rem 0 1rem;padding:0.65rem;';
+  const singleSel = document.createElement('select');
+  singleSel.style.cssText = 'width:auto;min-width:210px;min-height:44px;flex:1;';
+  singleSel.setAttribute('aria-label', ar ? 'اختر مادة علمية للتحميل المنفرد' : 'Select single material to download');
+  const singleItems: [string, string, string][] = [
+    ['./library/glossary.json', 'القاموس المحاسبي (60+ مصطلح)', 'Accounting Glossary'],
+    ['./library/standards.json', 'المعايير الدولية IFRS / IAS', 'IFRS / IAS Standards'],
+    ['./library/summaries.json', 'ملخصات المعايير المختصرة', 'Standard Summaries'],
+    ['./library/chart-encyclopedia.json', 'موسوعة دليل الحسابات', 'Chart Encyclopedia'],
+    ['./library/excel-formulas.json', 'معادلات Excel المحاسبية', 'Excel Formulas'],
+    ['./library/cheat-sheets.json', 'بطاقات المراجعة السريعة', 'Quick Cheat Sheets'],
+    ['./content/project-construction-01.json', 'حالات قطاع المقاولات', 'Construction Sector Cases'],
+    ['./content/project-customs-01.json', 'حالات التخليص الجمركي', 'Customs Clearance Cases'],
+    ['./content/project-concrete-01.json', 'حالات الخرسانة الجاهزة', 'Ready-Mix Concrete Cases'],
+    ['./content/project-restaurant-01.json', 'حالات قطاع المطاعم', 'Restaurant Sector Cases'],
+    ['./content/project-hotel-01.json', 'حالات قطاع الفنادق', 'Hotel Sector Cases'],
+    ['./content/project-healthcare-01.json', 'حالات قطاع المستشفيات', 'Healthcare Sector Cases']
+  ];
+  for (const [path, nameAr, nameEn] of singleItems) {
+    const opt = document.createElement('option');
+    opt.value = path;
+    opt.textContent = ar ? nameAr : nameEn;
+    singleSel.appendChild(opt);
+  }
+  const singleBtn = document.createElement('button');
+  singleBtn.type = 'button';
+  singleBtn.className = 'btn btn-primary';
+  singleBtn.style.minHeight = '44px';
+  singleBtn.textContent = ar ? '⬇ تحميل المادة المحددة فقط' : '⬇ Download Selected Only';
+  singleBtn.onclick = async () => {
+    singleBtn.disabled = true;
+    downloadStatus.textContent = ar ? 'جارٍ تحميل المادة المحددة...' : 'Downloading selected material...';
+    try {
+      const url = new URL(singleSel.value, document.baseURI).toString();
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await res.clone().json();
+      if ('caches' in window) {
+        const cache = await caches.open('elemamacc-library-v1');
+        await cache.put(url, res);
+      }
+      downloadStatus.textContent = ar ? '✓ تم حفظ المادة العلمية المختارة للعمل دون اتصال.' : '✓ Selected material saved for offline use.';
+    } catch {
+      downloadStatus.textContent = ar ? 'تعذر تحميل المادة المحددة.' : 'Failed to download selected material.';
+    } finally {
+      singleBtn.disabled = false;
+    }
+  };
+  dlBox.append(singleSel, singleBtn, offline);
+  container.append(navRow, heading, dlBox, progress, downloadStatus, tabs, host);
   void loadTab(activeTab);
   return container;
 }
+
+
+
+
+
+

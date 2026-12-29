@@ -1,3 +1,4 @@
+import { createSquircleIcon, UI_ICONS, type BadgeTone } from './components/iconBadges.js';
 import type { Lang } from '../domain/types.js';
 import { formatMoney } from '../i18n/strings.js';
 import { isBalanced } from '../domain/engine.js';
@@ -65,23 +66,23 @@ export function renderErpTaxZakatView(lang: Lang, onBack: () => void): HTMLEleme
   const toolsGrid = document.createElement('div');
   toolsGrid.className = 'grid-2';
   toolsGrid.style.marginBottom = '1rem';
-  const subTools: { hash: string; ar: string; en: string }[] = [
-    { hash: '#managerial', ar: 'المحاسبة الإدارية والتعادل', en: 'Managerial & Break-Even' },
-    { hash: '#analysis', ar: 'النسب والتحليل المالي', en: 'Financial Ratios & Analysis' },
-    { hash: '#feasibility', ar: 'مختبر دراسات الجدوى', en: 'Feasibility Study Lab' },
-    { hash: '#assets', ar: 'سجل الأصول وIAS 36', en: 'Fixed Assets & IAS 36' },
-    { hash: '#toolbox', ar: 'IFRS 16 والتقييم الاستثماري', en: 'IFRS 16 & NPV/IRR' },
-    { hash: '#treasury', ar: 'الخزينة والتنبؤ والإقفال', en: 'Treasury & Close Checklist' },
-    { hash: '#trade', ar: 'الاعتمادات والرواتب وIAS 21', en: 'LC, Payroll & IAS 21' },
-    { hash: '#audit', ar: 'تحدي التدقيق والرقابة', en: 'Audit & Controls Challenge' },
-    { hash: '#archive', ar: 'مختبر الأرشفة وقوالب Excel', en: 'Archive Lab & Excel Templates' }
+  const subTools: { hash: string; ar: string; en: string; icon: string; tone: BadgeTone }[] = [
+    { hash: '#managerial', ar: 'المحاسبة الإدارية والتعادل', en: 'Managerial & Break-Even', icon: UI_ICONS.calc, tone: 'teal' },
+    { hash: '#analysis', ar: 'النسب والتحليل المالي', en: 'Financial Ratios & Analysis', icon: UI_ICONS.sparkle, tone: 'sky' },
+    { hash: '#feasibility', ar: 'مختبر دراسات الجدوى', en: 'Feasibility Study Lab', icon: UI_ICONS.customs, tone: 'violet' },
+    { hash: '#assets', ar: 'سجل الأصول وIAS 36', en: 'Fixed Assets & IAS 36', icon: UI_ICONS.service, tone: 'amber' },
+    { hash: '#toolbox', ar: 'IFRS 16 والتقييم الاستثماري', en: 'IFRS 16 & NPV/IRR', icon: UI_ICONS.commercial, tone: 'indigo' },
+    { hash: '#treasury', ar: 'الخزينة والتنبؤ والإقفال', en: 'Treasury & Close Checklist', icon: UI_ICONS.summaries, tone: 'emerald' },
+    { hash: '#trade', ar: 'الاعتمادات والرواتب وIAS 21', en: 'LC, Payroll & IAS 21', icon: UI_ICONS.customs, tone: 'sky' },
+    { hash: '#audit', ar: 'تحدي التدقيق والرقابة', en: 'Audit & Controls Challenge', icon: UI_ICONS.healthcare, tone: 'rose' },
+    { hash: '#archive', ar: 'مختبر الأرشفة وقوالب Excel', en: 'Archive Lab & Excel Templates', icon: UI_ICONS.manufacturing, tone: 'slate' }
   ];
   for (const tool of subTools) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'btn';
     btn.style.minHeight = '44px';
-    btn.textContent = lang === 'ar' ? tool.ar : tool.en;
+    btn.classList.add("tool-tile-btn");btn.append(createSquircleIcon(tool.icon,tool.tone,32),document.createTextNode(lang==="ar"?tool.ar:tool.en));
     btn.onclick = () => { window.location.hash = tool.hash; };
     toolsGrid.appendChild(btn);
   }
@@ -108,7 +109,7 @@ export function renderErpTaxZakatView(lang: Lang, onBack: () => void): HTMLEleme
       const btn = document.createElement('button');
       btn.className = `btn ${activeTab === tb.id ? 'btn-primary' : ''}`;
       btn.style.minHeight = '44px';
-      btn.textContent = tb.label[lang];
+      btn.classList.add("icon-pill-btn");btn.append(createSquircleIcon(UI_ICONS.summaries,"teal",24),document.createTextNode(tb.label[lang]));
       btn.onclick = () => {
         activeTab = tb.id;
         renderSub();
@@ -523,3 +524,5 @@ export function renderErpTaxZakatView(lang: Lang, onBack: () => void): HTMLEleme
   container.append(navBar, host);
   return container;
 }
+
+

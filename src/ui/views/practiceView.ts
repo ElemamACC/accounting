@@ -1,3 +1,4 @@
+import { createSquircleIcon, UI_ICONS } from '../components/iconBadges.js';
 import '../print.css';
 import { parseAccountingCaseLibrary, parseFieldCaseLibrary } from '../../domain/caseLibrary.js';
 import { ERP_CLOSE_STEPS, scoreErpCloseDecision } from '../../domain/erpSim.js';
@@ -325,7 +326,7 @@ export function renderPracticeView(lang: Lang, onBack: () => void): HTMLElement 
     button.className = 'btn';
     button.style.minHeight = '44px';
     button.dataset.practiceTab = tab.id;
-    button.textContent = tab[lang];
+    button.classList.add("icon-pill-btn");button.append(createSquircleIcon(UI_ICONS.academy,"teal",24),document.createTextNode(tab[lang]));
     button.onclick = () => void loadTab(tab.id);
     nav.appendChild(button);
   }
@@ -333,3 +334,4 @@ export function renderPracticeView(lang: Lang, onBack: () => void): HTMLElement 
   void loadTab('cases');
   return container;
 }
+

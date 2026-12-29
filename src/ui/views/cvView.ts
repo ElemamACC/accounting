@@ -22,7 +22,7 @@ export async function renderCVView(lang: Lang): Promise<HTMLElement> {
   form.className = 'cv-form';
   form.autocomplete = 'off';
   const preview = document.createElement('article');
-  preview.className = 'cv-paper';
+  preview.className = 'cv-paper'; preview.dir = ar ? 'rtl' : 'ltr';
   preview.setAttribute('aria-label', ar ? 'معاينة السيرة الذاتية بحجم A4' : 'Live A4 CV preview');
   const status = document.createElement('p');
   status.setAttribute('role', 'status');
@@ -288,7 +288,7 @@ export async function renderCVView(lang: Lang): Promise<HTMLElement> {
     const safeText = (value: string) => value.replace(/[&<>"']/g, (char) => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     })[char] ?? char);
-    const html = `<!doctype html><html><head><meta charset="utf-8"><title>${safeText(profile.fullName)}</title></head><body><h1>${safeText(profile.fullName)}</h1><h2>${safeText(profile.headline || profile.targetRole)}</h2><p>${safeText([profile.email, profile.phone, profile.city].filter(Boolean).join(' • '))}</p><h3>${ar ? 'نبذة' : 'Profile'}</h3><p>${safeText(profile.summary)}</p><h3>${ar ? 'المهارات' : 'Skills'}</h3><p>${safeText(profile.skills.join(' • '))}</p><h3>${ar ? 'الخبرة' : 'Experience'}</h3><p>${safeText(profile.experience)}</p><h3>${ar ? 'التعليم' : 'Education'}</h3><p>${safeText(profile.education)}</p></body></html>`;
+    const html = `<!doctype html><html dir="${ar ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>${safeText(profile.fullName)}</title></head><body><h1>${safeText(profile.fullName)}</h1><h2>${safeText(profile.headline || profile.targetRole)}</h2><p>${safeText([profile.email, profile.phone, profile.city].filter(Boolean).join(' • '))}</p><h3>${ar ? 'نبذة' : 'Profile'}</h3><p>${safeText(profile.summary)}</p><h3>${ar ? 'المهارات' : 'Skills'}</h3><p>${safeText(profile.skills.join(' • '))}</p><h3>${ar ? 'الخبرة' : 'Experience'}</h3><p>${safeText(profile.experience)}</p><h3>${ar ? 'التعليم' : 'Education'}</h3><p>${safeText(profile.education)}</p></body></html>`;
     download(html, 'elemamacc-cv.doc', 'application/msword;charset=utf-8');
   }
 
@@ -404,3 +404,4 @@ function decodePdfLiteral(value: string): string {
     })[escaped] ?? escaped)
     .replace(/\\([0-7]{1,3})/g, (_match, octal: string) => String.fromCharCode(parseInt(octal, 8)));
 }
+

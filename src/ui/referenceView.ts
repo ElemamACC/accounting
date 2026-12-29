@@ -1,3 +1,4 @@
+import { createSquircleIcon, UI_ICONS } from './components/iconBadges.js';
 import type { Lang } from '../domain/types.js';
 import {
   ACCOUNTING_RULES,
@@ -63,7 +64,7 @@ export function renderReferenceView(lang: Lang, onBack: () => void): HTMLElement
     for (const tb of tabs) {
       const btn = document.createElement('button');
       btn.className = `btn ${activeSubTab === tb.id ? 'btn-primary' : ''}`;
-      btn.textContent = tb.label[lang];
+      btn.classList.add("icon-pill-btn");btn.append(createSquircleIcon(UI_ICONS.academy,"teal",24),document.createTextNode(tb.label[lang]));
       btn.onclick = () => {
         activeSubTab = tb.id;
         searchQuery = '';
@@ -294,3 +295,4 @@ export function renderReferenceView(lang: Lang, onBack: () => void): HTMLElement
   container.append(navBar, contentHost);
   return container;
 }
+

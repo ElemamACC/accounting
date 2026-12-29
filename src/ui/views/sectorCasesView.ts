@@ -1,25 +1,16 @@
+import { createSquircleIcon, UI_ICONS, type BadgeTone } from '../components/iconBadges.js';
 import { isSectorCasePackage, type SectorCasePackage } from '../../domain/sectorCases.js';
 import type { Lang, ProjectPackage } from '../../domain/types.js';
 import { formatMoney } from '../../i18n/strings.js';
 import { renderCustomsDeclarationForm } from './customsFormView.js';
 
-const ACTS = [
-  { id: 'service', kind: 'core', path: './content/project-service-01.json', ar: '1. الخدمات', en: '1. Services', stds: ['ifrs-15', 'ifrs-18', 'ias-1'] },
-  { id: 'commercial', kind: 'core', path: './content/project-merchandising-01.json', ar: '2. التجارة', en: '2. Merchandising', stds: ['ias-2', 'ifrs-9', 'ifrs-15'] },
-  { id: 'manufacturing', kind: 'core', path: './content/project-manufacturing-01.json', ar: '3. التصنيع', en: '3. Manufacturing', stds: ['ias-2', 'ias-16', 'ias-36'] },
-  { id: 'construction', kind: 'sector', path: './content/project-construction-01.json', ar: '4. المقاولات', en: '4. Construction', stds: ['ifrs-15', 'ias-37', 'ias-16'] },
-  { id: 'concrete', kind: 'sector', path: './content/project-concrete-01.json', ar: '5. الخرسانة الجاهزة', en: '5. Ready-Mix Concrete', stds: ['ias-2', 'ifrs-15', 'ias-16'] },
-  { id: 'customs', kind: 'sector', path: './content/project-customs-01.json', ar: '6. التخليص الجمركي', en: '6. Customs Clearance', stds: ['ifrs-15', 'ias-21', 'ias-7'] },
-  { id: 'restaurant', kind: 'sector', path: './content/project-restaurant-01.json', ar: '7. المطاعم', en: '7. Restaurants', stds: ['ias-2', 'ifrs-15', 'ifrs-16'] },
-  { id: 'hotel', kind: 'sector', path: './content/project-hotel-01.json', ar: '8. الفنادق', en: '8. Hotels', stds: ['ifrs-15', 'ias-19', 'ias-16'] },
-  { id: 'healthcare', kind: 'sector', path: './content/project-healthcare-01.json', ar: '9. المستشفيات', en: '9. Healthcare', stds: ['ifrs-15', 'ifrs-9', 'ias-2'] }
-] as const;
+const ACTS:{id:string;kind:'core'|'sector';path:string;ar:string;en:string;stds:readonly string[];icon:string;tone:BadgeTone}[]=[{id:'service',kind:'core',path:'./content/project-service-01.json',ar:'1. الخدمات',en:'1. Services',stds:['ifrs-15','ifrs-18','ias-1'],icon:UI_ICONS.service,tone:'teal'},{id:'commercial',kind:'core',path:'./content/project-merchandising-01.json',ar:'2. التجارة',en:'2. Merchandising',stds:['ias-2','ifrs-9','ifrs-15'],icon:UI_ICONS.commercial,tone:'sky'},{id:'manufacturing',kind:'core',path:'./content/project-manufacturing-01.json',ar:'3. التصنيع',en:'3. Manufacturing',stds:['ias-2','ias-16','ias-36'],icon:UI_ICONS.manufacturing,tone:'amber'},{id:'construction',kind:'sector',path:'./content/project-construction-01.json',ar:'4. المقاولات',en:'4. Construction',stds:['ifrs-15','ias-37','ias-16'],icon:UI_ICONS.construction,tone:'rose'},{id:'concrete',kind:'sector',path:'./content/project-concrete-01.json',ar:'5. الخرسانة الجاهزة',en:'5. Ready-Mix Concrete',stds:['ias-2','ifrs-15','ias-16'],icon:UI_ICONS.concrete,tone:'slate'},{id:'customs',kind:'sector',path:'./content/project-customs-01.json',ar:'6. التخليص الجمركي',en:'6. Customs Clearance',stds:['ifrs-15','ias-21','ias-7'],icon:UI_ICONS.customs,tone:'indigo'},{id:'restaurant',kind:'sector',path:'./content/project-restaurant-01.json',ar:'7. المطاعم',en:'7. Restaurants',stds:['ias-2','ifrs-15','ifrs-16'],icon:UI_ICONS.restaurants,tone:'rose'},{id:'hotel',kind:'sector',path:'./content/project-hotel-01.json',ar:'8. الفنادق',en:'8. Hotels',stds:['ifrs-15','ias-19','ias-16'],icon:UI_ICONS.hotels,tone:'violet'},{id:'healthcare',kind:'sector',path:'./content/project-healthcare-01.json',ar:'9. المستشفيات',en:'9. Healthcare',stds:['ifrs-15','ifrs-9','ias-2'],icon:UI_ICONS.healthcare,tone:'emerald'}];
 
 export function renderSectorCasesView(lang: Lang, onBack: () => void): HTMLElement {
   const ar = lang === 'ar';
   const container = document.createElement('main');
   container.className = 'container';
-  let selId: string = ACTS[0].id;
+  let selId: string = ACTS[0]!.id;
   let tab: 'practice' | 'coa' | 'standards' | 'quiz' | 'customs_form' = 'practice';
   let examMode = false;
 
@@ -45,7 +36,7 @@ export function renderSectorCasesView(lang: Lang, onBack: () => void): HTMLEleme
     for (const a of ACTS) {
       const b = document.createElement('button');
       b.className = `btn ${a.id === selId ? 'btn-primary' : ''}`;
-      b.style.minHeight = '44px'; b.textContent = ar ? a.ar : a.en;
+      b.style.minHeight = '44px'; b.classList.add("tool-tile-btn");b.append(createSquircleIcon(a.icon,a.tone,28),document.createTextNode(ar?a.ar:a.en));
       b.onclick = () => { selId = a.id; examMode = false; if (tab === 'customs_form' && a.id !== 'customs') tab = 'practice'; drawActButtons(); void drawRoom(); };
       actGrid.appendChild(b);
     }
@@ -65,7 +56,7 @@ export function renderSectorCasesView(lang: Lang, onBack: () => void): HTMLEleme
       if (examMode && t.hide) continue;
       const b = document.createElement('button');
       b.className = `btn ${tab === t.id ? 'btn-primary' : ''}`;
-      b.style.minHeight = '44px'; b.textContent = ar ? t.ar : t.en;
+      b.style.minHeight = '44px'; b.classList.add("icon-pill-btn");b.append(createSquircleIcon(UI_ICONS.summaries,"sky",24),document.createTextNode(ar?t.ar:t.en));
       b.onclick = () => { tab = t.id; void drawRoom(); };
       tabBar.appendChild(b);
     }
@@ -126,3 +117,5 @@ export function renderSectorCasesView(lang: Lang, onBack: () => void): HTMLEleme
   void drawRoom();
   return container;
 }
+
+

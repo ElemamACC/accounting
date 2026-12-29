@@ -1,3 +1,4 @@
+import { createSquircleIcon, UI_ICONS } from '../components/iconBadges.js';
 import type { Lang } from '../../domain/types.js';
 import './career-tools.css';
 
@@ -55,7 +56,7 @@ export function renderCareerToolsView(lang: Lang, onBack: () => void): HTMLEleme
     button.type = 'button';
     button.className = 'btn';
     button.dataset.careerTab = tab;
-    button.textContent = LABELS[tab][lang];
+    button.classList.add("icon-pill-btn");button.append(createSquircleIcon(UI_ICONS.career,"violet",24),document.createTextNode(LABELS[tab][lang]));
     button.onclick = () => void load(tab);
     tabs.appendChild(button);
   }
@@ -63,3 +64,4 @@ export function renderCareerToolsView(lang: Lang, onBack: () => void): HTMLEleme
   void load(active);
   return root;
 }
+

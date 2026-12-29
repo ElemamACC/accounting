@@ -276,7 +276,7 @@ export function buildFinancialStatementsFromEntries(
         : row.netCredit - row.netDebit;
 
     if (acc.fsLine === 'current_asset') {
-      if (acc.code === '1100' || acc.code === '1110') {
+      if (acc.code === '1100' || acc.code === '1110' || acc.code === '1120' || acc.code === '1130') {
         receivablesChange -= netBal;
       } else if (acc.code === '1200' || acc.code === '1210' || acc.code === '1220' || acc.code === '1230') {
         if (acc.name.en.toLowerCase().includes('prepaid')) {
@@ -389,4 +389,5 @@ export function buildFinancialStatements(
   }
   return buildFinancialStatementsFromEntries(project.accounts, entries);
 }
+
 

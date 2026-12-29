@@ -1,3 +1,4 @@
+import { createSquircleIcon, UI_ICONS } from './components/iconBadges.js';
 import type { Lang } from '../domain/types.js';
 import {
   ARCHIVE_EXERCISES,
@@ -91,7 +92,7 @@ export function renderArchiveLabView(lang: Lang, onBack: () => void): HTMLElemen
       const btn = document.createElement('button');
       btn.className = `btn ${activeTab === tb.id ? 'btn-primary' : ''}`;
       btn.style.minHeight = '44px';
-      btn.textContent = tb.label[lang];
+      btn.classList.add("icon-pill-btn");btn.append(createSquircleIcon(UI_ICONS.academy,"teal",24),document.createTextNode(tb.label[lang]));
       btn.onclick = () => {
         activeTab = tb.id;
         renderSub();
@@ -431,3 +432,4 @@ export function renderArchiveLabView(lang: Lang, onBack: () => void): HTMLElemen
   container.append(navBar, host);
   return container;
 }
+

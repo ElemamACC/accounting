@@ -711,3 +711,9 @@ dialog.install-dialog::backdrop {
     stroke: #10b981;
   }
 }
+
+.ui-squircle-icon{display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:var(--sq-bg);color:var(--sq-fg);flex-shrink:0}.ui-squircle-icon svg{width:58%;height:58%}.btn.btn-primary .ui-squircle-icon{background:rgba(255,255,255,.22);color:#fff}.icon-pill-btn,.tool-tile-btn{display:inline-flex;align-items:center;gap:.5rem}:root[data-theme='dark'] .ui-squircle-icon{background:rgba(45,212,191,.15);color:#5eead4}
+
+.ai-platform-icon,.career-card .ui-squircle-icon{background:#d1fae5!important;color:#047857!important;width:36px!important;height:36px!important;display:inline-flex!important;align-items:center;justify-content:center;border-radius:10px}
+
+.btn.btn-primary .ui-squircle-icon{background:rgba(255,255,255,.24)!important;color:#fff!important}.bottom-navigation-tab.is-active{background:rgba(15,118,110,.08);border-radius:12px}

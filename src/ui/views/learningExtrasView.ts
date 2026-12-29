@@ -1,3 +1,4 @@
+import { createSquircleIcon, UI_ICONS } from '../components/iconBadges.js';
 import { filterStandardsByActivity, type BusinessActivity, type StandardSummary } from '../../domain/standardsFilter.js';
 import type { Lang } from '../../domain/types.js';
 import './learning-extras.css';
@@ -187,7 +188,7 @@ export function renderLearningExtrasView(lang: Lang, onBack: () => void): HTMLEl
     button.type = 'button';
     button.className = 'btn';
     button.dataset.learningTab = tab.id;
-    button.textContent = tab[lang];
+    button.classList.add("icon-pill-btn");button.append(createSquircleIcon(UI_ICONS.academy,"teal",24),document.createTextNode(tab[lang]));
     button.onclick = () => void load(tab.id);
     tabs.appendChild(button);
   }
@@ -199,3 +200,4 @@ export function renderLearningExtrasView(lang: Lang, onBack: () => void): HTMLEl
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
+
