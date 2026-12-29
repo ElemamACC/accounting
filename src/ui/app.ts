@@ -96,6 +96,15 @@ const AVAILABLE_PROJECTS: ProjectOption[] = [
       ar: 'مصنع الواحة للصناعات الغذائية',
       en: 'Al-Waha Food Industries'
     }
+  },
+  {
+    id: 'ecommerce-01',
+    path: './content/project-ecommerce-01.json',
+    typeLabel: { ar: 'تجارة إلكترونية', en: 'E-Commerce' },
+    title: {
+      ar: 'منصة المتجر الرقمي',
+      en: 'Digital Store Platform'
+    }
   }
 ];
 
@@ -2145,6 +2154,7 @@ window.addEventListener('keydown', (e: KeyboardEvent) => {
     }
   }
 });
+
 
 
 
