@@ -40,7 +40,7 @@ export function renderReferenceView(lang: Lang, onBack: () => void): HTMLElement
   topCard.append(titleWrap, backBtn);
   container.appendChild(topCard);
 
-  let activeSubTab: 'rules' | 'chart' | 'glossary' | 'statements' = 'rules';
+  let activeSubTab: 'rules' | 'chart' | 'glossary' | 'statements' = 'rules'; let flashMode = true; let cardIdx = 0; let flipped = false;
   let searchQuery = '';
   let selectedGroup: 'all' | GuideAccountItem['group'] = 'all';
 
@@ -76,24 +76,78 @@ export function renderReferenceView(lang: Lang, onBack: () => void): HTMLElement
     contentHost.innerHTML = '';
 
     if (activeSubTab === 'rules') {
-      for (const rule of ACCOUNTING_RULES) {
-        const card = document.createElement('div');
-        card.className = 'card';
-        card.innerHTML = `
-          <h3 style="margin-top:0; color:var(--primary);">${rule.title[lang]}</h3>
-          <p>${rule.summary[lang]}</p>
-          <div class="doc-box">
-            <strong>${lang === 'ar' ? 'مثال عملي:' : 'Example:'}</strong> ${rule.example[lang]}
+      const modeBar = document.createElement('div');
+      modeBar.style.cssText = 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.75rem;';
+      const toggleModeBtn = document.createElement('button');
+      toggleModeBtn.type = 'button';
+      toggleModeBtn.className = 'btn';
+      toggleModeBtn.style.minHeight = '44px';
+      toggleModeBtn.textContent = flashMode
+        ? (lang === 'ar' ? '📋 عرض القائمة الكاملة' : '📋 Show Full List')
+        : (lang === 'ar' ? '🃏 وضع البطاقات القابلة للقلب' : '🃏 Flip Flashcards Mode');
+      toggleModeBtn.onclick = () => { flashMode = !flashMode; flipped = false; renderSubContent(); };
+      modeBar.appendChild(toggleModeBtn);
+      contentHost.appendChild(modeBar);
+
+      if (flashMode) {
+        const rule = ACCOUNTING_RULES[cardIdx]!;
+        const stage = document.createElement('div');
+        stage.className = 'flashcard-stage';
+        const inner = document.createElement('div');
+        inner.className = `flashcard-inner ${flipped ? 'is-flipped' : ''}`;
+        inner.setAttribute('role', 'button');
+        inner.setAttribute('tabindex', '0');
+        inner.setAttribute('aria-label', lang === 'ar' ? 'اضغط لقلب البطاقة' : 'Click to flip flashcard');
+        inner.innerHTML = `
+          <div class="flashcard-face flashcard-front">
+            <div>
+              <span class="badge badge-info">${lang === 'ar' ? `بطاقة ${cardIdx + 1} من ${ACCOUNTING_RULES.length}` : `Card ${cardIdx + 1} of ${ACCOUNTING_RULES.length}`}</span>
+              <h3 style="margin:0.65rem 0 0.4rem;color:var(--primary);">${rule.title[lang]}</h3>
+              <p style="margin:0;font-weight:600;">${rule.question[lang]}</p>
+            </div>
+            <small style="color:var(--muted);">🔄 ${lang === 'ar' ? 'انقر على البطاقة لقلبها وكشف الإجابة والشرح' : 'Tap card to flip and reveal answer & explanation'}</small>
           </div>
-          <details style="margin:0.75rem 0; padding:0.65rem; border:1px solid var(--border); border-radius:8px;">
-            <summary style="cursor:pointer; font-weight:600;">${rule.question[lang]}</summary>
-            <p style="margin:0.5rem 0 0; color:var(--success); font-weight:600;">✓ ${rule.answer[lang]}</p>
-          </details>
-          <small style="color:var(--muted); display:block;">
-            📚 ${lang === 'ar' ? 'المصدر:' : 'Source:'} ${rule.source[lang]} • ${lang === 'ar' ? 'تاريخ المراجعة:' : 'Reviewed:'} ${rule.reviewedAt}
-          </small>
+          <div class="flashcard-face flashcard-back">
+            <div>
+              <span class="badge badge-success">✓ ${lang === 'ar' ? 'الإجابة والقاعدة' : 'Answer & Rule'}</span>
+              <p style="margin:0.6rem 0 0.4rem;font-weight:700;color:var(--success);">${rule.answer[lang]}</p>
+              <p style="margin:0 0 0.4rem;font-size:0.9rem;">${rule.summary[lang]}</p>
+              <p style="margin:0;font-size:0.85rem;color:var(--muted);"><strong>${lang === 'ar' ? 'مثال:' : 'Example:'}</strong> ${rule.example[lang]}</p>
+            </div>
+            <small style="color:var(--muted);">📚 ${rule.source[lang]} (${rule.reviewedAt})</small>
+          </div>
         `;
-        contentHost.appendChild(card);
+        const flipCard = () => { flipped = !flipped; inner.classList.toggle('is-flipped', flipped); };
+        inner.onclick = flipCard;
+        inner.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipCard(); } };
+        stage.appendChild(inner);
+
+        const nav = document.createElement('div');
+        nav.className = 'flashcard-nav';
+        const prevBtn = document.createElement('button');
+        prevBtn.type = 'button'; prevBtn.className = 'btn'; prevBtn.style.minHeight = '44px';
+        prevBtn.textContent = lang === 'ar' ? '→ السابقة' : '← Previous';
+        prevBtn.onclick = () => { cardIdx = (cardIdx - 1 + ACCOUNTING_RULES.length) % ACCOUNTING_RULES.length; flipped = false; renderSubContent(); };
+
+        const flipBtn = document.createElement('button');
+        flipBtn.type = 'button'; flipBtn.className = 'btn btn-primary'; flipBtn.style.minHeight = '44px';
+        flipBtn.textContent = lang === 'ar' ? '🔄 اقلب البطاقة' : '🔄 Flip Card';
+        flipBtn.onclick = flipCard;
+
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button'; nextBtn.className = 'btn'; nextBtn.style.minHeight = '44px';
+        nextBtn.textContent = lang === 'ar' ? 'التالية ←' : 'Next →';
+        nextBtn.onclick = () => { cardIdx = (cardIdx + 1) % ACCOUNTING_RULES.length; flipped = false; renderSubContent(); };
+
+        nav.append(prevBtn, flipBtn, nextBtn);
+        contentHost.append(stage, nav);
+      } else {
+        for (const rule of ACCOUNTING_RULES) {
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML = `<h3 style="margin-top:0;color:var(--primary);">${rule.title[lang]}</h3><p>${rule.summary[lang]}</p><div class="doc-box"><strong>${lang === 'ar' ? 'مثال عملي:' : 'Example:'}</strong> ${rule.example[lang]}</div><details style="margin:0.75rem 0;padding:0.65rem;border:1px solid var(--border);border-radius:8px;"><summary style="cursor:pointer;font-weight:600;">${rule.question[lang]}</summary><p style="margin:0.5rem 0 0;color:var(--success);font-weight:600;">✓ ${rule.answer[lang]}</p></details><small style="color:var(--muted);display:block;">📚 ${lang === 'ar' ? 'المصدر:' : 'Source:'} ${rule.source[lang]} • ${lang === 'ar' ? 'تاريخ المراجعة:' : 'Reviewed:'} ${rule.reviewedAt}</small>`;
+          contentHost.appendChild(card);
+        }
       }
     } else if (activeSubTab === 'chart') {
       const card = document.createElement('div');
@@ -295,4 +349,5 @@ export function renderReferenceView(lang: Lang, onBack: () => void): HTMLElement
   container.append(navBar, contentHost);
   return container;
 }
+
 

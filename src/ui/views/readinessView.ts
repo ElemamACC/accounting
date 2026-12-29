@@ -1,3 +1,4 @@
+import { createProgressRing } from '../components/progressRing.js';
 import '../print.css';
 import {
   diagnoseWeaknesses,
@@ -175,7 +176,15 @@ export async function renderReadinessView(
     disclaimer.textContent = ar
       ? 'تقييم ذاتي وليس شهادة، ومنصب CFO يتطلب خبرة قيادية وميدانية.'
       : readiness.selfAssessmentDisclaimer;
-    pathSummary.append(level, disclaimer);
+    const ringsGrid = document.createElement('div');
+    ringsGrid.className = 'progress-rings-grid';
+    const passedProjects = scoreRecords.filter((s) => s.score >= 75).length;
+    ringsGrid.append(
+      createProgressRing((readiness.highestLevel / 5) * 100, ar ? 'المستوى التقديري' : 'Estimated Level', `${readiness.highestLevel} / 5`, '#0f766e'),
+      createProgressRing((progress.skillIds.length / SKILLS.length) * 100, ar ? 'المهارات الموثقة' : 'Verified Skills', `${progress.skillIds.length} / ${SKILLS.length}`, '#0284c7'),
+      createProgressRing((passedProjects / 9) * 100, ar ? 'المشاريع المجتازة' : 'Passed Projects', `${passedProjects} / 9`, '#7c3aed')
+    );
+    pathSummary.append(ringsGrid, level, disclaimer);
     for (const stage of readiness.stages) {
       const details = document.createElement('details');
       const summary = document.createElement('summary');
@@ -491,3 +500,4 @@ export async function renderReadinessView(
   container.appendChild(rolesCard);
   return container;
 }
+

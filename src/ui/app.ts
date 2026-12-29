@@ -1,3 +1,4 @@
+import { renderLiveBalanceWidget } from './components/balanceScale.js';
 import { VIEW_REGISTRY, type LazyViewName } from './viewRegistry.js';
 import { createSkeleton } from './components/skeleton.js';
 import {
@@ -1403,8 +1404,7 @@ function renderJournalEditor(
       ${balanced ? t('balancedLabel', lang) : t('unbalancedLabel', lang)}
     </span>
   `;
-  wrap.appendChild(totalsBar);
-  return wrap;
+  wrap.appendChild(totalsBar); wrap.appendChild(renderLiveBalanceWidget(validLines, state.project.accounts, state.project.currency.minorUnit, state.project.currency.code, lang)); return wrap;
 }
 
 function renderStatementsWorkspace(lang: Lang): HTMLElement {
@@ -2145,4 +2145,5 @@ window.addEventListener('keydown', (e: KeyboardEvent) => {
     }
   }
 });
+
 
