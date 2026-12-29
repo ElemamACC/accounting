@@ -1,3 +1,4 @@
+import { openCertificateDialog } from '../components/certificateModal.js';
 import { createProgressRing } from '../components/progressRing.js';
 import '../print.css';
 import {
@@ -184,7 +185,13 @@ export async function renderReadinessView(
       createProgressRing((progress.skillIds.length / SKILLS.length) * 100, ar ? 'المهارات الموثقة' : 'Verified Skills', `${progress.skillIds.length} / ${SKILLS.length}`, '#0284c7'),
       createProgressRing((passedProjects / 9) * 100, ar ? 'المشاريع المجتازة' : 'Passed Projects', `${passedProjects} / 9`, '#7c3aed')
     );
-    pathSummary.append(ringsGrid, level, disclaimer);
+    const certBtn = document.createElement('button');
+    certBtn.type = 'button';
+    certBtn.className = 'btn btn-primary';
+    certBtn.style.cssText = 'min-height:44px;margin:0.5rem 0;';
+    certBtn.textContent = ar ? '🏅 إصدار شهادة إتمام تدريبية (PDF)' : '🏅 Issue Training Certificate (PDF)';
+    certBtn.onclick = () => openCertificateDialog(lang, passedProjects, readiness.highestLevel);
+    pathSummary.append(ringsGrid, level, certBtn, disclaimer);
     for (const stage of readiness.stages) {
       const details = document.createElement('details');
       const summary = document.createElement('summary');
@@ -500,4 +507,5 @@ export async function renderReadinessView(
   container.appendChild(rolesCard);
   return container;
 }
+
 
