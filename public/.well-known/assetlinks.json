@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.elemamacc.twa",
+        "sha256_cert_fingerprints": ["F3:1B:46:78:F9:E3:A5:40:6F:09:3D:6C:9E:00:F0:B9:CB:B6:3F:46:3A:D3:CC:DB:46:E4:66:D9:2A:3B:5A:38"]
+      }
+    }]
