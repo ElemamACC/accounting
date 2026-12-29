@@ -114,6 +114,15 @@ const AVAILABLE_PROJECTS: ProjectOption[] = [
       ar: 'شركة البنيان للتطوير العقاري',
       en: 'Al-Bunyan Real Estate'
     }
+  },
+  {
+    id: 'agriculture-01',
+    path: './content/project-agriculture-01.json',
+    typeLabel: { ar: 'زراعة وثروة حيوانية', en: 'Agriculture IAS 41' },
+    title: {
+      ar: 'شركة الواحة الخضراء',
+      en: 'Green Oasis Agri'
+    }
   }
 ];
 
@@ -2163,6 +2172,7 @@ window.addEventListener('keydown', (e: KeyboardEvent) => {
     }
   }
 });
+
 
 
 

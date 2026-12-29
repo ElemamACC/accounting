@@ -82,6 +82,22 @@
         "ar": "مخزون عقاري قيد التطوير (IAS 2)، البيع على الخارطة (IFRS 15)، والعقارات الاستثمارية (IAS 40).",
         "en": "Properties under development (IAS 2), off-plan sales (IFRS 15), and investment property (IAS 40)."
       }
+    },
+    {
+      "id": "agriculture-01",
+      "version": "2.0.0",
+      "type": "manufacturing",
+      "path": "./content/project-agriculture-01.json",
+      "sizeBytes": 11232,
+      "sha256": "e90f2a0cf8ba19e882097f4b071b242c3a3015f8342016aefe97926c42350bbb",
+      "title": {
+        "ar": "شركة الواحة الخضراء — الأصول البيولوجية والزراعة (IAS 41)",
+        "en": "Green Oasis Agri-Business — Biological Assets & Agriculture (IAS 41)"
+      },
+      "description": {
+        "ar": "القياس بالقيمة العادلة ناقص تكاليف البيع، نقطة الحصاد، والمخزون الزراعي (IAS 2).",
+        "en": "Fair value less costs to sell, harvest point, and agricultural produce inventory (IAS 2)."
+      }
     }
   ]
 }
