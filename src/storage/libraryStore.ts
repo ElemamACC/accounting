@@ -42,7 +42,7 @@ export const OFFLINE_JSON_FILES = [
   './content/project-manufacturing-01.json',
   './content/project-merchandising-01.json',
   './content/project-restaurant-01.json',
-  './content/project-service-01.json',
+  './content/project-service-01.json','./content/project-ecommerce-01.json','./content/project-realestate-01.json','./content/project-agriculture-01.json',
   './content/trade-banking.json'
 ] as const;
 
@@ -104,3 +104,4 @@ export async function downloadLibraryForOffline(
     onProgress({ completed, total, path: pkgMeta.path });
   }
 }
+

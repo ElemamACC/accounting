@@ -1833,8 +1833,7 @@ function renderLazyRoute(route: LazyViewName, lang: Lang, root: HTMLElement): vo
       ? 'erp'
       : route === 'library'
         ? 'reference'
-        : route === 'readiness'
-          ? 'about'
+        : route === 'readiness' ? 'dashboard'
           : 'dashboard';
   const close = () => {
     state.activeView = backTarget;
@@ -2172,6 +2171,7 @@ window.addEventListener('keydown', (e: KeyboardEvent) => {
     }
   }
 });
+
 
 
 

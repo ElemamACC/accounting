@@ -547,7 +547,7 @@ export function renderLibraryView(lang: Lang, onBack: () => void): HTMLElement {
     ['./content/project-concrete-01.json', 'حالات الخرسانة الجاهزة', 'Ready-Mix Concrete Cases'],
     ['./content/project-restaurant-01.json', 'حالات قطاع المطاعم', 'Restaurant Sector Cases'],
     ['./content/project-hotel-01.json', 'حالات قطاع الفنادق', 'Hotel Sector Cases'],
-    ['./content/project-healthcare-01.json', 'حالات قطاع المستشفيات', 'Healthcare Sector Cases']
+    ['./content/project-healthcare-01.json', 'حالات قطاع المستشفيات', 'Healthcare Sector Cases'],['./content/project-ecommerce-01.json', 'دورة التجارة الإلكترونية وبوابات الدفع', 'E-Commerce & Gateways Cycle'],['./content/project-realestate-01.json', 'دورة التطوير العقاري (IFRS 15 & IAS 40)', 'Real Estate Development Cycle'],['./content/project-agriculture-01.json', 'دورة الزراعة والأصول البيولوجية (IAS 41)', 'Agriculture & Biological Assets Cycle']
   ];
   for (const [path, nameAr, nameEn] of singleItems) {
     const opt = document.createElement('option');
@@ -584,6 +584,7 @@ export function renderLibraryView(lang: Lang, onBack: () => void): HTMLElement {
   void loadTab(activeTab);
   return container;
 }
+
 
 
 
