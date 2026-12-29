@@ -66,6 +66,22 @@
         "ar": "عمولات بوابات الدفع، الوكيل مقابل الأصيل (IFRS 15)، والتزامات المرتجعات.",
         "en": "Payment gateway fees, Agent vs Principal (IFRS 15), and refund liabilities."
       }
+    },
+    {
+      "id": "realestate-01",
+      "version": "2.0.0",
+      "type": "service",
+      "path": "./content/project-realestate-01.json",
+      "sizeBytes": 11549,
+      "sha256": "03dcc124628e27bff5c637c8e6cc84f48ff229257e501d4d374d2f12f7a6cb53",
+      "title": {
+        "ar": "شركة البنيان للتطوير العقاري — البيع على الخارطة والعقارات الاستثمارية",
+        "en": "Al-Bunyan Real Estate — Off-Plan Sales & Investment Property"
+      },
+      "description": {
+        "ar": "مخزون عقاري قيد التطوير (IAS 2)، البيع على الخارطة (IFRS 15)، والعقارات الاستثمارية (IAS 40).",
+        "en": "Properties under development (IAS 2), off-plan sales (IFRS 15), and investment property (IAS 40)."
+      }
     }
   ]
 }

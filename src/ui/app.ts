@@ -105,6 +105,15 @@ const AVAILABLE_PROJECTS: ProjectOption[] = [
       ar: 'منصة المتجر الرقمي',
       en: 'Digital Store Platform'
     }
+  },
+  {
+    id: 'realestate-01',
+    path: './content/project-realestate-01.json',
+    typeLabel: { ar: 'تطوير عقاري', en: 'Real Estate' },
+    title: {
+      ar: 'شركة البنيان للتطوير العقاري',
+      en: 'Al-Bunyan Real Estate'
+    }
   }
 ];
 
@@ -2154,6 +2163,7 @@ window.addEventListener('keydown', (e: KeyboardEvent) => {
     }
   }
 });
+
 
 
 
