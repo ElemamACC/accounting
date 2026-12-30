@@ -137,7 +137,7 @@ export async function renderReadinessView(
   back.onclick = onBack;
   const title = document.createElement('h2');
   title.textContent = ar ? 'مساري والجاهزية المهنية' : 'My path & role readiness';
-  container.append(back, title);
+  const howTo = document.createElement('div'); howTo.className = 'feedback-box'; howTo.innerHTML = ar ? '<strong>🧭 كيف تبدأ في مساري والجاهزية:</strong> ① اجتز اختبارات المشاريع الأساسية والقطاعية بدرجة 75% فأكثر • ② وثّق مهاراتك العملية في القائمة أدناه • ③ اطبع شهادة الإتمام التدريبية الذاتية بصيغة PDF.' : '<strong>🧭 How to Start in My Path:</strong> ① Pass core & sector exams (>=75%) • ② Check off verified practical skills below • ③ Issue your self-assessment PDF certificate.'; container.append(back, title, howTo);
 
   const progressCard = document.createElement('section');
   progressCard.className = 'card';
