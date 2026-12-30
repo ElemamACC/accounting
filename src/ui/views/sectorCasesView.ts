@@ -78,8 +78,8 @@ export function renderSectorCasesView(lang: Lang, onBack: () => void): HTMLEleme
         const cp = pkg as ProjectPackage;
         const btn = document.createElement('button');
         btn.className = 'btn btn-primary'; btn.style.minHeight = '44px';
-        btn.textContent = ar ? `بدء الدورة الكاملة (${cp.title[lang]})` : `Start Full Cycle (${cp.title[lang]})`;
-        btn.onclick = () => { localStorage.setItem('elemamacc-open-project', act.path); window.location.hash = '#dashboard'; };
+        btn.textContent = ar ? `▶ ابدأ التدريب العملي التفاعلي الآن (${cp.title[lang]})` : `▶ Start Interactive Practice Now (${cp.title[lang]})`;
+        btn.onclick = () => { localStorage.setItem('elemamacc-autostart-practice', act.path); window.dispatchEvent(new HashChangeEvent('hashchange')); };
         card.appendChild(btn);
       } else if (isSectorCasePackage(pkg)) {
         const sp = pkg as SectorCasePackage;
@@ -103,7 +103,7 @@ export function renderSectorCasesView(lang: Lang, onBack: () => void): HTMLEleme
     } else if (tab === 'standards') {
       card.innerHTML = stds.standards.filter((s) => (act.stds as readonly string[]).includes(s.id)).map((s) => `<div class="doc-box"><strong>${s.standard} — ${s.title[lang]}</strong><p>${s.fourParts.objective[lang]}</p></div>`).join('');
     } else if (tab === 'quiz') {
-      card.innerHTML = `<h3>${ar ? 'وضع الاختبار (Exam Mode)' : 'Activity Exam Mode'}</h3><p>${ar ? 'تُخفى تبويبات الدليل والمعايير والإقرار الجمركي أثناء الاختبار.' : 'COA, Standards, and Customs Form tabs are hidden during Exam Mode.'}</p>`;
+      card.innerHTML = `<h3>${ar ? 'التدريب والاختبار التفاعلي للنشاط' : 'Interactive Activity Practice & Exam'}</h3><div class='doc-box'><strong>${ar ? '✅ متطلبات القسم مكتملة في هذه الغرفة:' : '✅ All Section Requirements Included Here:'}</strong> ${ar ? '1) المادة العلمية والقواعد • 2) دليل الحسابات • 3) المعايير الدولية • 4) التطبيق العملي والاختبار.' : '1) Scientific Rules • 2) Chart of Accounts • 3) IFRS/IAS Standards • 4) Hands-on Practice & Exam.'}</div><p>${ar ? 'تُخفى تبويبات الدليل والمعايير والإقرار الجمركي أثناء الاختبار.' : 'COA, Standards, and Customs Form tabs are hidden during Exam Mode.'}</p>`;
       const exBtn = document.createElement('button');
       exBtn.className = `btn ${examMode ? 'btn-danger' : 'btn-primary'}`; exBtn.style.minHeight = '44px';
       exBtn.textContent = examMode ? (ar ? 'إنهاء وضع الاختبار' : 'Exit Exam Mode') : (ar ? 'تفعيل وضع الاختبار' : 'Activate Exam Mode');

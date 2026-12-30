@@ -77,7 +77,7 @@ export function renderHomeExperience(lang: Lang, attempts: AttemptRecord[], onNa
   const steps: [string, string, () => void][] = [
     ['1. شجرة الحسابات', '1. Chart of Accounts', () => onNavigate('chartLab')],
     ['2. القواعد والمعايير', '2. Rules & Standards', () => onNavigate('reference')],
-    ['3. التدريب العملي', '3. Guided Practice', () => { localStorage.setItem('elemamacc-open-project', './content/project-service-01.json'); window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); }],
+    ['3. التدريب العملي', '3. Guided Practice', () => { localStorage.setItem('elemamacc-autostart-practice', './content/project-service-01.json'); window.dispatchEvent(new HashChangeEvent('hashchange')); }],
     ['4. سيرتك الذاتية', '4. Build CV', () => { location.hash = '#cv'; onOpenCv(); }]
   ];
   const sWrap = document.createElement('div');

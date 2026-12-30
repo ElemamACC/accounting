@@ -153,7 +153,7 @@ const VALID_VIEWS = new Set<ActiveView>([
   'readiness', 'library', 'practice', 'sectors', 'cv', 'chartLab', 'officeAcademy'
 ]);
 
-window.addEventListener('hashchange', () => { const pending = localStorage.getItem('elemamacc-open-project'); if (pending) { localStorage.removeItem('elemamacc-open-project'); void switchProject(pending); return; }
+window.addEventListener('hashchange', () => { const autoP = localStorage.getItem('elemamacc-autostart-practice'); if (autoP) { localStorage.removeItem('elemamacc-autostart-practice'); void switchProject(autoP).then(() => startAttempt('practice')); return; } const pending = localStorage.getItem('elemamacc-open-project'); if (pending) { localStorage.removeItem('elemamacc-open-project'); void switchProject(pending); return; }
   const route = window.location.hash.slice(1) as ActiveView;
   if (!VALID_VIEWS.has(route)) return;
   state.activeView = route;
