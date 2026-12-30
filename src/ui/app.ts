@@ -2029,7 +2029,7 @@ function renderBottomNavigation(lang: Lang): HTMLElement {
         state.activeView === 'practice');
     const pathSelected =
       tab.view === 'readiness' && state.activeView === 'about';
-    const academySelected = tab.view === 'reference' && state.activeView === 'library';
+    const academySelected = tab.view === 'reference' && (state.activeView === 'library' || state.activeView === 'chartLab' || state.activeView === 'officeAcademy');
     button.className = `bottom-navigation-tab ${state.activeView === tab.view || toolsSelected || pathSelected || academySelected ? 'is-active' : ''}`;
     button.setAttribute('aria-label', tab.label[lang]);
     button.setAttribute('aria-current', state.activeView === tab.view ? 'page' : 'false');

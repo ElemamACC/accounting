@@ -59,7 +59,7 @@ export default defineConfig({
         ]
       },
       workbox: {
-        cacheId: 'elemamacc-v3-3',
+        cacheId: 'elemamacc-v3-4',
         cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         runtimeCaching: [

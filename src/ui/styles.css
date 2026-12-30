@@ -364,7 +364,7 @@ textarea {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  font-size: 0.82rem;
+  font-size: 0.92rem;
 }
 
 .dashboard-bento > .card:not(.dashboard-hero):not(.bento-card) h2,
@@ -509,13 +509,13 @@ dialog.install-dialog::backdrop {
   }
 
   .brand {
-    flex: 0 1 4.5rem;
+    flex: 0 0 auto;
     min-width: 0;
   }
 
   .brand h1 {
     overflow: hidden;
-    font-size: 0.82rem;
+    font-size: 0.92rem;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
