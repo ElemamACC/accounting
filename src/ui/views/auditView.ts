@@ -23,7 +23,7 @@ export async function renderAuditView(lang: Lang, onBack: () => void): Promise<H
   const card = document.createElement('section');
   card.className = 'card';
   card.textContent = ar ? 'جاري تحميل حالة التدقيق...' : 'Loading the audit case...';
-  container.append(back, title, card);
+  const howToAud = document.createElement('div'); howToAud.className = 'feedback-box'; howToAud.innerHTML = ar ? '<strong>🧭 كيف تبدأ في تحدي التدقيق:</strong> ① افحص المؤشرات المشبوهة في ميزان المراجعة وحدد ما يستدعي التحقيق • ② اضغط (تحقق من الاختيارات) • ③ راجع قواعد فصل المهام والمطابقة الثلاثية أدناه.' : '<strong>🧭 How to Start:</strong> ① Select suspicious audit indicators • ② Click Check selections • ③ Review segregation of duties & three-way match controls.'; container.append(back, title, howToAud, card);
 
   const [huntResponse, controlsResponse] = await Promise.all([
     fetch('./content/audit-hunt-01.json'),

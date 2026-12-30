@@ -580,7 +580,7 @@ export function renderLibraryView(lang: Lang, onBack: () => void): HTMLElement {
     }
   };
   dlBox.append(singleSel, singleBtn, offline);
-  container.append(navRow, heading, dlBox, progress, downloadStatus, tabs, host);
+  const howToLib = document.createElement('div'); howToLib.className = 'feedback-box'; howToLib.innerHTML = ar ? '<strong>🧭 كيف تبدأ في المكتبة المحاسبية:</strong> ① اختر القسم المطلوب (القاموس الناطق، ملخصات المعايير، موسوعة الحسابات، أو معادلات Excel) • ② استخدم البحث الفوري أو زر التحميل للعمل بدون إنترنت.' : '<strong>🧭 How to Start:</strong> ① Pick a section (Audio Glossary, IFRS Summaries, Chart Encyclopedia, or Excel Formulas) • ② Search or download for offline study.'; container.append(navRow, heading, howToLib, dlBox, progress, downloadStatus, tabs, host);
   void loadTab(activeTab);
   return container;
 }

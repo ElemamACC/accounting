@@ -1,95 +1,61 @@
-import {
-  calculateBreakEven,
-  calculateMaterialVariances,
-  compareMakeOrBuy
-} from '../../domain/managerial.js';
+import { calculateBreakEven, calculateMaterialVariances, compareMakeOrBuy } from '../../domain/managerial.js';
 import type { Lang } from '../../domain/types.js';
 
-function numberField(
-  label: string,
-  value: number,
-  min = 0
-): HTMLLabelElement {
-  const wrapper = document.createElement('label');
-  wrapper.style.display = 'grid';
-  wrapper.style.gap = '0.25rem';
-  wrapper.textContent = label;
-  const input = document.createElement('input');
-  input.type = 'number';
-  input.min = String(min);
-  input.step = '1';
-  input.value = String(value);
-  wrapper.appendChild(input);
-  return wrapper;
+function numInput(label: string, val: number): [HTMLLabelElement, HTMLInputElement] {
+  const w = document.createElement('label'); w.style.cssText = 'display:grid;gap:.25rem;font-size:.85rem;font-weight:600'; w.textContent = label;
+  const i = document.createElement('input'); i.type = 'number'; i.min = '0'; i.step = '1'; i.value = String(val); i.style.minHeight = '44px';
+  w.appendChild(i); return [w, i];
 }
 
 export function renderManagerialView(lang: Lang, onBack: () => void): HTMLElement {
   const ar = lang === 'ar';
-  const container = document.createElement('main');
-  container.className = 'container';
-  const back = document.createElement('button');
-  back.className = 'btn';
-  back.style.minHeight = '44px';
-  back.textContent = ar ? 'العودة للأدوات' : 'Back to tools';
-  back.onclick = onBack;
-  const title = document.createElement('h2');
-  title.textContent = ar ? 'المحاسبة الإدارية' : 'Managerial accounting';
-  container.append(back, title);
+  const container = document.createElement('main'); container.className = 'container';
+  const back = document.createElement('button'); back.className = 'btn'; back.style.minHeight = '44px'; back.textContent = ar ? 'العودة للأدوات' : 'Back to tools'; back.onclick = onBack;
+  const title = document.createElement('h2'); title.textContent = ar ? 'حاسبات المحاسبة الإدارية والتكاليف التفاعلية' : 'Interactive Managerial & Costing Calculators';
+  const guide = document.createElement('div'); guide.className = 'feedback-box';
+  guide.innerHTML = ar ? '<strong>🧭 كيف تبدأ هنا:</strong> ① احسب نقطة التعادل بالوحدات والإيراد • ② قارن بين التصنيع الداخلي أو الشراء من مورد • ③ حلل انحرافات سعر وكمية المواد المعيارية والفعلية.' : '<strong>🧭 How to Start:</strong> ① Compute Break-Even • ② Compare Make vs Buy • ③ Analyze Material Price & Quantity Variances.';
+  container.append(back, title, guide);
 
-  const form = document.createElement('section');
-  form.className = 'card';
-  const heading = document.createElement('h3');
-  heading.textContent = ar ? 'تحليل التعادل' : 'Break-even analysis';
-  const fields = [
-    numberField(ar ? 'التكاليف الثابتة (وحدة صغرى)' : 'Fixed costs (minor units)', 60_000_000),
-    numberField(ar ? 'سعر البيع للوحدة' : 'Selling price per unit', 50_000),
-    numberField(ar ? 'التكلفة المتغيرة للوحدة' : 'Variable cost per unit', 30_000)
-  ];
-  const result = document.createElement('p');
-  result.setAttribute('aria-live', 'polite');
-  const calculate = document.createElement('button');
-  calculate.className = 'btn btn-primary';
-  calculate.style.minHeight = '44px';
-  calculate.textContent = ar ? 'احسب' : 'Calculate';
-  calculate.onclick = () => {
-    try {
-      const output = calculateBreakEven({
-        fixedCostsMinor: Number(fields[0]!.querySelector('input')!.value),
-        sellingPriceMinor: Number(fields[1]!.querySelector('input')!.value),
-        variableCostPerUnitMinor: Number(fields[2]!.querySelector('input')!.value)
-      });
-      result.textContent = ar
-        ? `هامش المساهمة للوحدة: ${output.contributionPerUnitMinor} • وحدات التعادل: ${output.breakEvenUnits} • الإيراد: ${output.breakEvenRevenueMinor}`
-        : `Contribution per unit: ${output.contributionPerUnitMinor} • Break-even units: ${output.breakEvenUnits} • Revenue: ${output.breakEvenRevenueMinor}`;
-    } catch (error) {
-      result.textContent =
-        error instanceof Error ? error.message : 'Invalid input.';
-    }
+  const c1 = document.createElement('section'); c1.className = 'card';
+  c1.innerHTML = `<h3>${ar ? '1. تحليل نقطة التعادل (Break-Even)' : '1. Break-Even Analysis'}</h3>`;
+  const g1 = document.createElement('div'); g1.className = 'grid-2';
+  const [fW, fI] = numInput(ar ? 'التكاليف الثابتة (وحدة صغرى)' : 'Fixed costs (minor units)', 60_000_000);
+  const [pW, pI] = numInput(ar ? 'سعر البيع للوحدة' : 'Selling price/unit', 50_000);
+  const [vW, vI] = numInput(ar ? 'التكلفة المتغيرة للوحدة' : 'Variable cost/unit', 30_000);
+  const r1 = document.createElement('div'); r1.className = 'doc-box';
+  const calc1 = () => {
+    try { const o = calculateBreakEven({ fixedCostsMinor: Number(fI.value), sellingPriceMinor: Number(pI.value), variableCostPerUnitMinor: Number(vI.value) }); r1.innerHTML = ar ? `هامش المساهمة: <b>${o.contributionPerUnitMinor}</b> • وحدات التعادل: <b>${o.breakEvenUnits}</b> • إيراد التعادل: <b>${o.breakEvenRevenueMinor}</b>` : `Contribution: <b>${o.contributionPerUnitMinor}</b> • Break-even units: <b>${o.breakEvenUnits}</b> • Revenue: <b>${o.breakEvenRevenueMinor}</b>`; }
+    catch (e) { r1.textContent = e instanceof Error ? e.message : 'Invalid'; }
   };
-  form.append(heading, ...fields, calculate, result);
+  [fI, pI, vI].forEach(x => x.oninput = calc1); calc1(); g1.append(fW, pW, vW); c1.append(g1, r1);
 
-  const reference = document.createElement('section');
-  reference.className = 'card';
-  reference.innerHTML = ar
-    ? '<h3>مراجع تطبيقية</h3><p>صنع أم شراء: 5,000 وحدة، تكلفة متغيرة 30، ثابتة متجنبة 20,000، وسعر شراء 36؛ الصنع أوفر بـ10,000.</p><p>انحراف المواد: 2,000 كغ معيارية بسعر 10، و2,100 كغ فعلية بسعر 10.5؛ انحراف السعر 1,050 والكمية 1,000، وكلاهما غير ملائم.</p>'
-    : '<h3>Worked references</h3><p>Make or buy: 5,000 units, variable cost 30, avoidable fixed costs 20,000, and purchase price 36; making saves 10,000.</p><p>Materials: standard 2,000 kg at 10, actual 2,100 kg at 10.5; price variance 1,050 and quantity variance 1,000, both unfavorable.</p>';
-  const verify = document.createElement('p');
-  const makeBuy = compareMakeOrBuy({
-    units: 5_000,
-    variableManufacturingCostPerUnitMinor: 30_000,
-    avoidableFixedManufacturingCostsMinor: 20_000_000,
-    purchasePricePerUnitMinor: 36_000
-  });
-  const variance = calculateMaterialVariances({
-    standardQuantity: 2_000,
-    standardPriceMinor: 10_000,
-    actualQuantity: 2_100,
-    actualPriceMinor: 10_500
-  });
-  verify.textContent = ar
-    ? `نتيجة النموذج: وفر الصنع ${makeBuy.savingsMinor} • انحراف السعر ${variance.priceVarianceMinor} • انحراف الكمية ${variance.quantityVarianceMinor}`
-    : `Model output: make savings ${makeBuy.savingsMinor} • price variance ${variance.priceVarianceMinor} • quantity variance ${variance.quantityVarianceMinor}`;
-  reference.appendChild(verify);
-  container.append(form, reference);
-  return container;
+  const c2 = document.createElement('section'); c2.className = 'card';
+  c2.innerHTML = `<h3>${ar ? '2. قرار الصنع أم الشراء (Make vs Buy)' : '2. Make vs Buy Decision'}</h3>`;
+  const g2 = document.createElement('div'); g2.className = 'grid-2';
+  const [uW, uI] = numInput(ar ? 'عدد الوحدات المطلوبة' : 'Required units', 5_000);
+  const [vmW, vmI] = numInput(ar ? 'التكلفة المتغيرة للتصنيع/وحدة' : 'Variable mfg cost/unit', 30_000);
+  const [afW, afI] = numInput(ar ? 'التكاليف الثابتة المتجنبة' : 'Avoidable fixed costs', 20_000_000);
+  const [ppW, ppI] = numInput(ar ? 'سعر الشراء الخارجي/وحدة' : 'External purchase price/unit', 36_000);
+  const r2 = document.createElement('div'); r2.className = 'doc-box';
+  const calc2 = () => {
+    try { const m = compareMakeOrBuy({ units: Number(uI.value), variableManufacturingCostPerUnitMinor: Number(vmI.value), avoidableFixedManufacturingCostsMinor: Number(afI.value), purchasePricePerUnitMinor: Number(ppI.value) }); r2.innerHTML = ar ? `تكلفة الصنع: <b>${m.makeRelevantCostMinor}</b> • تكلفة الشراء: <b>${m.buyCostMinor}</b> • القرار الأوفر: <b>${m.recommended === 'make' ? 'التصنيع الداخلي' : 'الشراء الخارجي'}</b> (وفر: <b>${Math.abs(m.savingsMinor)}</b>)` : `Make: <b>${m.makeRelevantCostMinor}</b> • Buy: <b>${m.buyCostMinor}</b> • Recommended: <b>${m.recommended.toUpperCase()}</b> (Savings: <b>${Math.abs(m.savingsMinor)}</b>)`; }
+    catch (e) { r2.textContent = e instanceof Error ? e.message : 'Invalid'; }
+  };
+  [uI, vmI, afI, ppI].forEach(x => x.oninput = calc2); calc2(); g2.append(uW, vmW, afW, ppW); c2.append(g2, r2);
+
+  const c3 = document.createElement('section'); c3.className = 'card';
+  c3.innerHTML = `<h3>${ar ? '3. تحليل انحرافات المواد (السعر والكمية)' : '3. Material Price & Quantity Variances'}</h3>`;
+  const g3 = document.createElement('div'); g3.className = 'grid-2';
+  const [sqW, sqI] = numInput(ar ? 'الكمية المعيارية' : 'Standard quantity', 2_000);
+  const [spW, spI] = numInput(ar ? 'السعر المعياري' : 'Standard price', 10_000);
+  const [aqW, aqI] = numInput(ar ? 'الكمية الفعلية' : 'Actual quantity', 2_100);
+  const [apW, apI] = numInput(ar ? 'السعر الفعلي' : 'Actual price', 10_500);
+  const r3 = document.createElement('div'); r3.className = 'doc-box';
+  const calc3 = () => {
+    try { const v = calculateMaterialVariances({ standardQuantity: Number(sqI.value), standardPriceMinor: Number(spI.value), actualQuantity: Number(aqI.value), actualPriceMinor: Number(apI.value) }); r3.innerHTML = ar ? `انحراف السعر: <b>${v.priceVarianceMinor}</b> (${v.priceFavorable ? 'ملائم' : 'غير ملائم'}) • انحراف الكمية: <b>${v.quantityVarianceMinor}</b> (${v.quantityFavorable ? 'ملائم' : 'غير ملائم'})` : `Price variance: <b>${v.priceVarianceMinor}</b> (${v.priceFavorable ? 'Favorable' : 'Unfavorable'}) • Quantity variance: <b>${v.quantityVarianceMinor}</b> (${v.quantityFavorable ? 'Favorable' : 'Unfavorable'})`; }
+    catch (e) { r3.textContent = e instanceof Error ? e.message : 'Invalid'; }
+  };
+  [sqI, spI, aqI, apI].forEach(x => x.oninput = calc3); calc3(); g3.append(sqW, spW, aqW, apW); c3.append(g3, r3);
+
+  container.append(c1, c2, c3); return container;
 }
