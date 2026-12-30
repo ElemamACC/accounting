@@ -71,7 +71,24 @@ export function renderHomeExperience(lang: Lang, attempts: AttemptRecord[], onNa
   const r9 = document.createElement('div'); r9.className = 'bento-row-9';
   for (const [tAr, tEn, dAr, dEn, icon, bg, fg] of secs) { r9.appendChild(mkCard(tAr, tEn, dAr, dEn, icon, bg, fg, '', () => onNavigate('sectors'))); }
   const r7 = document.createElement('div'); r7.className = 'bento-row-7';
-  exp.append(r9, r7);
+  const guide = document.createElement('div');
+  guide.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem;padding:.45rem .75rem;border-radius:12px;background:var(--surface-raised);border:1px solid var(--border);font-size:.76rem';
+  guide.innerHTML = `<strong style="color:var(--primary)">${ar ? '🧭 مسار المبتدئ (ابدأ من هنا):' : '🧭 Beginner Path (Start Here):'}</strong>`;
+  const steps: [string, string, () => void][] = [
+    ['1. شجرة الحسابات', '1. Chart of Accounts', () => onNavigate('chartLab')],
+    ['2. القواعد والمعايير', '2. Rules & Standards', () => onNavigate('reference')],
+    ['3. التدريب العملي', '3. Guided Practice', () => { localStorage.setItem('elemamacc-open-project', './content/project-service-01.json'); window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); }],
+    ['4. سيرتك الذاتية', '4. Build CV', () => { location.hash = '#cv'; onOpenCv(); }]
+  ];
+  const sWrap = document.createElement('div');
+  sWrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:.35rem';
+  for (const [lAr, lEn, fn] of steps) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn';
+    b.style.cssText = 'padding:.24rem .6rem;font-size:.73rem;min-height:32px;border-radius:999px';
+    b.textContent = ar ? lAr : lEn; b.onclick = fn; sWrap.appendChild(b);
+  }
+  guide.appendChild(sWrap);
+  exp.append(guide, r9, r7);
   r7.append(
     mkCard('الأكاديمية والمعايير', 'Academy & Standards', 'المعايير الدولية، القاموس الناطق، والمراجع', 'IFRS/IAS, Audio Glossary & References', ICONS.academy, '#ccfbf1', '#0f766e', 'bento-mid', () => onNavigate('reference')),
     mkCard('تحليل البيانات المالية', 'Financial Data Analysis', 'أعمار الديون، باريتو 80/20، وكشف الشذوذ', 'Aging, Pareto 80/20 & Anomaly Detection', ICONS.analysis, '#e0f2fe', '#0369a1', 'bento-mid', () => { localStorage.setItem('elemamacc-library-tab', 'dataLab'); onNavigate('library'); }),
