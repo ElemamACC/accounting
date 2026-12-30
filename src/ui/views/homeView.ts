@@ -89,41 +89,17 @@ export function openInstallDialog(lang: Lang): void {
   const ar = lang === 'ar';
   const d = document.createElement('dialog');
   d.className = 'install-dialog';
-  d.innerHTML = `
-    <h2 style="margin-top:0;color:var(--primary)">${ar ? 'تحميل تطبيق ElemamACC لجميع الأجهزة 📲' : 'Download ElemamACC for All Devices 📲'}</h2>
-    <p style="font-size:0.9rem;color:var(--muted)">${ar ? 'اختر النسخة المناسبة لجهازك للتحميل المباشر:' : 'Choose the package for your device to download directly:'}</p>
-    <div style="display:grid;gap:0.6rem;margin:1rem 0;">
-      <a class="btn btn-primary" style="min-height:46px;text-decoration:none;justify-content:space-between;" href="./downloads/ElemamACC.apk" download="ElemamACC.apk">
-        <span>🤖 ${ar ? 'تحميل لأجهزة أندرويد (Android APK)' : 'Download for Android (APK)'}</span>
-        <span>⬇</span>
-      </a>
-      <a class="btn" style="min-height:46px;text-decoration:none;justify-content:space-between;" href="./downloads/ElemamACC-Windows.zip" download="ElemamACC-Windows.zip">
-        <span>💻 ${ar ? 'تحميل للكمبيوتر (Windows)' : 'Download for Windows'}</span>
-        <span>⬇</span>
-      </a>
-      <a class="btn" style="min-height:46px;text-decoration:none;justify-content:space-between;" href="./downloads/ElemamACC-iOS.zip" download="ElemamACC-iOS.zip">
-        <span>🍎 ${ar ? 'تحميل حزمة آيفون (iOS Package)' : 'Download for iOS (Package)'}</span>
-        <span>⬇</span>
-      </a>
-    </div>
-    <p style="font-size:0.8rem;color:var(--muted);margin-bottom:1rem;">${ar ? 'كما يمكنك التثبيت الفوري بدون تحميل ملفات عبر زر «إضافة إلى الشاشة الرئيسية» في المتصفح.' : 'You can also install instantly via "Add to Home Screen" in your browser.'}</p>
-  `;
+  d.innerHTML = `<h2 style="margin-top:0;color:var(--primary)">${ar ? 'تثبيت تطبيق ElemamACC أوفلاين 📲' : 'Install ElemamACC Offline App 📲'}</h2><p style="font-size:0.9rem;color:var(--muted)">${ar ? 'المنصة مبنية بتقنية PWA وتُثبّت مباشرة كبرنامج على هاتفك أو حاسوبك بدون متجر أو ملفات خارجية:' : 'Install directly as a native-like offline app on phone or desktop:'}</p><div class="doc-box" style="font-size:0.88rem;line-height:1.7"><strong>🤖 Android / Windows (Chrome / Edge):</strong> ${ar ? 'اضغط أيقونة التثبيت في شريط العنوان أو القائمة (⋮) ← تثبيت التطبيق.' : 'Click Install icon in address bar or Menu (⋮) -> Install App.'}<br/><strong>🍎 iPhone / iPad (Safari):</strong> ${ar ? 'اضغط زر المشاركة (⬆️) ← إضافة إلى الصفحة الرئيسية.' : 'Tap Share (⬆️) -> Add to Home Screen.'}</div>`;
   const actions = document.createElement('div');
   actions.style.cssText = 'display:flex;gap:0.5rem;justify-content:flex-end;flex-wrap:wrap;';
   if (deferredInstallPrompt) {
-    const i = document.createElement('button');
-    i.type = 'button'; i.className = 'btn btn-primary'; i.style.minHeight = '44px';
-    i.textContent = ar ? '⚡ تثبيت فوري عبر المتصفح' : '⚡ Instant Browser Install';
+    const i = document.createElement('button'); i.type = 'button'; i.className = 'btn btn-primary'; i.style.minHeight = '44px';
+    i.textContent = ar ? '⚡ تثبيت التطبيق الآن' : '⚡ Install App Now';
     i.onclick = async () => { await deferredInstallPrompt?.prompt(); deferredInstallPrompt = null; d.close(); };
     actions.appendChild(i);
   }
-  const c = document.createElement('button');
-  c.type = 'button'; c.className = 'btn'; c.style.minHeight = '44px';
-  c.textContent = ar ? 'إغلاق' : 'Close';
-  c.onclick = () => d.close();
-  actions.appendChild(c);
-  d.appendChild(actions);
-  document.body.appendChild(d);
-  d.addEventListener('close', () => d.remove(), { once: true });
-  d.showModal();
+  const c = document.createElement('button'); c.type = 'button'; c.className = 'btn'; c.style.minHeight = '44px';
+  c.textContent = ar ? 'إغلاق' : 'Close'; c.onclick = () => d.close();
+  actions.appendChild(c); d.appendChild(actions); document.body.appendChild(d);
+  d.addEventListener('close', () => d.remove(), { once: true }); d.showModal();
 }

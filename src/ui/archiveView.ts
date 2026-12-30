@@ -136,7 +136,7 @@ export function renderArchiveLabView(lang: Lang, onBack: () => void): HTMLElemen
         row.style.borderRadius = '8px';
         row.style.padding = '0.85rem';
         row.style.marginBottom = '0.6rem';
-        row.style.background = '#f8fafc';
+        row.style.background = 'var(--surface)';
         row.innerHTML = `
           <strong dir="ltr" style="display:inline-block; color:var(--primary);">📁 ${folder.label[lang]}</strong>
           <p style="margin:0.35rem 0 0; font-size:0.9rem;">${folder.description[lang]}</p>

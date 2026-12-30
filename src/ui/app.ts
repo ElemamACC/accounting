@@ -153,7 +153,7 @@ const VALID_VIEWS = new Set<ActiveView>([
   'readiness', 'library', 'practice', 'sectors', 'cv', 'chartLab', 'officeAcademy'
 ]);
 
-window.addEventListener('hashchange', () => {
+window.addEventListener('hashchange', () => { const pending = localStorage.getItem('elemamacc-open-project'); if (pending) { localStorage.removeItem('elemamacc-open-project'); void switchProject(pending); return; }
   const route = window.location.hash.slice(1) as ActiveView;
   if (!VALID_VIEWS.has(route)) return;
   state.activeView = route;
@@ -1234,7 +1234,7 @@ function renderSetupBoard(lang: Lang): HTMLElement {
     itemCard.style.borderRadius = '8px';
     itemCard.style.padding = '0.85rem';
     itemCard.style.marginBottom = '0.75rem';
-    itemCard.style.background = '#f8fafc';
+    itemCard.style.background = 'var(--surface)';
 
     const header = document.createElement('div');
     header.style.fontWeight = '700';
@@ -1558,7 +1558,7 @@ function renderStatementsWorkspaceContent(
     card.style.borderRadius = '8px';
     card.style.padding = '0.75rem';
     card.style.marginBottom = '0.6rem';
-    card.style.background = '#f8fafc';
+    card.style.background = 'var(--surface)';
 
     const top = document.createElement('div');
     top.style.display = 'flex';
