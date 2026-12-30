@@ -17,7 +17,7 @@ describe('Batch 4B: Security Audit, Sanitization, Accessibility & Launch Readine
     expect(indexHtml).toContain('Content-Security-Policy');
     expect(indexHtml).toContain("default-src 'self'");
     expect(indexHtml).toContain("object-src 'none'");
-    expect(indexHtml).toContain("frame-ancestors 'none'");
+    expect(indexHtml).toContain("base-uri 'self'");
   });
 
   it('sanitizes imported HTML/XSS strings and isolates LTR numbers inside RTL context', () => {
