@@ -145,7 +145,7 @@ export async function renderCVView(lang: Lang): Promise<HTMLElement> {
     actionButton(ar ? 'نسخ احتياطي .elemam' : 'Backup .elemam', exportElemam),
     actionButton(ar ? 'استيراد ملف محلي' : 'Import local file', () => importFile.click()),
     actionButton(ar ? 'تنزيل Word (.doc)' : 'Download Word (.doc)', exportWord),
-    actionButton(ar ? 'طباعة / حفظ PDF' : 'Print / Save PDF', () => window.print())
+    actionButton(ar ? 'طباعة / حفظ PDF' : 'Print / Save PDF', () => window.print()), actionButton(ar ? '✨ تعبئة نموذج محاسب جاهز' : '✨ Fill Sample Accountant CV', () => setProfile({ fullName: ar ? 'أحمد محمد الصادق' : 'Ahmed M. Al-Sadiq', headline: ar ? 'محاسب مالي عام | معايير IFRS 18 وأنظمة ERP' : 'General Financial Accountant | IFRS 18 & ERP', targetRole: ar ? 'محاسب مالي' : 'Financial Accountant', email: 'accountant@example.com', phone: '+218 91 000 0000', city: ar ? 'طرابلس / مصراتة - ليبيا' : 'Tripoli / Misrata - Libya', summary: ar ? 'محاسب مالي متمرس في إعداد القيود اليومية، التسويات الجردية والبنكية، وإعداد القوائم المالية وفق معايير IFRS 18 و IAS 7، مع إتقان Excel المتقدم وأنظمة ERP.' : 'Financial accountant experienced in journal entries, bank & inventory reconciliations, and IFRS 18 / IAS 7 financial statements with advanced Excel and ERP.', skills: ar ? ['إعداد القوائم المالية وفق IFRS 18', 'التسويات البنكية والجرد المستمر', 'تحليل البيانات المالية و Excel المتقدم', 'أنظمة ERP والضرائب والزكاة', 'الأرشفة المحاسبية الرقمية'] : ['IFRS 18 Financial Reporting', 'Bank & Inventory Reconciliation', 'Advanced Excel & Financial Analysis', 'ERP, Tax & Zakat Compliance', 'Digital Accounting Archive'], experience: ar ? 'محاسب مالي — شركة الأفق للخدمات (2023 - 2026): إدارة دورة المبيعات والمشتريات، إعداد ميزان المراجعة الشهري، وتقارير التدفقات النقدية.' : 'Financial Accountant — Al-Ofoq Services (2023 - 2026): Managed AR/AP cycles, monthly trial balance, and cash flow reports.', education: ar ? 'بكالوريوس محاسبة — كلية الاقتصاد والعلوم السياسية' : 'B.Sc. in Accounting — Faculty of Economics' }))
   );
   const importFile = document.createElement('input');
   importFile.type = 'file';
@@ -246,7 +246,7 @@ export async function renderCVView(lang: Lang): Promise<HTMLElement> {
     ? 'الوسيط معطل افتراضياً. عند تهيئته يجب أن يفرض الخادم حداً أقصاه 5 طلبات يومياً؛ يضيف المتصفح حداً محلياً إضافياً.'
     : 'The proxy is disabled by default. When configured, its server must enforce at most 5 requests per day; the browser adds a separate local limit.';
   aiArea.prepend(proxyPolicy);
-  root.append(title, note, progressLabel, actions, importFile, status, extracted, acceptExtracted, aiArea, phraseSuggestions);
+  const howToCv = document.createElement('div'); howToCv.className = 'feedback-box'; howToCv.innerHTML = ar ? '<strong>🧭 كيف تبدأ في السيرة الذاتية:</strong> ① اضغط (✨ تعبئة نموذج محاسب جاهز) أو املأ بياناتك مباشرة • ② أضف مهاراتك المحاسبية من الاقتراحات الجاهزة • ③ احفظ نسختك بصيغة Word أو PDF.' : '<strong>🧭 How to Start:</strong> ① Click (Fill Sample Accountant CV) or enter your details • ② Add accounting skills • ③ Export as Word or PDF.'; root.append(title, note, howToCv, progressLabel, actions, importFile, status, extracted, acceptExtracted, aiArea, phraseSuggestions);
   const layout = document.createElement('div');
   layout.className = 'cv-builder-layout';
   layout.append(form, preview);

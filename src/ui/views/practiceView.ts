@@ -330,7 +330,7 @@ export function renderPracticeView(lang: Lang, onBack: () => void): HTMLElement 
     button.onclick = () => void loadTab(tab.id);
     nav.appendChild(button);
   }
-  container.append(back, heading, streakCard, nav, status, host);
+  const howToPrac = document.createElement('div'); howToPrac.className = 'feedback-box'; howToPrac.innerHTML = ar ? '<strong>🧭 كيف تبدأ في التدريب والمحاكاة:</strong> ① ابدأ بـ (بنك الحالات) أو (مآزق الميدان) • ② جرّب (محاكاة الإقفال) لاتخاذ قرارات إقفال نهاية العام • ③ اختبر سرعتك في (تحدي المقابلة 60 ثانية).' : '<strong>🧭 How to Start:</strong> ① Start with Case Bank or Field Cases • ② Try Close Simulation • ③ Test yourself in the 60-sec Interview Challenge.'; container.append(back, heading, howToPrac, streakCard, nav, status, host);
   void loadTab('cases');
   return container;
 }
