@@ -121,7 +121,7 @@ body {
 }
 
 .container {
-  max-width: 960px;
+  max-width: min(1360px, 95vw);
   margin: 1.5rem auto;
   padding: 0 1rem;
 }
