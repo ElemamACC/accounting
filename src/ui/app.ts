@@ -145,12 +145,12 @@ type ActiveView =
   | 'library'
   | 'cv'
   | 'practice'
-  | 'sectors';
+  | 'sectors' | 'chartLab' | 'officeAcademy';
 
 const VALID_VIEWS = new Set<ActiveView>([
   'dashboard', 'reference', 'archive', 'erp', 'packages', 'about', 'managerial',
   'analysis', 'feasibility', 'assets', 'toolbox', 'treasury', 'trade', 'audit',
-  'readiness', 'library', 'practice', 'sectors', 'cv'
+  'readiness', 'library', 'practice', 'sectors', 'cv', 'chartLab', 'officeAcademy'
 ]);
 
 window.addEventListener('hashchange', () => {
@@ -1955,6 +1955,8 @@ function renderLazyRoute(route: LazyViewName, lang: Lang, root: HTMLElement): vo
         const view = await VIEW_REGISTRY.practice();
         return view.renderPracticeView(lang, close);
       }
+      case 'chartLab': { const v = await VIEW_REGISTRY.chartLab(); return v.renderChartBuilderLabView(lang, close); }
+      case 'officeAcademy': { const v = await VIEW_REGISTRY.officeAcademy(); return v.renderOfficeAcademyView(lang, close); }
       case 'sectors': {
         const view = await VIEW_REGISTRY.sectors();
         return view.renderSectorCasesView(lang, close);

@@ -22,7 +22,9 @@ export const VIEW_REGISTRY = {
   dataLab: () => import('./views/dataLabView.js'),
   homeExperience: () => import('./views/homeView.js'),
   careerTools: () => import('./views/careerToolsView.js'),
-  cv: () => import('./views/cvView.js')
+  cv: () => import('./views/cvView.js'),
+  chartLab: () => import('./views/chartBuilderLabView.js'),
+  officeAcademy: () => import('./views/officeAcademyView.js')
 } as const;
 
 export type LazyViewName = Exclude<keyof typeof VIEW_REGISTRY, 'workspace' | 'roadmap' | 'academyExtras' | 'dataLab' | 'homeExperience' | 'careerTools'>;

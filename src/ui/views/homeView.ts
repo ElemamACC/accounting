@@ -2,7 +2,7 @@ import { showToast } from '../components/toast.js';
 import type { AttemptRecord, Lang } from '../../domain/types.js';
 import './home.css';
 
-type HomeRoute = 'dashboard' | 'reference' | 'library' | 'analysis' | 'feasibility' | 'readiness' | 'about' | 'erp' | 'sectors';
+type HomeRoute = 'dashboard' | 'reference' | 'library' | 'analysis' | 'feasibility' | 'readiness' | 'about' | 'erp' | 'sectors' | 'chartLab' | 'officeAcademy';
 interface DeferredInstallPrompt extends Event { prompt(): Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>; }
 let deferredInstallPrompt: DeferredInstallPrompt | null = null;
 window.addEventListener('beforeinstallprompt', (e: Event) => { e.preventDefault(); deferredInstallPrompt = e as DeferredInstallPrompt; });
@@ -75,6 +75,8 @@ export function renderHomeExperience(lang: Lang, attempts: AttemptRecord[], onNa
   exp.append(
     mkCard('الأكاديمية والمعايير', 'Academy & Standards', 'المعايير الدولية، القاموس الناطق، والمراجع', 'IFRS/IAS, Audio Glossary & References', ICONS.academy, '#ccfbf1', '#0f766e', 'bento-mid', () => onNavigate('reference')),
     mkCard('تحليل البيانات المالية', 'Financial Data Analysis', 'أعمار الديون، باريتو 80/20، وكشف الشذوذ', 'Aging, Pareto 80/20 & Anomaly Detection', ICONS.analysis, '#e0f2fe', '#0369a1', 'bento-mid', () => { localStorage.setItem('elemamacc-library-tab', 'dataLab'); onNavigate('library'); }),
+    mkCard('مختبر شجرة الحسابات وتوجيه البنود', 'Chart Builder & Classification Lab', 'تأسيس الشجرة من الصفر وتوجيه 80+ بنداً بالتعليل الفوري للصواب والخطأ', 'Build Chart of Accounts & classify items with instant explanations', ICONS.academy, '#ccfbf1', '#0f766e', 'bento-mid', () => onNavigate('chartLab')),
+    mkCard('أكاديمية الأوفيس وتحليل البيانات (5 PDF)', 'Office & Data Analysis (5 PDF)', 'دليل Excel وWord وPowerPoint وAccess وتحليل البيانات عربي + إنجليزي', 'Bilingual PDF guides for Excel, Word, PPT, Access & Data Analysis', ICONS.analysis, '#e0f2fe', '#0369a1', 'bento-mid', () => onNavigate('officeAcademy')),
     mkCard('الذكاء الاصطناعي', 'Applied AI Guide', 'دليل المنصات ومكتبة الأوامر المحاسبية', 'AI Platforms & Prompt Library', ICONS.ai, '#f3e8ff', '#7e22ce', 'bento-mid', () => { localStorage.setItem('elemamacc-library-tab', 'careerTools'); localStorage.setItem('elemamacc-career-tab', 'ai'); onNavigate('library'); }),
     mkCard('الجدوى والخزينة والضرائب والتدقيق', 'Feasibility, Treasury, Tax & Audit', 'صندوق الأدوات الشامل، ERP، الزكاة، الأرشفة، ومساري الوظيفي', 'Full Toolbox, ERP, Zakat, Archive & Readiness', ICONS.tools, '#fef3c7', '#b45309', 'bento-wide', () => onNavigate('erp')),
     mkCard('منشئ السيرة الذاتية الذكي', 'Smart CV Builder', 'أنشئ سيرتك الذاتية محلياً بخصوصية 100% مع معاينة A4 حية وتصدير Word/PDF', 'Build your CV locally with 100% privacy, live A4 preview & Word/PDF export', ICONS.cv, '#d1fae5', '#047857', 'bento-cv cv-promo', () => { location.hash = '#cv'; onOpenCv(); })
