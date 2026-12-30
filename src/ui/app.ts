@@ -875,7 +875,7 @@ function renderHeader(lang: Lang): HTMLElement {
 
   const brand = document.createElement('div');
   brand.className = 'brand';
-  brand.innerHTML = `<h1>ElemamACC</h1>`;
+  brand.innerHTML = `<h1 style='display:flex;align-items:center;gap:.45rem'><span class='brand-mark' aria-hidden='true'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='#fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 2L2 7l10 5 10-5-10-5z'/><path d='M2 17l10 5 10-5'/><path d='M2 12l10 5 10-5'/></svg></span>ElemamACC</h1>`;
 
   const searchWrap = document.createElement('div');
   searchWrap.className = 'header-search';
@@ -907,7 +907,7 @@ function renderHeader(lang: Lang): HTMLElement {
   installBtn.type = 'button';
   installBtn.className = 'btn topbar-control topbar-install';
   installBtn.setAttribute('aria-label', lang === 'ar' ? 'تحميل التطبيق' : 'Install the app');
-  installBtn.textContent = '⬇';
+  installBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
   installBtn.onclick = () => {
     void VIEW_REGISTRY.homeExperience()
       .then((view) => view.openInstallDialog(lang))
