@@ -38,7 +38,7 @@ export function renderManagerialView(lang: Lang, onBack: () => void): HTMLElemen
   const [ppW, ppI] = numInput(ar ? 'سعر الشراء الخارجي/وحدة' : 'External purchase price/unit', 36_000);
   const r2 = document.createElement('div'); r2.className = 'doc-box';
   const calc2 = () => {
-    try { const m = compareMakeOrBuy({ units: Number(uI.value), variableManufacturingCostPerUnitMinor: Number(vmI.value), avoidableFixedManufacturingCostsMinor: Number(afI.value), purchasePricePerUnitMinor: Number(ppI.value) }); r2.innerHTML = ar ? `تكلفة الصنع: <b>${m.makeRelevantCostMinor}</b> • تكلفة الشراء: <b>${m.buyCostMinor}</b> • القرار الأوفر: <b>${m.recommended === 'make' ? 'التصنيع الداخلي' : 'الشراء الخارجي'}</b> (وفر: <b>${Math.abs(m.savingsMinor)}</b>)` : `Make: <b>${m.makeRelevantCostMinor}</b> • Buy: <b>${m.buyCostMinor}</b> • Recommended: <b>${m.recommended.toUpperCase()}</b> (Savings: <b>${Math.abs(m.savingsMinor)}</b>)`; }
+    try { const m = compareMakeOrBuy({ units: Number(uI.value), variableManufacturingCostPerUnitMinor: Number(vmI.value), avoidableFixedManufacturingCostsMinor: Number(afI.value), purchasePricePerUnitMinor: Number(ppI.value) }); r2.innerHTML = ar ? `تكلفة الصنع: <b>${m.makeCostMinor}</b> • تكلفة الشراء: <b>${m.buyCostMinor}</b> • القرار الأوفر: <b>${m.preferred === 'make' ? 'التصنيع الداخلي' : 'الشراء الخارجي'}</b> (وفر: <b>${Math.abs(m.savingsMinor)}</b>)` : `Make: <b>${m.makeCostMinor}</b> • Buy: <b>${m.buyCostMinor}</b> • Recommended: <b>${m.preferred.toUpperCase()}</b> (Savings: <b>${Math.abs(m.savingsMinor)}</b>)`; }
     catch (e) { r2.textContent = e instanceof Error ? e.message : 'Invalid'; }
   };
   [uI, vmI, afI, ppI].forEach(x => x.oninput = calc2); calc2(); g2.append(uW, vmW, afW, ppW); c2.append(g2, r2);
