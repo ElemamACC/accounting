@@ -68,11 +68,11 @@ export function renderHomeExperience(lang: Lang, attempts: AttemptRecord[], onNa
     ['المستشفيات', 'Healthcare', 'المطالبات والمرفوضات', 'Claims & Denials', ICONS.healthcare, '#dcfce7', '#15803d']
   ];
 
-  for (const [tAr, tEn, dAr, dEn, icon, bg, fg] of secs) {
-    exp.appendChild(mkCard(tAr, tEn, dAr, dEn, icon, bg, fg, '', () => onNavigate('sectors')));
-  }
-
-  exp.append(
+  const r9 = document.createElement('div'); r9.className = 'bento-row-9';
+  for (const [tAr, tEn, dAr, dEn, icon, bg, fg] of secs) { r9.appendChild(mkCard(tAr, tEn, dAr, dEn, icon, bg, fg, '', () => onNavigate('sectors'))); }
+  const r7 = document.createElement('div'); r7.className = 'bento-row-7';
+  exp.append(r9, r7);
+  r7.append(
     mkCard('الأكاديمية والمعايير', 'Academy & Standards', 'المعايير الدولية، القاموس الناطق، والمراجع', 'IFRS/IAS, Audio Glossary & References', ICONS.academy, '#ccfbf1', '#0f766e', 'bento-mid', () => onNavigate('reference')),
     mkCard('تحليل البيانات المالية', 'Financial Data Analysis', 'أعمار الديون، باريتو 80/20، وكشف الشذوذ', 'Aging, Pareto 80/20 & Anomaly Detection', ICONS.analysis, '#e0f2fe', '#0369a1', 'bento-mid', () => { localStorage.setItem('elemamacc-library-tab', 'dataLab'); onNavigate('library'); }),
     mkCard('مختبر شجرة الحسابات وتوجيه البنود', 'Chart Builder & Classification Lab', 'تأسيس الشجرة من الصفر وتوجيه 80+ بنداً بالتعليل الفوري للصواب والخطأ', 'Build Chart of Accounts & classify items with instant explanations', ICONS.academy, '#ccfbf1', '#0f766e', 'bento-half', () => onNavigate('chartLab')),
