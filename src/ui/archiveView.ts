@@ -92,7 +92,7 @@ export function renderArchiveLabView(lang: Lang, onBack: () => void): HTMLElemen
       const btn = document.createElement('button');
       btn.className = `btn ${activeTab === tb.id ? 'btn-primary' : ''}`;
       btn.style.minHeight = '44px';
-      btn.classList.add("icon-pill-btn");btn.append(createSquircleIcon(UI_ICONS.academy,"teal",24),document.createTextNode(tb.label[lang]));
+      btn.classList.add("icon-pill-btn");btn.append(createSquircleIcon(tb.id==="tree"?UI_ICONS.folder:tb.id==="exercise"?UI_ICONS.check:tb.id==="index"?UI_ICONS.search:UI_ICONS.table,tb.id==="tree"?"amber":tb.id==="exercise"?"emerald":tb.id==="index"?"sky":"teal",24),document.createTextNode(tb.label[lang]));
       btn.onclick = () => {
         activeTab = tb.id;
         renderSub();

@@ -188,7 +188,7 @@ export function renderLearningExtrasView(lang: Lang, onBack: () => void): HTMLEl
     button.type = 'button';
     button.className = 'btn';
     button.dataset.learningTab = tab.id;
-    button.classList.add("icon-pill-btn");button.append(createSquircleIcon(UI_ICONS.academy,"teal",24),document.createTextNode(tab[lang]));
+    button.classList.add("icon-pill-btn");button.append(createSquircleIcon(tab.id==="standards"?UI_ICONS.shield:tab.id==="principles"?UI_ICONS.scale:tab.id==="exercises"?UI_ICONS.check:UI_ICONS.sparkle,tab.id==="standards"?"teal":tab.id==="principles"?"indigo":tab.id==="exercises"?"emerald":"amber",24),document.createTextNode(tab[lang]));
     button.onclick = () => void load(tab.id);
     tabs.appendChild(button);
   }

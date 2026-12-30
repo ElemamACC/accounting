@@ -109,7 +109,7 @@ export function renderErpTaxZakatView(lang: Lang, onBack: () => void): HTMLEleme
       const btn = document.createElement('button');
       btn.className = `btn ${activeTab === tb.id ? 'btn-primary' : ''}`;
       btn.style.minHeight = '44px';
-      btn.classList.add("icon-pill-btn");btn.append(createSquircleIcon(UI_ICONS.summaries,"teal",24),document.createTextNode(tb.label[lang]));
+      btn.classList.add("icon-pill-btn");btn.append(createSquircleIcon(tb.id==="flows"?UI_ICONS.sparkle:tb.id==="compare"?UI_ICONS.table:tb.id==="vat"?UI_ICONS.calc:UI_ICONS.scale,tb.id==="flows"?"teal":tb.id==="compare"?"indigo":tb.id==="vat"?"sky":"emerald",24),document.createTextNode(tb.label[lang]));
       btn.onclick = () => {
         activeTab = tb.id;
         renderSub();

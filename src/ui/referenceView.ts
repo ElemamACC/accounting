@@ -64,7 +64,7 @@ export function renderReferenceView(lang: Lang, onBack: () => void): HTMLElement
     for (const tb of tabs) {
       const btn = document.createElement('button');
       btn.className = `btn ${activeSubTab === tb.id ? 'btn-primary' : ''}`;
-      btn.classList.add("icon-pill-btn");btn.append(createSquircleIcon(UI_ICONS.academy,"teal",24),document.createTextNode(tb.label[lang]));
+      btn.classList.add("icon-pill-btn");btn.append(createSquircleIcon(tb.id==="rules"?UI_ICONS.shield:tb.id==="chart"?UI_ICONS.tree:tb.id==="glossary"?UI_ICONS.search:UI_ICONS.summaries,tb.id==="rules"?"teal":tb.id==="chart"?"emerald":tb.id==="glossary"?"sky":"indigo",24),document.createTextNode(tb.label[lang]));
       btn.onclick = () => {
         activeSubTab = tb.id;
         searchQuery = '';

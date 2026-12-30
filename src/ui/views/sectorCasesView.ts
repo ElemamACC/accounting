@@ -56,7 +56,7 @@ export function renderSectorCasesView(lang: Lang, onBack: () => void): HTMLEleme
       if (examMode && t.hide) continue;
       const b = document.createElement('button');
       b.className = `btn ${tab === t.id ? 'btn-primary' : ''}`;
-      b.style.minHeight = '44px'; b.classList.add("icon-pill-btn");b.append(createSquircleIcon(UI_ICONS.summaries,"sky",24),document.createTextNode(ar?t.ar:t.en));
+      b.style.minHeight = '44px'; b.classList.add("icon-pill-btn");b.append(createSquircleIcon(t.id==="practice"?UI_ICONS.calc:t.id==="coa"?UI_ICONS.tree:t.id==="standards"?UI_ICONS.shield:t.id==="quiz"?UI_ICONS.check:UI_ICONS.summaries,t.id==="practice"?"teal":t.id==="coa"?"emerald":t.id==="standards"?"indigo":t.id==="quiz"?"rose":"amber",24),document.createTextNode(ar?t.ar:t.en));
       b.onclick = () => { tab = t.id; void drawRoom(); };
       tabBar.appendChild(b);
     }
@@ -98,7 +98,7 @@ export function renderSectorCasesView(lang: Lang, onBack: () => void): HTMLEleme
     } else if (tab === 'coa') {
       const list = act.kind === 'core'
         ? (pkg as ProjectPackage).accounts.map((a) => `<tr><td>${a.code}</td><td>${a.name[lang]}</td><td>${a.normalSide}</td></tr>`)
-        : [...new Set((pkg as SectorCasePackage).cases.flatMap((c) => (c.journalEntries ?? []).flat().map((l) => l.account)))].map((acc) => `<tr><td>${acc}</td><td>${acc}</td><td>—</td></tr>`);
+        : [...new Set((pkg as SectorCasePackage).cases.flatMap((c) => (c.journalEntries ?? []).flat().map((l) => l.account)))].map((acc, i) => `<tr><td>${i + 1}</td><td>${acc}</td><td>${ar ? "حسب المعاملة" : "Per entry"}</td></tr>`);
       card.innerHTML = `<table class="journal-table"><thead><tr><th>${ar ? 'الرمز' : 'Code'}</th><th>${ar ? 'الحساب' : 'Account'}</th><th>${ar ? 'الطبيعة' : 'Side'}</th></tr></thead><tbody>${list.join('')}</tbody></table>`;
     } else if (tab === 'standards') {
       card.innerHTML = stds.standards.filter((s) => (act.stds as readonly string[]).includes(s.id)).map((s) => `<div class="doc-box"><strong>${s.standard} — ${s.title[lang]}</strong><p>${s.fourParts.objective[lang]}</p></div>`).join('');

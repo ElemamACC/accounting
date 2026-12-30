@@ -516,7 +516,7 @@ dialog.install-dialog::backdrop {
   .brand h1 {
     overflow: hidden;
     font-size: 0.92rem;
-    text-overflow: ellipsis;
+    text-overflow: clip;
     white-space: nowrap;
   }
 
@@ -682,7 +682,7 @@ dialog.install-dialog::backdrop {
   .bottom-navigation-tab span {
     overflow: hidden;
     max-width: 100%;
-    text-overflow: ellipsis;
+    text-overflow: clip;
     white-space: nowrap;
   }
 
@@ -743,3 +743,5 @@ body{background-image:radial-gradient(circle at 85% 0%,rgba(15,118,110,.07) 0%,t
 .card{box-shadow:0 4px 20px rgba(15,23,42,.035);transition:border-color .2s ease}
 
 :root[data-theme='dark'] .btn-primary{color:#042f2e!important;font-weight:700}:root[data-theme='dark'] .badge-info{background:rgba(2,132,199,.25);color:#7dd3fc}
+:root[data-theme='dark'] .ui-squircle-icon{background:var(--sq-dark-bg,rgba(45,212,191,.18))!important;color:var(--sq-dark-fg,#5eead4)!important}
+button,input,select{scroll-margin-top:68px;scroll-margin-bottom:88px}

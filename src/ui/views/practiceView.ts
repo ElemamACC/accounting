@@ -326,7 +326,7 @@ export function renderPracticeView(lang: Lang, onBack: () => void): HTMLElement 
     button.className = 'btn';
     button.style.minHeight = '44px';
     button.dataset.practiceTab = tab.id;
-    button.classList.add("icon-pill-btn");button.append(createSquircleIcon(UI_ICONS.academy,"teal",24),document.createTextNode(tab[lang]));
+    button.classList.add("icon-pill-btn");button.append(createSquircleIcon(tab.id==="cases"?UI_ICONS.folder:tab.id==="field"?UI_ICONS.shield:tab.id==="close"?UI_ICONS.check:tab.id==="interview"?UI_ICONS.clock:UI_ICONS.summaries,tab.id==="cases"?"teal":tab.id==="field"?"amber":tab.id==="close"?"emerald":tab.id==="interview"?"rose":"indigo",24),document.createTextNode(tab[lang]));
     button.onclick = () => void loadTab(tab.id);
     nav.appendChild(button);
   }

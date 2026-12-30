@@ -1,0 +1,4026 @@
+=== TREE ===
+.gitignore
+index.html
+package-lock.json
+package.json
+README.md
+tests-contract-snapshot.txt
+tsconfig.json
+ui-snapshot.txt
+vite.config.ts
+.github\workflows\deploy.yml
+audit-output\icons-and-routes-report.md
+audit-output\report.json
+audit-output\report.md
+audit-output\run-icon-audit.mjs
+audit-output\screenshots\001_page_desktop.png
+audit-output\screenshots\001_page_mobile.png
+audit-output\screenshots\002_ui_desktop.png
+audit-output\screenshots\002_ui_mobile.png
+audit-output\screenshots\003_ui_desktop.png
+audit-output\screenshots\003_ui_mobile.png
+audit-output\screenshots\004_ui_desktop.png
+audit-output\screenshots\004_ui_mobile.png
+audit-output\screenshots\005_ui_desktop.png
+audit-output\screenshots\005_ui_mobile.png
+audit-output\screenshots\006_ui_desktop.png
+audit-output\screenshots\006_ui_mobile.png
+audit-output\screenshots\007_ui_desktop.png
+audit-output\screenshots\007_ui_mobile.png
+audit-output\screenshots\008_ui_desktop.png
+audit-output\screenshots\008_ui_mobile.png
+audit-output\screenshots\009_page_desktop.png
+audit-output\screenshots\009_page_mobile.png
+audit-output\screenshots\010_ui_desktop.png
+audit-output\screenshots\010_ui_mobile.png
+audit-output\screenshots\011_ui_desktop.png
+audit-output\screenshots\011_ui_mobile.png
+audit-output\screenshots\012_ui_desktop.png
+audit-output\screenshots\012_ui_mobile.png
+audit-output\screenshots\013_ui_desktop.png
+audit-output\screenshots\013_ui_mobile.png
+audit-output\screenshots\014_ui_desktop.png
+audit-output\screenshots\014_ui_mobile.png
+audit-output\screenshots\015_ui_desktop.png
+audit-output\screenshots\015_ui_mobile.png
+audit-output\screenshots\016_ui_desktop.png
+audit-output\screenshots\016_ui_mobile.png
+audit-output\screenshots\017_page_desktop.png
+audit-output\screenshots\017_page_mobile.png
+audit-output\screenshots\018_ui_desktop.png
+audit-output\screenshots\018_ui_mobile.png
+audit-output\screenshots\019_ui_desktop.png
+audit-output\screenshots\019_ui_mobile.png
+audit-output\screenshots\020_ui_desktop.png
+audit-output\screenshots\020_ui_mobile.png
+audit-output\screenshots\021_ui_desktop.png
+audit-output\screenshots\021_ui_mobile.png
+audit-output\screenshots\022_ui_desktop.png
+audit-output\screenshots\022_ui_mobile.png
+audit-output\screenshots\023_ui_desktop.png
+audit-output\screenshots\023_ui_mobile.png
+audit-output\screenshots\024_ui_desktop.png
+audit-output\screenshots\024_ui_mobile.png
+docs\CONTRACT.md
+docs\ELEMAMACC_MANUAL.html
+docs\ELEMAMACC_OWNER_MANUAL.pdf
+e2e\offline.spec.ts
+public\catalog.json
+public\config.json
+public\favicon.svg
+public\googleb3a3e1f40b27eae6.html
+public\icon-192.png
+public\icon-512.png
+public\icon.svg
+public\robots.txt
+public\screenshot-mobile.png
+public\screenshot-wide.png
+public\sitemap.xml
+public\trainee-guide.html
+public\.well-known\assetlinks.json
+public\content\audit-hunt-01.json
+public\content\closing-checklists.json
+public\content\feasibility-01.json
+public\content\forensic-controls.json
+public\content\project-agriculture-01.json
+public\content\project-concrete-01.json
+public\content\project-construction-01.json
+public\content\project-customs-01.json
+public\content\project-ecommerce-01.json
+public\content\project-healthcare-01.json
+public\content\project-hotel-01.json
+public\content\project-manufacturing-01.json
+public\content\project-merchandising-01.json
+public\content\project-realestate-01.json
+public\content\project-restaurant-01.json
+public\content\project-service-01.json
+public\content\trade-banking.json
+public\data\aging-solution.csv
+public\data\aging-training.csv
+public\data\data-lab-samples.json
+public\data\invoices-solution.csv
+public\data\invoices-training.csv
+public\data\pareto-solution.csv
+public\data\pareto-training.csv
+public\downloads\ElemamACC-iOS.zip
+public\downloads\ElemamACC-Windows.zip
+public\downloads\ElemamACC.apk
+public\fonts\cairo-400.woff2
+public\fonts\cairo-600.woff2
+public\fonts\cairo-700.woff2
+public\fonts\inter-400.woff2
+public\fonts\inter-600.woff2
+public\fonts\inter-700.woff2
+public\fonts\OFL-Cairo.txt
+public\fonts\OFL-Inter.txt
+public\library\ai-guide.json
+public\library\ai-prompts.json
+public\library\chart-encyclopedia.json
+public\library\cheat-sheets.json
+public\library\cv-phrases.json
+public\library\data-analysis.json
+public\library\drills.json
+public\library\excel-formulas.json
+public\library\exercises.json
+public\library\field-cases.json
+public\library\glossary.json
+public\library\interview.json
+public\library\jobs-samples.json
+public\library\principles.json
+public\library\references.json
+public\library\role-blueprints.json
+public\library\sector-guides.json
+public\library\standards-radar.json
+public\library\standards.json
+public\library\study-plans.json
+public\library\summaries.json
+public\library\workspaces.json
+scripts\check-budget.mjs
+scripts\compile-schemas.mjs
+scripts\hash-packages.mjs
+scripts\strip-bom.mjs
+src\main.ts
+src\domain\adaptive.ts
+src\domain\aging.ts
+src\domain\archiveLab.ts
+src\domain\attemptValidation.ts
+src\domain\auditHunt.ts
+src\domain\backupValidation.ts
+src\domain\banking.ts
+src\domain\bankRec.ts
+src\domain\budget.ts
+src\domain\caseLibrary.ts
+src\domain\classificationLab.ts
+src\domain\closing.ts
+src\domain\controls.ts
+src\domain\engine.ts
+src\domain\erpSim.ts
+src\domain\erpTaxZakat.ts
+src\domain\feasibility.ts
+src\domain\finance.ts
+src\domain\fixedAssets.ts
+src\domain\fx.ts
+src\domain\generatedAttemptValidator.d.ts
+src\domain\generatedAttemptValidator.js
+src\domain\generatedBackupValidator.d.ts
+src\domain\generatedBackupValidator.js
+src\domain\generatedProjectValidator.d.ts
+src\domain\generatedProjectValidator.js
+src\domain\generatedSectorCasesValidator.d.ts
+src\domain\generatedSectorCasesValidator.js
+src\domain\generators.ts
+src\domain\guarantees.ts
+src\domain\invoiceAnomalies.ts
+src\domain\leases.ts
+src\domain\managerial.ts
+src\domain\migrations.ts
+src\domain\officeBooks.ts
+src\domain\packagesConfig.ts
+src\domain\pareto.ts
+src\domain\payroll.ts
+src\domain\projectValidation.ts
+src\domain\ratios.ts
+src\domain\readiness.ts
+src\domain\referenceData.ts
+src\domain\roadmap.ts
+src\domain\sanitize.ts
+src\domain\schemaDefinitions.ts
+src\domain\schemas.ts
+src\domain\sectorCases.ts
+src\domain\standardsFilter.ts
+src\domain\statements.ts
+src\domain\streak.ts
+src\domain\taxRecon.ts
+src\domain\trade.ts
+src\domain\training.ts
+src\domain\treasury.ts
+src\domain\types.ts
+src\domain\validationErrors.ts
+src\domain\workspaces.ts
+src\domain\cv\profile.ts
+src\domain\sectors\concrete.ts
+src\domain\sectors\construction.ts
+src\domain\sectors\customs.ts
+src\domain\sectors\healthcare.ts
+src\domain\sectors\hotel.ts
+src\domain\sectors\restaurant.ts
+src\i18n\strings.ts
+src\services\cloudProxy.ts
+src\storage\db.ts
+src\storage\googleDrive.ts
+src\storage\libraryStore.ts
+src\storage\packageStore.ts
+src\types\google-identity.d.ts
+src\ui\aboutView.ts
+src\ui\analytics.ts
+src\ui\app.ts
+src\ui\archiveView.ts
+src\ui\auditHelper.ts
+src\ui\erpTaxZakatView.ts
+src\ui\packagesView.ts
+src\ui\print.css
+src\ui\referenceView.ts
+src\ui\speech.ts
+src\ui\styles.css
+src\ui\viewRegistry.ts
+src\ui\components\balanceScale.ts
+src\ui\components\certificateModal.ts
+src\ui\components\iconBadges.ts
+src\ui\components\progressRing.ts
+src\ui\components\quickSearch.ts
+src\ui\components\skeleton.ts
+src\ui\components\toast.ts
+src\ui\components\welcomeTour.ts
+src\ui\styles\tokens.css
+src\ui\views\aiGuideView.ts
+src\ui\views\analysisView.ts
+src\ui\views\assetsView.ts
+src\ui\views\auditView.ts
+src\ui\views\career-tools.css
+src\ui\views\careerToolsView.ts
+src\ui\views\chartBuilderLabView.ts
+src\ui\views\customsFormView.ts
+src\ui\views\cv.css
+src\ui\views\cvView.ts
+src\ui\views\dataLabView.ts
+src\ui\views\feasibilityView.ts
+src\ui\views\home.css
+src\ui\views\homeView.ts
+src\ui\views\jobsView.ts
+src\ui\views\learning-extras.css
+src\ui\views\learningExtrasView.ts
+src\ui\views\libraryView.ts
+src\ui\views\managerialView.ts
+src\ui\views\officeAcademyView.ts
+src\ui\views\practiceView.ts
+src\ui\views\readinessView.ts
+src\ui\views\roadmapView.ts
+src\ui\views\sectorCasesView.ts
+src\ui\views\toolboxView.ts
+src\ui\views\tradeView.ts
+src\ui\views\treasuryView.ts
+src\ui\views\workspaces.css
+src\ui\views\workspaceView.ts
+tests\academy.test.ts
+tests\adaptive.test.ts
+tests\assets-finance.test.ts
+tests\audit.test.ts
+tests\banking-tax.test.ts
+tests\batch2a.test.ts
+tests\batch2b.test.ts
+tests\batch2c.test.ts
+tests\batch3a.test.ts
+tests\batch3b.test.ts
+tests\batch4a.test.ts
+tests\batch4b.test.ts
+tests\cashflow.test.ts
+tests\controls.test.ts
+tests\customs-concrete.test.ts
+tests\cv.test.ts
+tests\data-lab.test.ts
+tests\engine.test.ts
+tests\feasibility.test.ts
+tests\field-cases.test.ts
+tests\google-drive.test.ts
+tests\integrity.test.ts
+tests\library-offline.test.ts
+tests\library.test.ts
+tests\managerial.test.ts
+tests\readiness.test.ts
+tests\reference.test.ts
+tests\sector-cases.test.ts
+tests\sector-construction.test.ts
+tests\sector-healthcare.test.ts
+tests\sector-hotel.test.ts
+tests\sector-restaurant.test.ts
+tests\standards-filter.test.ts
+tests\statements.test.ts
+tests\storage-i18n.test.ts
+tests\stress.academy.test.ts
+tests\trade-payroll.test.ts
+tests\training.test.ts
+tests\treasury-closing.test.ts
+tests\upgrade-v1.test.ts
+tests\workspaces.test.ts
+
+========== FILE: index.html ==========
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: https://accounts.google.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com https://cloudflareinsights.com https://lucky-thunder-80f2.maabdelaziz7.workers.dev; frame-src https://accounts.google.com; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';"
+    />
+    <meta name="theme-color" content="#0f766e" />
+    <title>ElemamACC | المدرب المحاسبي التفاعلي</title>
+    <meta
+      name="description"
+      content="منصة تدريب وتقييم ذاتي للمحاسبين باللغتين العربية والإنجليزية، مع حفظ محلي افتراضي وأدوات تدريب تعمل دون اتصال."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ElemamACC" />
+    <meta property="og:title" content="ElemamACC | المدرب المحاسبي التفاعلي" />
+    <meta
+      property="og:description"
+      content="تدرّب على القيود والمستندات والقوائم والحالات العملية. تقييم ذاتي تدريبي وليس شهادة مهنية."
+    />
+    <meta property="og:url" content="https://elemamacc.github.io/accounting/" />
+    <meta property="og:image" content="https://elemamacc.github.io/accounting/icon-512.png" />
+    <meta property="og:image:alt" content="ElemamACC accounting practice platform" />
+    <meta property="og:locale" content="ar_LY" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ElemamACC | المدرب المحاسبي التفاعلي" />
+    <meta
+      name="twitter:description"
+      content="منصة تدريب وتقييم ذاتي تفاعلية للمحاسبين وفق معايير IFRS 18."
+    />
+    <meta name="twitter:image" content="https://elemamacc.github.io/accounting/icon-512.png" />
+    <link rel="canonical" href="https://elemamacc.github.io/accounting/" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+  </head>
+  <body>
+    <div id="app" role="main">
+      <div class="container" role="status" aria-busy="true" aria-label="جاري التحميل">
+        <div class="skeleton-stack" aria-hidden="true">
+          <span class="skeleton-line" style="width: 72%"></span>
+          <span class="skeleton-line" style="width: 100%"></span>
+          <span class="skeleton-line" style="width: 86%"></span>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
+
+
+========== FILE: src\ui\components\quickSearch.ts ==========
+import type { Lang } from '../../domain/types.js';
+
+type QuickSearchRoute =
+  | 'dashboard'
+  | 'reference'
+  | 'erp'
+  | 'readiness'
+  | 'library'
+  | 'sectors'
+  | 'feasibility'
+  | 'packages'
+  | 'about'
+  | 'cv'
+  | 'managerial'
+  | 'assets'
+  | 'toolbox'
+  | 'treasury'
+  | 'trade'
+  | 'audit'
+  | 'practice'
+  | 'archive' | 'chartLab' | 'officeAcademy';
+
+const SEARCHABLE_VIEWS: {
+  view: QuickSearchRoute;
+  ar: string;
+  en: string;
+}[] = [
+  { view: 'dashboard', ar: 'التدريب', en: 'Training' },
+  { view: 'reference', ar: 'الأكاديمية', en: 'Academy' },
+  { view: 'erp', ar: 'الأدوات', en: 'Tools' },
+  { view: 'readiness', ar: 'مساري والجاهزية', en: 'My Path & Readiness' },
+  { view: 'cv', ar: 'منشئ السيرة الذاتية', en: 'CV Builder' },
+  { view: 'library', ar: 'المكتبة المرجعية', en: 'Reference library' },
+  { view: 'sectors', ar: 'حالات القطاعات', en: 'Sector cases' },
+  { view: 'feasibility', ar: 'مختبر الجدوى', en: 'Feasibility lab' },
+  { view: 'managerial', ar: 'المحاسبة الإدارية والتعادل', en: 'Managerial & Break-even' },
+  { view: 'assets', ar: 'سجل الأصول الثابتة', en: 'Fixed Assets Register' },
+  { view: 'toolbox', ar: 'صندوق الأدوات المالية', en: 'Finance Toolbox' },
+  { view: 'treasury', ar: 'الخزينة والتدفقات النقدية', en: 'Treasury & Cash Forecast' },
+  { view: 'trade', ar: 'الاعتمادات والرواتب والعملات', en: 'Trade, Payroll & FX' },
+  { view: 'audit', ar: 'تحدي التدقيق والرقابة', en: 'Audit & Controls Challenge' },
+  { view: 'practice', ar: 'التدريب العملي والمحاكاة', en: 'Practice & Simulations' },
+  { view: 'archive', ar: 'مختبر الأرشفة المحاسبية', en: 'Accounting Archive Lab' },
+  { view: 'chartLab', ar: 'مختبر شجرة الحسابات وتوجيه البنود', en: 'Chart Builder & Classification Lab' },
+  { view: 'officeAcademy', ar: 'أكاديمية الأوفيس وتحليل البيانات', en: 'Office & Data Analysis Academy' },
+  { view: 'packages', ar: 'الحزم والتحديثات', en: 'Packages and updates' },
+  { view: 'about', ar: 'حول المنصة ودليل التثبيت', en: 'About & Install Guide' }
+];
+
+export function initializeQuickSearch(
+  input: HTMLInputElement,
+  lang: Lang,
+  onNavigate: (route: QuickSearchRoute) => void
+): void {
+  if (input.dataset.quickSearchReady === 'true') return;
+  input.dataset.quickSearchReady = 'true';
+  const list = document.createElement('datalist');
+  list.id = 'header-search-options';
+  for (const item of SEARCHABLE_VIEWS) {
+    const option = document.createElement('option');
+    option.value = item[lang];
+    list.appendChild(option);
+  }
+  input.setAttribute('list', list.id);
+  input.insertAdjacentElement('afterend', list);
+  input.onchange = () => {
+    const q = input.value.trim().toLocaleLowerCase();
+    if (!q) return;
+    const match =
+      SEARCHABLE_VIEWS.find((item) => item[lang].toLocaleLowerCase() === q) ??
+      SEARCHABLE_VIEWS.find((item) => item[lang].toLocaleLowerCase().includes(q));
+    if (match) {
+      onNavigate(match.view);
+      input.value = '';
+    }
+  };
+}
+
+========== FILE: src\ui\styles\tokens.css ==========
+:root{color-scheme:light;--bg:#f7f6f2;--surface:#ffffff;--surface-raised:#ffffff;--surface-subtle:#f3f2ed;--border:#e2dfd7;--text:#1e293b;--muted:#475569;--primary:#0f766e;--primary-hover:#115e59;--success:#047857;--success-bg:#ecfdf5;--danger:#b91c1c;--danger-bg:#fef2f2;--warning:#b45309;--warning-bg:#fffbeb;--accent:#134e4a;--accent-readable:#0f766e;--radius:16px;font-variant-numeric:tabular-nums}:root[data-theme='dark']{color-scheme:dark;--bg:#0f172a;--surface:#162032;--surface-raised:#1e293b;--surface-subtle:#263349;--border:rgba(148,163,184,.22);--text:#e2e8f0;--muted:#cbd5e1;--primary:#2dd4bf;--primary-hover:#5eead4;--success:#34d399;--success-bg:rgba(6,78,59,.55);--danger:#fca5a5;--danger-bg:rgba(127,29,29,.55);--warning:#fcd34d;--warning-bg:rgba(120,53,15,.55);--accent:#0f766e;--accent-readable:#5eead4}
+
+========== FILE: src\ui\views\aiGuideView.ts ==========
+import { createSquircleIcon, UI_ICONS, type BadgeTone } from '../components/iconBadges.js';
+import type { Lang } from '../../domain/types.js';
+
+type Localized = { ar: string; en: string };
+type Guide = { reviewNote: Localized; platforms: { id: string; name: string; icon: string; url: string; bestUse: Localized }[]; security: { ar: string[]; en: string[] } };
+type PromptList = { prompts: { id: string; title: Localized; text: Localized }[] };
+
+export async function renderAIGuideView(lang: Lang): Promise<HTMLElement> {
+  const ar = lang === 'ar';
+  const root = document.createElement('section');
+  root.className = 'bento-cards';
+  try {
+    const [guideResponse, promptResponse] = await Promise.all([fetch('./library/ai-guide.json'), fetch('./library/ai-prompts.json')]);
+    if (!guideResponse.ok || !promptResponse.ok) throw new Error('Guide unavailable.');
+    const guide = await guideResponse.json() as Guide;
+    const prompts = await promptResponse.json() as PromptList;
+    const note = document.createElement('p');
+    note.className = 'career-notice';
+    note.textContent = guide.reviewNote[lang];
+    root.appendChild(note);
+    for (const platform of guide.platforms) {
+      const card = document.createElement('article');
+      card.className = 'career-card';
+      const tone: BadgeTone = platform.id.includes('gpt') ? 'emerald' : platform.id.includes('claude') ? 'amber' : 'violet';
+      const header = document.createElement('div');
+      header.style.cssText = 'display:flex;align-items:center;gap:0.65rem;margin-bottom:0.5rem;';
+      const icon = createSquircleIcon(UI_ICONS.sparkle, tone, 36);
+      const title = document.createElement('h3');
+      title.style.margin = '0';
+      title.textContent = platform.name;
+      header.append(icon, title);
+      const use = document.createElement('p');
+      use.textContent = platform.bestUse[lang];
+      const link = document.createElement('a');
+      link.className = 'btn';
+      link.href = platform.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = ar ? 'فتح المنصة ↗' : 'Open provider ↗';
+      card.append(header, use, link);
+      root.appendChild(card);
+    }
+    const security = document.createElement('article');
+    security.className = 'career-card';
+    const securityTitle = document.createElement('h3');
+    securityTitle.textContent = ar ? 'السرية والتحقق البشري' : 'Confidentiality and human review';
+    const securityList = document.createElement('ul');
+    for (const line of guide.security[lang]) {
+      const item = document.createElement('li');
+      item.textContent = line;
+      securityList.appendChild(item);
+    }
+    security.append(securityTitle, securityList);
+    root.appendChild(security);
+    const promptHeading = document.createElement('h3');
+    promptHeading.style.gridColumn = '1 / -1';
+    promptHeading.textContent = ar ? `مكتبة الأوامر (${prompts.prompts.length})` : `Prompt library (${prompts.prompts.length})`;
+    root.appendChild(promptHeading);
+    for (const prompt of prompts.prompts) {
+      const card = document.createElement('details');
+      card.className = 'career-card';
+      const summary = document.createElement('summary');
+      summary.textContent = prompt.title[lang];
+      const content = document.createElement('p');
+      content.textContent = prompt.text[lang];
+      const copy = document.createElement('button');
+      copy.type = 'button';
+      copy.className = 'btn';
+      copy.textContent = ar ? 'نسخ الأمر' : 'Copy prompt';
+      const status = document.createElement('span');
+      status.setAttribute('role', 'status');
+      copy.onclick = async () => {
+        try { await navigator.clipboard.writeText(prompt.text[lang]); status.textContent = ar ? 'نُسخ الأمر.' : 'Prompt copied.'; }
+        catch { status.textContent = ar ? 'تعذر النسخ من هذا المتصفح.' : 'Clipboard access is unavailable.'; }
+      };
+      card.append(summary, content, copy, status);
+      root.appendChild(card);
+    }
+  } catch {
+    const error = document.createElement('p');
+    error.setAttribute('role', 'alert');
+    error.textContent = ar ? 'تعذر تحميل دليل الذكاء الاصطناعي.' : 'The AI guide could not be loaded.';
+    root.appendChild(error);
+  }
+  return root;
+}
+
+
+========== FILE: src\ui\views\career-tools.css ==========
+.career-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+}
+
+.career-card {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-raised);
+}
+
+.career-notice {
+  grid-column: 1 / -1;
+  padding: 0.85rem;
+  border-inline-start: 4px solid var(--warning);
+  background: var(--warning-bg);
+}
+
+.ai-platform-icon {
+  display: inline-grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  font-weight: 700;
+}
+
+
+========== FILE: src\ui\views\chartBuilderLabView.ts ==========
+import type { AccountClass, Lang, Side } from '../../domain/types.js';
+import { CLASSIFICATION_BANK, evaluateClassificationAnswer } from '../../domain/classificationLab.js';
+import { validateTrainingAccountTree, type AccountKind, type TrainingAccount } from '../../domain/training.js';
+
+export function renderChartBuilderLabView(lang: Lang, onBack: () => void): HTMLElement {
+  const ar = lang === 'ar';
+  const root = document.createElement('main');
+  root.className = 'container';
+  let tab: 'classify' | 'build' = 'classify';
+  let idx = 0;
+  let chosenClass: AccountClass = 'expense';
+  let chosenSide: Side = 'debit';
+  let answered = false;
+  let tree: TrainingAccount[] = [
+    { code: '1000', parentCode: null, name: ar ? 'الأصول (Assets)' : 'Assets', kind: 'asset' },
+    { code: '2000', parentCode: null, name: ar ? 'الالتزامات (Liabilities)' : 'Liabilities', kind: 'liability' },
+    { code: '3000', parentCode: null, name: ar ? 'حقوق الملكية (Equity)' : 'Equity', kind: 'equity' },
+    { code: '4000', parentCode: null, name: ar ? 'الإيرادات (Revenues)' : 'Revenues', kind: 'revenue' },
+    { code: '5000', parentCode: null, name: ar ? 'المصروفات (Expenses)' : 'Expenses', kind: 'expense' }
+  ];
+
+  const hdr = document.createElement('section');
+  hdr.className = 'card';
+  hdr.style.cssText = 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem';
+  hdr.innerHTML = `<h2 style="margin:0">${ar ? '🌳 مختبر تأسيس شجرة الحسابات وتوجيه البنود' : '🌳 Chart Builder & Account Classification Lab'}</h2>`;
+  const back = document.createElement('button');
+  back.className = 'btn'; back.style.minHeight = '44px'; back.textContent = ar ? '→ العودة للرئيسية' : '← Back to Home';
+  back.onclick = onBack; hdr.appendChild(back);
+
+  const nav = document.createElement('div');
+  nav.style.cssText = 'display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem';
+  const host = document.createElement('div');
+  root.append(hdr, nav, host);
+
+  function draw(): void {
+    nav.innerHTML = '';
+    for (const [id, tAr, tEn] of [['classify', '1. اختبار توجيه البنود بالتعليل الفوري', '1. Item Classification & Feedback'], ['build', '2. ورشة تأسيس شجرة الحسابات', '2. Build Chart of Accounts']] as const) {
+      const b = document.createElement('button');
+      b.className = `btn ${tab === id ? 'btn-primary' : ''}`; b.style.minHeight = '44px';
+      b.textContent = ar ? tAr : tEn;
+      b.onclick = () => { tab = id; draw(); };
+      nav.appendChild(b);
+    }
+    host.innerHTML = '';
+    if (tab === 'classify') {
+      const item = CLASSIFICATION_BANK[idx]!;
+      const card = document.createElement('section');
+      card.className = 'card';
+      card.innerHTML = `
+        <span class="badge badge-info">${ar ? `البند ${idx + 1} من ${CLASSIFICATION_BANK.length}` : `Item ${idx + 1} of ${CLASSIFICATION_BANK.length}`}</span>
+        <h3 style="margin:.65rem 0 .25rem;color:var(--primary)">${item.nameAr}</h3>
+        <p dir="ltr" style="margin:0 0 .85rem;color:var(--muted);font-weight:600">${item.nameEn}</p>
+        <div class="grid-2" style="margin-bottom:.85rem">
+          <label><strong>${ar ? '1. اختر التصنيف الرئيسي:' : '1. Main Group:'}</strong>
+            <select id="cls-grp" style="min-height:44px;margin-top:.3rem">
+              <option value="asset" ${chosenClass === 'asset' ? 'selected' : ''}>1. الأصول (Assets)</option>
+              <option value="liability" ${chosenClass === 'liability' ? 'selected' : ''}>2. الالتزامات (Liabilities)</option>
+              <option value="equity" ${chosenClass === 'equity' ? 'selected' : ''}>3. حقوق الملكية (Equity)</option>
+              <option value="revenue" ${chosenClass === 'revenue' ? 'selected' : ''}>4. الإيرادات (Revenues)</option>
+              <option value="expense" ${chosenClass === 'expense' ? 'selected' : ''}>5. المصروفات (Expenses)</option>
+            </select>
+          </label>
+          <label><strong>${ar ? '2. اختر الطبيعة المحاسبية:' : '2. Normal Balance:'}</strong>
+            <select id="cls-side" style="min-height:44px;margin-top:.3rem">
+              <option value="debit" ${chosenSide === 'debit' ? 'selected' : ''}>مدين (Debit)</option>
+              <option value="credit" ${chosenSide === 'credit' ? 'selected' : ''}>دائن (Credit)</option>
+            </select>
+          </label>
+        </div>
+      `;
+      (card.querySelector('#cls-grp') as HTMLSelectElement).onchange = (e) => { chosenClass = (e.target as HTMLSelectElement).value as AccountClass; };
+      (card.querySelector('#cls-side') as HTMLSelectElement).onchange = (e) => { chosenSide = (e.target as HTMLSelectElement).value as Side; };
+
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;gap:.5rem;flex-wrap:wrap';
+      const checkBtn = document.createElement('button');
+      checkBtn.className = 'btn btn-primary'; checkBtn.style.minHeight = '44px';
+      checkBtn.textContent = ar ? '✓ تحقق واعرض التعليل المحاسبي' : '✓ Check & Show Explanation';
+      checkBtn.onclick = () => { answered = true; draw(); };
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'btn'; nextBtn.style.minHeight = '44px';
+      nextBtn.textContent = ar ? 'البند التالي ←' : 'Next Item →';
+      nextBtn.onclick = () => { idx = (idx + 1) % CLASSIFICATION_BANK.length; answered = false; draw(); };
+      row.append(checkBtn, nextBtn);
+      card.appendChild(row);
+
+      if (answered) {
+        const res = evaluateClassificationAnswer(item, chosenClass, chosenSide);
+        const fb = document.createElement('div');
+        fb.className = `feedback-box ${res.correct ? 'success' : 'error'}`;
+        fb.innerHTML = `
+          <strong>${res.correct ? (ar ? '✅ أحسنت! توجيه محاسبي دقيق 100%' : '✅ Correct Classification!') : (ar ? '❌ توجيه غير دقيق — إليك المكان الصحيح والسبب:' : '❌ Incorrect — See Correct Placement & Reason:')}</strong>
+          <p style="margin:.4rem 0"><strong>${ar ? 'الحساب الدقيق:' : 'Exact Account:'}</strong> ${item.expectedSubAccountAr} (${item.expectedSubAccountEn}) • <strong>${ar ? 'الطبيعة:' : 'Side:'}</strong> ${res.expectedSide === 'debit' ? 'مدين (Debit)' : 'دائن (Credit)'}</p>
+          <p style="margin:.25rem 0"><strong>${ar ? 'القائمة المالية:' : 'Statement:'}</strong> ${item.statementAr} / ${item.statementEn}</p>
+          <p style="margin:.4rem 0 0">💡 <strong>${ar ? 'السبب المحاسبي لتثبيت المعلومة:' : 'Accounting Reason:'}</strong> ${ar ? item.reasonAr : item.reasonEn}</p>
+        `;
+        card.appendChild(fb);
+      }
+      host.appendChild(card);
+    } else {
+      const card = document.createElement('section');
+      card.className = 'card';
+      card.innerHTML = `<h3 style="margin-top:0">${ar ? 'أضف حسابات فرعية واربطها بالحساب الأب الصحيح:' : 'Add Sub-Accounts & Link to Parent:'}</h3>`;
+      const form = document.createElement('div');
+      form.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.5rem;margin-bottom:.75rem';
+      form.innerHTML = `
+        <input id="t-code" placeholder="${ar ? 'الرمز (مثال: 1110)' : 'Code (e.g. 1110)'}" style="min-height:44px;padding:.5rem;border:1px solid var(--border);border-radius:8px" />
+        <input id="t-parent" placeholder="${ar ? 'رمز الأب (مثال: 1000)' : 'Parent (e.g. 1000)'}" style="min-height:44px;padding:.5rem;border:1px solid var(--border);border-radius:8px" />
+        <input id="t-name" placeholder="${ar ? 'اسم الحساب (عربي / EN)' : 'Account Name'}" style="min-height:44px;padding:.5rem;border:1px solid var(--border);border-radius:8px" />
+        <select id="t-kind" style="min-height:44px"><option value="asset">Asset / أصل</option><option value="liability">Liability / التزام</option><option value="equity">Equity / ملكية</option><option value="revenue">Revenue / إيراد</option><option value="expense">Expense / مصروف</option></select>
+      `;
+      const addBtn = document.createElement('button');
+      addBtn.className = 'btn btn-primary'; addBtn.style.minHeight = '44px';
+      addBtn.textContent = ar ? '+ إضافة للشجرة' : '+ Add to Tree';
+      addBtn.onclick = () => {
+        const code = (form.querySelector('#t-code') as HTMLInputElement).value.trim();
+        const p = (form.querySelector('#t-parent') as HTMLInputElement).value.trim();
+        const name = (form.querySelector('#t-name') as HTMLInputElement).value.trim();
+        const kind = (form.querySelector('#t-kind') as HTMLSelectElement).value as AccountKind;
+        if (!code || !name) return;
+        tree = [...tree, { code, parentCode: p || null, name, kind }];
+        draw();
+      };
+      form.appendChild(addBtn);
+      card.appendChild(form);
+
+      const check = validateTrainingAccountTree(tree);
+      const badge = document.createElement('div');
+      badge.className = `feedback-box ${check.valid ? 'success' : 'error'}`;
+      badge.style.marginBottom = '.75rem';
+      badge.textContent = check.valid ? (ar ? '✓ هيكل شجرة الحسابات مترابط وصحيح محاسبياً 100%' : '✓ Chart structure valid 100%') : `⚠️ ${check.errors.join(' | ')}`;
+      card.appendChild(badge);
+
+      const tbl = document.createElement('table');
+      tbl.className = 'journal-table';
+      tbl.innerHTML = `<thead><tr><th>Code</th><th>Parent</th><th>Account</th><th>Class</th></tr></thead><tbody>${tree.map((a) => `<tr><td><strong>${a.code}</strong></td><td>${a.parentCode ?? 'ROOT'}</td><td>${a.name}</td><td>${a.kind}</td></tr>`).join('')}</tbody>`;
+      card.appendChild(tbl);
+      host.appendChild(card);
+    }
+  }
+  draw();
+  return root;
+}
+
+========== FILE: src\ui\views\cv.css ==========
+.cv-builder {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.cv-builder-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.cv-form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.cv-form label {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+
+.cv-form input,
+.cv-form textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.cv-form textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.cv-paper {
+  width: 100%;
+  min-height: 420px;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 8px 26px rgba(15, 23, 42, 0.08);
+  overflow-wrap: anywhere;
+}
+
+.cv-paper p {
+  white-space: pre-wrap;
+}
+
+.cv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.cv-ai-area {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.cv-extracted-text {
+  width: 100%;
+  min-height: 10rem;
+}
+
+@media (max-width: 700px) {
+  .cv-builder-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  .cv-paper,
+  .cv-paper * {
+    visibility: visible !important;
+  }
+
+  .cv-paper {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0;
+    padding: 16mm;
+    border: 0;
+    box-shadow: none;
+    color: #0f172a;
+    background: #ffffff;
+  }
+}
+
+
+========== FILE: src\ui\views\home.css ==========
+.dashboard-bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:.5rem;align-items:stretch;margin:.45rem auto}.dashboard-bento>.dashboard-experience-mount,.dashboard-bento>.dashboard-experience{grid-column:1/-1;display:flex;flex-direction:column;gap:.45rem;width:100%}.dashboard-bento .dashboard-hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem .85rem;padding:.52rem .9rem;margin:0;border-radius:14px;background:linear-gradient(135deg,#134e4a 0%,#0f766e 100%);color:#fff;border:1px solid rgba(255,255,255,.14);box-shadow:0 4px 14px rgba(15,118,110,.14)}.dashboard-bento .dashboard-hero h2{margin:0;font-size:.96rem;font-weight:800;color:#fff}.dashboard-bento .dashboard-hero p{margin:0;font-size:.74rem;color:#ccfbf1}.dashboard-bento .hero-progress{display:flex;align-items:center;gap:.45rem;font-size:.75rem;font-weight:700}.dashboard-bento .hero-progress progress{width:85px;height:6px;border-radius:999px;accent-color:#5eead4}.dashboard-bento .hero-ifrs-alert{padding:.22rem .65rem;border-radius:999px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);font-size:.72rem;font-weight:600}.dashboard-bento .bento-row-9{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:.42rem}.dashboard-bento .bento-row-7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.42rem}.dashboard-bento .bento-card{display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;gap:.28rem;padding:.52rem .3rem;margin:0;border-radius:14px;border:1px solid var(--border);background:var(--surface-raised);box-shadow:0 2px 8px rgba(28,25,23,.035);cursor:pointer;min-width:0;font-family:inherit;color:var(--text)}.dashboard-bento .bento-card:hover{transform:translateY(-2px);border-color:var(--primary);box-shadow:0 8px 18px rgba(15,118,110,.12)}.dashboard-bento .bento-card.bento-cv{border:1.5px solid #10b981;background:linear-gradient(135deg,#fff 0%,#ecfdf5 100%)}.dashboard-bento .bento-icon-badge{width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--badge-bg,rgba(15,118,110,.1));color:var(--badge-fg,var(--primary))}.dashboard-bento .bento-icon-badge svg{width:18px;height:18px}.dashboard-bento .bento-text{display:flex;flex-direction:column;gap:.1rem;min-width:0;width:100%}.dashboard-bento .bento-card h3{margin:0;font-size:.76rem;font-weight:800;line-height:1.2;color:var(--text)}.dashboard-bento .bento-card p{margin:0;font-size:.66rem;line-height:1.22;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.dashboard-bento>.feedback-box{grid-column:1/-1;padding:.55rem .85rem;margin:0;font-size:.82rem}.dashboard-bento>.card:not(.dashboard-hero):not(.bento-card){grid-column:span 6;display:flex;flex-direction:column;justify-content:space-between;gap:.4rem;margin:0;padding:.75rem .9rem;border-radius:14px}.dashboard-bento>.card .grid-2{grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}:root[data-theme='dark'] .dashboard-bento .dashboard-hero{background:linear-gradient(135deg,rgba(15,118,110,.5) 0%,rgba(30,27,75,.7) 100%);border:1px solid rgba(45,212,191,.28)}:root[data-theme='dark'] .dashboard-bento .bento-card,:root[data-theme='dark'] .dashboard-bento>.card:not(.dashboard-hero):not(.bento-card){background:rgba(30,41,59,.68);border:1px solid rgba(148,163,184,.2)}:root[data-theme='dark'] .dashboard-bento .bento-card.bento-cv{background:linear-gradient(135deg,rgba(6,78,59,.55) 0%,rgba(15,23,42,.78) 100%);border-color:rgba(52,211,153,.45)}@media(max-width:1024px){.dashboard-bento .bento-row-9,.dashboard-bento .bento-row-7{grid-template-columns:repeat(4,minmax(0,1fr))}.dashboard-bento>.card:not(.dashboard-hero):not(.bento-card){grid-column:1/-1}}@media(max-width:640px){.dashboard-bento .bento-row-9,.dashboard-bento .bento-row-7{grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}.dashboard-bento .dashboard-hero p{display:none}.dashboard-bento .bento-card{padding:.45rem .25rem;border-radius:11px}.dashboard-bento .bento-icon-badge{width:30px;height:30px}.dashboard-bento .bento-card h3{font-size:.71rem}.dashboard-bento .bento-card p{font-size:.61rem}.dashboard-bento>.card .grid-2{grid-template-columns:1fr}}
+
+========== FILE: src\ui\views\homeView.ts ==========
+import { showToast } from '../components/toast.js';
+import type { AttemptRecord, Lang } from '../../domain/types.js';
+import './home.css';
+
+type HomeRoute = 'dashboard' | 'reference' | 'library' | 'analysis' | 'feasibility' | 'readiness' | 'about' | 'erp' | 'sectors' | 'chartLab' | 'officeAcademy';
+interface DeferredInstallPrompt extends Event { prompt(): Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>; }
+let deferredInstallPrompt: DeferredInstallPrompt | null = null;
+window.addEventListener('beforeinstallprompt', (e: Event) => { e.preventDefault(); deferredInstallPrompt = e as DeferredInstallPrompt; });
+
+export function toggleTheme(lang: Lang): void {
+  const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = theme;
+  localStorage.setItem('elemamacc-theme', theme);
+  showToast(theme === 'dark' ? (lang === 'ar' ? 'تم تفعيل الوضع الليلي الزجاجي' : 'Dark Glass mode enabled') : (lang === 'ar' ? 'تم تفعيل الوضع النهاري الدافئ' : 'Warm Light mode enabled'));
+}
+
+const ICONS = {
+  commercial: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+  service: '<rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+  manufacturing: '<path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>',
+  construction: '<path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v2z"/><path d="M10 15V6a2 2 0 0 1 4 0v9"/><path d="M4 15v-3a6 6 0 0 1 6-6"/><path d="M14 6a6 6 0 0 1 6 6v3"/>',
+  concrete: '<path d="M10 17h4V5H2v12h3"/><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+  customs: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+  restaurants: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+  hotels: '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4M10 10h4M10 14h4M10 18h4"/>',
+  healthcare: '<path d="M12 6v4M14 8h-4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M18 11h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2"/><path d="M18 21V5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16"/>',
+  academy: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  analysis: '<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>',
+  ai: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/>',
+  tools: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+  cv: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><circle cx="10" cy="12" r="2"/><path d="M14 17a4 4 0 0 0-8 0"/>'
+} as const;
+
+export function renderHomeExperience(lang: Lang, attempts: AttemptRecord[], onNavigate: (route: HomeRoute) => void, onOpenCv: () => void): HTMLElement {
+  const ar = lang === 'ar';
+  const exp = document.createElement('section');
+  exp.className = 'dashboard-experience';
+
+  const examCount = new Set(attempts.filter((a) => a.mode === 'exam' && a.status === 'completed').map((a) => a.projectId)).size;
+  const pct = Math.round((Math.min(examCount, 3) / 3) * 100);
+
+  const hero = document.createElement('section');
+  hero.className = 'card dashboard-hero';
+  hero.innerHTML = `<div class="hero-welcome"><h2>${ar ? 'أهلاً بك في ElemamACC' : 'Welcome to ElemamACC'}</h2><p>${ar ? 'تدريب عملي تدرجي محفوظ محلياً على جهازك.' : 'Practical step-by-step training saved locally.'}</p></div><div class="hero-progress"><span>${ar ? `التقدم: ${pct}%` : `Progress: ${pct}%`}</span><progress max="3" value="${Math.min(examCount, 3)}"></progress></div><div class="hero-ifrs-alert" role="note">${ar ? 'تنبيه IFRS 18: القوائم تُعدّ وفق معيار IFRS 18 (2027)' : 'IFRS 18 Alert: Statements follow IFRS 18 (2027)'}</div>`;
+  exp.appendChild(hero);
+
+  const mkCard = (tAr: string, tEn: string, dAr: string, dEn: string, svgInner: string, badgeBg: string, badgeFg: string, cls: string, fn: () => void) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `bento-card ${cls}`.trim();
+    btn.style.setProperty('--badge-bg', badgeBg);
+    btn.style.setProperty('--badge-fg', badgeFg);
+    btn.setAttribute('aria-label', ar ? `${tAr}: ${dAr}` : `${tEn}: ${dEn}`);
+    btn.innerHTML = `<span class="bento-icon-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${svgInner}</svg></span><div class="bento-text"><h3>${ar ? tAr : tEn}</h3><p>${ar ? dAr : dEn}</p></div>`;
+    btn.onclick = fn;
+    return btn;
+  };
+
+  const secs: [string, string, string, string, string, string, string][] = [
+    ['التجارية', 'Commercial', 'الجرد المستمر وECL', 'Perpetual & ECL', ICONS.commercial, '#e0f2fe', '#0369a1'],
+    ['الخدمية', 'Service', 'الدورة الكاملة', 'Full Cycle', ICONS.service, '#ccfbf1', '#0f766e'],
+    ['الصناعية', 'Manufacturing', 'المواد وWIP', 'Materials & WIP', ICONS.manufacturing, '#fef3c7', '#b45309'],
+    ['المقاولات', 'Construction', 'نسبة الإنجاز IFRS 15', 'Progress IFRS 15', ICONS.construction, '#ffedd5', '#c2410c'],
+    ['الخرسانة الجاهزة', 'Ready-Mix', 'خلطات المحطة والتوصيل', 'Batching & Delivery', ICONS.concrete, '#f1f5f9', '#334155'],
+    ['التخليص الجمركي', 'Customs', 'العهدة والإقرار الجمركي', 'Advances & Form', ICONS.customs, '#e0e7ff', '#4338ca'],
+    ['المطاعم', 'Restaurants', 'تقرير Z وFood Cost', 'Z-Report & Food Cost', ICONS.restaurants, '#ffe4e6', '#be123c'],
+    ['الفنادق', 'Hotels', 'الإشغال وADR وRevPAR', 'Occupancy & RevPAR', ICONS.hotels, '#f3e8ff', '#7e22ce'],
+    ['المستشفيات', 'Healthcare', 'المطالبات والمرفوضات', 'Claims & Denials', ICONS.healthcare, '#dcfce7', '#15803d']
+  ];
+
+  const r9 = document.createElement('div'); r9.className = 'bento-row-9';
+  for (const [tAr, tEn, dAr, dEn, icon, bg, fg] of secs) { r9.appendChild(mkCard(tAr, tEn, dAr, dEn, icon, bg, fg, '', () => onNavigate('sectors'))); }
+  const r7 = document.createElement('div'); r7.className = 'bento-row-7';
+  const guide = document.createElement('div');
+  guide.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem;padding:.45rem .75rem;border-radius:12px;background:var(--surface-raised);border:1px solid var(--border);font-size:.76rem';
+  guide.innerHTML = `<strong style="color:var(--primary)">${ar ? '🧭 مسار المبتدئ (ابدأ من هنا):' : '🧭 Beginner Path (Start Here):'}</strong>`;
+  const steps: [string, string, () => void][] = [
+    ['1. شجرة الحسابات', '1. Chart of Accounts', () => onNavigate('chartLab')],
+    ['2. القواعد والمعايير', '2. Rules & Standards', () => onNavigate('reference')],
+    ['3. التدريب العملي', '3. Guided Practice', () => { localStorage.setItem('elemamacc-autostart-practice', './content/project-service-01.json'); window.dispatchEvent(new HashChangeEvent('hashchange')); }],
+    ['4. سيرتك الذاتية', '4. Build CV', () => { location.hash = '#cv'; onOpenCv(); }]
+  ];
+  const sWrap = document.createElement('div');
+  sWrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:.35rem';
+  for (const [lAr, lEn, fn] of steps) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn';
+    b.style.cssText = 'padding:.24rem .6rem;font-size:.73rem;min-height:32px;border-radius:999px';
+    b.textContent = ar ? lAr : lEn; b.onclick = fn; sWrap.appendChild(b);
+  }
+  guide.appendChild(sWrap);
+  exp.append(guide, r9, r7);
+  r7.append(
+    mkCard('الأكاديمية والمعايير', 'Academy & Standards', 'المعايير الدولية، القاموس الناطق، والمراجع', 'IFRS/IAS, Audio Glossary & References', ICONS.academy, '#ccfbf1', '#0f766e', 'bento-mid', () => onNavigate('reference')),
+    mkCard('تحليل البيانات المالية', 'Financial Data Analysis', 'أعمار الديون، باريتو 80/20، وكشف الشذوذ', 'Aging, Pareto 80/20 & Anomaly Detection', ICONS.analysis, '#e0f2fe', '#0369a1', 'bento-mid', () => { localStorage.setItem('elemamacc-library-tab', 'dataLab'); onNavigate('library'); }),
+    mkCard('مختبر شجرة الحسابات وتوجيه البنود', 'Chart Builder & Classification Lab', 'تأسيس الشجرة من الصفر وتوجيه 80+ بنداً بالتعليل الفوري للصواب والخطأ', 'Build Chart of Accounts & classify items with instant explanations', ICONS.academy, '#ccfbf1', '#0f766e', 'bento-half', () => onNavigate('chartLab')),
+    mkCard('أكاديمية الأوفيس وتحليل البيانات (5 PDF)', 'Office & Data Analysis (5 PDF)', 'دليل Excel وWord وPowerPoint وAccess وتحليل البيانات عربي + إنجليزي', 'Bilingual PDF guides for Excel, Word, PPT, Access & Data Analysis', ICONS.analysis, '#e0f2fe', '#0369a1', 'bento-half', () => onNavigate('officeAcademy')),
+    mkCard('الذكاء الاصطناعي', 'Applied AI Guide', 'دليل المنصات ومكتبة الأوامر المحاسبية', 'AI Platforms & Prompt Library', ICONS.ai, '#f3e8ff', '#7e22ce', 'bento-mid', () => { localStorage.setItem('elemamacc-library-tab', 'careerTools'); localStorage.setItem('elemamacc-career-tab', 'ai'); onNavigate('library'); }),
+    mkCard('الجدوى والخزينة والضرائب والتدقيق', 'Feasibility, Treasury, Tax & Audit', 'صندوق الأدوات الشامل، ERP، الزكاة، الأرشفة، ومساري الوظيفي', 'Full Toolbox, ERP, Zakat, Archive & Readiness', ICONS.tools, '#fef3c7', '#b45309', 'bento-wide', () => onNavigate('erp')),
+    mkCard('منشئ السيرة الذاتية الذكي', 'Smart CV Builder', 'أنشئ سيرتك الذاتية محلياً بخصوصية 100% مع معاينة A4 حية وتصدير Word/PDF', 'Build your CV locally with 100% privacy, live A4 preview & Word/PDF export', ICONS.cv, '#d1fae5', '#047857', 'bento-cv cv-promo', () => { location.hash = '#cv'; onOpenCv(); })
+  );
+
+  return exp;
+}
+
+export function openInstallDialog(lang: Lang): void {
+  const ar = lang === 'ar';
+  const d = document.createElement('dialog');
+  d.className = 'install-dialog';
+  d.innerHTML = `<h2 style="margin-top:0;color:var(--primary)">${ar ? 'تثبيت تطبيق ElemamACC أوفلاين 📲' : 'Install ElemamACC Offline App 📲'}</h2><p style="font-size:0.9rem;color:var(--muted)">${ar ? 'المنصة مبنية بتقنية PWA وتُثبّت مباشرة كبرنامج على هاتفك أو حاسوبك بدون متجر أو ملفات خارجية:' : 'Install directly as a native-like offline app on phone or desktop:'}</p><div class="doc-box" style="font-size:0.88rem;line-height:1.7"><strong>🤖 Android / Windows (Chrome / Edge):</strong> ${ar ? 'اضغط أيقونة التثبيت في شريط العنوان أو القائمة (⋮) ← تثبيت التطبيق.' : 'Click Install icon in address bar or Menu (⋮) -> Install App.'}<br/><strong>🍎 iPhone / iPad (Safari):</strong> ${ar ? 'اضغط زر المشاركة (⬆️) ← إضافة إلى الصفحة الرئيسية.' : 'Tap Share (⬆️) -> Add to Home Screen.'}</div>`;
+  const actions = document.createElement('div');
+  actions.style.cssText = 'display:flex;gap:0.5rem;justify-content:flex-end;flex-wrap:wrap;';
+  if (deferredInstallPrompt) {
+    const i = document.createElement('button'); i.type = 'button'; i.className = 'btn btn-primary'; i.style.minHeight = '44px';
+    i.textContent = ar ? '⚡ تثبيت التطبيق الآن' : '⚡ Install App Now';
+    i.onclick = async () => { await deferredInstallPrompt?.prompt(); deferredInstallPrompt = null; d.close(); };
+    actions.appendChild(i);
+  }
+  const c = document.createElement('button'); c.type = 'button'; c.className = 'btn'; c.style.minHeight = '44px';
+  c.textContent = ar ? 'إغلاق' : 'Close'; c.onclick = () => d.close();
+  actions.appendChild(c); d.appendChild(actions); document.body.appendChild(d);
+  d.addEventListener('close', () => d.remove(), { once: true }); d.showModal();
+}
+
+========== FILE: src\ui\views\learning-extras.css ==========
+.standard-card {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-raised);
+}
+
+.standard-card summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.standard-card section {
+  border-inline-start: 3px solid var(--accent-readable);
+  padding-inline-start: 0.75rem;
+}
+
+.standard-card small {
+  display: block;
+  color: var(--muted);
+}
+
+
+========== FILE: src\ui\views\workspaces.css ==========
+.workspace-grid,
+.bento-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 0.8rem;
+  margin-top: 1rem;
+}
+
+.workspace-card,
+.standard-card {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-raised);
+}
+
+.workspace-card h3,
+.standard-card h3 {
+  margin-top: 0;
+}
+
+.workspace-card p,
+.standard-card p {
+  overflow-wrap: anywhere;
+}
+
+
+========== FILE: src\ui\app.ts ==========
+import { renderLiveBalanceWidget } from './components/balanceScale.js';
+import { VIEW_REGISTRY, type LazyViewName } from './viewRegistry.js';
+import { createSkeleton } from './components/skeleton.js';
+import {
+  applyAuditAccessibility,
+  formatSafeAttemptMeta,
+  formatSafeNoticeBanner,
+  formatSafeProjectTitle
+} from './auditHelper.js';
+import { refreshRuntimeConfig } from '../storage/packageStore.js';
+import { configureCloudflareAnalytics } from './analytics.js';
+import { getAttemptStepIds, migrateAttemptRecord } from '../domain/migrations.js';
+import {
+  isAssessmentErrorCode,
+  parseAdaptiveLearningData,
+  recordPracticeAnswer
+} from '../domain/adaptive.js';
+import type { AdaptiveLearningData } from '../domain/adaptive.js';
+import type { AppRuntimeConfig } from '../domain/packagesConfig.js';
+import type {
+  AccountClass,
+  AttemptDraftRecord,
+  AttemptMode,
+  AttemptRecord,
+  DocumentResponse,
+  JournalLine,
+  JournalResponse,
+  Lang,
+  ProficiencyLevel,
+  ProjectPackage,
+  RejectReasonCode,
+  SetupResponse,
+  Side,
+  StatementBucket,
+  StatementsResponse,
+  StepAnswer,
+  StepDef,
+  UserSettings
+} from '../domain/types.js';
+import { validateProjectPackage } from '../domain/projectValidation.js';
+import {
+  exportBackup,
+  getAttemptDraft,
+  getSettings,
+  importBackup,
+  listAttempts,
+  deleteAttemptDraft,
+  saveAttempt,
+  saveAttemptDraft,
+  saveSettings
+} from '../storage/db.js';
+import { formatMoney, pickText, t, type UiKey } from '../i18n/strings.js';
+
+interface DraftLine {
+  account: string;
+  side: Side | '';
+  amountMajor: string;
+}
+
+interface SetupDraftItem {
+  class?: AccountClass;
+  normalSide?: Side;
+}
+
+interface ProjectOption {
+  id: string;
+  path: string;
+  typeLabel: { ar: string; en: string };
+  title: { ar: string; en: string };
+}
+
+const AVAILABLE_PROJECTS: ProjectOption[] = [
+  {
+    id: 'service-01',
+    path: './content/project-service-01.json',
+    typeLabel: { ar: 'خدمي', en: 'Service' },
+    title: {
+      ar: 'شركة الأفق للخدمات الاستشارية',
+      en: 'Al-Ofoq Consulting Services'
+    }
+  },
+  {
+    id: 'merchandising-01',
+    path: './content/project-merchandising-01.json',
+    typeLabel: { ar: 'تجاري', en: 'Merchandising' },
+    title: {
+      ar: 'شركة النور للتجارة والتوريدات',
+      en: 'Al-Noor Trading Co.'
+    }
+  },
+  {
+    id: 'manufacturing-01',
+    path: './content/project-manufacturing-01.json',
+    typeLabel: { ar: 'صناعي', en: 'Manufacturing' },
+    title: {
+      ar: 'مصنع الواحة للصناعات الغذائية',
+      en: 'Al-Waha Food Industries'
+    }
+  },
+  {
+    id: 'ecommerce-01',
+    path: './content/project-ecommerce-01.json',
+    typeLabel: { ar: 'تجارة إلكترونية', en: 'E-Commerce' },
+    title: {
+      ar: 'منصة المتجر الرقمي',
+      en: 'Digital Store Platform'
+    }
+  },
+  {
+    id: 'realestate-01',
+    path: './content/project-realestate-01.json',
+    typeLabel: { ar: 'تطوير عقاري', en: 'Real Estate' },
+    title: {
+      ar: 'شركة البنيان للتطوير العقاري',
+      en: 'Al-Bunyan Real Estate'
+    }
+  },
+  {
+    id: 'agriculture-01',
+    path: './content/project-agriculture-01.json',
+    typeLabel: { ar: 'زراعة وثروة حيوانية', en: 'Agriculture IAS 41' },
+    title: {
+      ar: 'شركة الواحة الخضراء',
+      en: 'Green Oasis Agri'
+    }
+  }
+];
+
+type ActiveView =
+  | 'dashboard'
+  | 'reference'
+  | 'archive'
+  | 'erp'
+  | 'packages'
+  | 'about'
+  | 'managerial'
+  | 'analysis'
+  | 'feasibility'
+  | 'assets'
+  | 'toolbox'
+  | 'treasury'
+  | 'trade'
+  | 'audit'
+  | 'readiness'
+  | 'library'
+  | 'cv'
+  | 'practice'
+  | 'sectors' | 'chartLab' | 'officeAcademy';
+
+const VALID_VIEWS = new Set<ActiveView>([
+  'dashboard', 'reference', 'archive', 'erp', 'packages', 'about', 'managerial',
+  'analysis', 'feasibility', 'assets', 'toolbox', 'treasury', 'trade', 'audit',
+  'readiness', 'library', 'practice', 'sectors', 'cv', 'chartLab', 'officeAcademy'
+]);
+
+window.addEventListener('hashchange', () => { const autoP = localStorage.getItem('elemamacc-autostart-practice'); if (autoP) { localStorage.removeItem('elemamacc-autostart-practice'); void switchProject(autoP).then(() => startAttempt('practice')); return; } const pending = localStorage.getItem('elemamacc-open-project'); if (pending) { localStorage.removeItem('elemamacc-open-project'); void switchProject(pending); return; }
+  const route = window.location.hash.slice(1) as ActiveView;
+  if (!VALID_VIEWS.has(route)) return;
+  state.activeView = route;
+  state.error = null;
+  render();
+});
+
+interface AppState {
+  loading: boolean;
+  error: string | null;
+  settings: UserSettings;
+  appConfig: AppRuntimeConfig | null;
+  selectedProjectPath: string;
+  project: ProjectPackage | null;
+  attempts: AttemptRecord[];
+  allAttempts: AttemptRecord[];
+  activeAttempt: AttemptRecord | null;
+  currentStepIndex: number;
+  draftLines: DraftLine[];
+  closingLines: DraftLine[];
+  statementBuckets: Record<string, StatementBucket>;
+  setupDraft: Record<string, SetupDraftItem>;
+  docDecision: 'accept' | 'reject' | null;
+  docReasons: Set<RejectReasonCode>;
+  activeView: ActiveView;
+  lastFeedback: {
+    score: number;
+    passed: boolean;
+    message: string;
+    why: string;
+  } | null;
+}
+
+const state: AppState = {
+  loading: true,
+  error: null,
+  settings: { lang: 'ar', displayCurrency: 'LYD', decimalPlaces: 3 },
+  appConfig: null,
+  selectedProjectPath: './content/project-service-01.json',
+  project: null,
+  attempts: [],
+  allAttempts: [],
+  activeAttempt: null,
+  currentStepIndex: 0,
+  draftLines: [],
+  closingLines: [],
+  statementBuckets: {},
+  setupDraft: {},
+  docDecision: null,
+  docReasons: new Set(),
+  activeView: 'dashboard',
+  lastFeedback: null
+};
+
+function showErrorToast(message: string): void {
+  let toast = document.getElementById('app-error-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'app-error-toast';
+    toast.className = 'app-toast';
+    toast.setAttribute('role', 'alert');
+    document.body.appendChild(toast);
+  }
+  toast.textContent = message;
+  toast.hidden = false;
+  window.setTimeout(() => {
+    toast?.remove();
+  }, 6000);
+}
+
+function reportFailure(error: unknown, arMessage: string, enMessage: string): void {
+  console.error('Application operation failed', error);
+  state.error = null;
+  showErrorToast(state.settings.lang === 'ar' ? arMessage : enMessage);
+}
+
+function clearAttemptForNavigation(): void {
+  if (
+    state.activeAttempt?.mode !== 'exam' ||
+    state.activeAttempt.status !== 'in_progress'
+  ) {
+    state.activeAttempt = null;
+  }
+}
+
+function makeEmptyLines(): DraftLine[] {
+  return [
+    { account: '', side: '', amountMajor: '' },
+    { account: '', side: '', amountMajor: '' }
+  ];
+}
+
+function getActiveSteps(): StepDef[] {
+  if (!state.project) return [];
+  if (state.activeAttempt?.stepIds) {
+    const stepsById = new Map(state.project.steps.map((step) => [step.id, step]));
+    return state.activeAttempt.stepIds
+      .map((stepId) => stepsById.get(stepId))
+      .filter((step): step is StepDef => step !== undefined);
+  }
+  if (state.activeAttempt && state.activeAttempt.projectVersion === '1.0.0') {
+    return state.project.steps.filter(
+      (s) => s.stage === 'journal' || s.stage === 'adjustment'
+    );
+  }
+  if (state.activeAttempt && state.activeAttempt.projectVersion === '2.0.0') {
+    return state.project.steps.filter((s) => s.stage !== 'statements');
+  }
+  return state.project.steps;
+}
+
+function resetStepInputs(): void {
+  state.draftLines = makeEmptyLines();
+  state.closingLines = makeEmptyLines();
+  state.docDecision = null;
+  state.docReasons = new Set();
+  state.lastFeedback = null;
+
+  state.setupDraft = {};
+  state.statementBuckets = {};
+}
+
+function persistCurrentDraft(): Promise<void> {
+  const attempt = state.activeAttempt;
+  const project = state.project;
+  const step = getActiveSteps()[state.currentStepIndex];
+  if (!attempt || !project || !step) return Promise.resolve();
+
+  const draft: AttemptDraftRecord = {
+    attemptId: attempt.attemptId,
+    projectId: project.id,
+    projectVersion: project.version,
+    stepId: step.id,
+    journalLines: state.draftLines.map((line) => ({ ...line })),
+    closingLines: state.closingLines.map((line) => ({ ...line })),
+    setup: Object.fromEntries(
+      Object.entries(state.setupDraft).map(([code, value]) => [code, { ...value }])
+    ),
+    statementBuckets: { ...state.statementBuckets },
+    documentDecision: state.docDecision,
+    documentReasons: Array.from(state.docReasons),
+    updatedAt: new Date().toISOString()
+  };
+  return saveAttemptDraft(draft);
+}
+
+function scheduleDraftSave(): void {
+  void persistCurrentDraft().catch((err: unknown) => {
+    reportFailure(
+      err,
+      'تعذر حفظ المسودة على هذا الجهاز.',
+      'The draft could not be saved on this device.'
+    );
+  });
+}
+function recordAdaptiveGrade(
+  grade: { score: number; feedback: { code: string }[] },
+  attemptCompleted: boolean
+): void {
+  const attempt = state.activeAttempt;
+  if (!attempt || attempt.mode !== 'practice') return;
+  try {
+    const data: AdaptiveLearningData = parseAdaptiveLearningData(
+      localStorage.getItem('elemamacc-adaptive-learning-v1')
+    );
+    const updated = recordPracticeAnswer(
+      data,
+      attempt.attemptId,
+      new Date().toISOString(),
+      grade.feedback
+        .map((item) => item.code)
+        .filter(isAssessmentErrorCode),
+      grade.score,
+      attemptCompleted
+    );
+    localStorage.setItem(
+      'elemamacc-adaptive-learning-v1',
+      JSON.stringify(updated)
+    );
+    if (state.lastFeedback && data.focusedCategory && !updated.focusedCategory) {
+      state.lastFeedback.message +=
+        state.settings.lang === 'ar'
+          ? ' أُغلقت نقطة الضعف بعد ثلاثة تمارين متتالية بدرجة 80% فأكثر.'
+          : ' Weakness closed after three consecutive exercises scoring at least 80%.';
+    }
+  } catch (error) {
+    if (state.lastFeedback) {
+      console.error('Unable to save adaptive progress', error);
+      state.lastFeedback.message += state.settings.lang === 'ar'
+        ? ' تعذر حفظ تقدم المسار التكيفي.'
+        : ' Adaptive progress could not be saved.';
+    }
+  }
+}
+
+async function loadAttemptsForProject(project: ProjectPackage): Promise<AttemptRecord[]> {
+  const attempts = await listAttempts();
+  const migrated = attempts.map((attempt) => migrateAttemptRecord(attempt, project));
+  await Promise.all(
+    migrated.map((attempt, index) =>
+      attempt === attempts[index] ? Promise.resolve() : saveAttempt(attempt)
+    )
+  );
+  return migrated;
+}
+
+function formatSmartJournalHint(feedback: { code: string; detail?: string }[], accounts: ProjectPackage['accounts'], lang: Lang): string {
+  const ar = lang === 'ar';
+  const accMap = new Map(accounts.map((a) => [a.code, `${a.code} (${pickText(a.name, lang)})`]));
+  const notes: string[] = [];
+  for (const item of feedback) {
+    const label = item.detail ? (accMap.get(item.detail) ?? item.detail) : '';
+    if (item.code === 'WRONG_SIDE' && label) {
+      notes.push(ar ? `• الحساب ${label} صحيح، لكنه مسجل في الطرف العكسي (مدين/دائن).` : `• Account ${label} is right, but placed on the opposite side (Debit/Credit).`);
+    } else if (item.code === 'WRONG_AMOUNT' && label) {
+      notes.push(ar ? `• طرف الحساب ${label} صحيح، لكن المبلغ يحتاج مراجعة.` : `• Side for ${label} is right, but the amount needs checking.`);
+    } else if (item.code === 'WRONG_ACCOUNT' && label) {
+      notes.push(ar ? `• القيد يتطلب استخدام الحساب ${label}.` : `• This entry requires account ${label}.`);
+    }
+  }
+  return notes.length > 0 ? '\n' + notes.slice(0, 3).join('\n') : '';
+}
+
+function getStageLabel(stage: StepDef['stage'], lang: Lang): string {
+  switch (stage) {
+    case 'setup':
+      return t('stageSetup', lang);
+    case 'document':
+      return t('stageDocument', lang);
+    case 'adjustment':
+      return t('stageAdjustment', lang);
+    case 'statements':
+      return t('stageStatements', lang);
+    default:
+      return t('stageJournal', lang);
+  }
+}
+
+function getLevelLabel(score: number, lang: Lang): string {
+  const level: ProficiencyLevel =
+    score >= 90 ? 'excellent' :
+      score >= 75 ? 'very_good' :
+        score >= 65 ? 'good' :
+          score >= 50 ? 'intermediate' : 'beginner';
+  const labels: Record<ProficiencyLevel, { ar: string; en: string }> = {
+    beginner: { ar: 'مبتدئ', en: 'Beginner' },
+    intermediate: { ar: 'متوسط', en: 'Intermediate' },
+    good: { ar: 'جيد', en: 'Good' },
+    very_good: { ar: 'جيد جداً', en: 'Very Good' },
+    excellent: { ar: 'ممتاز', en: 'Excellent' }
+  };
+  return labels[level][lang];
+}
+
+function getLevelName(level: ProficiencyLevel, lang: Lang): string {
+  const labels: Record<ProficiencyLevel, { ar: string; en: string }> = {
+    beginner: { ar: 'مبتدئ', en: 'Beginner' },
+    intermediate: { ar: 'متوسط', en: 'Intermediate' },
+    good: { ar: 'جيد', en: 'Good' },
+    very_good: { ar: 'جيد جداً', en: 'Very Good' },
+    excellent: { ar: 'ممتاز', en: 'Excellent' }
+  };
+  return labels[level][lang];
+}
+
+function applyDirection(lang: Lang): void {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+}
+
+function getPriorJournalEntries(upToIndex: number): JournalLine[][] {
+  if (!state.project) return [];
+  const steps = getActiveSteps();
+  const entries: JournalLine[][] = [];
+  for (let i = 0; i < upToIndex; i++) {
+    const s = steps[i];
+    if (!s) continue;
+    if (s.stage === 'setup' || s.stage === 'document' || s.stage === 'statements') continue;
+    if (s.expected.lines.length > 0) {
+      entries.push(s.expected.lines);
+    }
+  }
+  return entries;
+}
+
+async function switchProject(path: string): Promise<void> {
+  if (state.activeAttempt?.mode === 'exam' && state.activeAttempt.status === 'in_progress') {
+    showErrorToast(
+      state.settings.lang === 'ar'
+        ? 'أكمل محاولة الاختبار قبل تغيير المشروع.'
+        : 'Complete the active exam before switching projects.'
+    );
+    return;
+  }
+  state.loading = true;
+  state.error = null;
+  state.selectedProjectPath = path;
+  state.activeAttempt = null;
+  state.activeView = 'dashboard';
+  render();
+
+  try {
+    const res = await fetch(path);
+    if (!res.ok) throw new Error('Failed to load selected project file');
+    const json: unknown = await res.json();
+    const valid = validateProjectPackage(json);
+    if (!valid.ok) throw new Error(`Invalid project: ${valid.errors.join(', ')}`);
+
+    state.project = valid.data;
+    state.allAttempts = await loadAttemptsForProject(state.project);
+    state.attempts = state.allAttempts.filter((a) => a.projectId === state.project!.id);
+    state.loading = false;
+  } catch (err) {
+    state.loading = false;
+    state.activeView = 'dashboard';
+    state.error = null;
+    reportFailure(
+      err,
+      'تعذر تحميل المشروع. تحقق من الحزمة وحاول مجدداً.',
+      'The project could not be loaded. Check the package and try again.'
+    );
+  }
+  render();
+}
+
+async function startAttempt(mode: AttemptMode): Promise<void> {
+  if (!state.project) return;
+  const { RUBRIC_VERSION } = await import('../domain/engine.js');
+  const now = new Date().toISOString();
+  const attempt: AttemptRecord = {
+    schemaVersion: 1,
+    attemptId: `att-${Date.now()}`,
+    projectId: state.project.id,
+    projectVersion: state.project.version,
+    stepIds: getAttemptStepIds(state.project, state.project.version),
+    rubricVersion: RUBRIC_VERSION,
+    mode,
+    status: 'in_progress',
+    startedAt: now,
+    updatedAt: now,
+    answers: [],
+    finalScore: null
+  };
+  state.error = null;
+  await saveAttempt(attempt);
+  state.allAttempts = await loadAttemptsForProject(state.project);
+  state.attempts = state.allAttempts.filter((a) => a.projectId === state.project!.id);
+  state.activeAttempt = attempt;
+  state.activeView = 'dashboard';
+  state.currentStepIndex = 0;
+  resetStepInputs();
+  await persistCurrentDraft();
+  render();
+}
+
+async function resumeAttempt(attempt: AttemptRecord): Promise<void> {
+  if (!state.project) return;
+  state.error = null;
+  state.activeAttempt = attempt;
+  state.activeView = 'dashboard';
+  const steps = getActiveSteps();
+  const answeredIds = new Set(attempt.answers.map((a) => a.stepId));
+  const nextIdx = steps.findIndex((s) => !answeredIds.has(s.id));
+  state.currentStepIndex = nextIdx === -1 ? steps.length : nextIdx;
+  resetStepInputs();
+  try {
+    const draft = await getAttemptDraft(attempt.attemptId);
+    const draftIndex = draft
+      ? steps.findIndex((step) => step.id === draft.stepId)
+      : -1;
+    if (
+      draft &&
+      draft.projectId === state.project.id &&
+      draft.projectVersion === state.project.version &&
+      draftIndex >= 0 &&
+      !answeredIds.has(draft.stepId)
+    ) {
+      state.currentStepIndex = draftIndex;
+      state.draftLines = draft.journalLines.map((line) => ({ ...line }));
+      state.closingLines = draft.closingLines.map((line) => ({ ...line }));
+      state.setupDraft = Object.fromEntries(
+        Object.entries(draft.setup).map(([code, value]) => [code, { ...value }])
+      );
+      state.statementBuckets = { ...draft.statementBuckets };
+      state.docDecision = draft.documentDecision;
+      state.docReasons = new Set(draft.documentReasons);
+    }
+  } catch (err) {
+    console.error('Unable to restore attempt draft', err);
+    showErrorToast(
+      state.settings.lang === 'ar'
+        ? 'تعذر استعادة المسودة؛ بقيت المحاولة محفوظة.'
+        : 'The draft could not be restored; the saved attempt remains available.'
+    );
+  }
+  render();
+}
+
+function parseDraftLines(lines: DraftLine[], minorFactor: number): JournalLine[] {
+  const parsed: JournalLine[] = [];
+  for (const line of lines) {
+    const val = parseFloat(line.amountMajor);
+    if (line.account && line.side && Number.isFinite(val) && val > 0) {
+      parsed.push({
+        account: line.account,
+        side: line.side,
+        amount: Math.round(val * minorFactor)
+      });
+    }
+  }
+  return parsed;
+}
+async function handleSubmitStep(): Promise<void> {
+  if (!state.project || !state.activeAttempt) return;
+  const engine = await import('../domain/engine.js');
+  const steps = getActiveSteps();
+  const step = steps[state.currentStepIndex];
+  if (!step) return;
+
+  const lang = state.settings.lang;
+  const minorFactor = 10 ** state.project.currency.minorUnit;
+  const whyText = pickText(step.why, lang);
+  const prevTries = state.activeAttempt.answers.filter((a) => a.stepId === step.id).length;
+
+  let answer: StepAnswer;
+  let submittedGrade: { score: number; feedback: { code: string }[] } | null = null;
+
+  if (step.stage === 'setup') {
+    if (
+      state.project.accounts.some(
+        (acc) =>
+          !state.setupDraft[acc.code]?.class ||
+          !state.setupDraft[acc.code]?.normalSide
+      )
+    ) {
+      state.lastFeedback = {
+        score: 0,
+        passed: false,
+        message:
+          lang === 'ar'
+            ? 'صنّف كل حساب وحدد طبيعته قبل اعتماد الإجابة.'
+            : 'Classify every account and select its normal side before submitting.',
+        why: whyText
+      };
+      render();
+      return;
+    }
+
+    const classifications = state.project.accounts.map((acc) => ({
+      code: acc.code,
+      class: state.setupDraft[acc.code]?.class,
+      normalSide: state.setupDraft[acc.code]?.normalSide
+    }));
+    const response: SetupResponse = { kind: 'setup', classifications };
+    const evalRes = engine.gradeSetupStep(state.project.accounts, response);
+    submittedGrade = evalRes;
+
+    answer = {
+      stepId: step.id,
+      tryNo: prevTries + 1,
+      response,
+      score: evalRes.score
+    };
+
+    state.lastFeedback = {
+      score: evalRes.score,
+      passed: evalRes.passed,
+      message: evalRes.passed
+        ? lang === 'ar'
+          ? 'تم تأسيس دليل الحسابات وتصنيف جميع المجموعات بدقة 100%!'
+          : 'Chart of accounts setup classified 100% accurately!'
+        : lang === 'ar'
+          ? `الدرجة: ${evalRes.score}/100 — راجع تصنيف المجموعة أو الطبيعة (مدين/دائن) لبعض الحسابات.`
+          : `Score: ${evalRes.score}/100 — Review account group or normal side for some accounts.`,
+      why: whyText
+    };
+  } else if (step.stage === 'document' && step.documentId) {
+    const doc = state.project.documents.find((d) => d.id === step.documentId);
+    if (!doc) return;
+    if (!state.docDecision) {
+      state.lastFeedback = {
+        score: 0,
+        passed: false,
+        message:
+          lang === 'ar'
+            ? 'اختر قبول المستند أو رفضه قبل اعتماد الإجابة.'
+            : 'Choose whether to accept or reject the document before submitting.',
+        why: whyText
+      };
+      render();
+      return;
+    }
+    const reasons = Array.from(state.docReasons);
+    const response: DocumentResponse = {
+      kind: 'document',
+      decision: state.docDecision,
+      reasons
+    };
+    const evalRes = engine.gradeDocumentStep(doc, response);
+    submittedGrade = evalRes;
+
+    answer = {
+      stepId: step.id,
+      tryNo: prevTries + 1,
+      response,
+      score: evalRes.score
+    };
+
+    state.lastFeedback = {
+      score: evalRes.score,
+      passed: evalRes.score === 100,
+      message:
+        evalRes.score === 100
+          ? lang === 'ar'
+            ? 'قرار سليم ومطابق للرقابة المستندية!'
+            : 'Correct document control decision!'
+          : lang === 'ar'
+            ? `الدرجة: ${evalRes.score}/100 — راجع شروط اعتماد المستند وأسباب الرفض المرمزة.`
+            : `Score: ${evalRes.score}/100 — Review document validity checks and coded rejection reasons.`,
+      why: whyText
+    };
+  } else if (step.stage === 'statements') {
+    const parsedClosing = parseDraftLines(state.closingLines, minorFactor);
+    if (parsedClosing.length > 0 && !engine.isBalanced(parsedClosing)) {
+      state.lastFeedback = {
+        score: 0,
+        passed: false,
+        message:
+          lang === 'ar'
+            ? 'قيد الإقفال غير متوازن! يجب أن يتساوى مجموع المدين مع الدائن قبل الإرسال.'
+            : 'Closing entry is unbalanced! Total debits must equal total credits before submission.',
+        why: whyText
+      };
+      render();
+      return;
+    }
+
+    const priorEntries = getPriorJournalEntries(state.currentStepIndex);
+    const tb = engine.computeTrialBalance(state.project.accounts, priorEntries);
+    const activeAccounts = tb.rows
+      .map((r) => r.account)
+      .filter((a) => a.fsLine !== 'income_summary');
+
+    if (activeAccounts.some((acc) => !state.statementBuckets[acc.code])) {
+      state.lastFeedback = {
+        score: 0,
+        passed: false,
+        message:
+          lang === 'ar'
+            ? 'صنّف كل حساب ظاهر قبل اعتماد القوائم.'
+            : 'Classify every displayed account before submitting the statements.',
+        why: whyText
+      };
+      render();
+      return;
+    }
+
+    const response: StatementsResponse = {
+      kind: 'statements',
+      classifications: activeAccounts.map((acc) => ({
+        code: acc.code,
+        bucket: state.statementBuckets[acc.code]
+      })),
+      closingLines: parsedClosing
+    };
+
+    const evalRes = engine.gradeStatementsStep(state.project.accounts, priorEntries, response);
+    submittedGrade = evalRes;
+
+    answer = {
+      stepId: step.id,
+      tryNo: prevTries + 1,
+      response,
+      score: evalRes.score
+    };
+
+    state.lastFeedback = {
+      score: evalRes.score,
+      passed: evalRes.passed,
+      message: evalRes.passed
+        ? lang === 'ar'
+          ? 'تصنيف القوائم المالية وقيود الإقفال صحيحة 100%!'
+          : 'Financial statements classification and closing entries 100% correct!'
+        : lang === 'ar'
+          ? `الدرجة: ${evalRes.score}/100 — راجع تصنيف بنود IFRS 18 / المركز المالي أو إقفال الحسابات المؤقتة في 3900 ثم 3200.`
+          : `Score: ${evalRes.score}/100 — Review IFRS 18 / Balance Sheet buckets or closing temporary accounts via 3900 to 3200.`,
+      why: whyText
+    };
+  } else {
+    const parsedLines = parseDraftLines(state.draftLines, minorFactor);
+
+    if (parsedLines.length > 0 && !engine.isBalanced(parsedLines)) {
+      state.lastFeedback = {
+        score: 0,
+        passed: false,
+        message:
+          lang === 'ar'
+            ? 'القيد غير متوازن! لا يُقبل إرسال قيد غير متوازن ولا يُحتسب محاولة.'
+            : 'Unbalanced entry! An unbalanced journal entry cannot be submitted.',
+        why: whyText
+      };
+      render();
+      return;
+    }
+
+    const response: JournalResponse = {
+      kind: 'journal',
+      lines: parsedLines
+    };
+    const evalRes = engine.gradeJournalStep(step, response);
+    submittedGrade = evalRes;
+
+    answer = {
+      stepId: step.id,
+      tryNo: prevTries + 1,
+      response,
+      score: evalRes.score
+    };
+
+    const smartHint = evalRes.score < 100 && state.activeAttempt.mode === 'practice' ? formatSmartJournalHint(evalRes.feedback, state.project.accounts, lang) : '';
+    state.lastFeedback = {
+      score: evalRes.score,
+      passed: evalRes.score === 100,
+      message:
+        evalRes.score === 100
+          ? lang === 'ar'
+            ? 'قيد محاسبي صحيح ومتوازن 100%!'
+            : '100% Correct and balanced journal entry!'
+          : lang === 'ar'
+            ? `الدرجة: ${evalRes.score}/100 — راجع أطراف القيد والمبالغ.${smartHint}`
+            : `Score: ${evalRes.score}/100 — Review accounts, sides, and amounts.${smartHint}`,
+      why: whyText
+    };
+  }
+
+  if (submittedGrade) {
+    const alreadyAnswered = state.activeAttempt.answers.filter(
+      (item) => item.stepId !== step.id
+    ).length;
+    recordAdaptiveGrade(submittedGrade, alreadyAnswered + 1 >= steps.length);
+  }
+
+  if (state.activeAttempt.mode === 'exam' && prevTries > 0) {
+    goNextStep();
+    return;
+  }
+
+  const filtered = state.activeAttempt.answers.filter((a) => a.stepId !== step.id);
+  filtered.push(answer);
+  state.activeAttempt.answers = filtered;
+  state.activeAttempt.updatedAt = new Date().toISOString();
+
+  if (filtered.length >= steps.length) {
+    state.activeAttempt.status = 'completed';
+    state.activeAttempt.finalScore = engine.computeWeightedAttemptScore(steps, filtered);
+  }
+
+  await saveAttempt(state.activeAttempt);
+  await deleteAttemptDraft(state.activeAttempt.attemptId);
+  state.allAttempts = await listAttempts();
+  state.attempts = state.allAttempts.filter((a) => a.projectId === state.project!.id);
+  render();
+}
+
+function goNextStep(): void {
+  const steps = getActiveSteps();
+  if (state.currentStepIndex < steps.length - 1) {
+    state.currentStepIndex++;
+    resetStepInputs();
+  } else {
+    state.currentStepIndex = steps.length;
+  }
+  scheduleDraftSave();
+  render();
+}
+
+async function handleExport(): Promise<void> {
+  const pkg = await exportBackup();
+  const blob = new Blob([JSON.stringify(pkg, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `accounting-trainer-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function handleImportClick(): void {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'application/json';
+  input.onchange = async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed: unknown = JSON.parse(text);
+      await importBackup(parsed, 'merge');
+      state.settings = await getSettings();
+      applyDirection(state.settings.lang);
+      state.allAttempts = await listAttempts();
+      if (state.project) {
+        state.attempts = state.allAttempts.filter((a) => a.projectId === state.project!.id);
+      }
+      render();
+    } catch (err) {
+      reportFailure(
+        err,
+        'تعذر استيراد النسخة الاحتياطية. لم تتغير بياناتك.',
+        'The backup could not be imported. Your data was not changed.'
+      );
+    }
+  };
+  input.click();
+}
+function renderHeader(lang: Lang): HTMLElement {
+  const header = document.createElement('header');
+  header.className = 'app-header';
+
+  const brand = document.createElement('div');
+  brand.className = 'brand';
+  brand.innerHTML = `<h1 style='display:flex;align-items:center;gap:.45rem'><span class='brand-mark' aria-hidden='true'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='#fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 2L2 7l10 5 10-5-10-5z'/><path d='M2 17l10 5 10-5'/><path d='M2 12l10 5 10-5'/></svg></span>ElemamACC</h1>`;
+
+  const searchWrap = document.createElement('div');
+  searchWrap.className = 'header-search';
+  const searchInput = document.createElement('input');
+  searchInput.type = 'search';
+  searchInput.setAttribute('aria-label', lang === 'ar' ? 'بحث سريع' : 'Quick search');
+  searchInput.placeholder = lang === 'ar' ? 'بحث سريع…' : 'Quick search…';
+  searchInput.onfocus = () => {
+    void import('./components/quickSearch.js')
+      .then(({ initializeQuickSearch }) =>
+        initializeQuickSearch(searchInput, lang, (route) => {
+          clearAttemptForNavigation();
+          state.activeView = route;
+          render();
+        })
+      )
+      .catch((error: unknown) =>
+        reportFailure(error, 'تعذر تحميل البحث السريع.', 'Quick search could not be loaded.')
+      );
+  };
+  searchWrap.appendChild(searchInput);
+
+  const actions = document.createElement('div');
+  actions.className = 'header-actions';
+  actions.setAttribute('role', 'navigation');
+  actions.setAttribute('aria-label', lang === 'ar' ? 'القائمة الرئيسية' : 'Main Navigation');
+
+  const installBtn = document.createElement('button');
+  installBtn.type = 'button';
+  installBtn.className = 'btn topbar-control topbar-install';
+  installBtn.setAttribute('aria-label', lang === 'ar' ? 'تحميل التطبيق' : 'Install the app');
+  installBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+  installBtn.onclick = () => {
+    void VIEW_REGISTRY.homeExperience()
+      .then((view) => view.openInstallDialog(lang))
+      .catch(() => {
+        clearAttemptForNavigation();
+        state.activeView = 'about';
+        render();
+      });
+  };
+
+  const themeBtn = document.createElement('button');
+  themeBtn.type = 'button';
+  themeBtn.className = 'btn topbar-control';
+  themeBtn.setAttribute('aria-label', lang === 'ar' ? 'تغيير المظهر' : 'Toggle appearance');
+  themeBtn.innerHTML = document.documentElement.dataset.theme === 'dark' ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+  themeBtn.onclick = async () => {
+    const view = await VIEW_REGISTRY.homeExperience();
+    view.toggleTheme(lang);
+    render();
+  };
+
+  const langBtn = document.createElement('button');
+  langBtn.id = 'btn-toggle-lang';
+  langBtn.className = 'btn topbar-control';
+  langBtn.setAttribute('aria-label', t('languageToggle', lang));
+  langBtn.textContent = lang === 'ar' ? 'EN' : 'ع';
+  langBtn.onclick = async () => {
+    state.settings.lang = lang === 'ar' ? 'en' : 'ar';
+    applyDirection(state.settings.lang);
+    await saveSettings(state.settings);
+    render();
+  };
+
+  actions.append(installBtn, themeBtn, langBtn);
+  header.append(brand, searchWrap, actions);
+  return header;
+}
+
+function renderDashboard(lang: Lang): HTMLElement {
+  const container = document.createElement('div');
+  container.className = 'container dashboard-bento';
+
+  if (!state.project) return container;
+
+  const homeMount = document.createElement('div');
+  homeMount.className = 'dashboard-experience-mount';
+  container.appendChild(homeMount);
+  void VIEW_REGISTRY.homeExperience()
+    .then((view) => {
+      if (!homeMount.isConnected) return;
+      homeMount.replaceWith(view.renderHomeExperience(
+        lang,
+        state.allAttempts,
+        (route) => {
+          state.activeView = route;
+          clearAttemptForNavigation();
+          render();
+        },
+        () => {
+          state.activeView = 'cv';
+          clearAttemptForNavigation();
+          render();
+        }
+      ));
+    })
+    .catch((error: unknown) => {
+      console.error('Home experience could not be loaded', error);
+      const message = lang === 'ar' ? 'تعذر تحميل الصفحة الرئيسية.' : 'Home could not be loaded.';
+      homeMount.textContent = message;
+      showErrorToast(message);
+      state.activeView = 'dashboard';
+      state.error = null;
+    });
+
+  if (state.appConfig && state.appConfig.announcements.length > 0) {
+    const firstNotice = state.appConfig.announcements[0];
+    const safeText = formatSafeNoticeBanner(firstNotice?.text, lang);
+    if (safeText) {
+      const noticeCard = document.createElement('div');
+      noticeCard.className = 'feedback-box';
+      noticeCard.style.marginTop = '0';
+      noticeCard.style.marginBottom = '1rem';
+      noticeCard.innerHTML = `<strong>${safeText}</strong>`;
+      container.appendChild(noticeCard);
+    }
+  }
+
+  const bestByProject = new Map<string, number>();
+  for (const attempt of state.allAttempts) {
+    if (attempt.mode !== 'exam' || attempt.status !== 'completed' || attempt.finalScore === null) continue;
+    const previous = bestByProject.get(attempt.projectId);
+    if (previous === undefined || attempt.finalScore > previous) {
+      bestByProject.set(attempt.projectId, attempt.finalScore);
+    }
+  }
+  const averageScore =
+    bestByProject.size >= 3
+      ? Math.round((Array.from(bestByProject.values()).reduce((sum, score) => sum + score, 0) / bestByProject.size) * 100) / 100
+      : null;
+  const overall = {
+    eligible: averageScore !== null,
+    completedDistinctProjects: bestByProject.size,
+    requiredDistinctProjects: 3,
+    averageScore,
+    level: averageScore === null ? null : (
+      averageScore >= 90 ? 'excellent' :
+        averageScore >= 75 ? 'very_good' :
+          averageScore >= 65 ? 'good' :
+            averageScore >= 50 ? 'intermediate' : 'beginner'
+    ) as ProficiencyLevel | null
+  };
+  const overallCard = document.createElement('div');
+  overallCard.className = 'card';
+  overallCard.innerHTML = overall.eligible && overall.level
+    ? `
+      <span class="badge badge-success">${lang === 'ar' ? 'التقييم الذاتي الشامل (3 مشاريع)' : 'Overall Self-Assessment (3 Projects)'}</span>
+      <h3 style="margin:0.5rem 0 0.25rem;">${lang === 'ar' ? 'المستوى التقديري:' : 'Estimated Level:'} ${getLevelName(overall.level, lang)} (<bdi dir="ltr">${overall.averageScore}%</bdi>)</h3>
+      <p style="margin:0; font-size:0.85rem; color:var(--muted);">
+        ${lang === 'ar' ? 'تنويه: هذه النتيجة تقييم ذاتي تدريبي وليست شهادة مهنية معتمدة.' : 'Note: This result is a training self-assessment, not a formal certification.'}
+      </p>
+    `
+    : `
+      <span class="badge badge-info">${lang === 'ar' ? 'تقدم التقييم الشامل' : 'Overall Assessment Progress'}</span>
+      <p style="margin:0.5rem 0 0; font-size:0.9rem;">
+        ${
+          lang === 'ar'
+            ? `أكملت <bdi dir="ltr">${overall.completedDistinctProjects}</bdi> من أصل <bdi dir="ltr">${overall.requiredDistinctProjects}</bdi> مشاريع مختلفة (خدمي، تجاري، صناعي) في وضع الاختبار لتحديد مستواك النهائي.`
+            : `Completed ${overall.completedDistinctProjects} of ${overall.requiredDistinctProjects} distinct projects (Service, Merchandising, Manufacturing) in Exam mode to unlock your overall level.`
+        }
+      </p>
+    `;
+  container.appendChild(overallCard);
+
+  const switcherCard = document.createElement('div');
+  switcherCard.className = 'card';
+  switcherCard.innerHTML = `<h3 style="margin:0 0 0.75rem;">${lang === 'ar' ? 'اختر نوع المنشأة للتدريب' : 'Select Entity Type to Practice'}</h3>`;
+
+  const projGrid = document.createElement('div');
+  projGrid.className = 'grid-2';
+
+  for (const opt of AVAILABLE_PROJECTS) {
+    const isSelected = opt.path === state.selectedProjectPath;
+    const optBtn = document.createElement('button');
+    optBtn.className = `btn ${isSelected ? 'btn-primary' : ''}`;
+    optBtn.style.minHeight = '54px';
+    optBtn.style.flexDirection = 'column';
+    optBtn.style.alignItems = 'flex-start';
+    optBtn.style.textAlign = 'start';
+    optBtn.innerHTML = `
+      <span style="font-size:0.78rem; opacity:0.85;">${opt.typeLabel[lang]}</span>
+      <strong>${opt.title[lang]}</strong>
+    `;
+    optBtn.onclick = () => void switchProject(opt.path);
+    projGrid.appendChild(optBtn);
+  }
+  switcherCard.appendChild(projGrid);
+  container.appendChild(switcherCard);
+
+  const examInProgress =
+    state.activeAttempt?.mode === 'exam' ||
+    state.allAttempts.some(
+      (attempt) => attempt.mode === 'exam' && attempt.status === 'in_progress'
+    );
+  if (!examInProgress) {
+    const sectorCard = document.createElement('section');
+    sectorCard.className = 'card';
+    const sectorTitle = document.createElement('h3');
+    sectorTitle.textContent = lang === 'ar' ? 'تدريب مستقل على القطاعات' : 'Standalone sector practice';
+    const sectorDescription = document.createElement('p');
+    sectorDescription.textContent =
+      lang === 'ar'
+        ? 'استكشف حالات المقاولات والمطاعم والفنادق والرعاية الصحية. لا تدخل هذه الممارسة في درجات الاختبار أو الجاهزية.'
+        : 'Explore construction, restaurant, hotel and healthcare cases. This practice does not affect exam scores or readiness.';
+    const sectorButton = document.createElement('button');
+    sectorButton.type = 'button';
+    sectorButton.className = 'btn btn-primary';
+    sectorButton.style.minHeight = '44px';
+    sectorButton.textContent = lang === 'ar' ? 'فتح حالات القطاعات' : 'Open sector cases';
+    sectorButton.onclick = () => {
+      state.activeView = 'sectors';
+      render();
+    };
+    sectorCard.append(sectorTitle, sectorDescription, sectorButton);
+    container.appendChild(sectorCard);
+  }
+
+  const safeTitle = formatSafeProjectTitle(state.project, lang);
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <span class="badge badge-info">${state.project.type.toUpperCase()} • ${state.project.currency.code} • v${state.project.version}</span>
+    <h2 style="margin: 0.6rem 0 0.3rem;">${safeTitle}</h2>
+    <p style="color: var(--muted); margin-top: 0;">
+      ${lang === 'ar' ? 'الفترة المالية:' : 'Fiscal Period:'} <bdi dir="ltr">${state.project.period.start}</bdi> → <bdi dir="ltr">${state.project.period.end}</bdi>
+      (<bdi dir="ltr">${state.project.steps.length}</bdi> ${lang === 'ar' ? 'خطوات تطبيقية' : 'steps'})
+    </p>
+  `;
+
+  const btnRow = document.createElement('div');
+  btnRow.style.display = 'flex';
+  btnRow.style.flexWrap = 'wrap';
+  btnRow.style.gap = '0.75rem';
+  btnRow.style.marginTop = '1rem';
+
+  const practiceBtn = document.createElement('button');
+  practiceBtn.className = 'btn btn-primary';
+  practiceBtn.style.minHeight = '44px';
+  practiceBtn.textContent = `${t('startNewAttempt', lang)} (${t('modePractice', lang)})`;
+  practiceBtn.onclick = () => {
+    void startAttempt('practice').catch((err: unknown) => {
+      reportFailure(err, 'تعذر بدء التدريب. حاول مجدداً.', 'Practice could not start. Try again.');
+    });
+  };
+
+  const examBtn = document.createElement('button');
+  examBtn.className = 'btn';
+  examBtn.style.minHeight = '44px';
+  examBtn.textContent = `${t('startNewAttempt', lang)} (${t('modeExam', lang)})`;
+  examBtn.onclick = () => {
+    void startAttempt('exam').catch((err: unknown) => {
+      reportFailure(err, 'تعذر بدء الاختبار. حاول مجدداً.', 'The exam could not start. Try again.');
+    });
+  };
+
+  btnRow.append(practiceBtn, examBtn);
+  card.appendChild(btnRow);
+  container.appendChild(card);
+
+  if (state.attempts.length > 0) {
+    const historyCard = document.createElement('div');
+    historyCard.className = 'card';
+    const title = document.createElement('h3');
+    title.style.marginTop = '0';
+    title.textContent = lang === 'ar' ? 'سجل محاولات هذا المشروع' : 'Attempts for this Project';
+    historyCard.appendChild(title);
+
+    for (const att of state.attempts) {
+      const row = document.createElement('div');
+      row.style.display = 'flex';
+      row.style.justifyContent = 'space-between';
+      row.style.alignItems = 'center';
+      row.style.padding = '0.75rem 0';
+      row.style.borderBottom = '1px solid var(--border)';
+
+      const info = document.createElement('div');
+      const modeName = att.mode === 'practice' ? t('modePractice', lang) : t('modeExam', lang);
+      const scoreBadge =
+        att.finalScore !== null
+          ? `<span class="badge badge-success"><bdi dir="ltr">${att.finalScore}%</bdi> (${getLevelLabel(att.finalScore, lang)})</span>`
+          : `<span class="badge badge-info"><bdi dir="ltr">${att.answers.length}</bdi></span>`;
+
+      info.innerHTML = `<strong>${modeName}</strong> • <small style="color:var(--muted)">${formatSafeAttemptMeta(att, lang)}</small> ${scoreBadge}`;
+
+      const actBtn = document.createElement('button');
+      actBtn.className = 'btn';
+      actBtn.style.minHeight = '44px';
+      actBtn.textContent =
+        att.status === 'in_progress'
+          ? t('resumeAttempt', lang)
+          : lang === 'ar'
+            ? 'مراجعة'
+            : 'Review';
+      actBtn.onclick = () => void resumeAttempt(att);
+
+      row.append(info, actBtn);
+      historyCard.appendChild(row);
+    }
+
+    container.appendChild(historyCard);
+  }
+
+  return container;
+}
+function renderSummary(lang: Lang): HTMLElement {
+  const container = document.createElement('div');
+  container.className = 'container';
+  if (!state.project || !state.activeAttempt) return container;
+
+  const steps = getActiveSteps();
+  const finalScore = state.activeAttempt.finalScore ?? 0;
+
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <span class="badge badge-success">${lang === 'ar' ? 'اكتمل المشروع!' : 'Project Completed!'}</span>
+    <h2 style="margin: 0.6rem 0;">${t('scoreLabel', lang)}: <bdi dir="ltr">${finalScore}%</bdi> — ${getLevelLabel(finalScore, lang)}</h2>
+    <p style="color: var(--muted);">${formatSafeProjectTitle(state.project, lang)}</p>
+    <p style="font-size:0.85rem; color:var(--muted);">
+      ${lang === 'ar' ? 'هذه النتيجة تقييم ذاتي تدريبي وليست شهادة مهنية.' : 'This score is a self-assessment result, not a formal certificate.'}
+    </p>
+  `;
+
+  const backBtn = document.createElement('button');
+  backBtn.className = 'btn btn-primary';
+  backBtn.style.minHeight = '44px';
+  backBtn.textContent = lang === 'ar' ? 'العودة للوحة الرئيسية' : 'Back to Dashboard';
+  backBtn.onclick = () => {
+    clearAttemptForNavigation();
+    render();
+  };
+
+  card.appendChild(backBtn);
+  container.appendChild(card);
+  return container;
+}
+
+function renderSetupBoard(lang: Lang): HTMLElement {
+  const wrap = document.createElement('div');
+  if (!state.project) return wrap;
+
+  const groups: { id: AccountClass; key: UiKey }[] = [
+    { id: 'asset', key: 'groupAsset' },
+    { id: 'liability', key: 'groupLiability' },
+    { id: 'equity', key: 'groupEquity' },
+    { id: 'revenue', key: 'groupRevenue' },
+    { id: 'expense', key: 'groupExpense' }
+  ];
+
+  for (const acc of state.project.accounts) {
+    const current = state.setupDraft[acc.code] ?? {};
+    const itemCard = document.createElement('div');
+    itemCard.style.border = '1px solid var(--border)';
+    itemCard.style.borderRadius = '8px';
+    itemCard.style.padding = '0.85rem';
+    itemCard.style.marginBottom = '0.75rem';
+    itemCard.style.background = 'var(--surface)';
+
+    const header = document.createElement('div');
+    header.style.fontWeight = '700';
+    header.style.marginBottom = '0.5rem';
+    header.textContent = `${acc.code} — ${pickText(acc.name, lang)}`;
+    itemCard.appendChild(header);
+
+    const groupRow = document.createElement('div');
+    groupRow.style.display = 'flex';
+    groupRow.style.flexWrap = 'wrap';
+    groupRow.style.gap = '0.4rem';
+    groupRow.style.marginBottom = '0.5rem';
+
+    for (const g of groups) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `btn ${current.class === g.id ? 'btn-primary' : ''}`;
+      btn.style.minHeight = '44px';
+      btn.textContent = t(g.key, lang);
+      btn.onclick = () => {
+        state.setupDraft[acc.code] = { ...current, class: g.id };
+        scheduleDraftSave();
+        render();
+      };
+      groupRow.appendChild(btn);
+    }
+    itemCard.appendChild(groupRow);
+
+    const sideRow = document.createElement('div');
+    sideRow.style.display = 'flex';
+    sideRow.style.gap = '0.5rem';
+
+    for (const side of ['debit', 'credit'] as Side[]) {
+      const sBtn = document.createElement('button');
+      sBtn.type = 'button';
+      sBtn.className = `btn ${current.normalSide === side ? 'btn-primary' : ''}`;
+      sBtn.style.minHeight = '44px';
+      sBtn.textContent = `${lang === 'ar' ? 'الطبيعة:' : 'Normal:'} ${t(side, lang)}`;
+      sBtn.onclick = () => {
+        state.setupDraft[acc.code] = { ...current, normalSide: side };
+        scheduleDraftSave();
+        render();
+      };
+      sideRow.appendChild(sBtn);
+    }
+    itemCard.appendChild(sideRow);
+    wrap.appendChild(itemCard);
+  }
+
+  return wrap;
+}
+
+function renderJournalEditor(
+  linesList: DraftLine[],
+  lang: Lang,
+  onMutate: () => void
+): HTMLElement {
+  const wrap = document.createElement('div');
+  if (!state.project) return wrap;
+
+  const table = document.createElement('table');
+  table.className = 'journal-table';
+  table.innerHTML = `
+    <thead>
+      <tr>
+        <th style="width:45%">${t('account', lang)}</th>
+        <th style="width:20%">${lang === 'ar' ? 'الطرف' : 'Side'}</th>
+        <th style="width:25%">${t('amount', lang)} (${state.project.currency.code})</th>
+        <th style="width:10%"></th>
+      </tr>
+    </thead>
+  `;
+  const tbody = document.createElement('tbody');
+
+  const minorFactor = 10 ** state.project.currency.minorUnit;
+  let totalDebitMinor = 0;
+  let totalCreditMinor = 0;
+  const validLines: JournalLine[] = [];
+
+  linesList.forEach((line, idx) => {
+    const val = parseFloat(line.amountMajor);
+    if (line.account && line.side && Number.isFinite(val) && val > 0) {
+      const minor = Math.round(val * minorFactor);
+      if (line.side === 'debit') totalDebitMinor += minor;
+      else totalCreditMinor += minor;
+      validLines.push({ account: line.account, side: line.side, amount: minor });
+    }
+
+    const tr = document.createElement('tr');
+
+    const tdAcc = document.createElement('td');
+    tdAcc.dataset.label = t('account', lang);
+    const selAcc = document.createElement('select');
+    selAcc.style.minHeight = '44px';
+    const emptyAccount = document.createElement('option');
+    emptyAccount.value = '';
+    emptyAccount.textContent = lang === 'ar' ? 'اختر حساباً' : 'Select an account';
+    selAcc.appendChild(emptyAccount);
+    for (const acc of state.project!.accounts) {
+      const opt = document.createElement('option');
+      opt.value = acc.code;
+      opt.textContent = `${acc.code} - ${pickText(acc.name, lang)}`;
+      if (acc.code === line.account) opt.selected = true;
+      selAcc.appendChild(opt);
+    }
+    selAcc.onchange = () => {
+      line.account = selAcc.value;
+      onMutate();
+    };
+    tdAcc.appendChild(selAcc);
+
+    const tdSide = document.createElement('td');
+    tdSide.dataset.label = lang === 'ar' ? 'الطرف' : 'Side';
+    const sideOptions = document.createElement('div');
+    sideOptions.className = 'journal-side-options';
+    sideOptions.style.display = 'flex';
+    sideOptions.style.flexWrap = 'wrap';
+    sideOptions.style.gap = '0.35rem';
+    for (const s of ['debit', 'credit'] as Side[]) {
+      const sideButton = document.createElement('button');
+      sideButton.type = 'button';
+      sideButton.className = `btn ${line.side === s ? 'btn-primary' : ''}`;
+      sideButton.style.minHeight = '44px';
+      sideButton.textContent = t(s, lang);
+      sideButton.setAttribute('aria-pressed', String(line.side === s));
+      sideButton.onclick = () => {
+        line.side = s;
+        onMutate();
+      };
+      sideOptions.appendChild(sideButton);
+    }
+    tdSide.appendChild(sideOptions);
+
+    const tdAmt = document.createElement('td');
+    tdAmt.dataset.label = t('amount', lang);
+    const inpAmt = document.createElement('input');
+    inpAmt.type = 'number';
+    inpAmt.inputMode = 'decimal';
+    inpAmt.min = '0';
+    inpAmt.step = 'any';
+    inpAmt.style.minHeight = '44px';
+    inpAmt.value = line.amountMajor;
+    inpAmt.placeholder = '0.000';
+    inpAmt.oninput = () => {
+      line.amountMajor = inpAmt.value;
+      scheduleDraftSave();
+    };
+    inpAmt.onchange = () => onMutate();
+    tdAmt.appendChild(inpAmt);
+
+    const tdDel = document.createElement('td');
+    if (linesList.length > 2) {
+      const delBtn = document.createElement('button');
+      delBtn.className = 'btn btn-danger';
+      delBtn.style.minWidth = '44px';
+      delBtn.style.minHeight = '44px';
+      delBtn.textContent = '×';
+      delBtn.onclick = () => {
+        linesList.splice(idx, 1);
+        onMutate();
+      };
+      tdDel.appendChild(delBtn);
+    }
+
+    tr.append(tdAcc, tdSide, tdAmt, tdDel);
+    tbody.appendChild(tr);
+  });
+
+  table.appendChild(tbody);
+  wrap.appendChild(table);
+
+  const addLineBtn = document.createElement('button');
+  addLineBtn.className = 'btn';
+  addLineBtn.style.minHeight = '44px';
+  addLineBtn.style.marginBottom = '1rem';
+  addLineBtn.textContent = `+ ${t('addLine', lang)}`;
+  addLineBtn.onclick = () => {
+    linesList.push({
+      account: '',
+      side: '',
+      amountMajor: ''
+    });
+    onMutate();
+  };
+  wrap.appendChild(addLineBtn);
+
+  const balanced = totalDebitMinor === totalCreditMinor;
+  const totalsBar = document.createElement('div');
+  totalsBar.className = 'totals-bar';
+  totalsBar.innerHTML = `
+    <span>${t('debit', lang)}: <bdi dir="ltr">${formatMoney(totalDebitMinor, state.project.currency.minorUnit, state.project.currency.code, lang)}</bdi></span>
+    <span>${t('credit', lang)}: <bdi dir="ltr">${formatMoney(totalCreditMinor, state.project.currency.minorUnit, state.project.currency.code, lang)}</bdi></span>
+    <span class="badge ${balanced ? 'badge-success' : 'badge-danger'}">
+      ${balanced ? t('balancedLabel', lang) : t('unbalancedLabel', lang)}
+    </span>
+  `;
+  wrap.appendChild(totalsBar); wrap.appendChild(renderLiveBalanceWidget(validLines, state.project.accounts, state.project.currency.minorUnit, state.project.currency.code, lang)); return wrap;
+}
+
+function renderStatementsWorkspace(lang: Lang): HTMLElement {
+  const placeholder = createSkeleton(lang === 'ar' ? 'جاري إعداد القوائم...' : 'Preparing statements...');
+  void Promise.all([
+    import('../domain/engine.js'),
+    import('../domain/statements.js')
+  ])
+    .then(([engine, statements]) => {
+      const workspace = renderStatementsWorkspaceContent(lang, engine, statements);
+      placeholder.replaceWith(workspace);
+    })
+    .catch((error: unknown) => {
+      console.error('Statement workspace failed to load', error);
+      placeholder.replaceChildren();
+      placeholder.setAttribute('aria-busy', 'false');
+      placeholder.textContent =
+        lang === 'ar'
+          ? 'تعذر تحميل بيانات القوائم. أعد فتح هذه الخطوة.'
+          : 'Statement data could not be loaded. Reopen this step.';
+    });
+  return placeholder;
+}
+
+function renderStatementsWorkspaceContent(
+  lang: Lang,
+  engine: typeof import('../domain/engine.js'),
+  statements: typeof import('../domain/statements.js')
+): HTMLElement {
+  const wrap = document.createElement('div');
+  if (!state.project) return wrap;
+
+  const priorEntries = getPriorJournalEntries(state.currentStepIndex);
+  const tb = engine.computeTrialBalance(state.project.accounts, priorEntries);
+  const fs = statements.buildFinancialStatementsFromEntries(state.project.accounts, priorEntries);
+  const minor = state.project.currency.minorUnit;
+  const code = state.project.currency.code;
+
+  const noteBox = document.createElement('div');
+  noteBox.className = 'feedback-box';
+  noteBox.style.marginBottom = '1rem';
+  noteBox.innerHTML = `<strong>${statements.IFRS18_AND_SMES_NOTE[lang]}</strong>`;
+  wrap.appendChild(noteBox);
+
+  const summaryGrid = document.createElement('div');
+  summaryGrid.className = 'grid-2';
+  summaryGrid.style.marginBottom = '1rem';
+  summaryGrid.innerHTML = `
+    <div class="doc-box" style="margin:0;">
+      <strong>${lang === 'ar' ? 'قائمة الربح أو الخسارة (IFRS 18)' : 'Statement of Profit or Loss (IFRS 18)'}</strong>
+      <p style="margin:0.4rem 0 0; font-size:0.9rem;">
+        ${lang === 'ar' ? 'ربح التشغيل:' : 'Operating Profit:'} <strong><bdi dir="ltr">${formatMoney(fs.incomeStatement.operatingProfit, minor, code, lang)}</bdi></strong><br/>
+        ${lang === 'ar' ? 'الربح قبل التمويل والضرائب:' : 'Profit Before Financing & Tax:'} <strong><bdi dir="ltr">${formatMoney(fs.incomeStatement.profitBeforeFinancingAndTax, minor, code, lang)}</bdi></strong><br/>
+        ${lang === 'ar' ? 'صافي الربح:' : 'Net Profit:'} <strong><bdi dir="ltr">${formatMoney(fs.incomeStatement.netIncome, minor, code, lang)}</bdi></strong>
+      </p>
+    </div>
+    <div class="doc-box" style="margin:0;">
+      <strong>${lang === 'ar' ? 'التدفقات النقدية (IAS 7 / IFRS 18) وحقوق الملكية' : 'Cash Flows (IAS 7 / IFRS 18) & Equity'}</strong>
+      <p style="margin:0.4rem 0 0; font-size:0.88rem;">
+        ${lang === 'ar' ? 'الربح التشغيلي:' : 'Operating Profit:'} <bdi dir="ltr">${formatMoney(fs.cashFlowStatement.indirect.operatingProfit, minor, code, lang)}</bdi><br/>
+        ${lang === 'ar' ? '+ الإهلاك (غير نقدي):' : '+ Depreciation:'} <bdi dir="ltr">${formatMoney(fs.cashFlowStatement.indirect.nonCashDepreciation, minor, code, lang)}</bdi><br/>
+        ${lang === 'ar' ? '± تغير رأس المال العامل:' : '± Working Capital Change:'} <bdi dir="ltr">${formatMoney(fs.cashFlowStatement.indirect.workingCapitalAdjustments, minor, code, lang)}</bdi>
+        <small style="display:block; color:var(--muted);">
+          (${lang === 'ar' ? 'ذمم:' : 'AR:'} <bdi dir="ltr">${formatMoney(fs.cashFlowStatement.indirect.workingCapitalDetails.receivablesChange, minor, code, lang)}</bdi> |
+          ${lang === 'ar' ? 'مخزون:' : 'Inv:'} <bdi dir="ltr">${formatMoney(fs.cashFlowStatement.indirect.workingCapitalDetails.inventoryChange, minor, code, lang)}</bdi> |
+          ${lang === 'ar' ? 'موردون:' : 'AP:'} <bdi dir="ltr">${formatMoney(fs.cashFlowStatement.indirect.workingCapitalDetails.payablesAndAccrualsChange, minor, code, lang)}</bdi>)
+        </small>
+        ${lang === 'ar' ? 'صافي التدفق التشغيلي:' : 'Net Operating Cash Flow:'} <strong><bdi dir="ltr">${formatMoney(fs.cashFlowStatement.indirect.operatingCashFlow, minor, code, lang)}</bdi></strong><br/>
+        ${lang === 'ar' ? 'الاستثماري:' : 'Investing:'} <strong><bdi dir="ltr">${formatMoney(fs.cashFlowStatement.indirect.investingCashFlow, minor, code, lang)}</bdi></strong> |
+        ${lang === 'ar' ? 'التمويلي:' : 'Financing:'} <strong><bdi dir="ltr">${formatMoney(fs.cashFlowStatement.indirect.financingCashFlow, minor, code, lang)}</bdi></strong><br/>
+        ${lang === 'ar' ? 'حقوق الملكية الختامية:' : 'Ending Equity:'} <strong><bdi dir="ltr">${formatMoney(fs.equityStatement.endingTotalEquity, minor, code, lang)}</bdi></strong>
+      </p>
+    </div>
+  `;
+  wrap.appendChild(summaryGrid);
+
+  const activeRows = tb.rows.filter((r) => r.account.fsLine !== 'income_summary');
+  const bucketOptions: { id: StatementBucket; key: UiKey }[] = [
+    { id: 'operating', key: 'bucketOperating' },
+    { id: 'investing', key: 'bucketInvesting' },
+    { id: 'financing', key: 'bucketFinancing' },
+    { id: 'income_tax', key: 'bucketIncomeTax' },
+    { id: 'discontinued', key: 'bucketDiscontinued' },
+    { id: 'current_asset', key: 'bucketCurrentAsset' },
+    { id: 'non_current_asset', key: 'bucketNonCurrentAsset' },
+    { id: 'contra_asset', key: 'bucketContraAsset' },
+    { id: 'current_liability', key: 'bucketCurrentLiability' },
+    { id: 'non_current_liability', key: 'bucketNonCurrentLiability' },
+    { id: 'equity', key: 'bucketEquity' }
+  ];
+
+  const classifyTitle = document.createElement('h4');
+  classifyTitle.textContent =
+    lang === 'ar'
+      ? '1. صنّف أرصدة الحسابات في بنود IFRS 18 وقائمة المركز المالي:'
+      : '1. Classify Account Balances into IFRS 18 & Balance Sheet Buckets:';
+  wrap.appendChild(classifyTitle);
+
+  let classifiedAssets = 0;
+  let classifiedLiabEq = fs.incomeStatement.netIncome;
+
+  for (const row of activeRows) {
+    const acc = row.account;
+    const netAmt =
+      acc.normalSide === 'debit'
+        ? row.netDebit - row.netCredit
+        : row.netCredit - row.netDebit;
+    const selectedBucket = state.statementBuckets[acc.code];
+
+    if (selectedBucket === 'current_asset' || selectedBucket === 'non_current_asset') {
+      classifiedAssets += netAmt;
+    } else if (selectedBucket === 'contra_asset') {
+      classifiedAssets -= netAmt;
+    } else if (
+      selectedBucket === 'current_liability' ||
+      selectedBucket === 'non_current_liability' ||
+      selectedBucket === 'equity'
+    ) {
+      classifiedLiabEq += acc.contra ? -netAmt : netAmt;
+    }
+
+    const card = document.createElement('div');
+    card.style.border = '1px solid var(--border)';
+    card.style.borderRadius = '8px';
+    card.style.padding = '0.75rem';
+    card.style.marginBottom = '0.6rem';
+    card.style.background = 'var(--surface)';
+
+    const top = document.createElement('div');
+    top.style.display = 'flex';
+    top.style.justifyContent = 'space-between';
+    top.style.marginBottom = '0.45rem';
+    top.innerHTML = `<strong>${acc.code} — ${pickText(acc.name, lang)}</strong><span><bdi dir="ltr">${formatMoney(netAmt, minor, code, lang)}</bdi></span>`;
+    card.appendChild(top);
+
+    const btnWrap = document.createElement('div');
+    btnWrap.style.display = 'flex';
+    btnWrap.style.flexWrap = 'wrap';
+    btnWrap.style.gap = '0.35rem';
+
+    for (const b of bucketOptions) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `btn ${selectedBucket === b.id ? 'btn-primary' : ''}`;
+      btn.style.minHeight = '44px';
+      btn.style.fontSize = '0.8rem';
+      btn.textContent = t(b.key, lang);
+      btn.onclick = () => {
+        state.statementBuckets[acc.code] = b.id;
+        scheduleDraftSave();
+        render();
+      };
+      btnWrap.appendChild(btn);
+    }
+
+    card.appendChild(btnWrap);
+    wrap.appendChild(card);
+  }
+
+  const eqBar = document.createElement('div');
+  eqBar.className = 'totals-bar';
+  const isEqBalanced = classifiedAssets === classifiedLiabEq;
+  eqBar.innerHTML = `
+    <span>${lang === 'ar' ? 'الأصول المصنفة:' : 'Classified Assets:'} <bdi dir="ltr">${formatMoney(classifiedAssets, minor, code, lang)}</bdi></span>
+    <span>${lang === 'ar' ? 'الالتزامات + حقوق الملكية:' : 'Liabilities + Equity:'} <bdi dir="ltr">${formatMoney(classifiedLiabEq, minor, code, lang)}</bdi></span>
+    <span class="badge ${isEqBalanced ? 'badge-success' : 'badge-danger'}">
+      ${isEqBalanced ? t('balancedLabel', lang) : t('unbalancedLabel', lang)}
+    </span>
+  `;
+  wrap.appendChild(eqBar);
+
+  const caution = document.createElement('p');
+  caution.style.fontSize = '0.85rem';
+  caution.style.color = 'var(--warning)';
+  caution.style.fontWeight = '600';
+  caution.textContent = `⚠️ ${t('balanceCautionNote', lang)}`;
+  wrap.appendChild(caution);
+
+  const closeTitle = document.createElement('h4');
+  closeTitle.textContent =
+    lang === 'ar'
+      ? '2. قيود الإقفال (إقفال الحسابات المؤقتة في ملخص الدخل 3900 ثم الأرباح المبقاة 3200):'
+      : '2. Closing Entries (Close Temporary Accounts via Income Summary 3900 to Retained Earnings 3200):';
+  wrap.appendChild(closeTitle);
+
+  wrap.appendChild(
+    renderJournalEditor(state.closingLines, lang, () => {
+      scheduleDraftSave();
+      render();
+    })
+  );
+  return wrap;
+}
+
+function renderStepWorkspace(lang: Lang): HTMLElement {
+  const container = document.createElement('div');
+  container.className = 'container';
+  if (!state.project || !state.activeAttempt) return container;
+
+  const steps = getActiveSteps();
+  if (state.currentStepIndex >= steps.length) {
+    return renderSummary(lang);
+  }
+
+  const step = steps[state.currentStepIndex]!;
+  const pct = Math.round(((state.currentStepIndex + 1) / steps.length) * 100);
+
+  const card = document.createElement('div');
+  card.className = 'card';
+
+  const topMeta = document.createElement('div');
+  topMeta.style.display = 'flex';
+  topMeta.style.justifyContent = 'space-between';
+  topMeta.style.alignItems = 'center';
+  topMeta.innerHTML = `
+    <span class="badge badge-info">${getStageLabel(step.stage, lang)}</span>
+    <span style="font-size:0.85rem; color:var(--muted); font-weight:600;">
+      ${lang === 'ar' ? 'الخطوة' : 'Step'} <bdi dir="ltr">${state.currentStepIndex + 1} / ${steps.length}</bdi>
+    </span>
+  `;
+
+  const track = document.createElement('div');
+  track.className = 'progress-track';
+  track.innerHTML = `<div class="progress-fill" style="width:${pct}%"></div>`;
+
+  const promptEl = document.createElement('h3');
+  promptEl.style.marginTop = '0';
+  promptEl.textContent = pickText(step.prompt, lang);
+
+  card.append(topMeta, track, promptEl);
+
+  if (state.activeAttempt.mode === 'practice') {
+    const ruleEl = document.createElement('p');
+    ruleEl.style.fontSize = '0.9rem';
+    ruleEl.style.color = 'var(--muted)';
+    ruleEl.textContent = `💡 ${pickText(step.rule, lang)}`;
+    card.appendChild(ruleEl);
+  }
+
+  if (step.documentId) {
+    const doc = state.project.documents.find((d) => d.id === step.documentId);
+    if (doc) {
+      const docBox = document.createElement('div');
+      docBox.className = 'doc-box';
+      const stampText = doc.checks.stamped
+        ? lang === 'ar'
+          ? 'مختوم ومعتمد ✓'
+          : 'Stamped & Signed ✓'
+        : lang === 'ar'
+          ? 'بدون ختم ✗'
+          : 'Missing Stamp ✗';
+      const taxDisplay = doc.checks.taxNoApplicable
+        ? doc.taxNumber ?? (lang === 'ar' ? 'غير مدرج' : 'Missing')
+        : lang === 'ar'
+          ? 'غير منطبق'
+          : 'N/A';
+
+      docBox.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+          <strong>📄 ${pickText(doc.type, lang)} (<bdi dir="ltr">#${doc.number}</bdi>)</strong>
+          <span class="badge badge-info">${t('trainingWatermark', lang)}</span>
+        </div>
+        <div class="doc-grid">
+          <div class="doc-field"><span>${lang === 'ar' ? 'الجهة' : 'Party'}</span><strong>${pickText(doc.party, lang)}</strong></div>
+          <div class="doc-field"><span>${lang === 'ar' ? 'التاريخ' : 'Date'}</span><strong><bdi dir="ltr">${doc.date}</bdi></strong></div>
+          <div class="doc-field"><span>${t('amount', lang)}</span><strong><bdi dir="ltr">${formatMoney(doc.amount, state.project.currency.minorUnit, state.project.currency.code, lang)}</bdi></strong></div>
+          <div class="doc-field"><span>${lang === 'ar' ? 'الختم الرسمي' : 'Official Stamp'}</span><strong>${stampText}</strong></div>
+          <div class="doc-field"><span>${lang === 'ar' ? 'الرقم الضريبي' : 'Tax Number'}</span><strong><bdi dir="ltr">${taxDisplay}</bdi></strong></div>
+        </div>
+      `;
+      card.appendChild(docBox);
+    }
+  }
+
+  if (step.stage === 'setup') {
+    card.appendChild(renderSetupBoard(lang));
+  } else if (step.stage === 'statements') {
+    card.appendChild(renderStatementsWorkspace(lang));
+  } else if (step.stage === 'document') {
+    const decisionWrap = document.createElement('div');
+    decisionWrap.style.margin = '1rem 0';
+    decisionWrap.innerHTML = `<label style="font-weight:600; display:block; margin-bottom:0.5rem;">${lang === 'ar' ? 'القرار المحاسبي للمستند:' : 'Document Decision:'}</label>`;
+
+    const acceptBtn = document.createElement('button');
+    acceptBtn.className = `btn ${state.docDecision === 'accept' ? 'btn-primary' : ''}`;
+    acceptBtn.style.minHeight = '44px';
+    acceptBtn.style.marginInlineEnd = '0.5rem';
+    acceptBtn.textContent = lang === 'ar' ? 'قبول واعتماد المستند' : 'Accept Document';
+    acceptBtn.onclick = () => {
+      state.docDecision = 'accept';
+      state.docReasons.clear();
+      scheduleDraftSave();
+      render();
+    };
+
+    const rejectBtn = document.createElement('button');
+    rejectBtn.className = `btn ${state.docDecision === 'reject' ? 'btn-danger' : ''}`;
+    rejectBtn.style.minHeight = '44px';
+    rejectBtn.textContent = lang === 'ar' ? 'رفض المستند (بلا قيد)' : 'Reject Document (No Entry)';
+    rejectBtn.onclick = () => {
+      state.docDecision = 'reject';
+      scheduleDraftSave();
+      render();
+    };
+
+    decisionWrap.append(acceptBtn, rejectBtn);
+    card.appendChild(decisionWrap);
+
+    if (state.docDecision === 'reject') {
+      const reasonsList: { code: RejectReasonCode; label: { ar: string; en: string } }[] = [
+        { code: 'INVALID_DATE', label: { ar: 'تاريخ خارج الفترة المالية', en: 'Date outside fiscal period' } },
+        { code: 'WRONG_RECIPIENT', label: { ar: 'المستند غير موجه باسم الشركة', en: 'Not addressed to the company' } },
+        { code: 'MISSING_STAMP', label: { ar: 'نقص الختم أو الاعتماد الرسمي', en: 'Missing official stamp/signature' } },
+        { code: 'INVALID_TAX_NO', label: { ar: 'الرقم الضريبي غير صحيح أو مفقود', en: 'Invalid or missing tax number' } }
+      ];
+
+      const box = document.createElement('div');
+      box.style.margin = '0.75rem 0 1rem';
+      for (const r of reasonsList) {
+        const lbl = document.createElement('label');
+        lbl.style.display = 'flex';
+        lbl.style.alignItems = 'center';
+        lbl.style.gap = '0.5rem';
+        lbl.style.minHeight = '44px';
+        lbl.style.marginBottom = '0.4rem';
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.style.width = '20px';
+        cb.style.height = '20px';
+        cb.checked = state.docReasons.has(r.code);
+        cb.onchange = () => {
+          if (cb.checked) state.docReasons.add(r.code);
+          else state.docReasons.delete(r.code);
+          scheduleDraftSave();
+        };
+
+        lbl.append(cb, document.createTextNode(r.label[lang]));
+        box.appendChild(lbl);
+      }
+      card.appendChild(box);
+    }
+  } else {
+    card.appendChild(
+      renderJournalEditor(state.draftLines, lang, () => {
+        scheduleDraftSave();
+        render();
+      })
+    );
+  }
+
+  const actionRow = document.createElement('div');
+  actionRow.style.display = 'flex';
+  actionRow.style.gap = '0.75rem';
+
+  const submitBtn = document.createElement('button');
+  submitBtn.className = 'btn btn-primary';
+  submitBtn.style.minHeight = '44px';
+  submitBtn.textContent = t('submitStep', lang);
+  submitBtn.onclick = () => void handleSubmitStep();
+  actionRow.appendChild(submitBtn);
+
+  if (state.lastFeedback && state.lastFeedback.message.indexOf('غير متوازن') === -1 && state.lastFeedback.message.indexOf('unbalanced') === -1) {
+    const nextBtn = document.createElement('button');
+    nextBtn.className = 'btn';
+    nextBtn.style.minHeight = '44px';
+    nextBtn.textContent = t('nextStep', lang);
+    nextBtn.onclick = () => goNextStep();
+    actionRow.appendChild(nextBtn);
+  }
+
+  card.appendChild(actionRow);
+
+  if (state.lastFeedback) {
+    const fb = document.createElement('div');
+    fb.className = `feedback-box ${state.lastFeedback.passed ? 'success' : 'error'}`;
+    fb.innerHTML = `
+      <strong>${state.lastFeedback.message}</strong>
+      ${state.activeAttempt.mode === 'practice' ? `<p style="margin:0.4rem 0 0;">${state.lastFeedback.why}</p>` : ''}
+    `;
+    card.appendChild(fb);
+  }
+
+  container.appendChild(card);
+  return container;
+}
+
+function renderLazyRoute(route: LazyViewName, lang: Lang, root: HTMLElement): void {
+  const placeholder = createSkeleton(lang === 'ar' ? 'جاري تحميل الوحدة...' : 'Loading module...');
+  placeholder.classList.add('container');
+  root.appendChild(placeholder);
+  root.appendChild(renderBottomNavigation(lang));
+
+  const toolRoutes: ActiveView[] = [
+    'managerial', 'analysis', 'feasibility', 'assets', 'toolbox', 'treasury', 'trade', 'audit'
+  ];
+  const backTarget: ActiveView =
+    toolRoutes.includes(route as ActiveView)
+      ? 'erp'
+      : route === 'library'
+        ? 'reference'
+        : route === 'readiness' ? 'dashboard'
+          : 'dashboard';
+  const close = () => {
+    state.activeView = backTarget;
+    render();
+  };
+  const loadView = async (): Promise<HTMLElement> => {
+    switch (route) {
+      case 'reference': {
+        const view = await VIEW_REGISTRY.reference();
+        return view.renderReferenceView(lang, close);
+      }
+      case 'archive': {
+        const view = await VIEW_REGISTRY.archive();
+        return view.renderArchiveLabView(lang, close);
+      }
+      case 'erp': {
+        const view = await VIEW_REGISTRY.erp();
+        return view.renderErpTaxZakatView(lang, close);
+      }
+      case 'packages': {
+        const view = await VIEW_REGISTRY.packages();
+        return view.renderPackagesManagerView(lang, state.allAttempts, close);
+      }
+      case 'about': {
+        const view = await VIEW_REGISTRY.about();
+        return view.renderAboutAndInstallView(
+          lang,
+          close,
+          state.appConfig?.integrations,
+          async () => {
+            state.settings = await getSettings();
+            applyDirection(state.settings.lang);
+            state.allAttempts = await listAttempts();
+            state.attempts = state.project
+              ? state.allAttempts.filter((attempt) => attempt.projectId === state.project!.id)
+              : [];
+          }
+        );
+      }
+      case 'managerial': {
+        const view = await VIEW_REGISTRY.managerial();
+        return view.renderManagerialView(lang, close);
+      }
+      case 'analysis': {
+        const view = await VIEW_REGISTRY.analysis();
+        return view.renderAnalysisView(lang, close);
+      }
+      case 'feasibility': {
+        const view = await VIEW_REGISTRY.feasibility();
+        return view.renderFeasibilityView(lang, close);
+      }
+      case 'assets': {
+        const view = await VIEW_REGISTRY.assets();
+        return view.renderAssetsView(lang, close);
+      }
+      case 'toolbox': {
+        const view = await VIEW_REGISTRY.toolbox();
+        return view.renderToolboxView(lang, close);
+      }
+      case 'treasury': {
+        const view = await VIEW_REGISTRY.treasury();
+        return view.renderTreasuryView(lang, close);
+      }
+      case 'trade': {
+        const view = await VIEW_REGISTRY.trade();
+        return view.renderTradeView(lang, close);
+      }
+      case 'audit': {
+        const view = await VIEW_REGISTRY.audit();
+        return view.renderAuditView(lang, close);
+      }
+      case 'readiness': {
+        const view = await VIEW_REGISTRY.readiness();
+        return view.renderReadinessView(lang, close, (category) => {
+          try {
+            const data = parseAdaptiveLearningData(
+              localStorage.getItem('elemamacc-adaptive-learning-v1')
+            );
+            data.focusedCategory = category;
+            localStorage.setItem(
+              'elemamacc-adaptive-learning-v1',
+              JSON.stringify(data)
+            );
+            state.activeView = 'dashboard';
+            state.activeAttempt = null;
+            void startAttempt('practice');
+          } catch (error) {
+            reportFailure(
+              error,
+              'تعذر بدء جلسة التقوية.',
+              'The focused practice session could not start.'
+            );
+          }
+        });
+      }
+      case 'cv': {
+        const view = await VIEW_REGISTRY.cv();
+        const wrap = document.createElement('div');
+        wrap.className = 'container';
+        const back = document.createElement('button');
+        back.type = 'button';
+        back.className = 'btn';
+        back.style.marginBottom = '0.75rem';
+        back.textContent = lang === 'ar' ? 'العودة للوحة الرئيسية' : 'Back to Dashboard';
+        back.onclick = () => {
+          if (location.hash === '#cv') {
+            history.replaceState(null, '', '#dashboard');
+          }
+          close();
+        };
+        wrap.append(back, await view.renderCVView(lang));
+        return wrap;
+      }
+      case 'library': {
+        const view = await VIEW_REGISTRY.library();
+        return view.renderLibraryView(lang, close);
+      }
+      case 'practice': {
+        const view = await VIEW_REGISTRY.practice();
+        return view.renderPracticeView(lang, close);
+      }
+      case 'chartLab': { const v = await VIEW_REGISTRY.chartLab(); return v.renderChartBuilderLabView(lang, close); }
+      case 'officeAcademy': { const v = await VIEW_REGISTRY.officeAcademy(); return v.renderOfficeAcademyView(lang, close); }
+      case 'sectors': {
+        const view = await VIEW_REGISTRY.sectors();
+        return view.renderSectorCasesView(lang, close);
+      }
+    }
+  };
+
+  void loadView()
+    .then((view) => {
+      if (state.activeView === route && placeholder.isConnected) {
+        placeholder.replaceWith(view);
+      }
+    })
+    .catch((err: unknown) => {
+      if (state.activeView !== route) return;
+      state.activeView = 'dashboard';
+      state.error = null;
+      render();
+      reportFailure(
+        err,
+        'تعذر فتح هذه الوحدة. أُعيدت إلى التدريب.',
+        'This module could not be opened. Returned to training.'
+      );
+    });
+}
+
+function renderBottomNavigation(lang: Lang): HTMLElement {
+  const nav = document.createElement('nav');
+  nav.className = 'bottom-navigation';
+  nav.setAttribute('aria-label', lang === 'ar' ? 'التنقل الرئيسي' : 'Primary navigation');
+  const tabs: {
+    view: ActiveView;
+    label: { ar: string; en: string };
+    icon: string;
+  }[] = [
+    {
+      view: 'dashboard',
+      label: { ar: 'التدريب', en: 'Training' },
+      icon: '<rect x="4" y="2" width="12" height="16" rx="2"/><path d="M7 5h6M7 9h1M10 9h1M13 9h.1M7 12h1M10 12h1M13 12h.1M7 15h1M10 15h4"/>'
+    },
+    {
+      view: 'reference',
+      label: { ar: 'الأكاديمية', en: 'Academy' },
+      icon: '<path d="M5 3h12v14H5a2 2 0 0 0-2 2V5a2 2 0 0 1 2-2zM7 7h8M7 10h8M7 13h5"/>'
+    },
+    {
+      view: 'erp',
+      label: { ar: 'الأدوات', en: 'Tools' },
+      icon: '<path d="M10 3v2M4 6h12M6 6l-3 6h6L6 6zM14 6l-3 6h6l-3-6zM10 14v3M6 17h8"/>'
+    },
+    {
+      view: 'readiness', label: { ar: 'مساري', en: 'My Path' },
+      icon: '<path d="M3 16l5-5 3 2 6-7M13 6h4v4"/>'
+    }
+  ];
+
+  for (const tab of tabs) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    const toolsSelected =
+      tab.view === 'erp' &&
+      (state.activeView === 'managerial' ||
+        state.activeView === 'analysis' ||
+        state.activeView === 'feasibility' ||
+        state.activeView === 'assets' ||
+        state.activeView === 'toolbox' ||
+        state.activeView === 'treasury' ||
+        state.activeView === 'trade' ||
+        state.activeView === 'audit' ||
+        state.activeView === 'practice');
+    const pathSelected =
+      tab.view === 'readiness' && state.activeView === 'about';
+    const academySelected = tab.view === 'reference' && (state.activeView === 'library' || state.activeView === 'chartLab' || state.activeView === 'officeAcademy');
+    button.className = `bottom-navigation-tab ${state.activeView === tab.view || toolsSelected || pathSelected || academySelected ? 'is-active' : ''}`;
+    button.setAttribute('aria-label', tab.label[lang]);
+    button.setAttribute('aria-current', state.activeView === tab.view ? 'page' : 'false');
+    button.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${tab.icon}</svg><span>${tab.label[lang]}</span>`;
+    button.onclick = () => {
+      state.activeView = tab.view;
+      clearAttemptForNavigation();
+      state.error = null;
+      render();
+    };
+    nav.appendChild(button);
+  }
+  return nav;
+}
+
+export function render(): void {
+  const root = document.getElementById('app');
+  if (!root) return;
+  const currentHash = window.location.hash.slice(1);
+  if (currentHash !== state.activeView) {
+    const replace = !currentHash || !VALID_VIEWS.has(currentHash as ActiveView);
+    window.history[replace ? 'replaceState' : 'pushState'](
+      { route: state.activeView },
+      '',
+      `#${state.activeView}`
+    );
+  }
+  root.innerHTML = '';
+
+  const lang = state.settings.lang;
+  applyAuditAccessibility(root, lang);
+  root.appendChild(renderHeader(lang));
+
+  if (state.error) {
+    const err = document.createElement('div');
+    err.className = 'container';
+    const message = document.createElement('div');
+    message.className = 'card';
+    message.style.color = 'var(--danger)';
+    message.textContent = state.error;
+    err.appendChild(message);
+    root.appendChild(err);
+    root.appendChild(renderBottomNavigation(lang));
+    return;
+  }
+
+  if (state.activeView !== 'dashboard') {
+    const examInProgress =
+      state.activeAttempt?.mode === 'exam' ||
+      state.allAttempts.some(
+        (attempt) => attempt.mode === 'exam' && attempt.status === 'in_progress'
+      );
+    if (
+      examInProgress &&
+      (state.activeView === 'reference' ||
+        state.activeView === 'readiness' ||
+        state.activeView === 'library' ||
+        state.activeView === 'practice' ||
+        state.activeView === 'sectors' || state.activeView === 'chartLab' || state.activeView === 'officeAcademy')
+    ) {
+      const restricted = document.createElement('div');
+      restricted.className = 'container';
+      restricted.textContent =
+        lang === 'ar'
+          ? 'الأكاديمية ومساري مخفيان أثناء محاولة الاختبار.'
+          : 'Academy and role-path content are hidden during an exam attempt.';
+      root.append(restricted, renderBottomNavigation(lang));
+      return;
+    }
+    renderLazyRoute(state.activeView, lang, root);
+    return;
+  }
+
+  if (state.loading) {
+    const msg = document.createElement('div');
+    msg.className = 'container';
+    msg.textContent = lang === 'ar' ? 'جاري التحميل...' : 'Loading...';
+    root.appendChild(msg);
+    return;
+  }
+
+  if (state.activeAttempt) {
+    root.appendChild(renderStepWorkspace(lang));
+  } else {
+    root.appendChild(renderDashboard(lang));
+  }
+  root.appendChild(renderBottomNavigation(lang));
+}
+
+export async function initApp(): Promise<void> {
+  try {
+    document.documentElement.dataset.theme =
+      localStorage.getItem('elemamacc-theme') === 'dark' ? 'dark' : 'light';
+    state.settings = await getSettings();
+    applyDirection(state.settings.lang);
+    const cfgRes = await refreshRuntimeConfig();
+    state.appConfig = cfgRes.config;
+    configureCloudflareAnalytics(
+      state.appConfig.integrations.cloudflareAnalyticsToken
+    );
+
+    const res = await fetch(state.selectedProjectPath);
+    if (!res.ok) throw new Error('Failed to load project file');
+    const json: unknown = await res.json();
+    const valid = validateProjectPackage(json);
+    if (!valid.ok) throw new Error(`Invalid project: ${valid.errors.join(', ')}`);
+
+    state.project = valid.data;
+    state.allAttempts = await loadAttemptsForProject(state.project);
+    state.attempts = state.allAttempts.filter((a) => a.projectId === state.project!.id);
+    state.loading = false;
+  } catch (err) {
+    state.loading = false;
+    state.error = null;
+    reportFailure(
+      err,
+      'تعذر بدء التطبيق. أعد تحميل الصفحة أو تحقق من الاتصال.',
+      'The app could not start. Reload the page or check your connection.'
+    );
+  }
+  const initialRoute = window.location.hash.slice(1) as ActiveView;
+  if (VALID_VIEWS.has(initialRoute)) {
+    state.activeView = initialRoute;
+  }
+  render();
+  if (!state.error) {
+    void import('./components/welcomeTour.js')
+      .then(({ showWelcomeTour }) => showWelcomeTour(state.settings.lang))
+      .catch((error: unknown) =>
+        reportFailure(error, 'تعذر تحميل جولة البداية.', 'The welcome tour could not be loaded.')
+      );
+  }
+}
+
+window.addEventListener('keydown', (e: KeyboardEvent) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    const searchEl = document.querySelector<HTMLInputElement>('.header-search input');
+    if (searchEl) {
+      e.preventDefault();
+      searchEl.focus();
+    }
+  }
+});
+
+
+
+
+
+
+
+
+
+========== FILE: src\ui\print.css ==========
+@media print {
+  .app-header,
+  .bottom-navigation,
+  .btn,
+  .mobile-drawer-toggle {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 10pt;
+  }
+
+  .container {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .card {
+    break-inside: avoid;
+    border-color: #999;
+    box-shadow: none;
+  }
+
+  details:not([open]) > :not(summary) {
+    display: block !important;
+  }
+}
+
+
+========== FILE: src\ui\styles.css ==========
+@import './styles/tokens.css';
+
+@font-face {
+  font-family: Cairo;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/cairo-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: Cairo;
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/cairo-600.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: Cairo;
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/cairo-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/inter-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/inter-600.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/inter-700.woff2') format('woff2');
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', 'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+}
+
+.app-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  height: 48px;
+  min-height: 48px;
+  max-height: 48px;
+  padding: 0 1rem;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.app-header, .topbar, header {
+  height: 48px !important;
+  min-height: 48px !important;
+  max-height: 48px !important;
+}
+
+.header-actions { display: flex !important; align-items: center; gap: 0.4rem; flex-shrink: 0; }
+
+.brand h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--primary);
+}
+
+.brand p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.header-search {
+  flex: 1 1 12rem;
+  max-width: 32rem;
+  min-width: 3rem;
+  margin-inline: auto;
+}
+
+.header-search input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font: inherit;
+}
+
+.topbar-control {
+  min-height: 44px;
+  padding-inline: 0.65rem;
+  white-space: nowrap;
+}
+
+.container {
+  max-width: 960px;
+  margin: 1.5rem auto;
+  padding: 0 1rem;
+}
+
+.card {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+  box-shadow: 0 8px 26px rgba(15, 23, 42, 0.045);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--surface-subtle);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.btn-danger {
+  color: var(--danger);
+  border-color: #fecaca;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--danger-bg);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.badge-info {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.badge-success {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.badge-danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.doc-box {
+  background: var(--surface-subtle);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+
+.doc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.doc-field span {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.doc-field strong {
+  font-size: 0.95rem;
+}
+
+table.journal-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+}
+
+table.journal-table th,
+table.journal-table td {
+  border: 1px solid var(--border);
+  padding: 0.6rem;
+  text-align: start;
+}
+
+table.journal-table th {
+  background: var(--surface-subtle);
+  font-size: 0.85rem;
+}
+
+select,
+input[type='number'] {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.9rem;
+  background: var(--surface);
+}
+
+.totals-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  background: var(--surface-subtle);
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+
+.feedback-box {
+  padding: 1rem;
+  border-radius: 8px;
+  margin-top: 1rem;
+  border-inline-start: 4px solid var(--primary);
+  background: var(--surface-subtle);
+}
+
+.feedback-box.error {
+  border-inline-start-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.feedback-box.success {
+  border-inline-start-color: var(--success);
+  background: var(--success-bg);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 0.75rem 0 1.25rem;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--primary);
+  transition: width 0.25s ease;
+}
+
+.mobile-drawer-toggle,
+.bottom-navigation {
+  display: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+input,
+select,
+textarea {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.dashboard-bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.dashboard-bento > .dashboard-hero {
+  grid-column: 1 / -1;
+  margin-bottom: 0;
+}
+
+.dashboard-bento {
+  align-items: stretch !important;
+}
+
+
+
+.dashboard-bento > .callout {
+  grid-column: 1 / -1;
+  padding: 0.4rem 0.75rem;
+  margin: 0;
+  font-size: 0.76rem;
+}
+
+.dashboard-bento > .callout {
+  grid-column: 1 / -1;
+  padding: 0.4rem 0.75rem;
+  margin: 0;
+  font-size: 0.76rem;
+}
+
+.dashboard-bento > .card:not(.dashboard-hero):not(.bento-card) { grid-column: span 6;
+  padding: 0.65rem 0.75rem;
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 0.92rem;
+}
+
+.dashboard-bento > .card:not(.dashboard-hero):not(.bento-card) h2,
+.dashboard-bento > .card:not(.dashboard-hero):not(.bento-card) h3 {
+  font-size: 0.9rem;
+  margin: 0 0 0.25rem;
+}
+
+.dashboard-bento > .card:not(.dashboard-hero):not(.bento-card) p {
+  font-size: 0.75rem;
+  margin: 0.15rem 0;
+  line-height: 1.3;
+}
+
+.dashboard-bento > .card:not(.dashboard-hero):not(.bento-card) .btn {
+  white-space: normal;
+  line-height: 1.35;
+}
+
+.dashboard-hero > *,
+.dashboard-hero div,
+.dashboard-hero section {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+}
+
+.dashboard-hero p {
+  color: #e0e7ff;
+}
+
+.dashboard-hero .btn {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.cv-promo {
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+}
+
+.cv-promo h3,
+.cv-promo p {
+  color: #064e3b;
+}
+
+.quick-search {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.quick-search-results {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.quick-search-results:empty {
+  display: none;
+}
+
+.skeleton-stack {
+  display: grid;
+  gap: 0.8rem;
+  width: min(100% - 2rem, 960px);
+  margin: 1.5rem auto;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.skeleton-line {
+  display: block;
+  height: 1rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--border), var(--surface-raised), var(--border));
+  background-size: 200% 100%;
+  animation: skeleton-pulse 1.3s ease-in-out infinite;
+}
+
+.app-toast {
+  position: fixed;
+  z-index: 100;
+  inset-inline: 1rem;
+  bottom: calc(80px + env(safe-area-inset-bottom));
+  width: fit-content;
+  max-width: min(28rem, calc(100vw - 2rem));
+  margin-inline: auto;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  background: var(--surface-raised);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+}
+
+@keyframes skeleton-pulse {
+  50% { background-position: -100% 0; }
+}
+
+dialog.install-dialog {
+  width: min(34rem, calc(100vw - 2rem));
+  max-height: min(80dvh, 40rem);
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  background: var(--surface);
+}
+
+dialog.install-dialog::backdrop {
+  background: rgba(2, 6, 23, 0.65);
+}
+
+:root[data-theme='dark'] .cv-promo {
+  border-color: #065f46;
+  background: #064e3b;
+}
+
+:root[data-theme='dark'] .cv-promo h3,
+:root[data-theme='dark'] .cv-promo p {
+  color: #d1fae5;
+}
+
+@media (max-width: 640px) {
+  body {
+    max-width: 100%;
+    overflow-x: hidden;
+    padding-bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+
+  .app-header {
+    height: 56px;
+    min-height: 56px;
+    padding: 0.25rem 0.4rem;
+    flex-wrap: nowrap;
+    gap: 0.1rem;
+  }
+
+  .brand {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+
+  .brand h1 {
+    overflow: hidden;
+    font-size: 0.92rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .brand p {
+    display: none;
+  }
+
+  .header-actions {
+    flex: 0 0 auto;
+    gap: 0.05rem;
+  }
+
+  .mobile-drawer-toggle {
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+
+  .header-search {
+    flex: 1 1 3rem;
+    max-width: none;
+  }
+
+  .header-search input {
+    padding-inline: 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  .header-actions:not(.drawer-open) > .btn:not(.mobile-drawer-toggle):not(#btn-toggle-lang):not(.topbar-control) {
+    display: none;
+  }
+
+  .header-actions > .topbar-control {
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+    overflow: hidden;
+    justify-content: center;
+    font-size: 0.72rem;
+  }
+
+  .header-actions.drawer-open {
+    position: fixed;
+    z-index: 30;
+    inset-inline: 0;
+    top: 56px;
+    display: flex;
+    max-height: calc(100dvh - 56px);
+    padding: 0.75rem;
+    flex-direction: column;
+    align-items: stretch;
+    overflow-y: auto;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14);
+  }
+
+  .header-actions.drawer-open > .btn {
+    display: inline-flex;
+    min-height: 44px;
+    justify-content: flex-start;
+  }
+
+  .container {
+    width: 100%;
+    margin: 0.75rem auto;
+    padding-inline: 0.65rem;
+  }
+
+  .card {
+    padding: 1rem;
+  }
+
+  .dashboard-bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-bento > .dashboard-hero,
+  .dashboard-bento > .cv-promo,
+  .dashboard-bento > .card {
+    grid-column: 1;
+  }
+
+  
+
+  table.journal-table,
+  table.journal-table tbody,
+  table.journal-table tr,
+  table.journal-table td {
+    display: block;
+    width: 100%;
+  }
+
+  table.journal-table thead {
+    display: none;
+  }
+
+  table.journal-table tr {
+    margin-bottom: 0.75rem;
+    padding: 0.25rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+
+  table.journal-table td {
+    padding: 0.4rem;
+    border: 0;
+  }
+
+  table.journal-table td::before {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--muted);
+    content: attr(data-label);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .journal-side-options .btn {
+    flex: 1 1 7rem;
+  }
+
+  .totals-bar {
+    position: sticky;
+    z-index: 5;
+    bottom: calc(68px + env(safe-area-inset-bottom));
+    gap: 0.35rem;
+    padding: 0.55rem;
+    font-size: 0.78rem;
+  }
+
+  .bottom-navigation {
+    position: fixed;
+    z-index: 20;
+    inset-inline: 0;
+    bottom: 0;
+    display: grid;
+    min-height: calc(64px + env(safe-area-inset-bottom));
+    padding: 0.25rem 0.25rem env(safe-area-inset-bottom);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .bottom-navigation-tab {
+    display: flex;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.25rem 0.1rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1rem;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.68rem;
+  }
+
+  .bottom-navigation-tab span {
+    overflow: hidden;
+    max-width: 100%;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .bottom-navigation-tab.is-active {
+    color: #047857;
+    font-weight: 700;
+  }
+
+  .bottom-navigation-tab svg {
+    stroke: #0b1120;
+  }
+
+  .bottom-navigation-tab.is-active svg {
+    stroke: #047857;
+  }
+
+  :root[data-theme='dark'] .bottom-navigation-tab svg {
+    stroke: #f8fafc;
+  }
+
+  :root[data-theme='dark'] .bottom-navigation-tab.is-active {
+    color: #10b981;
+  }
+
+  :root[data-theme='dark'] .bottom-navigation-tab.is-active svg {
+    stroke: #10b981;
+  }
+}
+
+.ui-squircle-icon{display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:var(--sq-bg);color:var(--sq-fg);flex-shrink:0}.ui-squircle-icon svg{width:58%;height:58%}.btn.btn-primary .ui-squircle-icon{background:rgba(255,255,255,.22);color:#fff}.icon-pill-btn,.tool-tile-btn{display:inline-flex;align-items:center;gap:.5rem}:root[data-theme='dark'] .ui-squircle-icon{background:rgba(45,212,191,.15);color:#5eead4}
+
+.ai-platform-icon,.career-card .ui-squircle-icon{background:#d1fae5!important;color:#047857!important;width:36px!important;height:36px!important;display:inline-flex!important;align-items:center;justify-content:center;border-radius:10px}
+
+.btn.btn-primary .ui-squircle-icon{background:rgba(255,255,255,.24)!important;color:#fff!important}.bottom-navigation-tab.is-active{background:rgba(15,118,110,.08);border-radius:12px}
+
+.live-balance-widget{margin:.75rem 0 1rem;padding:.75rem;border:1px solid var(--border);border-radius:14px;background:var(--surface-raised)}.balance-scale-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.45rem;font-weight:700;font-size:.86rem}.balance-scale-track{display:flex;height:24px;border-radius:999px;overflow:hidden;background:var(--border);font-size:.74rem;font-weight:700;color:#fff}.balance-scale-dr{background:#0284c7;display:flex;align-items:center;justify-content:center;transition:width .25s ease}.balance-scale-cr{background:#d97706;display:flex;align-items:center;justify-content:center;transition:width .25s ease}.balance-scale-track.is-balanced .balance-scale-dr,.balance-scale-track.is-balanced .balance-scale-cr{background:#059669}.t-accounts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:.5rem;margin-top:.65rem}.t-account-card{border:1px solid var(--border);border-radius:10px;background:var(--surface);overflow:hidden;font-size:.78rem}.t-acc-title{padding:.3rem .5rem;font-weight:700;text-align:center;border-bottom:2px solid var(--primary);background:rgba(15,118,110,.06)}.t-acc-body{display:grid;grid-template-columns:1fr 1fr}.t-side-dr{padding:.35rem;border-inline-end:1.5px solid var(--primary);text-align:center}.t-side-cr{padding:.35rem;text-align:center}.t-side-dr span,.t-side-cr span{display:block;font-size:.68rem;color:var(--muted)}
+
+.progress-rings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.75rem;margin:.75rem 0 1rem}.progress-ring-card{display:flex;flex-direction:column;align-items:center;text-align:center;padding:.85rem .5rem;border:1px solid var(--border);border-radius:14px;background:var(--surface)}.progress-ring-wrap{position:relative;display:grid;place-items:center;margin-bottom:.45rem}.progress-ring-wrap svg{transform:rotate(-90deg)}.progress-ring-bg{fill:none;stroke:var(--border)}.progress-ring-fg{fill:none;stroke-linecap:round;transition:stroke-dashoffset .5s ease}.progress-ring-val{position:absolute;font-size:.95rem;font-weight:800;color:var(--text)}.progress-ring-title{font-size:.82rem;color:var(--text);line-height:1.25}.progress-ring-sub{font-size:.72rem;color:var(--muted);margin-top:.15rem}
+
+.flashcard-stage{perspective:1000px;margin:1rem 0}.flashcard-inner{position:relative;width:100%;min-height:230px;transition:transform .55s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d;cursor:pointer}.flashcard-inner.is-flipped{transform:rotateY(180deg)}.flashcard-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1.5px solid var(--border);border-radius:16px;padding:1.25rem;background:var(--surface-raised);display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 24px rgba(15,23,42,.06)}.flashcard-back{transform:rotateY(180deg);border-color:var(--primary);background:linear-gradient(135deg,var(--surface-raised) 0%,var(--success-bg) 100%)}.flashcard-nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.75rem}
+
+.flashcard-stage{perspective:1000px;margin:1rem 0}.flashcard-inner{position:relative;width:100%;min-height:230px;transition:transform .55s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d;cursor:pointer}.flashcard-inner.is-flipped{transform:rotateY(180deg)}.flashcard-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1.5px solid var(--border);border-radius:16px;padding:1.25rem;background:var(--surface-raised);display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 24px rgba(15,23,42,.06)}.flashcard-back{transform:rotateY(180deg);border-color:var(--primary);background:linear-gradient(135deg,var(--surface-raised) 0%,var(--success-bg) 100%)}.flashcard-nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.75rem}
+
+@media(max-width:640px){.container{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}.bottom-navigation-tab{font-size:.76rem!important}}
+/* === MODERN 2026 FINTECH DESIGN UPGRADE === */
+body{background-image:radial-gradient(circle at 85% 0%,rgba(15,118,110,.07) 0%,transparent 48%),radial-gradient(circle at 15% 10%,rgba(2,132,199,.05) 0%,transparent 42%);background-attachment:fixed}
+:root[data-theme='dark'] body{background-image:radial-gradient(circle at 85% 0%,rgba(45,212,191,.1) 0%,transparent 50%),radial-gradient(circle at 15% 15%,rgba(56,189,248,.07) 0%,transparent 45%)}
+.app-header,.topbar,header{height:56px!important;min-height:56px!important;max-height:56px!important;background:rgba(255,255,255,.84)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 1px 12px rgba(15,23,42,.04)}
+:root[data-theme='dark'] .app-header,:root[data-theme='dark'] .topbar,:root[data-theme='dark'] header{background:rgba(15,23,42,.78)!important}
+.brand-mark{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#0f766e 0%,#0284c7 100%);box-shadow:0 3px 10px rgba(15,118,110,.28)}
+.topbar-control{border-radius:11px;transition:transform .2s cubic-bezier(.34,1.56,.64,1),background .15s ease}
+.topbar-control:hover{transform:translateY(-1px) scale(1.04)}
+.dashboard-bento .bento-card{transition:transform .24s cubic-bezier(.34,1.56,.64,1),box-shadow .24s ease,border-color .2s ease!important}
+.dashboard-bento .bento-card:hover{transform:translateY(-3px)!important;box-shadow:0 12px 26px rgba(15,118,110,.14)!important}
+.dashboard-bento .bento-icon-badge,.ui-squircle-icon{box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 4px 10px rgba(15,23,42,.06);transition:transform .26s cubic-bezier(.34,1.56,.64,1)!important}
+.dashboard-bento .bento-card:hover .bento-icon-badge,.btn:hover .ui-squircle-icon{transform:scale(1.09) rotate(-4deg)!important}
+.dashboard-bento .bento-card h3{font-weight:800!important;letter-spacing:-.01em}
+.card{box-shadow:0 4px 20px rgba(15,23,42,.035);transition:border-color .2s ease}
+
+:root[data-theme='dark'] .btn-primary{color:#042f2e!important;font-weight:700}:root[data-theme='dark'] .badge-info{background:rgba(2,132,199,.25);color:#7dd3fc}
+
+========== FILE: src\main.ts ==========
+import './ui/styles.css';
+
+let refreshing = false;
+if ('serviceWorker' in navigator) {
+  let firstControllerChange = !navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (firstControllerChange) {
+      firstControllerChange = false;
+      return;
+    }
+    if (refreshing) return;
+    refreshing = true;
+    window.location.reload();
+  });
+
+  void navigator.serviceWorker.ready
+    .then((registration) => {
+      const update = () => {
+        void registration.update().catch((error: unknown) => {
+          console.error('Scheduled service worker update failed', error);
+        });
+      };
+      window.setInterval(update, 60 * 60 * 1000);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') update();
+      });
+    })
+    .catch((error: unknown) => {
+      console.error('Service worker registration is unavailable', error);
+    });
+}
+
+const root = document.getElementById('app');
+
+function showGlobalError(error: unknown, arMessage: string, enMessage: string): void {
+  console.error('Unhandled application error', error);
+  const notice = document.createElement('div');
+  notice.className = 'app-toast';
+  notice.setAttribute('role', 'alert');
+  notice.textContent =
+    document.documentElement.lang === 'en' ? enMessage : arMessage;
+  document.body.appendChild(notice);
+}
+
+window.onerror = (message, source, line, column, error) => {
+  showGlobalError(
+    error ?? { message, source, line, column },
+    'حدث خطأ غير متوقع. أعد فتح الصفحة.',
+    'An unexpected error occurred. Reopen the page.'
+  );
+  return true;
+};
+
+window.addEventListener('unhandledrejection', (event: PromiseRejectionEvent) => {
+  showGlobalError(
+    event.reason,
+    'تعذر إكمال العملية. بياناتك المحفوظة لم تتغير.',
+    'The operation could not be completed. Your saved data was not changed.'
+  );
+});
+
+void import('./ui/app.js')
+  .then(({ initApp }) => initApp())
+  .catch((err: unknown) => {
+    console.error('Application module failed to load', err);
+    if (!root) return;
+    root.textContent =
+      document.documentElement.lang === 'en'
+        ? 'The application could not start. Reload the page.'
+        : 'تعذر بدء التطبيق. أعد تحميل الصفحة.';
+  });
+

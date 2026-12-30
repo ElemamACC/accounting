@@ -56,7 +56,7 @@ export function renderCareerToolsView(lang: Lang, onBack: () => void): HTMLEleme
     button.type = 'button';
     button.className = 'btn';
     button.dataset.careerTab = tab;
-    button.classList.add("icon-pill-btn");button.append(createSquircleIcon(UI_ICONS.career,"violet",24),document.createTextNode(LABELS[tab][lang]));
+    button.classList.add("icon-pill-btn");button.append(createSquircleIcon(tab==="ai"?UI_ICONS.sparkle:tab==="cv"?UI_ICONS.summaries:UI_ICONS.service,tab==="ai"?"violet":tab==="cv"?"emerald":"sky",24),document.createTextNode(LABELS[tab][lang]));
     button.onclick = () => void load(tab);
     tabs.appendChild(button);
   }

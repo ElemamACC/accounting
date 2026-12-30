@@ -949,236 +949,70 @@ function renderHeader(lang: Lang): HTMLElement {
 function renderDashboard(lang: Lang): HTMLElement {
   const container = document.createElement('div');
   container.className = 'container dashboard-bento';
-
   if (!state.project) return container;
-
   const homeMount = document.createElement('div');
   homeMount.className = 'dashboard-experience-mount';
   container.appendChild(homeMount);
-  void VIEW_REGISTRY.homeExperience()
-    .then((view) => {
-      if (!homeMount.isConnected) return;
-      homeMount.replaceWith(view.renderHomeExperience(
-        lang,
-        state.allAttempts,
-        (route) => {
-          state.activeView = route;
-          clearAttemptForNavigation();
-          render();
-        },
-        () => {
-          state.activeView = 'cv';
-          clearAttemptForNavigation();
-          render();
-        }
-      ));
-    })
-    .catch((error: unknown) => {
-      console.error('Home experience could not be loaded', error);
-      const message = lang === 'ar' ? 'تعذر تحميل الصفحة الرئيسية.' : 'Home could not be loaded.';
-      homeMount.textContent = message;
-      showErrorToast(message);
-      state.activeView = 'dashboard';
-      state.error = null;
-    });
-
+  void VIEW_REGISTRY.homeExperience().then((view) => {
+    if (!homeMount.isConnected) return;
+    homeMount.replaceWith(view.renderHomeExperience(lang, state.allAttempts, (route) => { state.activeView = route; clearAttemptForNavigation(); render(); }, () => { state.activeView = 'cv'; clearAttemptForNavigation(); render(); }));
+  }).catch((error: unknown) => { console.error('Home error', error); homeMount.textContent = lang === 'ar' ? 'تعذر تحميل الصفحة الرئيسية.' : 'Home could not be loaded.'; });
   if (state.appConfig && state.appConfig.announcements.length > 0) {
-    const firstNotice = state.appConfig.announcements[0];
-    const safeText = formatSafeNoticeBanner(firstNotice?.text, lang);
-    if (safeText) {
-      const noticeCard = document.createElement('div');
-      noticeCard.className = 'feedback-box';
-      noticeCard.style.marginTop = '0';
-      noticeCard.style.marginBottom = '1rem';
-      noticeCard.innerHTML = `<strong>${safeText}</strong>`;
-      container.appendChild(noticeCard);
-    }
+    const safeText = formatSafeNoticeBanner(state.appConfig.announcements[0]?.text, lang);
+    if (safeText) { const noticeCard = document.createElement('div'); noticeCard.className = 'feedback-box'; noticeCard.style.margin = '0'; noticeCard.innerHTML = `<strong>${safeText}</strong>`; container.appendChild(noticeCard); }
   }
-
-  const bestByProject = new Map<string, number>();
-  for (const attempt of state.allAttempts) {
-    if (attempt.mode !== 'exam' || attempt.status !== 'completed' || attempt.finalScore === null) continue;
-    const previous = bestByProject.get(attempt.projectId);
-    if (previous === undefined || attempt.finalScore > previous) {
-      bestByProject.set(attempt.projectId, attempt.finalScore);
-    }
-  }
-  const averageScore =
-    bestByProject.size >= 3
-      ? Math.round((Array.from(bestByProject.values()).reduce((sum, score) => sum + score, 0) / bestByProject.size) * 100) / 100
-      : null;
-  const overall = {
-    eligible: averageScore !== null,
-    completedDistinctProjects: bestByProject.size,
-    requiredDistinctProjects: 3,
-    averageScore,
-    level: averageScore === null ? null : (
-      averageScore >= 90 ? 'excellent' :
-        averageScore >= 75 ? 'very_good' :
-          averageScore >= 65 ? 'good' :
-            averageScore >= 50 ? 'intermediate' : 'beginner'
-    ) as ProficiencyLevel | null
-  };
-  const overallCard = document.createElement('div');
-  overallCard.className = 'card';
-  overallCard.innerHTML = overall.eligible && overall.level
-    ? `
-      <span class="badge badge-success">${lang === 'ar' ? 'التقييم الذاتي الشامل (3 مشاريع)' : 'Overall Self-Assessment (3 Projects)'}</span>
-      <h3 style="margin:0.5rem 0 0.25rem;">${lang === 'ar' ? 'المستوى التقديري:' : 'Estimated Level:'} ${getLevelName(overall.level, lang)} (<bdi dir="ltr">${overall.averageScore}%</bdi>)</h3>
-      <p style="margin:0; font-size:0.85rem; color:var(--muted);">
-        ${lang === 'ar' ? 'تنويه: هذه النتيجة تقييم ذاتي تدريبي وليست شهادة مهنية معتمدة.' : 'Note: This result is a training self-assessment, not a formal certification.'}
-      </p>
-    `
-    : `
-      <span class="badge badge-info">${lang === 'ar' ? 'تقدم التقييم الشامل' : 'Overall Assessment Progress'}</span>
-      <p style="margin:0.5rem 0 0; font-size:0.9rem;">
-        ${
-          lang === 'ar'
-            ? `أكملت <bdi dir="ltr">${overall.completedDistinctProjects}</bdi> من أصل <bdi dir="ltr">${overall.requiredDistinctProjects}</bdi> مشاريع مختلفة (خدمي، تجاري، صناعي) في وضع الاختبار لتحديد مستواك النهائي.`
-            : `Completed ${overall.completedDistinctProjects} of ${overall.requiredDistinctProjects} distinct projects (Service, Merchandising, Manufacturing) in Exam mode to unlock your overall level.`
-        }
-      </p>
-    `;
-  container.appendChild(overallCard);
-
-  const switcherCard = document.createElement('div');
-  switcherCard.className = 'card';
-  switcherCard.innerHTML = `<h3 style="margin:0 0 0.75rem;">${lang === 'ar' ? 'اختر نوع المنشأة للتدريب' : 'Select Entity Type to Practice'}</h3>`;
-
-  const projGrid = document.createElement('div');
-  projGrid.className = 'grid-2';
-
+  const mainWorkspace = document.createElement('div'); mainWorkspace.className = 'dashboard-workspace-60-40';
+  const rightCol = document.createElement('div'); rightCol.className = 'workspace-col-main card';
+  rightCol.innerHTML = `<h3 style="margin:0 0 .2rem;font-size:1rem">${lang === 'ar' ? 'اختر نوع المنشأة للتدريب' : 'Select Entity Type to Practice'}</h3><p style="margin:0 0 .75rem;color:var(--muted);font-size:.82rem">${lang === 'ar' ? 'اختر القطاع والشركة لبدء الدورة المحاسبية' : 'Pick a sector and company to start'}</p>`;
+  const projGrid = document.createElement('div'); projGrid.className = 'grid-2';
   for (const opt of AVAILABLE_PROJECTS) {
     const isSelected = opt.path === state.selectedProjectPath;
     const optBtn = document.createElement('button');
-    optBtn.className = `btn ${isSelected ? 'btn-primary' : ''}`;
-    optBtn.style.minHeight = '54px';
-    optBtn.style.flexDirection = 'column';
-    optBtn.style.alignItems = 'flex-start';
-    optBtn.style.textAlign = 'start';
-    optBtn.innerHTML = `
-      <span style="font-size:0.78rem; opacity:0.85;">${opt.typeLabel[lang]}</span>
-      <strong>${opt.title[lang]}</strong>
-    `;
-    optBtn.onclick = () => void switchProject(opt.path);
-    projGrid.appendChild(optBtn);
+    optBtn.className = `btn entity-select-card ${isSelected ? 'btn-primary is-selected' : ''}`;
+    optBtn.style.cssText = 'min-height:58px;flex-direction:column;align-items:flex-start;text-align:start';
+    optBtn.innerHTML = `<div style="display:flex;justify-content:space-between;width:100%;align-items:center"><span style="font-size:.75rem;opacity:.9">${opt.typeLabel[lang]}</span>${isSelected ? `<span style="font-size:.72rem;background:rgba(255,255,255,.22);padding:1px 7px;border-radius:999px">✓ ${lang === 'ar' ? 'محددة' : 'Selected'}</span>` : ''}</div><strong style="font-size:.88rem;margin-top:2px">${opt.title[lang]}</strong>`;
+    optBtn.onclick = () => void switchProject(opt.path); projGrid.appendChild(optBtn);
   }
-  switcherCard.appendChild(projGrid);
-  container.appendChild(switcherCard);
-
-  const examInProgress =
-    state.activeAttempt?.mode === 'exam' ||
-    state.allAttempts.some(
-      (attempt) => attempt.mode === 'exam' && attempt.status === 'in_progress'
-    );
-  if (!examInProgress) {
-    const sectorCard = document.createElement('section');
-    sectorCard.className = 'card';
-    const sectorTitle = document.createElement('h3');
-    sectorTitle.textContent = lang === 'ar' ? 'تدريب مستقل على القطاعات' : 'Standalone sector practice';
-    const sectorDescription = document.createElement('p');
-    sectorDescription.textContent =
-      lang === 'ar'
-        ? 'استكشف حالات المقاولات والمطاعم والفنادق والرعاية الصحية. لا تدخل هذه الممارسة في درجات الاختبار أو الجاهزية.'
-        : 'Explore construction, restaurant, hotel and healthcare cases. This practice does not affect exam scores or readiness.';
-    const sectorButton = document.createElement('button');
-    sectorButton.type = 'button';
-    sectorButton.className = 'btn btn-primary';
-    sectorButton.style.minHeight = '44px';
-    sectorButton.textContent = lang === 'ar' ? 'فتح حالات القطاعات' : 'Open sector cases';
-    sectorButton.onclick = () => {
-      state.activeView = 'sectors';
-      render();
-    };
-    sectorCard.append(sectorTitle, sectorDescription, sectorButton);
-    container.appendChild(sectorCard);
-  }
-
+  rightCol.appendChild(projGrid);
   const safeTitle = formatSafeProjectTitle(state.project, lang);
-  const card = document.createElement('div');
-  card.className = 'card';
-  card.innerHTML = `
-    <span class="badge badge-info">${state.project.type.toUpperCase()} • ${state.project.currency.code} • v${state.project.version}</span>
-    <h2 style="margin: 0.6rem 0 0.3rem;">${safeTitle}</h2>
-    <p style="color: var(--muted); margin-top: 0;">
-      ${lang === 'ar' ? 'الفترة المالية:' : 'Fiscal Period:'} <bdi dir="ltr">${state.project.period.start}</bdi> → <bdi dir="ltr">${state.project.period.end}</bdi>
-      (<bdi dir="ltr">${state.project.steps.length}</bdi> ${lang === 'ar' ? 'خطوات تطبيقية' : 'steps'})
-    </p>
-  `;
-
-  const btnRow = document.createElement('div');
-  btnRow.style.display = 'flex';
-  btnRow.style.flexWrap = 'wrap';
-  btnRow.style.gap = '0.75rem';
-  btnRow.style.marginTop = '1rem';
-
-  const practiceBtn = document.createElement('button');
-  practiceBtn.className = 'btn btn-primary';
-  practiceBtn.style.minHeight = '44px';
-  practiceBtn.textContent = `${t('startNewAttempt', lang)} (${t('modePractice', lang)})`;
-  practiceBtn.onclick = () => {
-    void startAttempt('practice').catch((err: unknown) => {
-      reportFailure(err, 'تعذر بدء التدريب. حاول مجدداً.', 'Practice could not start. Try again.');
-    });
-  };
-
-  const examBtn = document.createElement('button');
-  examBtn.className = 'btn';
-  examBtn.style.minHeight = '44px';
-  examBtn.textContent = `${t('startNewAttempt', lang)} (${t('modeExam', lang)})`;
-  examBtn.onclick = () => {
-    void startAttempt('exam').catch((err: unknown) => {
-      reportFailure(err, 'تعذر بدء الاختبار. حاول مجدداً.', 'The exam could not start. Try again.');
-    });
-  };
-
-  btnRow.append(practiceBtn, examBtn);
-  card.appendChild(btnRow);
-  container.appendChild(card);
-
+  const coursePanel = document.createElement('div'); coursePanel.className = 'active-course-panel';
+  coursePanel.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.4rem"><h2 style="margin:0;font-size:1rem;color:var(--primary)">${safeTitle} — ${lang === 'ar' ? 'الدورة المحاسبية الكاملة' : 'Full Accounting Cycle'}</h2><span class="badge badge-info">${state.project.type.toUpperCase()} • ${state.project.currency.code} • v${state.project.version}</span></div><p style="color:var(--muted);margin:.35rem 0 .85rem;font-size:.84rem">${lang === 'ar' ? 'الفترة المالية:' : 'Fiscal Period:'} <bdi dir="ltr">${state.project.period.start}</bdi> → <bdi dir="ltr">${state.project.period.end}</bdi> (<bdi dir="ltr">${state.project.steps.length}</bdi> ${lang === 'ar' ? 'خطوة تطبيقية' : 'steps'})</p>`;
+  const btnRow = document.createElement('div'); btnRow.style.cssText = 'display:flex;flex-wrap:wrap;gap:.65rem';
+  const practiceBtn = document.createElement('button'); practiceBtn.className = 'btn btn-primary'; practiceBtn.style.cssText = 'min-height:46px;flex:1 1 210px';
+  practiceBtn.textContent = `▶ ${t('startNewAttempt', lang)} (${t('modePractice', lang)})`; practiceBtn.onclick = () => { void startAttempt('practice').catch((err: unknown) => reportFailure(err, 'تعذر بدء التدريب.', 'Practice failed.')); };
+  const examBtn = document.createElement('button'); examBtn.className = 'btn'; examBtn.style.cssText = 'min-height:46px;flex:1 1 200px';
+  examBtn.textContent = `${t('startNewAttempt', lang)} (${t('modeExam', lang)})`; examBtn.onclick = () => { void startAttempt('exam').catch((err: unknown) => reportFailure(err, 'تعذر بدء الاختبار.', 'Exam failed.')); };
+  btnRow.append(practiceBtn, examBtn); coursePanel.appendChild(btnRow); rightCol.appendChild(coursePanel);
+  const leftCol = document.createElement('div'); leftCol.className = 'workspace-col-side';
+  const bestByProject = new Map<string, number>();
+  for (const attempt of state.allAttempts) { if (attempt.mode === 'exam' && attempt.status === 'completed' && attempt.finalScore !== null) { const prev = bestByProject.get(attempt.projectId); if (prev === undefined || attempt.finalScore > prev) bestByProject.set(attempt.projectId, attempt.finalScore); } }
+  const cnt = bestByProject.size;
+  const avg = cnt >= 3 ? Math.round((Array.from(bestByProject.values()).reduce((s, v) => s + v, 0) / cnt) * 100) / 100 : null;
+  const lvl = avg === null ? null : (avg >= 90 ? 'excellent' : avg >= 75 ? 'very_good' : avg >= 65 ? 'good' : avg >= 50 ? 'intermediate' : 'beginner') as ProficiencyLevel | null;
+  const overallCard = document.createElement('div'); overallCard.className = 'card';
+  overallCard.innerHTML = avg !== null && lvl ? `<span class="badge badge-success">${lang === 'ar' ? 'التقييم الذاتي الشامل (3 مشاريع)' : 'Overall Self-Assessment (3 Projects)'}</span><h3 style="margin:.5rem 0 .25rem">${lang === 'ar' ? 'المستوى التقديري:' : 'Estimated Level:'} ${getLevelName(lvl, lang)} (<bdi dir="ltr">${avg}%</bdi>)</h3><p style="margin:0;font-size:.82rem;color:var(--muted)">${lang === 'ar' ? 'تنويه: تقييم ذاتي تدريبي وليس شهادة مهنية.' : 'Note: Self-assessment only, not a formal certification.'}</p>` : `<div style="display:flex;justify-content:space-between;align-items:center"><span class="badge badge-info">${lang === 'ar' ? 'تقدم التقييم الشامل' : 'Overall Assessment Progress'}</span><strong style="font-size:.85rem;color:var(--primary)"><bdi dir="ltr">${cnt}/3</bdi></strong></div><p style="margin:.5rem 0 .6rem;font-size:.85rem;color:var(--muted)">${lang === 'ar' ? `أكملت ${cnt} من أصل 3 مشاريع مختلفة (خدمي، تجاري، صناعي) في وضع الاختبار.` : `Completed ${cnt} of 3 distinct projects in Exam mode.`}</p><div class="progress-track" style="margin:.4rem 0"><div class="progress-fill" style="width:${Math.round((Math.min(cnt,3)/3)*100)}%"></div></div><div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-top:.35rem"><span>${bestByProject.has('service-01') ? '✓' : '○'} ${lang === 'ar' ? 'الخدمي' : 'Service'}</span><span>${bestByProject.has('merchandising-01') ? '✓' : '○'} ${lang === 'ar' ? 'التجاري' : 'Commercial'}</span><span>${bestByProject.has('manufacturing-01') ? '✓' : '○'} ${lang === 'ar' ? 'الصناعي' : 'Manufacturing'}</span></div>`;
+  leftCol.appendChild(overallCard);
+  const examInProgress = state.activeAttempt?.mode === 'exam' || state.allAttempts.some((a) => a.mode === 'exam' && a.status === 'in_progress');
+  if (!examInProgress) {
+    const sectorCard = document.createElement('section'); sectorCard.className = 'card';
+    sectorCard.innerHTML = `<h3 style="margin:0 0 .35rem;font-size:.95rem">${lang === 'ar' ? 'تدريب مستقل على القطاعات' : 'Standalone Sector Practice'}</h3><p style="margin:0 0 .85rem;font-size:.84rem;color:var(--muted)">${lang === 'ar' ? 'استكشف حالات المقاولات والمطاعم والفنادق والرعاية الصحية. لا تدخل هذه الممارسة في درجات الاختبار أو الجاهزية.' : 'Explore construction, restaurant, hotel and healthcare cases.'}</p>`;
+    const sectorBtn = document.createElement('button'); sectorBtn.type = 'button'; sectorBtn.className = 'btn btn-outline-primary'; sectorBtn.style.cssText = 'min-height:44px;width:100%';
+    sectorBtn.textContent = lang === 'ar' ? 'فتح حالات القطاعات ↗' : 'Open Sector Cases ↗'; sectorBtn.onclick = () => { state.activeView = 'sectors'; render(); };
+    sectorCard.appendChild(sectorBtn); leftCol.appendChild(sectorCard);
+  }
+  mainWorkspace.append(rightCol, leftCol); container.appendChild(mainWorkspace);
   if (state.attempts.length > 0) {
-    const historyCard = document.createElement('div');
-    historyCard.className = 'card';
-    const title = document.createElement('h3');
-    title.style.marginTop = '0';
-    title.textContent = lang === 'ar' ? 'سجل محاولات هذا المشروع' : 'Attempts for this Project';
-    historyCard.appendChild(title);
-
+    const historyCard = document.createElement('div'); historyCard.className = 'card'; historyCard.style.gridColumn = '1 / -1';
+    historyCard.innerHTML = `<h3 style="margin-top:0">${lang === 'ar' ? 'سجل محاولات هذا المشروع' : 'Attempts for this Project'}</h3>`;
     for (const att of state.attempts) {
-      const row = document.createElement('div');
-      row.style.display = 'flex';
-      row.style.justifyContent = 'space-between';
-      row.style.alignItems = 'center';
-      row.style.padding = '0.75rem 0';
-      row.style.borderBottom = '1px solid var(--border)';
-
-      const info = document.createElement('div');
-      const modeName = att.mode === 'practice' ? t('modePractice', lang) : t('modeExam', lang);
-      const scoreBadge =
-        att.finalScore !== null
-          ? `<span class="badge badge-success"><bdi dir="ltr">${att.finalScore}%</bdi> (${getLevelLabel(att.finalScore, lang)})</span>`
-          : `<span class="badge badge-info"><bdi dir="ltr">${att.answers.length}</bdi></span>`;
-
-      info.innerHTML = `<strong>${modeName}</strong> • <small style="color:var(--muted)">${formatSafeAttemptMeta(att, lang)}</small> ${scoreBadge}`;
-
-      const actBtn = document.createElement('button');
-      actBtn.className = 'btn';
-      actBtn.style.minHeight = '44px';
-      actBtn.textContent =
-        att.status === 'in_progress'
-          ? t('resumeAttempt', lang)
-          : lang === 'ar'
-            ? 'مراجعة'
-            : 'Review';
-      actBtn.onclick = () => void resumeAttempt(att);
-
-      row.append(info, actBtn);
-      historyCard.appendChild(row);
+      const row = document.createElement('div'); row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:.75rem 0;border-bottom:1px solid var(--border)';
+      const scoreBadge = att.finalScore !== null ? `<span class="badge badge-success"><bdi dir="ltr">${att.finalScore}%</bdi> (${getLevelLabel(att.finalScore, lang)})</span>` : `<span class="badge badge-info"><bdi dir="ltr">${att.answers.length}</bdi></span>`;
+      const info = document.createElement('div'); info.innerHTML = `<strong>${att.mode === 'practice' ? t('modePractice', lang) : t('modeExam', lang)}</strong> • <small style="color:var(--muted)">${formatSafeAttemptMeta(att, lang)}</small> ${scoreBadge}`;
+      const actBtn = document.createElement('button'); actBtn.className = 'btn'; actBtn.style.minHeight = '44px'; actBtn.textContent = att.status === 'in_progress' ? t('resumeAttempt', lang) : (lang === 'ar' ? 'مراجعة' : 'Review');
+      actBtn.onclick = () => void resumeAttempt(att); row.append(info, actBtn); historyCard.appendChild(row);
     }
-
     container.appendChild(historyCard);
   }
-
   return container;
 }
 function renderSummary(lang: Lang): HTMLElement {
@@ -2082,12 +1916,7 @@ export function render(): void {
         (attempt) => attempt.mode === 'exam' && attempt.status === 'in_progress'
       );
     if (
-      examInProgress &&
-      (state.activeView === 'reference' ||
-        state.activeView === 'readiness' ||
-        state.activeView === 'library' ||
-        state.activeView === 'practice' ||
-        state.activeView === 'sectors' || state.activeView === 'chartLab' || state.activeView === 'officeAcademy')
+      examInProgress && state.activeView !== 'packages' && state.activeView !== 'about'
     ) {
       const restricted = document.createElement('div');
       restricted.className = 'container';

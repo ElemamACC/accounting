@@ -1,0 +1,3459 @@
+==================== TEST: academy.test.ts ====================
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+function readLibrary<T>(name: string): T {
+  return JSON.parse(readFileSync(new URL(`../public/library/${name}.json`, import.meta.url), 'utf8')) as T;
+}
+
+describe('academy content acceptance', () => {
+  it('ships bilingual standards, principles, and solved exercises at contract minimums', () => {
+    const standards = readLibrary<{ standards: { id: string; standard: string; sourceUrl: string; fourParts: Record<string, { ar: string; en: string }> }[] }>('standards');
+    const principles = readLibrary<{ principles: { id: string; title: { ar: string; en: string } }[] }>('principles');
+    const exercises = readLibrary<{ exercises: { id: string; prompt: { ar: string; en: string }; solution: { ar: string; en: string } }[] }>('exercises');
+    const radar = readLibrary<{ updates: { id: string; sourceUrl: string; effectiveDate: string }[] }>('standards-radar');
+    const aiGuide = readLibrary<{ platforms: unknown[] }>('ai-guide');
+    const aiPrompts = readLibrary<{ prompts: { id: string; text: { ar: string; en: string } }[] }>('ai-prompts');
+    const dataAnalysis = readLibrary<{ totalHours: number; units: { hours: number }[] }>('data-analysis');
+    expect(standards.standards.length).toBeGreaterThanOrEqual(15);
+    expect(new Set(standards.standards.map((item) => item.id)).size).toBe(standards.standards.length);
+    expect(standards.standards.every((item) =>
+      item.sourceUrl.startsWith('https://www.ifrs.org/') &&
+      Object.values(item.fourParts).every((part) => part.ar.length > 0 && part.en.length > 0)
+    )).toBe(true);
+    expect(principles.principles.length).toBeGreaterThanOrEqual(10);
+    expect(exercises.exercises.length).toBeGreaterThanOrEqual(25);
+    expect(exercises.exercises.every((item) => item.solution.ar.length > 0 && item.solution.en.length > 0)).toBe(true);
+    expect(radar.updates.some((item) => item.id === 'ifrs-18' && item.effectiveDate === '2027-01-01')).toBe(true);
+    expect(aiGuide.platforms).toHaveLength(5);
+    expect(aiPrompts.prompts.length).toBeGreaterThanOrEqual(20);
+    expect(new Set(aiPrompts.prompts.map((prompt) => prompt.id)).size).toBe(aiPrompts.prompts.length);
+    expect(aiPrompts.prompts.every((prompt) => prompt.text.ar.length > 0 && prompt.text.en.length > 0)).toBe(true);
+    expect(dataAnalysis.units).toHaveLength(4);
+    expect(dataAnalysis.units.reduce((sum, unit) => sum + unit.hours, 0)).toBe(12);
+  });
+});
+
+==================== TEST: adaptive.test.ts ====================
+import { describe, expect, it } from 'vitest';
+import {
+  ASSESSMENT_ERROR_CODES,
+  diagnoseWeaknesses,
+  emptyAdaptiveLearningData,
+  recordPracticeAnswer,
+  suggestAdaptivePractice,
+  updateMasteryProgress
+} from '../src/domain/adaptive.js';
+import { GradeFeedback } from '../src/domain/engine.js';
+
+describe('adaptive learning and mastery loop', () => {
+  it('uses the grading engine error categories and recommends repeated practice errors', () => {
+    const engineCodes: GradeFeedback['code'][] = [
+      'CORRECT',
+      'UNBALANCED_ENTRY',
+      'EMPTY_ENTRY',
+      'WRONG_ACCOUNT',
+      'WRONG_SIDE',
+      'WRONG_AMOUNT',
+      'DOC_WRONG_DECISION',
+      'DOC_WRONG_REASONS',
+      'SETUP_WRONG_GROUP',
+      'SETUP_WRONG_SIDE',
+      'STMT_WRONG_BUCKET',
+      'CLOSING_UNBALANCED',
+      'CLOSING_INCOMPLETE'
+    ];
+    expect(ASSESSMENT_ERROR_CODES).toHaveLength(engineCodes.length - 1);
+    expect(new Set(ASSESSMENT_ERROR_CODES).size).toBe(ASSESSMENT_ERROR_CODES.length);
+    expect(
+      suggestAdaptivePractice([
+        { attemptId: 'p2', mode: 'practice', completed: true, completedAt: '2026-03-05', errorCodes: ['WRONG_SIDE'] },
+        { attemptId: 'e1', mode: 'exam', completed: true, completedAt: '2026-03-04', errorCodes: ['WRONG_SIDE'] },
+        { attemptId: 'p1', mode: 'practice', completed: true, completedAt: '2026-03-03', errorCodes: ['WRONG_SIDE'] }
+      ])
+    ).toHaveLength(1);
+  });
+
+  it('diagnoses mastery below 75 and closes a weakness only after three 80+ scores', () => {
+    expect(diagnoseWeaknesses({ WRONG_AMOUNT: 74, WRONG_SIDE: 75 })).toEqual([
+      { category: 'WRONG_AMOUNT', masteryPercent: 74 }
+    ]);
+    let progress = {
+      masteryPercent: 70,
+      consecutivePassingExercises: 0,
+      closed: false
+    };
+    progress = updateMasteryProgress(progress, 82);
+    expect(progress.closed).toBe(false);
+    progress = updateMasteryProgress(progress, 80);
+    expect(progress.closed).toBe(false);
+    progress = updateMasteryProgress(progress, 80);
+    expect(progress.closed).toBe(true);
+    expect(updateMasteryProgress(progress, 79).closed).toBe(false);
+  });
+
+  it('groups graded errors by practice attempt and closes focused practice after three passes', () => {
+    let data = emptyAdaptiveLearningData();
+    data.focusedCategory = 'WRONG_AMOUNT';
+    data = recordPracticeAnswer(
+      data,
+      'practice-attempt',
+      '2026-03-01T00:00:00Z',
+      ['WRONG_AMOUNT'],
+      80
+    );
+    data = recordPracticeAnswer(
+      data,
+      'practice-attempt',
+      '2026-03-01T00:01:00Z',
+      [],
+      85
+    );
+    data = recordPracticeAnswer(
+      data,
+      'practice-attempt',
+      '2026-03-01T00:01:30Z',
+      [],
+      80
+    );
+    expect(data.sessions).toHaveLength(1);
+    expect(data.sessions[0]?.errorCodes).toEqual(['WRONG_AMOUNT']);
+    expect(data.mastery.WRONG_AMOUNT?.closed).toBe(false);
+    data = recordPracticeAnswer(
+      data,
+      'practice-attempt',
+      '2026-03-01T00:02:00Z',
+      [],
+      82,
+      true
+    );
+    expect(data.mastery.WRONG_AMOUNT?.closed).toBe(true);
+    expect(data.focusedCategory).toBeNull();
+  });
+});
+
+==================== TEST: assets-finance.test.ts ====================
+import { describe, expect, it } from 'vitest';
+import {
+  assessImpairment,
+  calculateDisposalResult,
+  doubleDecliningBalanceSchedule,
+  straightLineSchedule
+} from '../src/domain/fixedAssets.js';
+import {
+  buildLeaseLiabilitySchedule,
+  measureLease
+} from '../src/domain/leases.js';
+import { calculateInvestmentMetrics } from '../src/domain/finance.js';
+
+describe('fixed assets, lease measurement and investment appraisal', () => {
+  it('calculates residual-safe depreciation, impairment and disposal', () => {
+    expect(
+      doubleDecliningBalanceSchedule({
+        costMinor: 10_000,
+        residualValueMinor: 1_000,
+        usefulLifeYears: 5
+      })
+    ).toEqual([4_000, 2_400, 1_440, 864, 296]);
+    expect(
+      straightLineSchedule({
+        costMinor: 10_000,
+        residualValueMinor: 1_000,
+        usefulLifeYears: 3
+      })
+    ).toEqual([3_000, 3_000, 3_000]);
+    expect(assessImpairment(8_000, 6_000, 5_500)).toEqual({
+      recoverableAmountMinor: 6_000,
+      impairmentLossMinor: 2_000,
+      carryingAmountAfterImpairmentMinor: 6_000
+    });
+    expect(calculateDisposalResult(7_500, 8_000).gainOrLossMinor).toBe(-500);
+  });
+
+  it('measures a three-year lease and closes the final rounded liability', () => {
+    const measurement = measureLease({
+      annualPaymentMinor: 12_000_000,
+      annualDiscountRateBps: 1_000,
+      termYears: 3
+    });
+    expect(measurement.initialLeaseLiabilityMinor).toBe(29_842_224);
+    const schedule = buildLeaseLiabilitySchedule(
+      measurement,
+      12_000_000,
+      1_000,
+      3
+    );
+    expect(schedule).toHaveLength(3);
+    expect(schedule[2]?.closingLiabilityMinor).toBe(0);
+  });
+
+  it('matches the five-year base-case decision metrics', () => {
+    const metrics = calculateInvestmentMetrics(
+      120_000_000,
+      [35_600_000, 35_600_000, 35_600_000, 35_600_000, 65_600_000],
+      1_200
+    );
+    expect(metrics.netPresentValueMinor).toBe(25_352_840);
+    expect(metrics.internalRateOfReturnPercent).toBe(19.49);
+    expect(metrics.profitabilityIndex).toBe(1.21);
+    expect(metrics.paybackYears).toBeCloseTo(3.37, 2);
+    expect(metrics.discountedPaybackYears).toBeCloseTo(4.32, 2);
+  });
+});
+
+==================== TEST: audit.test.ts ====================
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import {
+  classifyAccountingChange,
+  classifySubsequentEvent,
+  scoreAuditHunt
+} from '../src/domain/auditHunt.js';
+
+const hunt = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'public/content/audit-hunt-01.json'), 'utf8')
+) as {
+  trialBalance: { debitMinor: number; creditMinor: number }[];
+  findings: { id: string; severity: 'high' | 'medium' | 'low'; description: string }[];
+};
+
+describe('audit hunt and accounting change treatment', () => {
+  it('plants five findings in a balanced trial balance and grades follow-up candidates', () => {
+    const totalDebits = hunt.trialBalance.reduce((sum, row) => sum + row.debitMinor, 0);
+    const totalCredits = hunt.trialBalance.reduce((sum, row) => sum + row.creditMinor, 0);
+    expect(hunt.findings).toHaveLength(5);
+    expect(totalDebits).toBe(totalCredits);
+    expect(
+      scoreAuditHunt(['rejected-claim', 'made-up'], hunt.findings)
+    ).toEqual({
+      found: ['rejected-claim'],
+      missed: [
+        'inventory-count',
+        'capitalized-maintenance',
+        'missing-grni',
+        'late-journal'
+      ],
+      falsePositives: ['made-up'],
+      scorePercent: 20,
+      requiresFollowUp: true
+    });
+  });
+
+  it('distinguishes retrospective errors, prospective estimates and subsequent events', () => {
+    expect(classifyAccountingChange('prior_period_error')).toBe('retrospective');
+    expect(classifyAccountingChange('change_in_estimate')).toBe('prospective');
+    expect(classifySubsequentEvent(true)).toBe('adjusting');
+    expect(classifySubsequentEvent(false)).toBe('non_adjusting');
+  });
+});
+
+==================== TEST: banking-tax.test.ts ====================
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { discountBill, classifyOverdraft } from '../src/domain/banking.js';
+import { assessGuaranteeClaim, calculateGuaranteeCost } from '../src/domain/guarantees.js';
+import {
+  calculateDeferredTax,
+  estimateZakatTrainingOnly,
+  reconcileTaxableProfit
+} from '../src/domain/taxRecon.js';
+
+const bankingPackage = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'public/content/trade-banking.json'), 'utf8')
+) as {
+  letterOfCreditCycle: { ar: string; en: string }[];
+  taxExamples: { deferredTax: { expectedDeferredTaxLiabilityMinor: number } };
+};
+
+describe('guarantees, banking and practical tax reconciliation', () => {
+  it('calculates restricted guarantee margin, commission and a probable provision', () => {
+    expect(
+      calculateGuaranteeCost({
+        faceValueMinor: 25_000_000,
+        cashMarginPercentBps: 1_000,
+        annualCommissionPercentBps: 150,
+        termMonths: 12
+      })
+    ).toEqual({
+      restrictedCashMarginMinor: 2_500_000,
+      annualCommissionMinor: 375_000,
+      monthlyCommissionMinor: 31_250
+    });
+    expect(assessGuaranteeClaim('probable', 1_000_000)).toEqual({
+      provisionRequired: true,
+      provisionMinor: 1_000_000
+    });
+  });
+
+  it('calculates discounted bill, overdraft and deferred/current tax examples', () => {
+    expect(discountBill(10_000_000, 1_200, 90, true)).toEqual({
+      discountMinor: 300_000,
+      proceedsMinor: 9_700_000,
+      remainsRecognizedWithRecourse: true,
+      borrowingLiabilityMinor: 9_700_000
+    });
+    expect(classifyOverdraft(2_000_000, false)).toEqual({
+      overdraftLiabilityMinor: 2_000_000,
+      includedInCashAndCashEquivalents: false
+    });
+    expect(
+      calculateDeferredTax(80_000_000, 70_000_000, 2_000, true)
+        .deferredTaxLiabilityMinor
+    ).toBe(bankingPackage.taxExamples.deferredTax.expectedDeferredTaxLiabilityMinor);
+    expect(reconcileTaxableProfit(80_000_000, 5_000_000, 2_000_000, 2_000))
+      .toEqual({
+        accountingProfitMinor: 80_000_000,
+        taxableProfitMinor: 83_000_000,
+        currentTaxMinor: 16_600_000
+      });
+    expect(estimateZakatTrainingOnly(10_000_000, 250).disclaimer).toContain(
+      'not a fatwa'
+    );
+  });
+
+  it('keeps trade content bilingual and avoids implying local legal rules', () => {
+    expect(bankingPackage.letterOfCreditCycle.length).toBeGreaterThanOrEqual(6);
+    for (const step of bankingPackage.letterOfCreditCycle) {
+      expect(step.ar).toBeTruthy();
+      expect(step.en).toBeTruthy();
+    }
+  });
+});
+
+==================== TEST: batch2a.test.ts ====================
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import {
+  computeWeightedAttemptScore,
+  gradeDocumentStep,
+  gradeSetupStep
+} from '../src/domain/engine.js';
+import {
+  validateAttemptRecord,
+  validateProjectPackage
+} from '../src/domain/schemas.js';
+import type { ProjectPackage, StepAnswer } from '../src/domain/types.js';
+
+const rawProject = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'public/content/project-service-01.json'), 'utf-8')
+);
+
+describe('Batch 2A: Chart Setup, Document Inspection & Backward Compatibility', () => {
+  it('validates v2+ project package with setup and document stages', () => {
+    const res = validateProjectPackage(rawProject);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+
+    const majorVer = Number(res.data.version.split('.')[0]);
+    expect(majorVer).toBeGreaterThanOrEqual(2);
+    const setupSteps = res.data.steps.filter((s) => s.stage === 'setup');
+    const docSteps = res.data.steps.filter((s) => s.stage === 'document');
+    expect(setupSteps).toHaveLength(1);
+    expect(docSteps.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('grades chart of accounts classification into the 5 groups and normal sides', () => {
+    const project = rawProject as ProjectPackage;
+
+    const fullScore = gradeSetupStep(project.accounts, {
+      kind: 'setup',
+      classifications: project.accounts.map((a) => ({
+        code: a.code,
+        class: a.class,
+        normalSide: a.normalSide
+      }))
+    });
+    expect(fullScore.score).toBe(100);
+    expect(fullScore.passed).toBe(true);
+
+    const partial = gradeSetupStep(project.accounts, {
+      kind: 'setup',
+      classifications: project.accounts.map((a, idx) => ({
+        code: a.code,
+        class: idx === 0 ? 'liability' : a.class,
+        normalSide: a.normalSide
+      }))
+    });
+    expect(partial.score).toBeGreaterThan(80);
+    expect(partial.score).toBeLessThan(100);
+    expect(partial.passed).toBe(false);
+  });
+
+  it('grades defective documents doc-09 (MISSING_STAMP) and doc-10 (INVALID_TAX_NO) without requiring journal entries', () => {
+    const project = rawProject as ProjectPackage;
+    const doc09 = project.documents.find((d) => d.id === 'doc-09')!;
+    const doc10 = project.documents.find((d) => d.id === 'doc-10')!;
+    const stepDoc09 = project.steps.find((s) => s.id === 'step-doc-09')!;
+    const stepDoc10 = project.steps.find((s) => s.id === 'step-doc-10')!;
+
+    expect(stepDoc09.expected.lines).toHaveLength(0);
+    expect(stepDoc10.expected.lines).toHaveLength(0);
+
+    const res09 = gradeDocumentStep(doc09, {
+      kind: 'document',
+      decision: 'reject',
+      reasons: ['MISSING_STAMP']
+    });
+    expect(res09.score).toBe(100);
+    expect(res09.passed).toBe(true);
+
+    const res10 = gradeDocumentStep(doc10, {
+      kind: 'document',
+      decision: 'reject',
+      reasons: ['INVALID_TAX_NO']
+    });
+    expect(res10.score).toBe(100);
+    expect(res10.passed).toBe(true);
+
+    const halfCredit = gradeDocumentStep(doc09, {
+      kind: 'document',
+      decision: 'reject',
+      reasons: ['WRONG_RECIPIENT']
+    });
+    expect(halfCredit.score).toBe(50);
+    expect(halfCredit.passed).toBe(false);
+  });
+
+  it('keeps legacy v1.0.0 attempts valid and computes proportional stage weights', () => {
+    const project = rawProject as ProjectPackage;
+    const legacySteps = project.steps.filter(
+      (s) => s.stage === 'journal' || s.stage === 'adjustment'
+    );
+
+    const legacyAnswers: StepAnswer[] = legacySteps.map((s) => ({
+      stepId: s.id,
+      tryNo: 1,
+      response: { kind: 'journal', lines: s.expected.lines },
+      score: 100
+    }));
+
+    const attemptCheck = validateAttemptRecord({
+      schemaVersion: 1,
+      attemptId: 'att-legacy-v1',
+      projectId: 'service-01',
+      projectVersion: '1.0.0',
+      rubricVersion: '1.0.0',
+      mode: 'exam',
+      status: 'completed',
+      startedAt: '2026-01-01T09:00:00Z',
+      updatedAt: '2026-01-01T09:20:00Z',
+      answers: legacyAnswers,
+      finalScore: 100
+    });
+    expect(attemptCheck.ok).toBe(true);
+    expect(computeWeightedAttemptScore(legacySteps, legacyAnswers)).toBe(100);
+  });
+});
+
+==================== TEST: batch2b.test.ts ====================
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import {
+  computeTrialBalance,
+  expectedBucketForAccount,
+  generateExpectedClosingLines,
+  gradeStatementsStep
+} from '../src/domain/engine.js';
+import {
+  IFRS18_AND_SMES_NOTE,
+  buildFinancialStatementsFromEntries
+} from '../src/domain/statements.js';
+import { validateProjectPackage } from '../src/domain/schemas.js';
+import type { AccountDef, JournalLine, ProjectPackage } from '../src/domain/types.js';
+
+const rawProject = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'public/content/project-service-01.json'), 'utf-8')
+);
+
+describe('Batch 2B: IFRS 18 Financial Statements, Cash Flows & Closing Entries', () => {
+  it('validates project v2.1.0 with statements stage and IFRS 18 / SMEs note', () => {
+    const res = validateProjectPackage(rawProject);
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+
+    expect(res.data.version).toBe('2.1.0');
+    const stmtSteps = res.data.steps.filter((s) => s.stage === 'statements');
+    expect(stmtSteps).toHaveLength(1);
+    expect(IFRS18_AND_SMES_NOTE.en).toContain('IFRS 18');
+    expect(IFRS18_AND_SMES_NOTE.en).toContain('IFRS for SMEs');
+    expect(IFRS18_AND_SMES_NOTE.ar).toContain('IFRS 18');
+  });
+
+  it('computes IFRS 18 profit/loss, balance sheet, equity changes, and cash flows on project-service-01', () => {
+    const project = rawProject as ProjectPackage;
+    const priorEntries = project.steps
+      .filter((s) => s.stage !== 'setup' && s.stage !== 'document' && s.stage !== 'statements')
+      .map((s) => s.expected.lines);
+
+    const fs = buildFinancialStatementsFromEntries(project.accounts, priorEntries);
+    expect(fs.incomeStatement.operatingProfit).toBe(9950000);
+    expect(fs.incomeStatement.profitBeforeFinancingAndTax).toBe(9950000);
+    expect(fs.incomeStatement.netIncome).toBe(9950000);
+
+    expect(fs.balanceSheet.totalAssets).toBe(76950000);
+    expect(fs.balanceSheet.totalLiabilitiesAndEquity).toBe(76950000);
+    expect(fs.balanceSheet.isBalanced).toBe(true);
+
+    expect(fs.equityStatement.openingCapital).toBe(50000000);
+    expect(fs.equityStatement.endingRetainedEarnings).toBe(9950000);
+    expect(fs.equityStatement.endingTotalEquity).toBe(59950000);
+
+    expect(fs.cashFlowStatement.direct.netCashChange).toBe(52000000);
+    expect(fs.cashFlowStatement.indirect.operatingProfit).toBe(9950000);
+    expect(fs.cashFlowStatement.indirect.netCashChange).toBe(52000000);
+  });
+
+  it('closes temporary accounts via 3900 to 3200 and zeros out revenues and expenses', () => {
+    const project = rawProject as ProjectPackage;
+    const priorEntries = project.steps
+      .filter((s) => s.stage !== 'setup' && s.stage !== 'document' && s.stage !== 'statements')
+      .map((s) => s.expected.lines);
+
+    const closingLines = generateExpectedClosingLines(
+      project.accounts,
+      priorEntries,
+      '3900',
+      '3200'
+    );
+    expect(closingLines.length).toBeGreaterThan(0);
+
+    const postClosingTb = computeTrialBalance(project.accounts, [
+      ...priorEntries,
+      closingLines
+    ]);
+    expect(postClosingTb.balanced).toBe(true);
+    expect(postClosingTb.totalDebit).toBe(postClosingTb.totalCredit);
+
+    const nonZeroTempAccounts = postClosingTb.rows.filter(
+      (r) =>
+        (r.netDebit !== 0 || r.netCredit !== 0) &&
+        (r.account.class === 'revenue' ||
+          r.account.class === 'expense' ||
+          r.account.fsLine === 'income_summary')
+    );
+    expect(nonZeroTempAccounts).toHaveLength(0);
+
+    const retainedRow = postClosingTb.rows.find((r) => r.account.code === '3200');
+    expect(retainedRow?.netCredit).toBe(9950000);
+
+    const tbBeforeClose = computeTrialBalance(project.accounts, priorEntries);
+    const activeAccounts = tbBeforeClose.rows
+      .map((r) => r.account)
+      .filter((a) => a.fsLine !== 'income_summary');
+
+    const grade = gradeStatementsStep(project.accounts, priorEntries, {
+      kind: 'statements',
+      classifications: activeAccounts.map((a) => ({
+        code: a.code,
+        bucket: expectedBucketForAccount(a)
+      })),
+      closingLines
+    });
+    expect(grade.score).toBe(100);
+    expect(grade.passed).toBe(true);
+  });
+
+  it('verifies plan benchmark scenario: profit 3850, assets 24000, OCF -2100, ICF -6000, FCF 20000, post-close TB 24100', () => {
+    const benchmarkAccounts: AccountDef[] = [
+      { code: '1110', name: { ar: 'المصرف', en: 'Bank' }, class: 'asset', normalSide: 'debit', contra: false, fsLine: 'current_asset', ifrs18Category: 'none' },
+      { code: '1120', name: { ar: 'ذمم مدينة', en: 'Receivables' }, class: 'asset', normalSide: 'debit', contra: false, fsLine: 'current_asset', ifrs18Category: 'none' },
+      { code: '1140', name: { ar: 'إيجار مقدم', en: 'Prepaid Rent' }, class: 'asset', normalSide: 'debit', contra: false, fsLine: 'current_asset', ifrs18Category: 'none' },
+      { code: '1510', name: { ar: 'معدات', en: 'Equipment' }, class: 'asset', normalSide: 'debit', contra: false, fsLine: 'non_current_asset', ifrs18Category: 'none' },
+      { code: '1590', name: { ar: 'مجمع إهلاك', en: 'Accum Dep' }, class: 'asset', normalSide: 'credit', contra: true, fsLine: 'contra_asset', ifrs18Category: 'none' },
+      { code: '2120', name: { ar: 'مستحقات', en: 'Accrued Liab' }, class: 'liability', normalSide: 'credit', contra: false, fsLine: 'current_liability', ifrs18Category: 'none' },
+      { code: '3100', name: { ar: 'رأس المال', en: 'Capital' }, class: 'equity', normalSide: 'credit', contra: false, fsLine: 'equity', ifrs18Category: 'none' },
+      { code: '3200', name: { ar: 'أرباح مبقاة', en: 'Retained Earnings' }, class: 'equity', normalSide: 'credit', contra: false, fsLine: 'equity', ifrs18Category: 'none' },
+      { code: '3900', name: { ar: 'ملخص الدخل', en: 'Income Summary' }, class: 'equity', normalSide: 'credit', contra: false, fsLine: 'income_summary', ifrs18Category: 'none' },
+      { code: '4100', name: { ar: 'إيراد خدمات', en: 'Service Revenue' }, class: 'revenue', normalSide: 'credit', contra: false, fsLine: 'revenue', ifrs18Category: 'operating' },
+      { code: '5100', name: { ar: 'رواتب', en: 'Salaries' }, class: 'expense', normalSide: 'debit', contra: false, fsLine: 'expense', ifrs18Category: 'operating' },
+      { code: '5200', name: { ar: 'إيجار', en: 'Rent' }, class: 'expense', normalSide: 'debit', contra: false, fsLine: 'expense', ifrs18Category: 'operating' },
+      { code: '5300', name: { ar: 'إهلاك', en: 'Depreciation' }, class: 'expense', normalSide: 'debit', contra: false, fsLine: 'expense', ifrs18Category: 'operating' },
+      { code: '5400', name: { ar: 'كهرباء', en: 'Electricity' }, class: 'expense', normalSide: 'debit', contra: false, fsLine: 'expense', ifrs18Category: 'operating' }
+    ];
+
+    const entries: JournalLine[][] = [
+      [{ account: '1110', side: 'debit', amount: 20000000 }, { account: '3100', side: 'credit', amount: 20000000 }],
+      [{ account: '1510', side: 'debit', amount: 6000000 }, { account: '1110', side: 'credit', amount: 6000000 }],
+      [{ account: '1140', side: 'debit', amount: 2400000 }, { account: '1110', side: 'credit', amount: 2400000 }],
+      [{ account: '1120', side: 'debit', amount: 3500000 }, { account: '4100', side: 'credit', amount: 3500000 }],
+      [{ account: '1110', side: 'debit', amount: 1500000 }, { account: '1120', side: 'debit', amount: 500000 }, { account: '4100', side: 'credit', amount: 2000000 }],
+      [{ account: '5100', side: 'debit', amount: 1200000 }, { account: '1110', side: 'credit', amount: 1200000 }],
+      [{ account: '5200', side: 'debit', amount: 200000 }, { account: '1140', side: 'credit', amount: 200000 }],
+      [{ account: '5300', side: 'debit', amount: 100000 }, { account: '1590', side: 'credit', amount: 100000 }],
+      [{ account: '5400', side: 'debit', amount: 150000 }, { account: '2120', side: 'credit', amount: 150000 }]
+    ];
+
+    const fs = buildFinancialStatementsFromEntries(benchmarkAccounts, entries);
+    expect(fs.incomeStatement.operatingProfit).toBe(3850000);
+    expect(fs.balanceSheet.totalAssets).toBe(24000000);
+    expect(fs.cashFlowStatement.direct.operatingCashFlow).toBe(-2100000);
+    expect(fs.cashFlowStatement.indirect.operatingCashFlow).toBe(-2100000);
+    expect(fs.cashFlowStatement.direct.investingCashFlow).toBe(-6000000);
+    expect(fs.cashFlowStatement.direct.financingCashFlow).toBe(20000000);
+    expect(fs.cashFlowStatement.direct.netCashChange).toBe(11900000);
+
+    const closing = generateExpectedClosingLines(benchmarkAccounts, entries, '3900', '3200');
+    const postTb = computeTrialBalance(benchmarkAccounts, [...entries, closing]);
+    expect(postTb.balanced).toBe(true);
+    expect(postTb.totalDebit).toBe(24100000);
+    expect(postTb.totalCredit).toBe(24100000);
+  });
+});
+
+==================== TEST: batch2c.test.ts ====================
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import {
+  computeTrialBalance,
+  evaluateOverallProficiency,
+  expectedBucketForAccount,
+  generateExpectedClosingLines,
+  gradeStatementsStep
+} from '../src/domain/engine.js';
+import { buildFinancialStatementsFromEntries } from '../src/domain/statements.js';
+import { validateProjectPackage } from '../src/domain/schemas.js';
+import type { AttemptRecord, ProjectPackage } from '../src/domain/types.js';
+
+const rawMerch = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'public/content/project-merchandising-01.json'), 'utf-8')
+);
+const rawMfg = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'public/content/project-manufacturing-01.json'), 'utf-8')
+);
+
+function makeExamAttempt(id: string, projectId: string, score: number): AttemptRecord {
+  return {
+    schemaVersion: 1,
+    attemptId: id,
+    projectId,
+    projectVersion: '2.0.0',
+    rubricVersion: '2.2.0',
+    mode: 'exam',
+    status: 'completed',
+    startedAt: '2026-02-01T10:00:00Z',
+    updatedAt: '2026-02-01T11:00:00Z',
+    answers: [],
+    finalScore: score
+  };
+}
+
+describe('Batch 2C: Merchandising & Manufacturing Projects + 3-Project Level Gate', () => {
+  it('validates merchandising-01 package, generates balanced IFRS 18 statements, and closes accounts cleanly', () => {
+    const valid = validateProjectPackage(rawMerch);
+    expect(valid.ok).toBe(true);
+    if (!valid.ok) return;
+
+    const project = valid.data as ProjectPackage;
+    expect(project.steps.length).toBeGreaterThanOrEqual(15);
+    expect(project.steps.length).toBeLessThanOrEqual(25);
+
+    const journalEntries = project.steps
+      .filter((s) => s.stage !== 'setup' && s.stage !== 'document' && s.stage !== 'statements')
+      .map((s) => s.expected.lines);
+
+    const fs = buildFinancialStatementsFromEntries(project.accounts, journalEntries);
+    expect(fs.incomeStatement.operatingProfit).toBe(6480000);
+    expect(fs.incomeStatement.netIncome).toBe(6480000);
+    expect(fs.balanceSheet.totalAssets).toBe(74480000);
+    expect(fs.balanceSheet.totalLiabilitiesAndEquity).toBe(74480000);
+    expect(fs.balanceSheet.isBalanced).toBe(true);
+
+    const closing = generateExpectedClosingLines(project.accounts, journalEntries, '3900', '3200');
+    const postTb = computeTrialBalance(project.accounts, [...journalEntries, closing]);
+    expect(postTb.balanced).toBe(true);
+
+    const tbBefore = computeTrialBalance(project.accounts, journalEntries);
+    const activeAccounts = tbBefore.rows
+      .map((r) => r.account)
+      .filter((a) => a.fsLine !== 'income_summary');
+
+    const grade = gradeStatementsStep(project.accounts, journalEntries, {
+      kind: 'statements',
+      classifications: activeAccounts.map((a) => ({
+        code: a.code,
+        bucket: expectedBucketForAccount(a)
+      })),
+      closingLines: closing
+    });
+    expect(grade.score).toBe(100);
+    expect(grade.passed).toBe(true);
+  });
+
+  it('validates manufacturing-01 package, generates balanced IFRS 18 statements, and closes accounts cleanly', () => {
+    const valid = validateProjectPackage(rawMfg);
+    expect(valid.ok).toBe(true);
+    if (!valid.ok) return;
+
+    const project = valid.data as ProjectPackage;
+    expect(project.steps.length).toBeGreaterThanOrEqual(15);
+    expect(project.steps.length).toBeLessThanOrEqual(25);
+
+    const journalEntries = project.steps
+      .filter((s) => s.stage !== 'setup' && s.stage !== 'document' && s.stage !== 'statements')
+      .map((s) => s.expected.lines);
+
+    const fs = buildFinancialStatementsFromEntries(project.accounts, journalEntries);
+    expect(fs.incomeStatement.operatingProfit).toBe(8500000);
+    expect(fs.incomeStatement.netIncome).toBe(8500000);
+    expect(fs.balanceSheet.totalAssets).toBe(133500000);
+    expect(fs.balanceSheet.totalLiabilitiesAndEquity).toBe(133500000);
+    expect(fs.balanceSheet.isBalanced).toBe(true);
+
+    const closing = generateExpectedClosingLines(project.accounts, journalEntries, '3900', '3200');
+    const postTb = computeTrialBalance(project.accounts, [...journalEntries, closing]);
+    expect(postTb.balanced).toBe(true);
+
+    const tbBefore = computeTrialBalance(project.accounts, journalEntries);
+    const activeAccounts = tbBefore.rows
+      .map((r) => r.account)
+      .filter((a) => a.fsLine !== 'income_summary');
+
+    const grade = gradeStatementsStep(project.accounts, journalEntries, {
+      kind: 'statements',
+      classifications: activeAccounts.map((a) => ({
+        code: a.code,
+        bucket: expectedBucketForAccount(a)
+      })),
+      closingLines: closing
+    });
+    expect(grade.score).toBe(100);
+    expect(grade.passed).toBe(true);
+  });
+
+  it('requires 3 distinct completed projects in exam mode before granting an overall proficiency level', () => {
+    const twoProjects = [
+      makeExamAttempt('a1', 'service-01', 90),
+      makeExamAttempt('a2', 'service-01', 95),
+      makeExamAttempt('a3', 'merchandising-01', 85)
+    ];
+    const notYet = evaluateOverallProficiency(twoProjects, 3);
+    expect(notYet.eligible).toBe(false);
+    expect(notYet.completedDistinctProjects).toBe(2);
+    expect(notYet.level).toBeNull();
+
+    const threeProjects = [
+      ...twoProjects,
+      makeExamAttempt('a4', 'manufacturing-01', 90)
+    ];
+    const ready = evaluateOverallProficiency(threeProjects, 3);
+    expect(ready.eligible).toBe(true);
+    expect(ready.completedDistinctProjects).toBe(3);
+    expect(ready.averageScore).toBe(90);
+    expect(ready.level).toBe('excellent');
+  });
+});
+
+==================== TEST: batch3a.test.ts ====================
+import { describe, expect, it } from 'vitest';
+import {
+  ARCHIVE_EXERCISES,
+  ARCHIVE_FOLDERS,
+  INITIAL_MASTER_INDEX,
+  evaluateArchiveExercise
+} from '../src/domain/archiveLab.js';
+import {
+  buildArchiveFoldersZip,
+  buildExcelTemplate
+} from '../src/domain/generators.js';
+
+describe('Batch 3A: Accounting Archive Lab, Naming Rules, ZIP & Excel (.xlsx) Templates', () => {
+  it('defines the standard 00_Master_Index, 01_Companies (5 subfolders), and 02_Personal_Files tree', () => {
+    const ids = ARCHIVE_FOLDERS.map((f) => f.id);
+    expect(ids).toContain('00_Master_Index');
+    expect(ids).toContain('01_Companies/Customers');
+    expect(ids).toContain('01_Companies/Suppliers');
+    expect(ids).toContain('01_Companies/Treasury');
+    expect(ids).toContain('01_Companies/Banks');
+    expect(ids).toContain('01_Companies/Reports');
+    expect(ids).toContain('02_Personal_Files');
+    expect(INITIAL_MASTER_INDEX.length).toBeGreaterThanOrEqual(5);
+  });
+
+  it('grades standard YYYY-MM-DD_Section_Party_Number.pdf file naming and folder placement accurately', () => {
+    const ex1 = ARCHIVE_EXERCISES[0]!;
+
+    const perfect = evaluateArchiveExercise(
+      ex1,
+      '2026-02-12_Sales_AlWaha_INV105.pdf',
+      '01_Companies/Customers'
+    );
+    expect(perfect.passed).toBe(true);
+    expect(perfect.score).toBe(100);
+    expect(perfect.errors).toHaveLength(0);
+
+    const wrongFolder = evaluateArchiveExercise(
+      ex1,
+      '2026-02-12_Sales_AlWaha_INV105.pdf',
+      '01_Companies/Suppliers'
+    );
+    expect(wrongFolder.passed).toBe(false);
+    expect(wrongFolder.errors).toContain('WRONG_FOLDER');
+
+    const badFormat = evaluateArchiveExercise(
+      ex1,
+      'invoice_105.pdf',
+      '01_Companies/Customers'
+    );
+    expect(badFormat.passed).toBe(false);
+    expect(badFormat.errors).toContain('INVALID_FORMAT');
+  });
+
+  it('generates a valid PK ZIP archive containing the complete folder structure', () => {
+    const zipBytes = buildArchiveFoldersZip();
+    expect(zipBytes[0]).toBe(0x50); // 'P'
+    expect(zipBytes[1]).toBe(0x4b); // 'K'
+    const textContent = new TextDecoder('latin1').decode(zipBytes);
+    expect(textContent).toContain('00_Master_Index/README.txt');
+    expect(textContent).toContain('01_Companies/Customers/.keep');
+    expect(textContent).toContain('01_Companies/Suppliers/.keep');
+    expect(textContent).toContain('01_Companies/Treasury/.keep');
+    expect(textContent).toContain('01_Companies/Banks/.keep');
+    expect(textContent).toContain('01_Companies/Reports/.keep');
+    expect(textContent).toContain('02_Personal_Files/.keep');
+  });
+
+  it('generates valid OpenXML (.xlsx) templates with active Excel formulas', () => {
+    const masterTpl = buildExcelTemplate('master_index');
+    expect(masterTpl.fileName.endsWith('.xlsx')).toBe(true);
+    expect(masterTpl.bytes[0]).toBe(0x50);
+    expect(masterTpl.bytes[1]).toBe(0x4b);
+    const masterText = new TextDecoder('latin1').decode(masterTpl.bytes);
+    expect(masterText).toContain('xl/worksheets/sheet1.xml');
+    expect(masterText).toContain('COUNTA(A2:A3)');
+    expect(masterText).toContain('SUM(G2:G3)');
+
+    const journalTpl = buildExcelTemplate('journal');
+    const journalText = new TextDecoder('latin1').decode(journalTpl.bytes);
+    expect(journalText).toContain('SUM(E2:E3)');
+    expect(journalText).toContain('IF(E4=F4');
+
+    const tbTpl = buildExcelTemplate('trial_balance');
+    const tbText = new TextDecoder('latin1').decode(tbTpl.bytes);
+    expect(tbText).toContain('SUM(C2:C3)');
+  });
+});
+
+==================== TEST: batch3b.test.ts ====================
+import { describe, expect, it } from 'vitest';
+import {
+  ERP_FLOW_EXAMPLES,
+  ERP_REGIONAL_VAT_NOTE,
+  ERP_SYSTEM_SOURCES,
+  ERP_TERMINOLOGY_MATRIX,
+  VAT_RATE_RULES,
+  ZAKAT_DISCLAIMER_NOTE,
+  ZAKAT_SOURCE_META,
+  calculateNetVatPayable,
+  calculateVat,
+  calculateZakat,
+  verifyAllErpFlowsBalanced
+} from '../src/domain/erpTaxZakat.js';
+
+describe('Batch 3B: Cloud ERP Flows, Terminology Matrix, VAT & Zakat', () => {
+  it('verifies all 6 cloud ERP workflows produce balanced back-end journal entries', () => {
+    expect(ERP_FLOW_EXAMPLES).toHaveLength(6);
+    expect(verifyAllErpFlowsBalanced()).toBe(true);
+  });
+
+  it('compares terminology across all 6 cloud ERPs with official documentation sources and verification dates', () => {
+    expect(ERP_TERMINOLOGY_MATRIX.length).toBeGreaterThanOrEqual(6);
+    expect(ERP_SYSTEM_SOURCES).toHaveLength(6);
+    for (const src of ERP_SYSTEM_SOURCES) {
+      expect(src.sourceTitle.ar.length).toBeGreaterThan(0);
+      expect(src.sourceTitle.en.length).toBeGreaterThan(0);
+      expect(src.verifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
+
+  it('validates VAT rates metadata (country, source, effectiveDate, verifiedAt) and hypothetical training tag', () => {
+    expect(ERP_REGIONAL_VAT_NOTE.ar).toContain('ليبيا');
+    expect(ERP_REGIONAL_VAT_NOTE.en).toContain('Libya');
+    expect(VAT_RATE_RULES.length).toBeGreaterThanOrEqual(4);
+
+    for (const rule of VAT_RATE_RULES) {
+      expect(rule.country.ar.length).toBeGreaterThan(0);
+      expect(rule.source.en.length).toBeGreaterThan(0);
+      expect(rule.effectiveDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(rule.verifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+
+    const hypothetical = VAT_RATE_RULES.find((r) => r.isHypotheticalTraining);
+    expect(hypothetical).toBeDefined();
+    expect(hypothetical?.country.ar).toContain('افتراضية للتدريب');
+  });
+
+  it('calculates exclusive/inclusive VAT and net VAT payable/refundable accurately in integer minor units', () => {
+    // 1000.000 exclusive @ 15% => 150.000 VAT, 1150.000 gross
+    const excl = calculateVat(1000000, 15, 'exclusive');
+    expect(excl.netAmountMinor).toBe(1000000);
+    expect(excl.vatAmountMinor).toBe(150000);
+    expect(excl.grossAmountMinor).toBe(1150000);
+
+    // 1150.000 inclusive @ 15% => 1000.000 net, 150.000 VAT
+    const incl = calculateVat(1150000, 15, 'inclusive');
+    expect(incl.netAmountMinor).toBe(1000000);
+    expect(incl.vatAmountMinor).toBe(150000);
+    expect(incl.grossAmountMinor).toBe(1150000);
+
+    // Output 1500.000 - Input 900.000 = 600.000 payable
+    const netPay = calculateNetVatPayable(1500000, 900000);
+    expect(netPay.netPayableMinor).toBe(600000);
+    expect(netPay.isRefundOrCredit).toBe(false);
+
+    // Output 500.000 - Input 800.000 = -300.000 credit/refundable
+    const netCredit = calculateNetVatPayable(500000, 800000);
+    expect(netCredit.netPayableMinor).toBe(-300000);
+    expect(netCredit.isRefundOrCredit).toBe(true);
+  });
+
+  it('calculates Zakat at 2.5% when meeting Nisab and includes Shariah non-fatwa disclaimer', () => {
+    expect(ZAKAT_DISCLAIMER_NOTE.ar).toContain('ليس فتوى');
+    expect(ZAKAT_DISCLAIMER_NOTE.en).toContain('not a religious fatwa');
+    expect(ZAKAT_SOURCE_META.ratePercent).toBe(2.5);
+    expect(ZAKAT_SOURCE_META.hijriRatePercent).toBe(2.5);
+    expect(ZAKAT_SOURCE_META.gregorianRatePercent).toBe(2.577);
+    expect(ZAKAT_SOURCE_META.source.en).toContain('FAS 39');
+    expect(ZAKAT_SOURCE_META.verifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+
+    // Assets 120,000 - Liab 20,000 = Base 100,000 >= Nisab 15,000 => Zakat 2,500
+    const dueRes = calculateZakat(120000000, 20000000, 15000000);
+    expect(dueRes.meetsNisab).toBe(true);
+    expect(dueRes.zakatBaseMinor).toBe(100000000);
+    expect(dueRes.zakatDueMinor).toBe(2500000);
+
+    // Base 10,000 < Nisab 15,000 => Zakat 0
+    const exemptRes = calculateZakat(30000000, 20000000, 15000000);
+    expect(exemptRes.meetsNisab).toBe(false);
+    expect(exemptRes.zakatDueMinor).toBe(0);
+  });
+});
+
+==================== TEST: batch4a.test.ts ====================
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  DEFAULT_RUNTIME_CONFIG,
+  canDeletePackageVersion,
+  computeSha256Hex,
+  mergeRuntimeConfigSafely,
+  validateAppRuntimeConfig,
+  validatePackageCatalog
+} from '../src/domain/packagesConfig.js';
+import { getAttemptStepIds, migrateAttemptRecord } from '../src/domain/migrations.js';
+import {
+  getTotalInstalledBytes,
+  installPackageAtomically,
+  listInstalledPackages,
+  removeInstalledPackage
+} from '../src/storage/packageStore.js';
+import type { AttemptRecord } from '../src/domain/types.js';
+
+const rawConfig = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'public/config.json'), 'utf-8')
+);
+const rawCatalog = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'public/catalog.json'), 'utf-8')
+);
+const rawServiceProjectText = readFileSync(
+  resolve(process.cwd(), 'public/content/project-service-01.json'),
+  'utf-8'
+);
+
+function createMemoryStorage() {
+  const store = new Map<string, string>();
+  return {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => {
+      store.set(k, v);
+    },
+    removeItem: (k: string) => {
+      store.delete(k);
+    },
+    clear: () => store.clear()
+  };
+}
+
+describe('Batch 4A: On-Demand Packages, Atomic Cache & Safe config.json', () => {
+  beforeEach(() => {
+    Object.defineProperty(globalThis, 'localStorage', {
+      value: createMemoryStorage(),
+      configurable: true
+    });
+  });
+
+  it('validates public/config.json and public/catalog.json against strict schema bounds', () => {
+    const cfgCheck = validateAppRuntimeConfig(rawConfig);
+    expect(cfgCheck.ok).toBe(true);
+
+    const catCheck = validatePackageCatalog(rawCatalog);
+    expect(catCheck.ok).toBe(true);
+    if (!catCheck.ok) return;
+    expect(catCheck.data.packages.length).toBeGreaterThanOrEqual(3);
+
+    const placeholderCatalog = structuredClone(rawCatalog);
+    placeholderCatalog.packages[0].sha256 = 'computed-at-runtime-or-verified-by-schema';
+    expect(validatePackageCatalog(placeholderCatalog).ok).toBe(false);
+  });
+
+  it('pins ordered step IDs while retaining the legacy v1 stage selection', () => {
+    const project = JSON.parse(rawServiceProjectText);
+    const stepIds = getAttemptStepIds(project, '1.0.0');
+    expect(stepIds.length).toBeGreaterThan(0);
+    expect(
+      project.steps
+        .filter((step: { stage: string }) => step.stage === 'journal' || step.stage === 'adjustment')
+        .map((step: { id: string }) => step.id)
+    ).toEqual(stepIds);
+
+    const migrated = migrateAttemptRecord(
+      {
+        schemaVersion: 1,
+        attemptId: 'legacy',
+        projectId: project.id,
+        projectVersion: '1.0.0',
+        rubricVersion: '1.0.0',
+        mode: 'practice',
+        status: 'in_progress',
+        startedAt: '2026-01-01T00:00:00Z',
+        updatedAt: '2026-01-01T00:00:00Z',
+        answers: [],
+        finalScore: null
+      },
+      project
+    );
+    expect(migrated.stepIds).toEqual(stepIds);
+  });
+
+  it('rejects malformed or out-of-bounds config.json and preserves the last valid config', () => {
+    const validFirst = mergeRuntimeConfigSafely(DEFAULT_RUNTIME_CONFIG, rawConfig);
+    expect(validFirst.updated).toBe(true);
+
+    const brokenOutOfBounds = {
+      ...rawConfig,
+      limits: {
+        maxDecimalPlaces: 99,
+        minPassScore: -10,
+        requiredDistinctProjectsForLevel: 0
+      }
+    };
+    const rejected = mergeRuntimeConfigSafely(validFirst.config, brokenOutOfBounds);
+    expect(rejected.updated).toBe(false);
+    expect(rejected.config.contentVersion).toBe(validFirst.config.contentVersion);
+    expect(rejected.config.limits.maxDecimalPlaces).toBe(6);
+  });
+
+  it('accepts optional privacy integrations only with safe public configuration', () => {
+    const legacyConfig = { ...rawConfig } as Record<string, unknown>;
+    delete legacyConfig.integrations;
+    const legacyResult = validateAppRuntimeConfig(legacyConfig);
+    expect(legacyResult.ok).toBe(true);
+    if (legacyResult.ok) {
+      expect(legacyResult.data.integrations.feedbackUrl).toBe('');
+    }
+
+    const configWithIntegrations = {
+      ...rawConfig,
+      integrations: {
+        googleDriveClientId: 'example.apps.googleusercontent.com',
+        cloudflareAnalyticsToken: '0123456789abcdef',
+        feedbackUrl: 'https://example.test/feedback'
+      }
+    };
+    const accepted = validateAppRuntimeConfig(configWithIntegrations);
+    expect(accepted.ok).toBe(true);
+    if (accepted.ok) {
+      expect(accepted.data.integrations.googleDriveClientId).toBe(
+        'example.apps.googleusercontent.com'
+      );
+    }
+
+    expect(
+      validateAppRuntimeConfig({
+        ...configWithIntegrations,
+        integrations: { ...configWithIntegrations.integrations, feedbackUrl: 'javascript:alert(1)' }
+      }).ok
+    ).toBe(false);
+    expect(
+      validateAppRuntimeConfig({
+        ...configWithIntegrations,
+        integrations: { ...configWithIntegrations.integrations, cloudflareAnalyticsToken: 'short' }
+      }).ok
+    ).toBe(false);
+  });
+
+  it('installs a package atomically after SHA-256 and schema verification, and leaves no partial state when interrupted', async () => {
+    const realHash = await computeSha256Hex(rawServiceProjectText);
+    const pkgMeta = {
+      id: 'service-01',
+      version: '2.1.0',
+      type: 'service' as const,
+      path: './content/project-service-01.json',
+      sizeBytes: rawServiceProjectText.length,
+      sha256: realHash,
+      title: { ar: 'خدمي', en: 'Service' },
+      description: { ar: 'وصف', en: 'Desc' }
+    };
+
+    // Simulate interrupted/truncated download
+    const interruptedFetch = (async () =>
+      new Response(rawServiceProjectText.slice(0, 120), { status: 200 })) as unknown as typeof fetch;
+
+    const failRes = await installPackageAtomically(pkgMeta, interruptedFetch);
+    expect(failRes.ok).toBe(false);
+    expect(listInstalledPackages()).toHaveLength(0);
+    expect(getTotalInstalledBytes()).toBe(0);
+
+    // Simulate complete valid download
+    const okFetch = (async () =>
+      new Response(rawServiceProjectText, { status: 200 })) as unknown as typeof fetch;
+
+    const mismatchRes = await installPackageAtomically(
+      { ...pkgMeta, sha256: '0'.repeat(64) },
+      okFetch
+    );
+    expect(mismatchRes.ok).toBe(false);
+    expect(listInstalledPackages()).toHaveLength(0);
+
+    const okRes = await installPackageAtomically(pkgMeta, okFetch);
+    expect(okRes.ok).toBe(true);
+    expect(listInstalledPackages()).toHaveLength(1);
+    expect(getTotalInstalledBytes()).toBeGreaterThan(0);
+
+    let downloadCount = 0;
+    const staleThenFreshFetch = (async () => {
+      downloadCount += 1;
+      return new Response(
+        downloadCount === 1 ? '{"stale":true}' : rawServiceProjectText,
+        { status: 200 }
+      );
+    }) as unknown as typeof fetch;
+    const update = vi.fn(async () => undefined);
+    vi.stubGlobal('navigator', {
+      serviceWorker: {
+        getRegistration: async () => ({ update })
+      }
+    });
+    try {
+      const retried = await installPackageAtomically(pkgMeta, staleThenFreshFetch);
+      expect(retried.ok).toBe(true);
+      expect(downloadCount).toBe(2);
+      expect(update).toHaveBeenCalledTimes(1);
+      expect(listInstalledPackages()).toHaveLength(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('blocks deleting a package version linked to an in-progress attempt, and allows deleting once completed', async () => {
+    const realHash = await computeSha256Hex(rawServiceProjectText);
+    const pkgMeta = {
+      id: 'service-01',
+      version: '2.1.0',
+      type: 'service' as const,
+      path: './content/project-service-01.json',
+      sizeBytes: rawServiceProjectText.length,
+      sha256: realHash,
+      title: { ar: 'خدمي', en: 'Service' },
+      description: { ar: 'وصف', en: 'Desc' }
+    };
+
+    const okFetch = (async () =>
+      new Response(rawServiceProjectText, { status: 200 })) as unknown as typeof fetch;
+    await installPackageAtomically(pkgMeta, okFetch);
+
+    const activeAttempts: AttemptRecord[] = [
+      {
+        schemaVersion: 1,
+        attemptId: 'att-running',
+        projectId: 'service-01',
+        projectVersion: '2.1.0',
+        rubricVersion: '2.2.0',
+        mode: 'exam',
+        status: 'in_progress',
+        startedAt: '2026-12-24T10:00:00Z',
+        updatedAt: '2026-12-24T10:05:00Z',
+        answers: [],
+        finalScore: null
+      }
+    ];
+
+    expect(canDeletePackageVersion('service-01', '2.1.0', activeAttempts).allowed).toBe(false);
+    const blockedRemove = await removeInstalledPackage('service-01', '2.1.0', activeAttempts);
+    expect(blockedRemove.ok).toBe(false);
+    expect(listInstalledPackages()).toHaveLength(1);
+
+    const completedAttempts: AttemptRecord[] = [
+      { ...activeAttempts[0]!, status: 'completed', finalScore: 92 }
+    ];
+    const allowedRemove = await removeInstalledPackage('service-01', '2.1.0', completedAttempts);
+    expect(allowedRemove.ok).toBe(true);
+    expect(listInstalledPackages()).toHaveLength(0);
+  });
+});
+
+==================== TEST: batch4b.test.ts ====================
+import { readFileSync, statSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { escapeHtml, wrapLtrNumber } from '../src/domain/sanitize.js';
+
+const indexHtml = readFileSync(resolve(process.cwd(), 'index.html'), 'utf-8');
+const pkgJson = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'package.json'), 'utf-8')
+);
+const aboutViewSrc = readFileSync(
+  resolve(process.cwd(), 'src/ui/aboutView.ts'),
+  'utf-8'
+);
+
+describe('Batch 4B: Security Audit, Sanitization, Accessibility & Launch Readiness', () => {
+  it('enforces strict Content-Security-Policy in index.html without unsafe external origins', () => {
+    expect(indexHtml).toContain('Content-Security-Policy');
+    expect(indexHtml).toContain("default-src 'self'");
+    expect(indexHtml).toContain("object-src 'none'");
+    expect(indexHtml).toContain("base-uri 'self'");
+  });
+
+  it('sanitizes imported HTML/XSS strings and isolates LTR numbers inside RTL context', () => {
+    const malicious = '<script>alert("xss")</script><img src=x onerror=alert(1)>';
+    const clean = escapeHtml(malicious);
+    expect(clean).not.toContain('<script>');
+    expect(clean).not.toContain('<img');
+    expect(clean).toContain('&lt;script&gt;');
+
+    const isolated = wrapLtrNumber('12,500.000 LYD');
+    expect(isolated).toBe('<bdi dir="ltr">12,500.000 LYD</bdi>');
+  });
+
+  it('audits production dependencies to ensure minimal local footprint and no heavy UI framework', () => {
+    const deps = Object.keys(pkgJson.dependencies ?? {});
+    expect(deps).toEqual(['ajv', 'idb']);
+    expect(deps).not.toContain('react');
+    expect(deps).not.toContain('vue');
+    expect(deps).not.toContain('angular');
+  });
+
+  it('includes self-assessment disclaimer, content-review caveat, privacy, licenses, install guides, and rollback instructions in About view', () => {
+    expect(aboutViewSrc).toContain('2026-12-26');
+    expect(aboutViewSrc).toContain('Accountant review required before publication');
+    expect(aboutViewSrc).toContain('IndexedDB');
+    expect(aboutViewSrc).toContain('Safari');
+    expect(aboutViewSrc).toContain('Chrome');
+    expect(aboutViewSrc).toContain('git revert');
+  });
+
+  it('keeps initial HTML shell lightweight under 10 KB for fast mobile first load', () => {
+    const htmlBytes = statSync(resolve(process.cwd(), 'index.html')).size;
+    expect(htmlBytes).toBeLessThan(10240);
+  });
+});
+
+==================== TEST: cashflow.test.ts ====================
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { computeTrialBalance, isBalanced } from '../src/domain/engine.js';
+import { buildFinancialStatementsFromEntries } from '../src/domain/statements.js';
+import { validateProjectPackage } from '../src/domain/schemas.js';
+import type { AccountDef, JournalLine, ProjectPackage } from '../src/domain/types.js';
+
+const projectFiles = [
+  'project-service-01.json',
+  'project-merchandising-01.json',
+  'project-manufacturing-01.json'
+];
+
+const expectedCashChanges: Record<string, number> = {
+  'project-service-01.json': 52000000,
+  'project-merchandising-01.json': 52000000,
+  'project-manufacturing-01.json': 67700000
+};
+
+function projectJournalEntries(project: ProjectPackage): JournalLine[][] {
+  return project.steps
+    .filter(
+      (step) =>
+        step.stage !== 'setup' &&
+        step.stage !== 'document' &&
+        step.stage !== 'statements'
+    )
+    .map((step) => step.expected.lines);
+}
+
+function cashAccountCodes(accounts: AccountDef[]): Set<string> {
+  const markedCashAccounts = accounts.filter((account) => account.isCash);
+  const hasStandardCashAccount = accounts.some(
+    (account) =>
+      account.fsLine === 'current_asset' &&
+      (account.code === '1010' || account.code === '1020')
+  );
+  return new Set(
+    (markedCashAccounts.length > 0
+      ? markedCashAccounts
+      : accounts.filter(
+          (account) =>
+            account.fsLine === 'current_asset' &&
+            (account.code === '1010' ||
+              account.code === '1020' ||
+              (account.code === '1110' && !hasStandardCashAccount))
+        )
+      )
+      .map((account) => account.code)
+  );
+}
+
+function actualCashChange(entries: JournalLine[][], cashCodes: Set<string>): number {
+  return entries.reduce(
+    (total, entry) =>
+      total +
+      entry.reduce(
+        (change, line) =>
+          change +
+          (cashCodes.has(line.account)
+            ? line.side === 'debit'
+              ? line.amount
+              : -line.amount
+            : 0),
+        0
+      ),
+    0
+  );
+}
+
+describe('Cash flow statement reconciliation', () => {
+  it.each(projectFiles)('%s has balanced statements and reconciled cash flows', (file) => {
+    const rawProject: unknown = JSON.parse(
+      readFileSync(resolve(process.cwd(), 'public/content', file), 'utf-8')
+    );
+    const validation = validateProjectPackage(rawProject);
+    expect(validation.ok).toBe(true);
+    if (!validation.ok) return;
+
+    const project = validation.data;
+    const entries = projectJournalEntries(project);
+    expect(entries.every(isBalanced)).toBe(true);
+
+    const trialBalance = computeTrialBalance(project.accounts, entries);
+    const statements = buildFinancialStatementsFromEntries(project.accounts, entries);
+    const cashChange = actualCashChange(entries, cashAccountCodes(project.accounts));
+
+    expect(trialBalance.balanced).toBe(true);
+    expect(statements.totalTrialDebit).toBe(statements.totalTrialCredit);
+    expect(statements.balanceSheet.isBalanced).toBe(true);
+    expect(statements.balanceSheet.totalAssets).toBe(
+      statements.balanceSheet.totalLiabilitiesAndEquity
+    );
+    expect(statements.cashFlowStatement.direct.netCashChange).toBe(cashChange);
+    expect(statements.cashFlowStatement.indirect.netCashChange).toBe(cashChange);
+    expect(cashChange).toBe(expectedCashChanges[file]);
+    expect(statements.cashFlowStatement.direct.operatingCashFlow).toBe(
+      statements.cashFlowStatement.indirect.operatingCashFlow
+    );
+    const wc = statements.cashFlowStatement.indirect.workingCapitalDetails;
+    const wcSum =
+      wc.receivablesChange +
+      wc.inventoryChange +
+      wc.prepaymentsChange +
+      wc.payablesAndAccrualsChange +
+      wc.unearnedRevenueChange;
+    expect(wcSum).toBe(statements.cashFlowStatement.indirect.workingCapitalAdjustments);
+    expect(statements.cashFlowStatement.direct.netCashChange).toBe(
+      statements.cashFlowStatement.indirect.netCashChange
+    );
+  });
+});
+
+==================== TEST: controls.test.ts ====================
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import {
+  assessSegregationOfDuties,
+  evaluateThreeWayMatch
+} from '../src/domain/controls.js';
+
+const controls = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'public/content/forensic-controls.json'), 'utf8')
+) as {
+  procureToPay: { ar: string[]; en: string[] };
+  cashCycle: { ar: string[]; en: string[] };
+  ias8: { ar: string; en: string };
+  ias10: { ar: string; en: string };
+};
+
+describe('internal controls and governance', () => {
+  it('detects incompatible roles and three-way match exceptions', () => {
+    expect(
+      assessSegregationOfDuties({
+        initiator: 'one',
+        approver: 'two',
+        payer: 'three',
+        reconciler: 'one'
+      })
+    ).toEqual({
+      independent: false,
+      conflictingRolePairs: [['initiator', 'reconciler']]
+    });
+    expect(
+      evaluateThreeWayMatch({
+        purchaseOrderQuantity: 10,
+        receivedQuantity: 10,
+        invoiceQuantity: 9,
+        purchaseOrderUnitPriceMinor: 5_000,
+        invoiceUnitPriceMinor: 5_500
+      })
+    ).toEqual({
+      matched: false,
+      exceptions: ['quantity', 'unit_price']
+    });
+  });
+
+  it('provides bilingual procurement/cash controls and IAS 8/10 guidance', () => {
+    expect(controls.procureToPay.ar.length).toBeGreaterThanOrEqual(4);
+    expect(controls.procureToPay.en.length).toBe(controls.procureToPay.ar.length);
+    expect(controls.cashCycle.en.length).toBe(controls.cashCycle.ar.length);
+    expect(controls.ias8.ar).toContain('أثر رجعي');
+    expect(controls.ias8.en).toContain('retrospectively');
+    expect(controls.ias10.ar).toContain('الحدث غير المعدل');
+    expect(controls.ias10.en).toContain('non-adjusting');
+  });
+});
+
+==================== TEST: customs-concrete.test.ts ====================
+import { describe, expect, it } from 'vitest';
+import { CUSTOMS_BASE_CASE, calculateCustomsOutcome } from '../src/domain/sectors/customs.js';
+import { CONCRETE_BASE_CASE, calculateConcreteOutcome } from '../src/domain/sectors/concrete.js';
+
+describe('customs and concrete sector calculators', () => {
+  it('calculates customs CIF disbursements and net agent revenue accurately', () => {
+    const res = calculateCustomsOutcome(CUSTOMS_BASE_CASE);
+    expect(res.customsDutyMinor).toBe(5_500_000);
+    expect(res.serviceFeeMinor).toBe(550_000);
+    expect(res.totalDisbursementsMinor).toBe(8_000_000);
+    expect(res.remainingAdvanceMinor).toBe(500_000);
+    expect(res.netBrokerRevenueMinor).toBe(1_500_000);
+  });
+
+  it('calculates ready-mix concrete production cost separately from delivery expense', () => {
+    const res = calculateConcreteOutcome(CONCRETE_BASE_CASE);
+    expect(res.unitProductionCostMinor).toBe(338_000);
+    expect(res.totalProductionCostMinor).toBe(33_800_000);
+    expect(res.totalDeliveryExpenseMinor).toBe(2_700_000);
+    expect(res.totalRevenueMinor).toBe(50_000_000);
+    expect(res.grossProfitMinor).toBe(16_200_000);
+    expect(res.netOperatingProfitMinor).toBe(13_500_000);
+  });
+});
+==================== TEST: cv.test.ts ====================
+import { describe, expect, it } from 'vitest';
+import { createEmptyCVProfile, parseCVBackup, serializeCVBackup } from '../src/domain/cv/profile.js';
+import { requestCVSuggestion } from '../src/services/cloudProxy.js';
+import { DEFAULT_RUNTIME_CONFIG, validateAppRuntimeConfig } from '../src/domain/packagesConfig.js';
+
+describe('private CV backup', () => {
+  it('round-trips an Elemam backup without losing fields', () => {
+    const profile = { ...createEmptyCVProfile(), fullName: 'Sample User', skills: ['Ledger review'] };
+    expect(parseCVBackup(JSON.parse(serializeCVBackup(profile)))).toEqual(profile);
+  });
+
+  it('rejects malformed or oversized backups', () => {
+    expect(() => parseCVBackup({ schemaVersion: 1, skills: [], fullName: 9 })).toThrow();
+  });
+});
+
+describe('optional CV writing proxy', () => {
+  it('requires explicit consent before network access', async () => {
+    let called = false;
+    await expect(requestCVSuggestion(
+      'https://proxy.example.test/cv',
+      'Example text',
+      false,
+      async () => { called = true; return new Response('{}'); }
+    )).rejects.toThrow(/Consent/);
+    expect(called).toBe(false);
+  });
+
+  it('accepts a secure proxy endpoint and rejects insecure endpoints', () => {
+    const valid = validateAppRuntimeConfig({
+      ...DEFAULT_RUNTIME_CONFIG,
+      integrations: { ...DEFAULT_RUNTIME_CONFIG.integrations, aiProxyUrl: 'https://proxy.example.test/cv' }
+    });
+    const insecure = validateAppRuntimeConfig({
+      ...DEFAULT_RUNTIME_CONFIG,
+      integrations: { ...DEFAULT_RUNTIME_CONFIG.integrations, aiProxyUrl: 'http://proxy.example.test/cv' }
+    });
+    expect(valid.ok).toBe(true);
+    expect(insecure.ok).toBe(false);
+  });
+});
+
+==================== TEST: data-lab.test.ts ====================
+import { describe, expect, it } from 'vitest';
+import { calculateAging } from '../src/domain/aging.js';
+import { detectInvoiceAnomalies } from '../src/domain/invoiceAnomalies.js';
+import { analyzePareto } from '../src/domain/pareto.js';
+
+describe('financial data lab', () => {
+  it('places receivables in exact aging bands by calendar days', () => {
+    expect(calculateAging([
+      { id: 'current', dueDate: '2026-04-20', outstandingAmountMinor: 100 },
+      { id: 'first', dueDate: '2026-04-01', outstandingAmountMinor: 200 },
+      { id: 'second', dueDate: '2026-03-01', outstandingAmountMinor: 300 },
+      { id: 'third', dueDate: '2026-01-15', outstandingAmountMinor: 400 },
+      { id: 'old', dueDate: '2025-12-01', outstandingAmountMinor: 500 }
+    ], '2026-04-15')).toEqual([
+      { id: 'current', count: 1, amountMinor: 100 },
+      { id: 'days1To30', count: 1, amountMinor: 200 },
+      { id: 'days31To60', count: 1, amountMinor: 300 },
+      { id: 'days61To90', count: 1, amountMinor: 400 },
+      { id: 'over90', count: 1, amountMinor: 500 }
+    ]);
+  });
+
+  it('sorts positive and negative profit while calculating cumulative positive contribution', () => {
+    expect(analyzePareto([
+      { id: 'A', revenueMinor: 150_000, costMinor: 90_000 },
+      { id: 'B', revenueMinor: 90_000, costMinor: 50_000 },
+      { id: 'C', revenueMinor: 70_000, costMinor: 65_000 },
+      { id: 'D', revenueMinor: 20_000, costMinor: 25_000 }
+    ])).toEqual([
+      { id: 'A', revenueMinor: 150_000, costMinor: 90_000, profitMinor: 60_000, cumulativePositiveProfitPercent: 57.14 },
+      { id: 'B', revenueMinor: 90_000, costMinor: 50_000, profitMinor: 40_000, cumulativePositiveProfitPercent: 95.24 },
+      { id: 'C', revenueMinor: 70_000, costMinor: 65_000, profitMinor: 5_000, cumulativePositiveProfitPercent: 100 },
+      { id: 'D', revenueMinor: 20_000, costMinor: 25_000, profitMinor: -5_000, cumulativePositiveProfitPercent: 100 }
+    ]);
+  });
+
+  it('flags exact duplicate references and amounts above the user-selected threshold', () => {
+    expect(detectInvoiceAnomalies([
+      { id: '1', supplier: 'North Co', invoiceNumber: 'A-1', amountMinor: 20_000 },
+      { id: '2', supplier: ' north co ', invoiceNumber: 'a-1', amountMinor: 20_000 },
+      { id: '3', supplier: 'South Co', invoiceNumber: 'B-9', amountMinor: 80_000 }
+    ], 50_000)).toEqual([
+      { id: '1', duplicateOf: null, exceedsUserThreshold: false },
+      { id: '2', duplicateOf: '1', exceedsUserThreshold: false },
+      { id: '3', duplicateOf: null, exceedsUserThreshold: true }
+    ]);
+  });
+});
+
+==================== TEST: engine.test.ts ====================
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import {
+  classifyProficiency,
+  computeFinancialStatements,
+  computeTrialBalance,
+  gradeDocumentStep,
+  gradeJournalStep
+} from '../src/domain/engine.js';
+import {
+  validateAttemptRecord,
+  validateBackupPackage,
+  validateProjectPackage
+} from '../src/domain/schemas.js';
+import type { ProjectPackage } from '../src/domain/types.js';
+
+const rawProject = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'public/content/project-service-01.json'), 'utf-8')
+);
+
+describe('Batch 1A: Project Schema & Accounting Engine', () => {
+  it('validates the flagship service project package cleanly', () => {
+    const res = validateProjectPackage(rawProject);
+    expect(res.ok).toBe(true);
+  });
+
+  it('rejects malformed or unbalanced project data', () => {
+    const broken = structuredClone(rawProject);
+    const firstJournalStep = broken.steps.find(
+      (s: { stage: string }) => s.stage === 'journal'
+    );
+    firstJournalStep.expected.lines[0].amount = 999;
+    const res = validateProjectPackage(broken);
+    expect(res.ok).toBe(false);
+  });
+
+  it('grades exact and reversed-order journal lines as 100%', () => {
+    const project = rawProject as ProjectPackage;
+    const step2 = project.steps.find((s) => s.id === 'step-02')!;
+
+    const exact = gradeJournalStep(step2, {
+      kind: 'journal',
+      lines: step2.expected.lines
+    });
+    expect(exact.score).toBe(100);
+    expect(exact.passed).toBe(true);
+
+    const reordered = gradeJournalStep(step2, {
+      kind: 'journal',
+      lines: [...step2.expected.lines].reverse()
+    });
+    expect(reordered.score).toBe(100);
+    expect(reordered.passed).toBe(true);
+  });
+
+  it('gives partial score for partially correct entries and 0 for empty', () => {
+    const project = rawProject as ProjectPackage;
+    const step1 = project.steps.find((s) => s.id === 'step-01')!;
+
+    const empty = gradeJournalStep(step1, { kind: 'journal', lines: [] });
+    expect(empty.score).toBe(0);
+
+    const wrongAmount = gradeJournalStep(step1, {
+      kind: 'journal',
+      lines: [
+        { account: '1020', side: 'debit', amount: 40000000 },
+        { account: '3010', side: 'credit', amount: 40000000 }
+      ]
+    });
+    expect(wrongAmount.score).toBeGreaterThan(0);
+    expect(wrongAmount.score).toBeLessThan(100);
+    expect(wrongAmount.passed).toBe(false);
+  });
+
+  it('grades document inspection steps accurately', () => {
+    const project = rawProject as ProjectPackage;
+    const validDoc = project.documents[0]!;
+    const invalidDoc = project.documents[2]!;
+
+    expect(
+      gradeDocumentStep(validDoc, { kind: 'document', decision: 'accept', reasons: [] }).score
+    ).toBe(100);
+
+    expect(
+      gradeDocumentStep(invalidDoc, { kind: 'document', decision: 'accept', reasons: [] }).score
+    ).toBe(0);
+
+    expect(
+      gradeDocumentStep(invalidDoc, {
+        kind: 'document',
+        decision: 'reject',
+        reasons: ['INVALID_DATE', 'WRONG_RECIPIENT', 'MISSING_STAMP', 'INVALID_TAX_NO']
+      }).score
+    ).toBe(100);
+  });
+
+  it('computes balanced trial balance and IFRS 18 financial statements across all steps', () => {
+    const project = rawProject as ProjectPackage;
+    const allEntries = project.steps.map((s) => s.expected.lines);
+
+    const tb = computeTrialBalance(project.accounts, allEntries);
+    expect(tb.balanced).toBe(true);
+    expect(tb.totalDebit).toBe(tb.totalCredit);
+
+    const fs = computeFinancialStatements(project.accounts, allEntries);
+    expect(fs.operatingIncome).toBe(9950000); // 18,000,000 rev - 8,050,000 exp
+    expect(fs.netIncome).toBe(9950000);
+    expect(fs.balanceSheetBalanced).toBe(true);
+    expect(fs.totalAssets).toBe(fs.totalLiabilities + fs.totalEquity);
+  });
+
+  it('validates attempt and backup schemas', () => {
+    const attemptRes = validateAttemptRecord({
+      schemaVersion: 1,
+      attemptId: 'att-1',
+      projectId: 'service-01',
+      projectVersion: '1.0.0',
+      rubricVersion: '1.0.0',
+      mode: 'practice',
+      status: 'completed',
+      startedAt: '2026-01-01T10:00:00Z',
+      updatedAt: '2026-01-01T10:30:00Z',
+      answers: [],
+      finalScore: 95
+    });
+    expect(attemptRes.ok).toBe(true);
+
+    const backupRes = validateBackupPackage({
+      app: 'accounting-trainer-pwa',
+      schemaVersion: 1,
+      exportedAt: '2026-01-01T11:00:00Z',
+      attempts: [],
+      settings: { lang: 'ar', displayCurrency: 'LYD', decimalPlaces: 3 }
+    });
+    expect(backupRes.ok).toBe(true);
+
+    expect(classifyProficiency(92)).toBe('excellent');
+    expect(classifyProficiency(45)).toBe('beginner');
+  });
+});
+
+==================== TEST: feasibility.test.ts ====================
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { buildComprehensiveBudget } from '../src/domain/budget.js';
+import { estimateFeasibility } from '../src/domain/feasibility.js';
+
+const feasibilityPackage = JSON.parse(
+  readFileSync(
+    resolve(process.cwd(), 'public/content/feasibility-01.json'),
+    'utf8'
+  )
+) as { project: Parameters<typeof estimateFeasibility>[0] };
+
+describe('comprehensive budgets and feasibility estimates', () => {
+  it('builds sales, production, purchases, cash and flexible budgets', () => {
+    const budget = buildComprehensiveBudget({
+      salesUnits: 1_000,
+      sellingPriceMinor: 5_000,
+      desiredEndingInventoryUnits: 100,
+      openingInventoryUnits: 50,
+      materialsPerUnit: 2,
+      desiredEndingMaterialsInventoryUnits: 0,
+      openingMaterialsInventoryUnits: 0,
+      materialCostPerUnitMinor: 1_000,
+      variableConversionCostPerUnitMinor: 500,
+      fixedManufacturingCostsMinor: 500_000,
+      variableSellingCostPerUnitMinor: 200,
+      fixedSellingAndAdminCostsMinor: 300_000,
+      openingCashMinor: 1_000_000,
+      collectionRatePercent: 90,
+      paymentRatePercent: 80
+    });
+
+    expect(budget.salesRevenueMinor).toBe(5_000_000);
+    expect(budget.productionUnits).toBe(1_050);
+    expect(budget.materialsPurchasesUnits).toBe(2_100);
+    expect(budget.materialsPurchasesMinor).toBe(2_100_000);
+    expect(budget.budgetedProfitMinor).toBe(1_375_000);
+    expect(budget.endingCashMinor).toBe(2_600_000);
+    expect(budget.flexibleBudgetAtSalesVolume.operatingProfitMinor).toBe(
+      budget.budgetedProfitMinor
+    );
+  });
+
+  it('matches the five-year packaging line scenario cash-flow inputs', () => {
+    const estimate = estimateFeasibility(feasibilityPackage.project);
+    expect(estimate.initialInvestmentMinor).toBe(120_000_000);
+    expect(estimate.scenarios.map((scenario) => scenario.annualOperatingCashFlowMinor))
+      .toEqual([26_640_000, 35_600_000, 44_560_000]);
+    expect(estimate.scenarios[1]?.annualCashFlowsMinor).toEqual([
+      35_600_000,
+      35_600_000,
+      35_600_000,
+      35_600_000,
+      65_600_000
+    ]);
+  });
+
+  it('rejects invalid project durations and budget inventory targets', () => {
+    expect(() =>
+      estimateFeasibility({
+        ...feasibilityPackage.project,
+        workingCapitalRecoveryYear: 6
+      })
+    ).toThrow(RangeError);
+    expect(() =>
+      buildComprehensiveBudget({
+        salesUnits: 10,
+        sellingPriceMinor: 100,
+        desiredEndingInventoryUnits: 0,
+        openingInventoryUnits: 11,
+        materialsPerUnit: 1,
+        desiredEndingMaterialsInventoryUnits: 0,
+        openingMaterialsInventoryUnits: 0,
+        materialCostPerUnitMinor: 1,
+        variableConversionCostPerUnitMinor: 1,
+        fixedManufacturingCostsMinor: 1,
+        variableSellingCostPerUnitMinor: 1,
+        fixedSellingAndAdminCostsMinor: 1,
+        openingCashMinor: 0,
+        collectionRatePercent: 100,
+        paymentRatePercent: 100
+      })
+    ).toThrow(RangeError);
+  });
+});
+
+==================== TEST: field-cases.test.ts ====================
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import {
+  parseAccountingCaseLibrary,
+  parseFieldCaseLibrary
+} from '../src/domain/caseLibrary.js';
+import { ERP_CLOSE_STEPS, scoreErpCloseDecision } from '../src/domain/erpSim.js';
+import {
+  emptyStreakProgress,
+  parseStreakProgress,
+  recordStreakActivity
+} from '../src/domain/streak.js';
+
+function readJson(path: string): unknown {
+  return JSON.parse(readFileSync(resolve(process.cwd(), path), 'utf8')) as unknown;
+}
+
+describe('practice case libraries', () => {
+  it('provides at least 30 valid balanced cases with three cases per sector', () => {
+    const data = parseAccountingCaseLibrary(readJson('public/library/drills.json'));
+    expect(data.cases.length).toBeGreaterThanOrEqual(30);
+    const sectorCounts = new Map<string, number>();
+    for (const practiceCase of data.cases.filter((item) => item.group === 'sector')) {
+      sectorCounts.set(
+        practiceCase.category,
+        (sectorCounts.get(practiceCase.category) ?? 0) + 1
+      );
+    }
+    expect(Object.fromEntries(sectorCounts)).toEqual({
+      construction: 3,
+      restaurant: 3,
+      hotel: 3,
+      healthcare: 3
+    });
+    expect(new Set(data.cases.map((item) => item.id)).size).toBe(data.cases.length);
+    expect(() =>
+      parseAccountingCaseLibrary({
+        ...data,
+        cases: [
+          {
+            ...data.cases[0],
+            journal: [
+              { account: 'Cash', side: 'debit', amount: 100 },
+              { account: 'Capital', side: 'credit', amount: 99 }
+            ]
+          },
+          ...data.cases.slice(1)
+        ]
+      })
+    ).toThrow('unbalanced');
+  });
+
+  it('includes exactly the three specified field dilemmas with bilingual actions and balanced entries', () => {
+    const data = parseFieldCaseLibrary(readJson('public/library/field-cases.json'));
+    expect(data.cases.map((item) => item.id)).toEqual([
+      'grni-received-not-invoiced',
+      'inventory-shortage',
+      'supplier-distress'
+    ]);
+    for (const item of data.cases) {
+      expect(item.title.ar).toBeTruthy();
+      expect(item.title.en).toBeTruthy();
+      expect(item.actions.length).toBeGreaterThan(0);
+      for (const action of item.actions) {
+        expect(action.ar).toBeTruthy();
+        expect(action.en).toBeTruthy();
+      }
+    }
+  });
+
+  it('includes 100 unique bilingual interview questions and 30/60-day study plans', () => {
+    const interview = readJson('public/library/interview.json') as {
+      questions: { id: string; question: { ar: string; en: string } }[];
+    };
+    expect(interview.questions).toHaveLength(100);
+    expect(new Set(interview.questions.map((item) => item.id)).size).toBe(100);
+    for (const item of interview.questions) {
+      expect(item.question.ar).toBeTruthy();
+      expect(item.question.en).toBeTruthy();
+    }
+    const plans = readJson('public/library/study-plans.json') as {
+      plans: { days: number; weeks: { week: number }[] }[];
+    };
+    expect(plans.plans.map((plan) => plan.days)).toEqual([30, 60]);
+    expect(plans.plans.map((plan) => plan.weeks.length)).toEqual([4, 8]);
+  });
+});
+
+describe('practice simulations', () => {
+  it('scores all six close decisions and rejects an unknown choice', () => {
+    expect(ERP_CLOSE_STEPS).toHaveLength(6);
+    for (const step of ERP_CLOSE_STEPS) {
+      expect(scoreErpCloseDecision(step, step.correctOptionId, 'en').correct).toBe(true);
+      const wrong = step.options.find((option) => option.id !== step.correctOptionId);
+      expect(wrong).toBeDefined();
+      expect(scoreErpCloseDecision(step, wrong!.id, 'ar').correct).toBe(false);
+    }
+    expect(() =>
+      scoreErpCloseDecision(ERP_CLOSE_STEPS[0]!, 'unknown-choice', 'en')
+    ).toThrow('Unknown option');
+  });
+
+  it('counts unique consecutive local practice days without extending a missed-day streak', () => {
+    let progress = recordStreakActivity(emptyStreakProgress(), '2027-03-01');
+    progress = recordStreakActivity(progress, '2027-03-01');
+    expect(progress.currentDays).toBe(1);
+    progress = recordStreakActivity(progress, '2027-03-02');
+    expect(progress.currentDays).toBe(2);
+    progress = recordStreakActivity(progress, '2027-03-04');
+    expect(progress.currentDays).toBe(1);
+    expect(progress.longestDays).toBe(2);
+    expect(parseStreakProgress(progress)).toEqual(progress);
+    expect(() =>
+      recordStreakActivity(progress, '2027-02-30')
+    ).toThrow('valid calendar date');
+  });
+});
+
+==================== TEST: google-drive.test.ts ====================
+import 'fake-indexeddb/auto';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  getSettings,
+  resetDbConnection
+} from '../src/storage/db.js';
+import { syncBackupWithGoogleDrive } from '../src/storage/googleDrive.js';
+
+describe('optional Google Drive appDataFolder backup sync', () => {
+  beforeEach(async () => {
+    await resetDbConnection();
+    indexedDB.deleteDatabase('accounting-trainer-db');
+  });
+
+  it('creates a private appDataFolder backup when none exists', async () => {
+    const calls: { url: string; init?: RequestInit }[] = [];
+    const fetcher = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      calls.push({ url, init });
+      if (url.includes('/drive/v3/files?')) {
+        return new Response('{"files":[]}', { status: 200 });
+      }
+      return new Response('{"id":"backup-id"}', { status: 200 });
+    });
+
+    const result = await syncBackupWithGoogleDrive('test-token', fetcher);
+
+    expect(result.importedAttempts).toBe(0);
+    expect(calls).toHaveLength(2);
+    expect(calls[0]?.url).toContain('spaces=appDataFolder');
+    expect(calls[1]?.url).toContain('uploadType=multipart');
+    expect(calls[1]?.init?.body).toContain('"parents":["appDataFolder"]');
+    expect(calls[1]?.init?.body).toContain('"app":"accounting-trainer-pwa"');
+  });
+
+  it('imports the remote backup into local state and updates the same file', async () => {
+    const remoteBackup = {
+      app: 'accounting-trainer-pwa',
+      schemaVersion: 1,
+      exportedAt: '2027-01-01T00:00:00.000Z',
+      attempts: [],
+      settings: { lang: 'en', displayCurrency: 'LYD', decimalPlaces: 3 }
+    };
+    const calls: { url: string; init?: RequestInit }[] = [];
+    const fetcher = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      calls.push({ url, init });
+      if (url.includes('/drive/v3/files?')) {
+        return new Response(
+          '{"files":[{"id":"existing-id","name":"elemamacc-progress-v2.json"}]}',
+          { status: 200 }
+        );
+      }
+      if (url.includes('alt=media')) {
+        return new Response(JSON.stringify(remoteBackup), { status: 200 });
+      }
+      return new Response('{"id":"existing-id"}', { status: 200 });
+    });
+
+    const result = await syncBackupWithGoogleDrive('test-token', fetcher);
+
+    expect(result.importedAttempts).toBe(0);
+    expect(calls).toHaveLength(3);
+    expect(calls[2]?.url).toContain('/existing-id?uploadType=media');
+    expect(calls[2]?.init?.method).toBe('PATCH');
+    expect(await getSettings()).toEqual(remoteBackup.settings);
+  });
+
+  it('does not continue when Drive denies access', async () => {
+    const fetcher = vi.fn(async () => new Response('denied', { status: 403 }));
+    await expect(syncBackupWithGoogleDrive('test-token', fetcher)).rejects.toThrow('HTTP 403');
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+});
+
+==================== TEST: integrity.test.ts ====================
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import {
+  computeWeightedAttemptScore,
+  generateExpectedClosingLines,
+  gradeSetupStep,
+  gradeStatementsStep
+} from '../src/domain/engine.js';
+import { validateAttemptRecord } from '../src/domain/schemas.js';
+import type { ProjectPackage } from '../src/domain/types.js';
+
+const project = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'public/content/project-service-01.json'), 'utf-8')
+) as ProjectPackage;
+
+describe('Assessment integrity', () => {
+  it('does not award setup credit for untouched classifications', () => {
+    const result = gradeSetupStep(project.accounts, {
+      kind: 'setup',
+      classifications: []
+    });
+
+    expect(result.score).toBe(0);
+    expect(result.passed).toBe(false);
+  });
+
+  it('counts unanswered stages as zero instead of renormalizing them away', () => {
+    const completeAnswers = project.steps.map((step) => ({
+      stepId: step.id,
+      score: 100
+    }));
+    const setupStepIds = new Set(
+      project.steps.filter((step) => step.stage === 'setup').map((step) => step.id)
+    );
+    const withoutSetup = completeAnswers.filter(
+      (answer) => !setupStepIds.has(answer.stepId)
+    );
+
+    expect(computeWeightedAttemptScore(project.steps, completeAnswers)).toBe(100);
+    expect(computeWeightedAttemptScore(project.steps, withoutSetup)).toBeLessThan(100);
+  });
+
+  it('does not infer statement classifications when choices are omitted', () => {
+    const entries = project.steps
+      .filter(
+        (step) =>
+          step.stage !== 'setup' &&
+          step.stage !== 'document' &&
+          step.stage !== 'statements'
+      )
+      .map((step) => step.expected.lines);
+    const closingLines = generateExpectedClosingLines(project.accounts, entries);
+
+    const result = gradeStatementsStep(project.accounts, entries, {
+      kind: 'statements',
+      classifications: [],
+      closingLines
+    });
+
+    expect(result.score).toBe(50);
+    expect(result.passed).toBe(false);
+  });
+
+  it('keeps incomplete legacy-shaped responses importable without inventing answer values', () => {
+    const result = validateAttemptRecord({
+      schemaVersion: 1,
+      attemptId: 'integrity-missing-defaults',
+      projectId: project.id,
+      projectVersion: project.version,
+      rubricVersion: '2.2.0',
+      mode: 'practice',
+      status: 'in_progress',
+      startedAt: '2026-12-26T00:00:00Z',
+      updatedAt: '2026-12-26T00:00:00Z',
+      answers: [
+        {
+          stepId: 'step-setup',
+          tryNo: 1,
+          response: {
+            kind: 'setup',
+            classifications: [{ code: project.accounts[0]!.code }]
+          },
+          score: 0
+        },
+        {
+          stepId: 'step-statements',
+          tryNo: 1,
+          response: {
+            kind: 'statements',
+            classifications: [{ code: project.accounts[0]!.code }],
+            closingLines: []
+          },
+          score: 0
+        }
+      ],
+      finalScore: null
+    });
+
+    expect(result.ok).toBe(true);
+  });
+});
+
+==================== TEST: library-offline.test.ts ====================
+import { describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import {
+  downloadLibraryForOffline,
+  LIBRARY_CACHE_NAME,
+  OFFLINE_JSON_FILES
+} from '../src/storage/libraryStore.js';
+
+const catalog = {
+  schemaVersion: 1,
+  app: 'accounting-trainer-pwa',
+  generatedAt: '2027-01-01T00:00:00.000Z',
+  packages: [
+    {
+      id: 'service-01',
+      version: '2.0.0',
+      type: 'service',
+      path: './content/project-service-01.json',
+      sizeBytes: 2,
+      sha256: 'a'.repeat(64),
+      title: { ar: 'خدمي', en: 'Service' },
+      description: { ar: 'تدريب', en: 'Practice' }
+    }
+  ]
+};
+
+describe('offline library download', () => {
+  it('caches all valid library JSON and catalog projects with per-file progress', async () => {
+    const put = vi.fn(async (_request: RequestInfo | URL, _response: Response) => undefined);
+    const open = vi.fn(async () => ({ put }));
+    const cacheStorage = { open };
+    const fetcher = vi.fn(async (input: RequestInfo | URL) =>
+      String(input).includes('/catalog.json')
+        ? new Response(JSON.stringify(catalog), { status: 200 })
+        : new Response('{}', { status: 200 })
+    );
+    const installer = vi.fn(async () => ({ ok: true as const }));
+    const progress: number[] = [];
+
+    await downloadLibraryForOffline(
+      'https://example.test/app/',
+      fetcher,
+      cacheStorage,
+      (state) => progress.push(state.completed),
+      installer
+    );
+
+    expect(open).toHaveBeenCalledWith(LIBRARY_CACHE_NAME);
+    expect(fetcher).toHaveBeenCalledTimes(OFFLINE_JSON_FILES.length + 1);
+    expect(put).toHaveBeenCalledTimes(OFFLINE_JSON_FILES.length);
+    expect(installer).toHaveBeenCalledTimes(catalog.packages.length);
+    expect(progress).toEqual(Array.from({ length: OFFLINE_JSON_FILES.length + 1 }, (_, index) => index + 1));
+  });
+
+  it('surfaces an HTTP failure and does not report uncompleted files as cached', async () => {
+    const put = vi.fn(async (_request: RequestInfo | URL, _response: Response) => undefined);
+    const cacheStorage = { open: vi.fn(async () => ({ put })) };
+    const fetcher = vi.fn(async (input: RequestInfo | URL) => {
+      if (String(input).includes('/catalog.json')) {
+        return new Response(JSON.stringify(catalog), { status: 200 });
+      }
+      if (String(input).endsWith('/library/glossary.json')) {
+        return new Response('{}', { status: 200 });
+      }
+      return new Response('', { status: 503 });
+    });
+    const progress: number[] = [];
+
+    await expect(
+      downloadLibraryForOffline(
+        'https://example.test/app/',
+        fetcher,
+        cacheStorage,
+        (state) => progress.push(state.completed),
+        vi.fn(async () => ({ ok: true as const }))
+      )
+    ).rejects.toThrow('HTTP 503');
+    expect(put).toHaveBeenCalledTimes(1);
+    expect(progress).toEqual([1]);
+  });
+});
+
+describe('B14-B learning resources', () => {
+  it('includes bilingual quick sheets for all roles and standards, plus Excel references and balanced CSV practice', () => {
+    const cheats = JSON.parse(
+      readFileSync(resolve(process.cwd(), 'public/library/cheat-sheets.json'), 'utf8')
+    ) as { sheets: { kind: string; title: { ar: string; en: string }; sections: { items: { ar: string[]; en: string[] } }[] }[] };
+    expect(cheats.sheets.filter((sheet) => sheet.kind === 'role')).toHaveLength(8);
+    expect(cheats.sheets.filter((sheet) => sheet.kind === 'topic')).toHaveLength(7);
+    for (const sheet of cheats.sheets) {
+      expect(sheet.title.ar).toBeTruthy();
+      expect(sheet.title.en).toBeTruthy();
+      for (const section of sheet.sections) {
+        expect(section.items.ar.length).toBeGreaterThan(0);
+        expect(section.items.en.length).toBeGreaterThan(0);
+      }
+    }
+
+    const excel = JSON.parse(
+      readFileSync(resolve(process.cwd(), 'public/library/excel-formulas.json'), 'utf8')
+    ) as {
+      formulas: { id: string; formula: string; purpose: { ar: string; en: string } }[];
+      practiceCsv: { columns: string[]; rows: string[][] };
+    };
+    expect(excel.formulas.map((formula) => formula.id)).toEqual(
+      expect.arrayContaining(['sumifs', 'xlookup', 'pivot', 'if', 'npv', 'irr', 'pmt', 'aging', 'three-statements'])
+    );
+    for (const formula of excel.formulas) {
+      expect(formula.formula).toBeTruthy();
+      expect(formula.purpose.ar).toBeTruthy();
+      expect(formula.purpose.en).toBeTruthy();
+    }
+    const journalTotals = new Map<string, { debit: number; credit: number }>();
+    for (const row of excel.practiceCsv.rows) {
+      const journal = row[1];
+      if (!journal) throw new Error('Practice CSV row has no journal identifier.');
+      const totals = journalTotals.get(journal) ?? { debit: 0, credit: 0 };
+      totals.debit += Number(row[3]);
+      totals.credit += Number(row[4]);
+      journalTotals.set(journal, totals);
+    }
+    expect(excel.practiceCsv.columns).toContain('Debit');
+    expect(excel.practiceCsv.columns).toContain('Credit');
+    for (const totals of journalTotals.values()) expect(totals.debit).toBe(totals.credit);
+  });
+});
+
+==================== TEST: library.test.ts ====================
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+function readLibrary<T>(name: string): T {
+  return JSON.parse(
+    readFileSync(resolve(process.cwd(), `public/library/${name}.json`), 'utf8')
+  ) as T;
+}
+
+describe('reference library content', () => {
+  it('contains at least 300 unique bilingual glossary entries with phonetic Arabic', () => {
+    const glossary = readLibrary<{
+      terms: {
+        term: { ar: string; en: string };
+        specialty: string;
+        phoneticAr: string;
+      }[];
+    }>('glossary');
+    expect(glossary.terms.length).toBeGreaterThanOrEqual(300);
+    expect(new Set(glossary.terms.map((term) => term.term.en.toLocaleLowerCase())).size)
+      .toBe(glossary.terms.length);
+    for (const term of glossary.terms) {
+      expect(term.term.ar).toBeTruthy();
+      expect(term.term.en).toBeTruthy();
+      expect(term.specialty).toBeTruthy();
+      expect(term.phoneticAr).toBeTruthy();
+    }
+  });
+
+  it('provides original IFRS 18/15/16/9 summaries and official references with verification status', () => {
+    const summaries = readLibrary<{
+      summaries: { standard: string; summary: { ar: string; en: string }; effectiveFrom: string }[];
+    }>('summaries');
+    expect(summaries.summaries.map((summary) => summary.standard)).toEqual([
+      'IFRS 18',
+      'IFRS 15',
+      'IFRS 16',
+      'IFRS 9'
+    ]);
+    expect(summaries.summaries[0]?.effectiveFrom).toBe('2027-01-01');
+    const references = readLibrary<{
+      references: { url: string; checkedAt: string; status: string }[];
+    }>('references');
+    expect(references.references.length).toBeGreaterThanOrEqual(7);
+    for (const reference of references.references) {
+      expect(reference.url).toMatch(/^https:\/\//);
+      expect(reference.checkedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(reference.status).toBe('not-live-verified-dns-unavailable');
+    }
+  });
+
+  it('covers accounting departments, all seven activities and required account groups', () => {
+    const guides = readLibrary<{
+      departments: { title: { ar: string; en: string } }[];
+      sectors: { id: string; title: { ar: string; en: string }; principles: { ar: string; en: string }; entries: { ar: string; en: string }; kpis: { ar: string[]; en: string[] } }[];
+    }>('sector-guides');
+    expect(guides.sectors).toHaveLength(9);
+    for (const guide of guides.sectors) {
+      expect(guide.title.ar).toBeTruthy();
+      expect(guide.title.en).toBeTruthy();
+      expect(guide.principles.ar).toBeTruthy();
+      expect(guide.entries.en).toBeTruthy();
+      expect(guide.kpis.ar.length).toBeGreaterThan(0);
+    }
+    expect(guides.departments.length).toBeGreaterThanOrEqual(5);
+    const chart = readLibrary<{ categories: { id: string }[] }>('chart-encyclopedia');
+    expect(chart.categories.map((category) => category.id)).toEqual([
+      'assets',
+      'liabilities',
+      'equity',
+      'revenue',
+      'cost-of-sales',
+      'selling-marketing',
+      'general-admin'
+    ]);
+  });
+});
+
+==================== TEST: managerial.test.ts ====================
+import { describe, expect, it } from 'vitest';
+import {
+  calculateBreakEven,
+  calculateMaterialVariances,
+  compareMakeOrBuy
+} from '../src/domain/managerial.js';
+import {
+  calculateFinancialRatios,
+  calculateHorizontalAnalysis,
+  calculateVerticalAnalysis
+} from '../src/domain/ratios.js';
+
+describe('managerial and financial analysis', () => {
+  it('calculates the break-even, make-or-buy and material variance benchmarks', () => {
+    expect(
+      calculateBreakEven({
+        fixedCostsMinor: 60_000_000,
+        sellingPriceMinor: 50_000,
+        variableCostPerUnitMinor: 30_000
+      })
+    ).toEqual({
+      contributionPerUnitMinor: 20_000,
+      breakEvenUnits: 3_000,
+      breakEvenRevenueMinor: 150_000_000
+    });
+
+    expect(
+      compareMakeOrBuy({
+        units: 5_000,
+        variableManufacturingCostPerUnitMinor: 30_000,
+        avoidableFixedManufacturingCostsMinor: 20_000_000,
+        purchasePricePerUnitMinor: 36_000
+      })
+    ).toEqual({
+      makeCostMinor: 170_000_000,
+      buyCostMinor: 180_000_000,
+      preferred: 'make',
+      savingsMinor: 10_000_000
+    });
+
+    expect(
+      calculateMaterialVariances({
+        standardQuantity: 2_000,
+        standardPriceMinor: 10_000,
+        actualQuantity: 2_100,
+        actualPriceMinor: 10_500
+      })
+    ).toEqual({
+      priceVarianceMinor: 1_050_000,
+      quantityVarianceMinor: 1_000_000,
+      priceFavorable: false,
+      quantityFavorable: false
+    });
+  });
+
+  it('calculates ratios and analysis percentages to two decimals', () => {
+    expect(
+      calculateFinancialRatios({
+        currentAssetsMinor: 100_000,
+        inventoryMinor: 30_000,
+        currentLiabilitiesMinor: 50_000,
+        totalLiabilitiesMinor: 80_000,
+        equityMinor: 120_000,
+        revenueMinor: 200_000,
+        costOfSalesMinor: 120_000,
+        netProfitMinor: 20_000,
+        totalAssetsMinor: 300_000
+      })
+    ).toEqual({
+      currentRatio: 2,
+      quickRatio: 1.4,
+      debtToEquity: 0.6666666666666666,
+      grossMarginPercent: 40,
+      netMarginPercent: 10,
+      returnOnAssetsPercent: 6.67
+    });
+    expect(calculateHorizontalAnalysis(100, 125)).toEqual({
+      varianceMinor: 25,
+      variancePercent: 25
+    });
+    expect(calculateVerticalAnalysis(25, 200)).toBe(12.5);
+  });
+
+  it('requires valid input and preserves undefined ratios as null', () => {
+    expect(() =>
+      calculateBreakEven({
+        fixedCostsMinor: 60,
+        sellingPriceMinor: 30,
+        variableCostPerUnitMinor: 30
+      })
+    ).toThrow(RangeError);
+    expect(
+      calculateHorizontalAnalysis(0, 100).variancePercent
+    ).toBeNull();
+    expect(
+      calculateVerticalAnalysis(100, 0)
+    ).toBeNull();
+  });
+});
+
+==================== TEST: readiness.test.ts ====================
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import {
+  calculateReadiness,
+  getFirstCompletedExamScores
+} from '../src/domain/readiness.js';
+
+const completed = (projectId: string, score: number, completedAt: string) => ({
+  projectId,
+  projectVersion: '2.0.0',
+  status: 'completed' as const,
+  mode: 'exam' as const,
+  finalScore: score,
+  completedAt
+});
+const roleBlueprints = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'public/library/role-blueprints.json'), 'utf8')
+) as {
+  roles: {
+    name: { ar: string; en: string };
+    daily: { ar: string; en: string };
+    weekly: { ar: string; en: string };
+    monthly: { ar: string; en: string };
+    yearly: { ar: string; en: string };
+    kpis: { ar: string[]; en: string[] };
+  }[];
+};
+
+describe('readiness and first completed exam scoring', () => {
+  it('uses the first completed exam for each project and ignores practice and v1 attempts', () => {
+    const scores = getFirstCompletedExamScores([
+      completed('service-01', 91, '2026-03-02T00:00:00Z'),
+      completed('service-01', 99, '2026-03-03T00:00:00Z'),
+      { ...completed('merchandising-01', 100, '2026-03-01T00:00:00Z'), mode: 'practice' as const },
+      { ...completed('manufacturing-01', 100, '2026-03-01T00:00:00Z'), projectVersion: '1.0.0' }
+    ]);
+    expect(scores).toHaveLength(1);
+    expect(scores[0]?.score).toBe(91);
+  });
+
+  it('unlocks readiness consecutively and requires all top-level evidence', () => {
+    const firstExamScores = [
+      'service-01',
+      'merchandising-01',
+      'manufacturing-01',
+      'construction-01',
+      'restaurant-01',
+      'hotel-01',
+      'healthcare-01',
+      'customs-01',
+      'concrete-01'
+    ].map((projectId) => ({
+      projectId,
+      projectVersion: '2.0.0',
+      score: 90,
+      completedAt: '2026-03-01T00:00:00Z'
+    }));
+    const evidence = {
+      firstExamScores,
+      completedSkillIds: [
+        'document-review',
+        'archive',
+        'perpetual-inventory',
+        'bank-reconciliation',
+        'erp',
+        'tax',
+        'zakat',
+        'payroll'
+      ],
+      auditChallengePassed: true,
+      liquidityDecisionsPassed: true
+    };
+    expect(calculateReadiness(evidence).highestLevel).toBe(5);
+    expect(
+      calculateReadiness({
+        ...evidence,
+        liquidityDecisionsPassed: false
+      }).highestLevel
+    ).toBe(4);
+  });
+
+  it('provides eight bilingual role blueprints with recurring duties and KPIs', () => {
+    expect(roleBlueprints.roles).toHaveLength(8);
+    for (const role of roleBlueprints.roles) {
+      expect(role.name.ar).toBeTruthy();
+      expect(role.name.en).toBeTruthy();
+      expect(role.daily.ar).toBeTruthy();
+      expect(role.weekly.en).toBeTruthy();
+      expect(role.monthly.ar).toBeTruthy();
+      expect(role.yearly.en).toBeTruthy();
+      expect(role.kpis.ar.length).toBeGreaterThan(0);
+      expect(role.kpis.en.length).toBe(role.kpis.ar.length);
+    }
+  });
+});
+
+==================== TEST: reference.test.ts ====================
+import { describe, expect, it } from 'vitest';
+import {
+  ACCOUNTING_RULES,
+  CHART_DISCLAIMER,
+  EDUCATIONAL_CHART,
+  GLOSSARY_TERMS,
+  STATEMENT_GUIDES
+} from '../src/domain/referenceData.js';
+import { createSpeechController } from '../src/ui/speech.js';
+
+describe('Batch 1C: Accounting Reference, Chart & Bilingual Glossary', () => {
+  it('includes 5 core accounting rules with examples, questions, sources, and review dates', () => {
+    expect(ACCOUNTING_RULES).toHaveLength(5);
+    for (const rule of ACCOUNTING_RULES) {
+      expect(rule.title.ar.length).toBeGreaterThan(0);
+      expect(rule.title.en.length).toBeGreaterThan(0);
+      expect(rule.example.ar.length).toBeGreaterThan(0);
+      expect(rule.question.ar.length).toBeGreaterThan(0);
+      expect(rule.source.en.length).toBeGreaterThan(0);
+      expect(rule.reviewedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
+
+  it('provides an educational chart of accounts across all 5 groups with IFRS disclaimer', () => {
+    expect(CHART_DISCLAIMER.ar).toContain('IFRS');
+    expect(CHART_DISCLAIMER.en).toContain('IFRS');
+    const groups = new Set(EDUCATIONAL_CHART.map((a) => a.group));
+    expect(groups.has('asset')).toBe(true);
+    expect(groups.has('liability')).toBe(true);
+    expect(groups.has('equity')).toBe(true);
+    expect(groups.has('revenue')).toBe(true);
+    expect(groups.has('expense')).toBe(true);
+  });
+
+  it('contains at least 60 bilingual glossary terms with persistent Arabic phonetic pronunciation', () => {
+    expect(GLOSSARY_TERMS.length).toBeGreaterThanOrEqual(60);
+    for (const term of GLOSSARY_TERMS) {
+      expect(term.ar.length).toBeGreaterThan(0);
+      expect(term.en.length).toBeGreaterThan(0);
+      expect(term.display.length).toBeGreaterThan(0);
+      expect(term.speech.length).toBeGreaterThan(0);
+      expect(term.phoneticAr.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('includes explanations and optional audio paths for all 3 financial statements', () => {
+    expect(STATEMENT_GUIDES).toHaveLength(3);
+    for (const guide of STATEMENT_GUIDES) {
+      expect(guide.audioPath.endsWith('.mp3')).toBe(true);
+      expect(guide.reviewedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
+
+  it('handles speech synthesis safely when browser voices are unavailable', () => {
+    const controller = createSpeechController();
+    expect(controller.isSupported()).toBe(false);
+    expect(() => controller.speakEnglish('Debit')).not.toThrow();
+  });
+});
+
+==================== TEST: sector-cases.test.ts ====================
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { isSectorCasePackage } from '../src/domain/sectorCases.js';
+import { validateProjectPackage } from '../src/domain/projectValidation.js';
+
+const sectors = [
+  'construction',
+  'restaurant',
+  'hotel',
+  'healthcare',
+  'customs',
+  'concrete'
+] as const;
+
+describe('sector case packages', () => {
+  it('uses the project schema only for the three core training packages', () => {
+    for (const project of ['service-01', 'merchandising-01', 'manufacturing-01']) {
+      const raw: unknown = JSON.parse(
+        readFileSync(resolve(process.cwd(), `public/content/project-${project}.json`), 'utf8')
+      );
+      expect(validateProjectPackage(raw).ok).toBe(true);
+    }
+
+    for (const sector of sectors) {
+      const raw: unknown = JSON.parse(
+        readFileSync(resolve(process.cwd(), `public/content/project-${sector}-01.json`), 'utf8')
+      );
+      expect(validateProjectPackage(raw).ok).toBe(false);
+      expect(isSectorCasePackage(raw)).toBe(true);
+    }
+  });
+
+  it('validates three bilingual, balanced cases for each new sector', () => {
+    for (const sector of sectors) {
+      const path = resolve(process.cwd(), `public/content/project-${sector}-01.json`);
+      const raw: unknown = JSON.parse(readFileSync(path, 'utf8'));
+
+      expect(isSectorCasePackage(raw)).toBe(true);
+      if (!isSectorCasePackage(raw)) continue;
+      expect(raw.sector).toBe(sector);
+      expect(raw.cases).toHaveLength(3);
+    }
+  });
+
+  it('rejects unbalanced entries and duplicate case identifiers', () => {
+    const raw: unknown = JSON.parse(
+      readFileSync(resolve(process.cwd(), 'public/content/project-customs-01.json'), 'utf8')
+    );
+    if (!isSectorCasePackage(raw)) throw new Error('Expected valid customs cases');
+
+    const unbalanced = structuredClone(raw);
+    const firstLine = unbalanced.cases[0]?.journalEntries?.[0]?.[0];
+    if (!firstLine) throw new Error('Expected a first journal line');
+    firstLine.amount += 1;
+    expect(isSectorCasePackage(unbalanced)).toBe(false);
+
+    const duplicate = structuredClone(raw);
+    const firstCase = duplicate.cases[0];
+    const secondCase = duplicate.cases[1];
+    if (!firstCase || !secondCase) throw new Error('Expected at least two cases');
+    secondCase.id = firstCase.id;
+    expect(isSectorCasePackage(duplicate)).toBe(false);
+  });
+});
+
+==================== TEST: sector-construction.test.ts ====================
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import {
+  calculateConstructionOutcome,
+  CONSTRUCTION_BASE_CASE,
+  estimateExpectedLossProvisionMinor
+} from '../src/domain/sectors/construction.js';
+import type { JournalLine } from '../src/domain/types.js';
+
+const sectorPackage = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'public/content/project-construction-01.json'), 'utf8')
+);
+
+function isBalanced(lines: JournalLine[]): boolean {
+  const debit = lines
+    .filter((line) => line.side === 'debit')
+    .reduce((sum, line) => sum + line.amount, 0);
+  const credit = lines
+    .filter((line) => line.side === 'credit')
+    .reduce((sum, line) => sum + line.amount, 0);
+  return debit > 0 && debit === credit;
+}
+
+describe('Construction sector', () => {
+  it('matches the 35% progress benchmark with balanced statements and trial balance', () => {
+    const outcome = calculateConstructionOutcome(CONSTRUCTION_BASE_CASE);
+
+    expect(outcome.recognizedRevenueMinor).toBe(175_000_000);
+    expect(outcome.estimatedContractProfitMinor).toBe(100_000_000);
+    expect(outcome.netContractPositionMinor).toBe(-10_000_000);
+    expect(outcome.cashMinor).toBe(145_400_000);
+    expect(outcome.profitMinor).toBe(26_000_000);
+    expect(outcome.assetsMinor).toBe(246_000_000);
+    expect(outcome.liabilitiesAndEquityMinor).toBe(outcome.assetsMinor);
+    expect(outcome.trialBalanceTotalMinor).toBe(422_400_000);
+  });
+
+  it('includes three bilingual cases with balanced journal examples', () => {
+    expect(sectorPackage.cases).toHaveLength(3);
+    for (const scenario of sectorPackage.cases) {
+      expect(scenario.concept.ar).toBeTruthy();
+      expect(scenario.concept.en).toBeTruthy();
+      for (const entry of scenario.journalEntries) {
+        expect(isBalanced(entry)).toBe(true);
+      }
+    }
+    expect(sectorPackage.cases[1].openingRetentionReceivableMinor).toBe(25_000_000);
+    expect(sectorPackage.cases[1].journalEntries[0]).toContainEqual(
+      { account: 'retention-receivable', side: 'debit', amount: 25_000_000 }
+    );
+    expect(sectorPackage.cases[2].lossProvisionMinor).toBe(45_000_000);
+    expect(estimateExpectedLossProvisionMinor(500_000_000, 560_000_000, 15_000_000))
+      .toBe(45_000_000);
+  });
+});
+
+==================== TEST: sector-healthcare.test.ts ====================
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import {
+  calculateHealthcareOutcome,
+  HEALTHCARE_BASE_CASE
+} from '../src/domain/sectors/healthcare.js';
+import type { JournalLine } from '../src/domain/types.js';
+
+const sectorPackage = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'public/content/project-healthcare-01.json'), 'utf8')
+);
+
+function isBalanced(lines: JournalLine[]): boolean {
+  const debit = lines
+    .filter((line) => line.side === 'debit')
+    .reduce((sum, line) => sum + line.amount, 0);
+  const credit = lines
+    .filter((line) => line.side === 'credit')
+    .reduce((sum, line) => sum + line.amount, 0);
+  return debit > 0 && debit === credit;
+}
+
+describe('Healthcare sector', () => {
+  it('separates denials from ECL and matches collection, profit, cash, trial balance, and assets', () => {
+    const outcome = calculateHealthcareOutcome(HEALTHCARE_BASE_CASE);
+
+    expect(outcome.collectionPercent).toBe(69.23);
+    expect(outcome.rejectionPercent).toBe(7.14);
+    expect(outcome.eclAllowanceMinor).toBe(1_000_000);
+    expect(outcome.profitMinor).toBe(35_000_000);
+    expect(outcome.cashMinor).toBe(105_000_000);
+    expect(outcome.trialBalanceTotalMinor).toBe(267_000_000);
+    expect(outcome.assetsMinor).toBe(200_000_000);
+    expect(outcome.liabilitiesAndEquityMinor).toBe(outcome.assetsMinor);
+  });
+
+  it('includes three balanced bilingual cases and labels the ECL percentage as hypothetical', () => {
+    expect(sectorPackage.cases).toHaveLength(3);
+    expect(sectorPackage.eclRateStatus).toBe('hypothetical-training');
+    for (const scenario of sectorPackage.cases) {
+      expect(scenario.concept.ar).toBeTruthy();
+      expect(scenario.concept.en).toBeTruthy();
+      for (const entry of scenario.journalEntries) {
+        expect(isBalanced(entry)).toBe(true);
+      }
+    }
+  });
+});
+
+==================== TEST: sector-hotel.test.ts ====================
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { calculateHotelOutcome, HOTEL_BASE_CASE } from '../src/domain/sectors/hotel.js';
+import type { JournalLine } from '../src/domain/types.js';
+
+const sectorPackage = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'public/content/project-hotel-01.json'), 'utf8')
+);
+
+function isBalanced(lines: JournalLine[]): boolean {
+  const debit = lines
+    .filter((line) => line.side === 'debit')
+    .reduce((sum, line) => sum + line.amount, 0);
+  const credit = lines
+    .filter((line) => line.side === 'credit')
+    .reduce((sum, line) => sum + line.amount, 0);
+  return debit > 0 && debit === credit;
+}
+
+function balancesFromEntries(
+  entries: JournalLine[][]
+): Map<string, number> {
+  const balances = new Map<string, number>();
+  for (const entry of entries) {
+    for (const line of entry) {
+      const signedAmount = line.side === 'debit' ? line.amount : -line.amount;
+      balances.set(line.account, (balances.get(line.account) ?? 0) + signedAmount);
+    }
+  }
+  return balances;
+}
+
+describe('Hotel sector', () => {
+  it('matches occupancy, ADR, RevPAR, profit, cash, trial balance, and assets', () => {
+    const outcome = calculateHotelOutcome(HOTEL_BASE_CASE);
+
+    expect(outcome.occupancyPercent).toBe(60);
+    expect(outcome.adrMinor).toBe(200_000);
+    expect(outcome.revparMinor).toBe(120_000);
+    expect(outcome.profitMinor).toBe(118_000_000);
+    expect(outcome.cashMinor).toBe(285_488_000);
+    expect(outcome.trialBalanceTotalMinor).toBe(521_488_000);
+    expect(outcome.assetsMinor).toBe(437_488_000);
+    expect(outcome.liabilitiesAndEquityMinor).toBe(outcome.assetsMinor);
+  });
+
+  it('derives contract totals from all base-case entries and makes the service-fee assumption explicit', () => {
+    const balances = balancesFromEntries(sectorPackage.cases[0].journalEntries);
+    const cashMinor = (balances.get('cash') ?? 0) + (balances.get('bank') ?? 0);
+    const assetsMinor =
+      cashMinor +
+      (balances.get('guest-receivable') ?? 0) +
+      (balances.get('inventory') ?? 0) +
+      (balances.get('furniture') ?? 0) +
+      (balances.get('accumulated-depreciation') ?? 0);
+    const revenueMinor = ['room-revenue', 'food-revenue', 'events-revenue'].reduce(
+      (sum, account) => sum - (balances.get(account) ?? 0),
+      0
+    );
+    const expenseMinor = [...balances.entries()]
+      .filter(([account]) =>
+        ['consumption-expense', 'wages-expense', 'utilities-expense', 'depreciation-expense']
+          .includes(account)
+      )
+      .reduce((sum, [, balance]) => sum + balance, 0);
+    const profitMinor = revenueMinor - expenseMinor;
+    const trialBalanceMinor = [...balances.values()].reduce(
+      (sum, balance) => sum + Math.max(0, balance),
+      0
+    );
+    const liabilitiesAndEquityMinor =
+      -(balances.get('accounts-payable') ?? 0) -
+      (balances.get('tourism-fee-payable') ?? 0) -
+      (balances.get('capital') ?? 0) +
+      profitMinor;
+
+    expect(cashMinor).toBe(285_488_000);
+    expect(profitMinor).toBe(118_000_000);
+    expect(assetsMinor).toBe(437_488_000);
+    expect(liabilitiesAndEquityMinor).toBe(assetsMinor);
+    expect(trialBalanceMinor).toBe(521_488_000);
+  });
+
+  it('includes three bilingual cases without repeating transactions', () => {
+    expect(sectorPackage.cases).toHaveLength(3);
+    expect(sectorPackage.serviceFeeTreatment).toBe(
+      'training-assumption-collected-for-employees'
+    );
+    for (const scenario of sectorPackage.cases) {
+      expect(scenario.concept.ar).toBeTruthy();
+      expect(scenario.concept.en).toBeTruthy();
+      for (const entry of scenario.journalEntries ?? []) {
+        expect(isBalanced(entry)).toBe(true);
+      }
+    }
+    expect(sectorPackage.cases[1].journalEntries).toBeUndefined();
+  });
+});
+
+==================== TEST: sector-restaurant.test.ts ====================
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import {
+  calculateRecipeCostMinor,
+  calculateRestaurantOutcome,
+  RESTAURANT_BASE_CASE
+} from '../src/domain/sectors/restaurant.js';
+import type { JournalLine } from '../src/domain/types.js';
+
+const sectorPackage = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'public/content/project-restaurant-01.json'), 'utf8')
+);
+
+function isBalanced(lines: JournalLine[]): boolean {
+  const debit = lines
+    .filter((line) => line.side === 'debit')
+    .reduce((sum, line) => sum + line.amount, 0);
+  const credit = lines
+    .filter((line) => line.side === 'credit')
+    .reduce((sum, line) => sum + line.amount, 0);
+  return debit > 0 && debit === credit;
+}
+
+function balancesFromEntries(
+  entries: JournalLine[][]
+): Map<string, number> {
+  const balances = new Map<string, number>();
+  for (const entry of entries) {
+    for (const line of entry) {
+      const signedAmount = line.side === 'debit' ? line.amount : -line.amount;
+      balances.set(line.account, (balances.get(line.account) ?? 0) + signedAmount);
+    }
+  }
+  return balances;
+}
+
+describe('Restaurant sector', () => {
+  it('matches the Food Cost, profit, inventory, cash, trial balance, and assets benchmarks', () => {
+    const outcome = calculateRestaurantOutcome(RESTAURANT_BASE_CASE);
+
+    expect(outcome.foodCostPercent).toBe(29);
+    expect(outcome.profitMinor).toBe(15_000_000);
+    expect(outcome.inventoryMinor).toBe(14_000_000);
+    expect(outcome.cashMinor).toBe(67_400_000);
+    expect(outcome.trialBalanceTotalMinor).toBe(140_400_000);
+    expect(outcome.assetsMinor).toBe(105_000_000);
+  });
+
+  it('derives the contract totals from the complete case journal', () => {
+    const balances = balancesFromEntries(sectorPackage.cases[0].journalEntries);
+    const cashMinor = (balances.get('cash') ?? 0) + (balances.get('bank') ?? 0);
+    const inventoryMinor = balances.get('inventory') ?? 0;
+    const assetsMinor =
+      cashMinor +
+      inventoryMinor +
+      (balances.get('equipment') ?? 0) +
+      (balances.get('accumulated-depreciation') ?? 0);
+    const profitMinor =
+      -(balances.get('sales') ?? 0) -
+      [...balances.entries()]
+        .filter(([account]) => account.endsWith('-expense') || account === 'food-cost')
+        .reduce((sum, [, balance]) => sum + balance, 0);
+    const trialBalanceMinor = [...balances.values()].reduce(
+      (sum, balance) => sum + Math.max(0, balance),
+      0
+    );
+    const liabilitiesAndEquityMinor =
+      -(balances.get('accounts-payable') ?? 0) -
+      (balances.get('capital') ?? 0) +
+      profitMinor;
+
+    expect(cashMinor).toBe(67_400_000);
+    expect(inventoryMinor).toBe(14_000_000);
+    expect(profitMinor).toBe(15_000_000);
+    expect(assetsMinor).toBe(105_000_000);
+    expect(liabilitiesAndEquityMinor).toBe(assetsMinor);
+    expect(trialBalanceMinor).toBe(140_400_000);
+  });
+
+  it('calculates standard recipe costs with half-up rounding and accepts analysis-only cases', () => {
+    expect(calculateRecipeCostMinor(1_250_000, 50)).toBe(25_000);
+    expect(calculateRecipeCostMinor(5, 2)).toBe(3);
+    expect(sectorPackage.cases).toHaveLength(3);
+
+    for (const scenario of sectorPackage.cases) {
+      expect(scenario.concept.ar).toBeTruthy();
+      expect(scenario.concept.en).toBeTruthy();
+      for (const entry of scenario.journalEntries ?? []) {
+        expect(isBalanced(entry)).toBe(true);
+      }
+    }
+    expect(sectorPackage.cases[1].journalEntries).toBeUndefined();
+    expect(sectorPackage.cases[2].journalEntries).toBeUndefined();
+  });
+});
+
+==================== TEST: standards-filter.test.ts ====================
+import { describe, expect, it } from 'vitest';
+import { filterStandardsByActivity, type StandardSummary } from '../src/domain/standardsFilter.js';
+
+const standards: StandardSummary[] = [
+  {
+    id: 'ias-2', standard: 'IAS 2', title: { ar: 'المخزون', en: 'Inventories' },
+    activityTags: ['commercial', 'manufacturing'],
+    fourParts: {
+      objective: { ar: 'هدف', en: 'Objective' },
+      recognition: { ar: 'اعتراف', en: 'Recognition' },
+      presentation: { ar: 'عرض', en: 'Presentation' },
+      judgements: { ar: 'حكم', en: 'Judgement' }
+    }
+  },
+  {
+    id: 'ifrs-15', standard: 'IFRS 15', title: { ar: 'الإيرادات', en: 'Revenue' },
+    activityTags: ['service', 'construction'],
+    fourParts: {
+      objective: { ar: 'هدف', en: 'Objective' },
+      recognition: { ar: 'اعتراف', en: 'Recognition' },
+      presentation: { ar: 'عرض', en: 'Presentation' },
+      judgements: { ar: 'حكم', en: 'Judgement' }
+    }
+  }
+];
+
+describe('standards activity filtering', () => {
+  it('returns only standards tagged for the chosen activity', () => {
+    expect(filterStandardsByActivity(standards, 'manufacturing').map((item) => item.id))
+      .toEqual(['ias-2']);
+    expect(filterStandardsByActivity(standards, 'all')).toHaveLength(2);
+  });
+});
+
+==================== TEST: statements.test.ts ====================
+import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import type { ProjectPackage, StepAnswer } from '../src/domain/types.js';
+import { buildFinancialStatements } from '../src/domain/statements.js';
+
+const projectPath = path.resolve(process.cwd(), 'public/content/project-service-01.json');
+const project = JSON.parse(fs.readFileSync(projectPath, 'utf8')) as ProjectPackage;
+
+describe('Financial Statements Generator (IFRS 18 & Balance Sheet)', () => {
+  it('generates balanced statements from expected project entries', () => {
+    const answers: StepAnswer[] = project.steps
+      .filter((s) => s.stage !== 'document')
+      .map((s) => ({
+        stepId: s.id,
+        tryNo: 1,
+        response: { kind: 'journal', lines: s.expected.lines },
+        score: 100
+      }));
+
+    const fsOut = buildFinancialStatements(project, answers);
+    expect(fsOut.totalTrialDebit).toBe(fsOut.totalTrialCredit);
+    expect(fsOut.balanceSheet.isBalanced).toBe(true);
+    expect(fsOut.balanceSheet.totalAssets).toBe(fsOut.balanceSheet.totalLiabilitiesAndEquity);
+  });
+});
+
+==================== TEST: storage-i18n.test.ts ====================
+import 'fake-indexeddb/auto';
+import { beforeEach, describe, expect, it } from 'vitest';
+import {
+  deleteAttempt,
+  deleteAttemptDraft,
+  exportBackup,
+  getAttempt,
+  getAttemptDraft,
+  getSettings,
+  importBackup,
+  listAttempts,
+  resetDbConnection,
+  saveAttempt,
+  saveAttemptDraft,
+  saveSettings
+} from '../src/storage/db.js';
+import { formatMoney, pickText, t } from '../src/i18n/strings.js';
+import type { AttemptDraftRecord, AttemptRecord } from '../src/domain/types.js';
+
+function makeAttempt(id: string, updatedAt: string, score: number): AttemptRecord {
+  return {
+    schemaVersion: 1,
+    attemptId: id,
+    projectId: 'service-01',
+    projectVersion: '1.0.0',
+    rubricVersion: '1.0.0',
+    mode: 'practice',
+    status: 'completed',
+    startedAt: '2026-01-01T08:00:00Z',
+    updatedAt,
+    answers: [],
+    finalScore: score
+  };
+}
+
+describe('Batch 1B: IndexedDB Storage, Backup & i18n', () => {
+  beforeEach(async () => {
+    await resetDbConnection();
+    indexedDB.deleteDatabase('accounting-trainer-db');
+  });
+
+  it('persists and retrieves user settings', async () => {
+    const initial = await getSettings();
+    expect(initial.lang).toBe('ar');
+
+    await saveSettings({ lang: 'en', displayCurrency: 'USD', decimalPlaces: 2 });
+    const updated = await getSettings();
+    expect(updated.lang).toBe('en');
+    expect(updated.displayCurrency).toBe('USD');
+  });
+
+  it('saves, lists, and deletes attempts properly', async () => {
+    const a1 = makeAttempt('att-1', '2026-01-01T10:00:00Z', 80);
+    const a2 = makeAttempt('att-2', '2026-01-01T12:00:00Z', 95);
+
+    await saveAttempt(a1);
+    await saveAttempt(a2);
+
+    const fetched = await getAttempt('att-1');
+    expect(fetched?.finalScore).toBe(80);
+
+    const all = await listAttempts('service-01');
+    expect(all).toHaveLength(2);
+    expect(all[0]!.attemptId).toBe('att-2'); // newest first
+
+    await deleteAttempt('att-1');
+    expect(await listAttempts()).toHaveLength(1);
+  });
+
+  it('persists editable drafts across database connections and clears them with their attempt', async () => {
+    const draft: AttemptDraftRecord = {
+      attemptId: 'att-draft',
+      projectId: 'service-01',
+      projectVersion: '2.1.0',
+      stepId: 'step-02',
+      journalLines: [{ account: '1020', side: 'debit', amountMajor: '125.000' }],
+      closingLines: [],
+      setup: { '1020': { class: 'asset', normalSide: 'debit' } },
+      statementBuckets: { '1020': 'current_asset' },
+      documentDecision: null,
+      documentReasons: [],
+      updatedAt: '2026-12-26T12:00:00Z'
+    };
+    await saveAttemptDraft(draft);
+
+    await resetDbConnection();
+    expect(await getAttemptDraft(draft.attemptId)).toEqual(draft);
+
+    await saveAttempt(makeAttempt(draft.attemptId, draft.updatedAt, 0));
+    await deleteAttempt(draft.attemptId);
+    expect(await getAttemptDraft(draft.attemptId)).toBeUndefined();
+  });
+
+  it('exports and imports backup packages in merge and replace modes', async () => {
+    await saveAttempt(makeAttempt('att-1', '2026-01-01T10:00:00Z', 70));
+    await saveSettings({ lang: 'en', displayCurrency: 'LYD', decimalPlaces: 3 });
+
+    const exported = await exportBackup();
+    expect(exported.attempts).toHaveLength(1);
+
+    // Update local attempt to a newer timestamp
+    await saveAttempt(makeAttempt('att-1', '2026-01-01T15:00:00Z', 98));
+
+    // Merge import should NOT overwrite newer local attempt
+    const mergeRes = await importBackup(exported, 'merge');
+    expect(mergeRes.importedAttempts).toBe(0);
+    expect((await getAttempt('att-1'))?.finalScore).toBe(98);
+
+    // Replace import MUST overwrite with backup state
+    const replaceRes = await importBackup(exported, 'replace');
+    expect(replaceRes.importedAttempts).toBe(1);
+    expect((await getAttempt('att-1'))?.finalScore).toBe(70);
+  });
+
+  it('translates UI strings and formats money cleanly', () => {
+    expect(t('debit', 'ar')).toBe('مدين');
+    expect(t('debit', 'en')).toBe('Debit');
+    expect(pickText({ ar: 'نص عربي', en: 'English text' }, 'en')).toBe('English text');
+
+    const moneyEn = formatMoney(50000000, 3, 'LYD', 'en');
+    expect(moneyEn).toBe('50,000.000 LYD');
+  });
+});
+
+==================== TEST: stress.academy.test.ts ====================
+import { describe, expect, it } from 'vitest'; import { CLASSIFICATION_BANK, evaluateClassificationAnswer } from '../src/domain/classificationLab.js'; describe('Stress', () => { it('10k drills < 500ms', () => { const t = performance.now(); for (let i = 0; i < 10000; i++) { const x = CLASSIFICATION_BANK[i % CLASSIFICATION_BANK.length]!; evaluateClassificationAnswer(x, x.expectedClass, 'debit'); } expect(performance.now() - t).toBeLessThan(500); }); });
+==================== TEST: trade-payroll.test.ts ====================
+import { describe, expect, it } from 'vitest';
+import { settleForeignCurrencyPart } from '../src/domain/fx.js';
+import { reconcileBank } from '../src/domain/bankRec.js';
+import { calculatePayroll } from '../src/domain/payroll.js';
+import {
+  calculateLetterOfCreditCashSettlement,
+  calculateLetterOfCreditCost
+} from '../src/domain/trade.js';
+
+describe('trade, FX, payroll and bank reconciliation', () => {
+  it('calculates capitalizable LC costs, restricted margin and settlement', () => {
+    const cost = calculateLetterOfCreditCost(
+      {
+        goodsMinor: 50_000_000,
+        freightMinor: 4_000_000,
+        insuranceMinor: 1_000_000,
+        customsDutiesMinor: 5_000_000,
+        directlyAttributableFeesMinor: 500_000,
+        financingCostsMinor: 50_000,
+        correctionFeesMinor: 100_000,
+        units: 1_000
+      },
+      10_000_000
+    );
+    expect(cost).toEqual({
+      inventoryCostMinor: 60_500_000,
+      unitCostMinor: 60_500,
+      periodExpenseMinor: 150_000,
+      cashMarginRestrictedAssetMinor: 10_000_000
+    });
+    expect(
+      calculateLetterOfCreditCashSettlement(
+        cost.inventoryCostMinor,
+        cost.cashMarginRestrictedAssetMinor
+      )
+    ).toBe(50_500_000);
+  });
+
+  it('recognizes exchange differences on the settled portion only', () => {
+    expect(
+      settleForeignCurrencyPart({
+        originalForeignUnits: 1_000,
+        settledForeignUnits: 400,
+        carryingRateMinorPerForeignUnit: 5_000,
+        settlementRateMinorPerForeignUnit: 5_200
+      })
+    ).toEqual({
+      settledCarryingAmountMinor: 2_000_000,
+      settlementCashMinor: 2_080_000,
+      realizedGainOrLossMinor: -80_000,
+      remainingForeignUnits: 600,
+      remainingCarryingAmountMinor: 3_000_000
+    });
+  });
+
+  it('matches assumed payroll and advanced bank reconciliation examples', () => {
+    expect(
+      calculatePayroll({
+        grossPayMinor: 5_000_000,
+        employeeContributionBps: 500,
+        incomeTaxAfterContributionBps: 1_000,
+        employerContributionBps: 1_000
+      })
+    ).toEqual({
+      employeeContributionMinor: 250_000,
+      taxablePayMinor: 4_750_000,
+      incomeTaxMinor: 475_000,
+      netPayMinor: 4_275_000,
+      employerContributionMinor: 500_000,
+      totalEmployerCostMinor: 5_500_000
+    });
+    expect(
+      reconcileBank({
+        cashBookBalanceMinor: 50_000_000,
+        bouncedChequesMinor: 2_000_000,
+        bankFeesMinor: 150_000,
+        bankCreditNotesMinor: 1_950_000,
+        bankStatementBalanceMinor: 48_300_000,
+        depositsInTransitMinor: 6_000_000,
+        outstandingChequesMinor: 4_500_000
+      })
+    ).toEqual({
+      adjustedCashBookMinor: 49_800_000,
+      adjustedBankStatementMinor: 49_800_000,
+      differenceMinor: 0,
+      reconciled: true
+    });
+  });
+});
+
+==================== TEST: training.test.ts ====================
+import { describe, expect, it } from 'vitest';
+import {
+  scoreSoloStage,
+  SOLO_TRAINING_STAGES,
+  validateTrainingAccountTree
+} from '../src/domain/training.js';
+
+describe('standalone account-tree practice', () => {
+  it('provides three distinct steps and keeps solo results out of readiness', () => {
+    expect(SOLO_TRAINING_STAGES.map((stage) => stage.id)).toEqual([
+      'classification',
+      'chart-building',
+      'chart-review'
+    ]);
+    expect(scoreSoloStage(3, 3)).toEqual({
+      scorePercent: 100,
+      affectsReadiness: false
+    });
+  });
+
+  it('finds duplicate codes and accounts under incompatible parents', () => {
+    expect(
+      validateTrainingAccountTree([
+        { code: '1', parentCode: null, name: 'Assets', kind: 'asset' },
+        { code: '10', parentCode: '1', name: 'Cash', kind: 'asset' },
+        { code: '10', parentCode: '1', name: 'Bank', kind: 'asset' },
+        { code: '20', parentCode: '1', name: 'Revenue', kind: 'revenue' }
+      ])
+    ).toEqual({
+      valid: false,
+      errors: [
+        'Duplicate account code: 10',
+        'Account 20 is under a parent with a different class.'
+      ]
+    });
+  });
+});
+
+==================== TEST: treasury-closing.test.ts ====================
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { evaluateClosingChecklist } from '../src/domain/closing.js';
+import {
+  calculateWorkingCapitalMetrics,
+  forecastCash,
+  toCsvUtf8Bom
+} from '../src/domain/treasury.js';
+
+const checklist = JSON.parse(
+  readFileSync(
+    resolve(process.cwd(), 'public/content/closing-checklists.json'),
+    'utf8'
+  )
+) as { monthly: { id: string; title: { ar: string; en: string } }[] };
+
+describe('treasury forecast and period close', () => {
+  it('matches the forecast and peak funding requirement', () => {
+    const forecast = forecastCash({
+      openingCashMinor: 20_000_000,
+      minimumCashMinor: 10_000_000,
+      periods: [
+        { label: '1', receiptsMinor: 50_000_000, paymentsMinor: 65_000_000 },
+        { label: '2', receiptsMinor: 45_000_000, paymentsMinor: 58_000_000 },
+        { label: '3', receiptsMinor: 70_000_000, paymentsMinor: 50_000_000 }
+      ]
+    });
+    expect(forecast.periods.map((period) => period.endingCashMinor)).toEqual([
+      5_000_000,
+      -8_000_000,
+      12_000_000
+    ]);
+    expect(forecast.peakFundingRequiredMinor).toBe(18_000_000);
+  });
+
+  it('calculates the working-capital cycle and CSV BOM', () => {
+    expect(
+      calculateWorkingCapitalMetrics({
+        annualRevenueMinor: 365_000_000,
+        annualCostOfSalesMinor: 219_000_000,
+        averageReceivablesMinor: 40_000_000,
+        averageInventoryMinor: 30_000_000,
+        averagePayablesMinor: 24_000_000,
+        annualPurchasesMinor: 219_000_000
+      })
+    ).toEqual({
+      daysSalesOutstanding: 40,
+      daysInventoryOutstanding: 50,
+      daysPayablesOutstanding: 40,
+      cashConversionCycle: 50
+    });
+    expect(toCsvUtf8Bom([['Name', 'Value'], ['A, B', '1']])).toBe(
+      '\uFEFFName,Value\r\n"A, B",1'
+    );
+  });
+
+  it('tracks incomplete tasks and validates the bilingual close checklist', () => {
+    expect(checklist.monthly).toHaveLength(6);
+    for (const task of checklist.monthly) {
+      expect(task.title.ar).toBeTruthy();
+      expect(task.title.en).toBeTruthy();
+    }
+    expect(
+      evaluateClosingChecklist([
+        { id: 'cutoff', completed: true },
+        { id: 'reconciliations', completed: false }
+      ])
+    ).toEqual({
+      complete: false,
+      incompleteTaskIds: ['reconciliations']
+    });
+  });
+});
+
+==================== TEST: upgrade-v1.test.ts ====================
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { getAttemptStepIds, migrateAttemptRecord } from '../src/domain/migrations.js';
+import { validateBackupPackage, validateProjectPackage } from '../src/domain/schemas.js';
+import type { AttemptRecord } from '../src/domain/types.js';
+
+describe('v1.0.0 upgrade compatibility', () => {
+  it('ships v2 metadata and complete social preview tags without placeholder URLs', () => {
+    const indexHtml = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
+    const packageJson = JSON.parse(
+      readFileSync(resolve(process.cwd(), 'package.json'), 'utf8')
+    ) as { version: string };
+    expect(packageJson.version).toBe('2.0.0');
+    expect(indexHtml).toContain('property="og:title"');
+    expect(indexHtml).toContain('property="og:description"');
+    expect(indexHtml).toContain('property="og:url"');
+    expect(indexHtml).toContain('property="og:image"');
+    expect(indexHtml).toContain('rel="canonical"');
+    expect(indexHtml).not.toContain('https://github.io');
+  });
+
+  it('preserves completed v1 answers and pins the historical step sequence', () => {
+    const rawProject = JSON.parse(
+      readFileSync(resolve(process.cwd(), 'public/content/project-service-01.json'), 'utf8')
+    ) as unknown;
+    const checkedProject = validateProjectPackage(rawProject);
+    expect(checkedProject.ok).toBe(true);
+    if (!checkedProject.ok) return;
+    const project = checkedProject.data;
+    const legacyAttempt: AttemptRecord = {
+      schemaVersion: 1,
+      attemptId: 'legacy-v1-attempt',
+      projectId: project.id,
+      projectVersion: '1.0.0',
+      rubricVersion: '1.0.0',
+      mode: 'exam',
+      status: 'completed',
+      startedAt: '2026-01-01T10:00:00.000Z',
+      updatedAt: '2026-01-01T11:00:00.000Z',
+      answers: [
+        {
+          stepId: 'legacy-journal-step',
+          tryNo: 1,
+          response: {
+            kind: 'journal',
+            lines: [{ account: '1010', side: 'debit', amount: 125000 }]
+          },
+          score: 80
+        }
+      ],
+      finalScore: 80
+    };
+
+    const migrated = migrateAttemptRecord(legacyAttempt, project);
+
+    expect(migrated.answers).toEqual(legacyAttempt.answers);
+    expect(migrated.finalScore).toBe(80);
+    expect(migrated.projectVersion).toBe('1.0.0');
+    expect(migrated.stepIds).toEqual(
+      project.steps
+        .filter((step) => step.stage === 'journal' || step.stage === 'adjustment')
+        .map((step) => step.id)
+    );
+    expect(getAttemptStepIds(project, '1.0.0')).toEqual(migrated.stepIds);
+  });
+
+  it('continues to accept a v1 backup without dropping attempts or settings', () => {
+    const legacyBackup = {
+      app: 'accounting-trainer-pwa',
+      schemaVersion: 1,
+      exportedAt: '2026-01-01T12:00:00.000Z',
+      attempts: [
+        {
+          schemaVersion: 1,
+          attemptId: 'legacy-backup-attempt',
+          projectId: 'service-01',
+          projectVersion: '1.0.0',
+          rubricVersion: '1.0.0',
+          mode: 'practice',
+          status: 'completed',
+          startedAt: '2026-01-01T10:00:00.000Z',
+          updatedAt: '2026-01-01T11:00:00.000Z',
+          answers: [],
+          finalScore: 75
+        }
+      ],
+      settings: { lang: 'ar', displayCurrency: 'LYD', decimalPlaces: 3 }
+    };
+    const checked = validateBackupPackage(legacyBackup);
+    expect(checked.ok).toBe(true);
+    if (checked.ok) {
+      expect(checked.data.attempts[0]?.attemptId).toBe('legacy-backup-attempt');
+      expect(checked.data.attempts[0]?.finalScore).toBe(75);
+      expect(checked.data.settings).toEqual(legacyBackup.settings);
+    }
+  });
+});
+
+==================== TEST: workspaces.test.ts ====================
+import { describe, expect, it } from 'vitest';
+import {
+  filterWorkspaceResources,
+  getWorkspace,
+  WORKSPACE_IDS,
+  type WorkspaceDefinition
+} from '../src/domain/workspaces.js';
+import {
+  normalizeRoadmapProgress,
+  ROADMAP_STEPS,
+  updateRoadmapProgress
+} from '../src/domain/roadmap.js';
+
+describe('isolated learning workspaces', () => {
+  it('defines five workspaces with independent resource lists', () => {
+    expect(WORKSPACE_IDS).toHaveLength(5);
+    const workspace: WorkspaceDefinition = {
+      id: 'financial-accounting',
+      title: { ar: 'مالية', en: 'Financial' },
+      description: { ar: 'وصف', en: 'Description' },
+      tools: ['journals'],
+      standardIds: ['ias-7'],
+      exerciseIds: ['exercise-01']
+    };
+    expect(getWorkspace([workspace], workspace.id)?.standardIds).toEqual(['ias-7']);
+    expect(filterWorkspaceResources(
+      [{ id: 'ias-7' }, { id: 'ias-2' }],
+      workspace.standardIds
+    )).toEqual([{ id: 'ias-7' }]);
+  });
+});
+
+describe('local accountant roadmap progress', () => {
+  it('normalizes unknown IDs and keeps completion in roadmap order', () => {
+    expect(normalizeRoadmapProgress(['sector-practice', 'unknown', 'foundations', 'foundations']))
+      .toEqual(['foundations', 'sector-practice']);
+    const progress = updateRoadmapProgress([], ROADMAP_STEPS[1]!.id, true);
+    expect(updateRoadmapProgress(progress, ROADMAP_STEPS[0]!.id, true))
+      .toEqual(['foundations', 'source-documents']);
+  });
+});
+
