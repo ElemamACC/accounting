@@ -804,30 +804,6 @@
                                            "ar":  "ما أثر إدخال الاستثمار الابتدائي داخل دالة NPV في Excel؟",
                                            "en":  "What is the effect of including the initial investment inside Excel\u0027s NPV function?"
                                        }
-                      },
-                      {
-                          "id":  "general-ifrs-21",
-                          "question":  {
-                                           "ar":  "كيف تعالج عمولات بوابات الدفع ومرتجعات التجارة الإلكترونية محاسبياً؟",
-                                           "en":  "How do you account for payment gateway fees and e-commerce returns?"
-                                       },
-                          "role":  "general-accounting"
-                      },
-                      {
-                          "id":  "general-ifrs-22",
-                          "question":  {
-                                           "ar":  "ما الفرق في المعالجة المحاسبية بين العقارات المخصصة للبيع (IAS 2) والعقارات الاستثمارية (IAS 40)؟",
-                                           "en":  "How do properties held for sale (IAS 2) differ from investment properties (IAS 40)?"
-                                       },
-                          "role":  "general-accounting"
-                      },
-                      {
-                          "id":  "general-ifrs-23",
-                          "question":  {
-                                           "ar":  "كيف تُقاس الأصول البيولوجية والمحاصيل الزراعية عند الحصاد وفق معيار IAS 41؟",
-                                           "en":  "How are biological assets and agricultural produce at harvest measured under IAS 41?"
-                                       },
-                          "role":  "general-accounting"
                       }
                   ]
 }
