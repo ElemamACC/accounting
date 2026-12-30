@@ -150,7 +150,7 @@ type ActiveView =
 const VALID_VIEWS = new Set<ActiveView>([
   'dashboard', 'reference', 'archive', 'erp', 'packages', 'about', 'managerial',
   'analysis', 'feasibility', 'assets', 'toolbox', 'treasury', 'trade', 'audit',
-  'readiness', 'library', 'practice', 'sectors', 'cv', 'chartLab', 'officeAcademy', 'chartLab', 'officeAcademy'
+  'readiness', 'library', 'practice', 'sectors', 'cv', 'chartLab', 'officeAcademy'
 ]);
 
 window.addEventListener('hashchange', () => {
@@ -1957,8 +1957,6 @@ function renderLazyRoute(route: LazyViewName, lang: Lang, root: HTMLElement): vo
       }
       case 'chartLab': { const v = await VIEW_REGISTRY.chartLab(); return v.renderChartBuilderLabView(lang, close); }
       case 'officeAcademy': { const v = await VIEW_REGISTRY.officeAcademy(); return v.renderOfficeAcademyView(lang, close); }
-      case 'chartLab': { const v = await VIEW_REGISTRY.chartLab(); return v.renderChartBuilderLabView(lang, close); }
-      case 'officeAcademy': { const v = await VIEW_REGISTRY.officeAcademy(); return v.renderOfficeAcademyView(lang, close); }
       case 'sectors': {
         const view = await VIEW_REGISTRY.sectors();
         return view.renderSectorCasesView(lang, close);
@@ -2090,7 +2088,7 @@ export function render(): void {
         state.activeView === 'readiness' ||
         state.activeView === 'library' ||
         state.activeView === 'practice' ||
-        state.activeView === 'sectors')
+        state.activeView === 'sectors' || state.activeView === 'chartLab' || state.activeView === 'officeAcademy')
     ) {
       const restricted = document.createElement('div');
       restricted.className = 'container';
