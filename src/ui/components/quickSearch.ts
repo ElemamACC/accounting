@@ -18,7 +18,7 @@ type QuickSearchRoute =
   | 'trade'
   | 'audit'
   | 'practice'
-  | 'archive';
+  | 'archive' | 'chartLab' | 'officeAcademy';
 
 const SEARCHABLE_VIEWS: {
   view: QuickSearchRoute;
@@ -41,6 +41,8 @@ const SEARCHABLE_VIEWS: {
   { view: 'audit', ar: 'تحدي التدقيق والرقابة', en: 'Audit & Controls Challenge' },
   { view: 'practice', ar: 'التدريب العملي والمحاكاة', en: 'Practice & Simulations' },
   { view: 'archive', ar: 'مختبر الأرشفة المحاسبية', en: 'Accounting Archive Lab' },
+  { view: 'chartLab', ar: 'مختبر شجرة الحسابات وتوجيه البنود', en: 'Chart Builder & Classification Lab' },
+  { view: 'officeAcademy', ar: 'أكاديمية الأوفيس وتحليل البيانات', en: 'Office & Data Analysis Academy' },
   { view: 'packages', ar: 'الحزم والتحديثات', en: 'Packages and updates' },
   { view: 'about', ar: 'حول المنصة ودليل التثبيت', en: 'About & Install Guide' }
 ];

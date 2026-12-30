@@ -39,7 +39,7 @@ export function renderArchiveLabView(lang: Lang, onBack: () => void): HTMLElemen
   let fileNameInput = '';
   let selectedFolder: ArchiveFolderId = '01_Companies/Customers';
   let lastEval: ArchiveExerciseResult | null = null;
-  const exerciseScores = new Map<string, number>();
+  const savedArc = JSON.parse(localStorage.getItem('elemamacc-archive-scores') || '[]') as [string, number][]; const exerciseScores = new Map<string, number>(savedArc);
   let indexSearch = '';
 
   const topCard = document.createElement('div');
@@ -222,7 +222,7 @@ export function renderArchiveLabView(lang: Lang, onBack: () => void): HTMLElemen
       checkBtn.textContent = lang === 'ar' ? 'تحقق من التسمية والمكان' : 'Verify Name & Folder';
       checkBtn.onclick = () => {
         lastEval = evaluateArchiveExercise(ex, fileNameInput, selectedFolder);
-        exerciseScores.set(ex.id, lastEval.score);
+        exerciseScores.set(ex.id, lastEval.score); localStorage.setItem('elemamacc-archive-scores', JSON.stringify([...exerciseScores.entries()]));
         renderSub();
       };
 
