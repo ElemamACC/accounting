@@ -2088,7 +2088,7 @@ export function render(): void {
         state.activeView === 'readiness' ||
         state.activeView === 'library' ||
         state.activeView === 'practice' ||
-        state.activeView === 'sectors')
+        state.activeView === 'sectors' || state.activeView === 'chartLab' || state.activeView === 'officeAcademy')
     ) {
       const restricted = document.createElement('div');
       restricted.className = 'container';
