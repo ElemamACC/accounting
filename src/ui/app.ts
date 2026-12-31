@@ -153,7 +153,7 @@ const VALID_VIEWS = new Set<ActiveView>([
   'readiness', 'library', 'practice', 'sectors', 'cv', 'chartLab', 'officeAcademy'
 ]);
 
-window.addEventListener('hashchange', () => { const autoP = localStorage.getItem('elemamacc-autostart-practice'); if (autoP) { localStorage.removeItem('elemamacc-autostart-practice'); void switchProject(autoP).then(() => startAttempt('practice')); return; } const pending = localStorage.getItem('elemamacc-open-project'); if (pending) { localStorage.removeItem('elemamacc-open-project'); void switchProject(pending); return; }
+window.addEventListener('hashchange', () => { const examActive = state.activeAttempt?.mode === 'exam' || state.allAttempts.some((a) => a.mode === 'exam' && a.status === 'in_progress'); const autoP = localStorage.getItem('elemamacc-autostart-practice'); if (autoP) { localStorage.removeItem('elemamacc-autostart-practice'); if (!examActive) { void switchProject(autoP).then(() => startAttempt('practice')); } return; } const pending = localStorage.getItem('elemamacc-open-project'); if (pending) { localStorage.removeItem('elemamacc-open-project'); if (!examActive) { void switchProject(pending); } return; }
   const route = window.location.hash.slice(1) as ActiveView;
   if (!VALID_VIEWS.has(route)) return;
   state.activeView = route;
@@ -1000,6 +1000,9 @@ function renderDashboard(lang: Lang): HTMLElement {
     sectorBtn.textContent = lang === 'ar' ? 'فتح حالات القطاعات ↗' : 'Open Sector Cases ↗'; sectorBtn.onclick = () => { state.activeView = 'sectors'; render(); };
     sectorCard.appendChild(sectorBtn); leftCol.appendChild(sectorCard);
   }
+    const quickCard = document.createElement('section'); quickCard.className = 'card';
+    quickCard.innerHTML = `<h3 style="margin:0 0 .45rem;font-size:.92rem">${lang === 'ar' ? 'وصول سريع للمختبرات' : 'Quick Lab Access'}</h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem"><button type="button" class="btn" style="min-height:38px;font-size:.76rem" onclick="location.hash='#practice'">⚡ ${lang === 'ar' ? 'الميدان' : 'Practice'}</button><button type="button" class="btn" style="min-height:38px;font-size:.76rem" onclick="location.hash='#readiness'">🎯 ${lang === 'ar' ? 'الجاهزية' : 'Readiness'}</button><button type="button" class="btn" style="min-height:38px;font-size:.76rem" onclick="location.hash='#archive'">🗂️ ${lang === 'ar' ? 'الأرشيف' : 'Archive'}</button></div>`;
+    leftCol.appendChild(quickCard);
   mainWorkspace.append(rightCol, leftCol); container.appendChild(mainWorkspace);
   if (state.attempts.length > 0) {
     const historyCard = document.createElement('div'); historyCard.className = 'card'; historyCard.style.gridColumn = '1 / -1';

@@ -275,7 +275,13 @@ export function buildFinancialStatementsFromEntries(
         ? row.netDebit - row.netCredit
         : row.netCredit - row.netDebit;
 
-    if (acc.fsLine === 'current_asset') {
+    if (acc.fsLine === 'contra_asset') {
+      if (acc.code === '1190' || acc.name.en.toLowerCase().includes('credit loss') || acc.name.en.toLowerCase().includes('allowance')) {
+        receivablesChange += netBal;
+      } else {
+        nonCashDepreciation += netBal;
+      }
+    } else if (acc.fsLine === 'current_asset') {
       if (acc.code === '1100' || acc.code === '1110' || acc.code === '1120' || acc.code === '1130') {
         receivablesChange -= netBal;
       } else if (acc.code === '1200' || acc.code === '1210' || acc.code === '1220' || acc.code === '1230') {
@@ -297,7 +303,6 @@ export function buildFinancialStatementsFromEntries(
   }
 
   payablesAndAccrualsChange -= nonCashInvestingPayables;
-  nonCashDepreciation = contraAssets;
   const indirectWorkingCapitalAdjustments =
     receivablesChange +
     inventoryChange +
