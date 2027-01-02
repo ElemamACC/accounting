@@ -65,6 +65,7 @@ export function calculateRestaurantOutcome(input: RestaurantBaseCase): Restauran
     input.rentMinor -
     input.supplierPaymentsMinor;
   const inventoryMinor = input.inventoryPurchasesMinor - inventoryConsumptionMinor;
+  if(inventoryMinor<0||input.depreciationMinor>input.equipmentMinor||input.supplierPaymentsMinor>input.inventoryPurchasesMinor||input.salesMinor!==input.cashSalesMinor+input.cardSettlementMinor+input.cardFeeMinor)throw new RangeError('Inconsistent restaurant balances');
   const profitMinor =
     input.salesMinor -
     inventoryConsumptionMinor -

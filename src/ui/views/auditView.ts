@@ -1,3 +1,4 @@
+import { safeHtml } from '../safeHtml.js';
 import {
   classifyAccountingChange,
   classifySubsequentEvent,
@@ -23,7 +24,7 @@ export async function renderAuditView(lang: Lang, onBack: () => void): Promise<H
   const card = document.createElement('section');
   card.className = 'card';
   card.textContent = ar ? 'جاري تحميل حالة التدقيق...' : 'Loading the audit case...';
-  const howToAud = document.createElement('div'); howToAud.className = 'feedback-box'; howToAud.innerHTML = ar ? '<strong>🧭 كيف تبدأ في تحدي التدقيق:</strong> ① افحص المؤشرات المشبوهة في ميزان المراجعة وحدد ما يستدعي التحقيق • ② اضغط (تحقق من الاختيارات) • ③ راجع قواعد فصل المهام والمطابقة الثلاثية أدناه.' : '<strong>🧭 How to Start:</strong> ① Select suspicious audit indicators • ② Click Check selections • ③ Review segregation of duties & three-way match controls.'; container.append(back, title, howToAud, card);
+  const howToAud = document.createElement('div'); howToAud.className = 'feedback-box'; howToAud.innerHTML = safeHtml(ar ? '<strong>🧭 كيف تبدأ في تحدي التدقيق:</strong> ① افحص المؤشرات المشبوهة في ميزان المراجعة وحدد ما يستدعي التحقيق • ② اضغط (تحقق من الاختيارات) • ③ راجع قواعد فصل المهام والمطابقة الثلاثية أدناه.' : '<strong>🧭 How to Start:</strong> ① Select suspicious audit indicators • ② Click Check selections • ③ Review segregation of duties & three-way match controls.'); container.append(back, title, howToAud, card);
 
   const [huntResponse, controlsResponse] = await Promise.all([
     fetch('./content/audit-hunt-01.json'),
@@ -99,14 +100,14 @@ export async function renderAuditView(lang: Lang, onBack: () => void): Promise<H
     purchaseOrderUnitPriceMinor: 5_000,
     invoiceUnitPriceMinor: 5_000
   });
-  guide.innerHTML = `<h3>${ar ? 'الرقابة الداخلية والحوكمة' : 'Internal controls & governance'}</h3>
+  guide.innerHTML = safeHtml(`<h3>${ar ? 'الرقابة الداخلية والحوكمة' : 'Internal controls & governance'}</h3>
     <p>${controls.disclaimer[lang]}</p>
     <p>${ar ? 'فصل المهام' : 'Segregation of duties'}: ${segregation.independent ? (ar ? 'مستقل' : 'Independent') : (ar ? 'تعارض' : 'Conflict')}</p>
     <p>${ar ? 'المطابقة الثلاثية' : 'Three-way match'}: ${match.matched ? (ar ? 'مطابقة' : 'Matched') : (ar ? 'استثناء' : 'Exception')}</p>
     <h3>IAS 8</h3><p>${controls.ias8[lang]}</p>
     <h3>IAS 10</h3><p>${controls.ias10[lang]}</p>
     <p>${ar ? 'خطأ الفترة السابقة:' : 'Prior-period error:'} ${classifyAccountingChange('prior_period_error')}</p>
-    <p>${ar ? 'حدث بعد التقرير يؤكد حالة قائمة:' : 'Post-reporting event confirms an existing condition:'} ${classifySubsequentEvent(true)}</p>`;
+    <p>${ar ? 'حدث بعد التقرير يؤكد حالة قائمة:' : 'Post-reporting event confirms an existing condition:'} ${classifySubsequentEvent(true)}</p>`);
   const controlsHeading = document.createElement('h4');
   controlsHeading.textContent = ar ? 'دورة المشتريات والنقد' : 'Procurement and cash cycle controls';
   guide.prepend(controlsHeading);

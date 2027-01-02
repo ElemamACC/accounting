@@ -1,1 +1,506 @@
-{"schemaVersion":1,"id":"ecommerce-01","version":"2.0.0","type":"merchandising","title":{"ar":"منصة المتجر الرقمي — محاسبة التجارة الإلكترونية وبوابات الدفع (IFRS 15)","en":"Digital Store Platform — E-Commerce & Payment Gateways Accounting (IFRS 15)"},"currency":{"code":"LYD","minorUnit":3},"period":{"start":"2026-03-01","end":"2026-03-31"},"accounts":[{"code":"1010","name":{"ar":"النقدية بالمصرف","en":"Cash at Bank"},"class":"asset","normalSide":"debit","contra":false,"fsLine":"current_asset","ifrs18Category":"none","isCash":true},{"code":"1120","name":{"ar":"حسابات وسيطة — بوابات الدفع الإلكتروني","en":"Payment Gateway Clearing"},"class":"asset","normalSide":"debit","contra":false,"fsLine":"current_asset","ifrs18Category":"none"},{"code":"1200","name":{"ar":"مخزون المتجر الإلكتروني","en":"E-Commerce Inventory"},"class":"asset","normalSide":"debit","contra":false,"fsLine":"current_asset","ifrs18Category":"none"},{"code":"2010","name":{"ar":"الموردون والتجار الشركاء","en":"Suppliers & Marketplace Sellers"},"class":"liability","normalSide":"credit","contra":false,"fsLine":"current_liability","ifrs18Category":"none"},{"code":"2250","name":{"ar":"التزام مرتجعات المبيعات المتوقعة","en":"Refund Liability (IFRS 15)"},"class":"liability","normalSide":"credit","contra":false,"fsLine":"current_liability","ifrs18Category":"none"},{"code":"3010","name":{"ar":"رأس المال","en":"Share Capital"},"class":"equity","normalSide":"credit","contra":false,"fsLine":"equity","ifrs18Category":"none"},{"code":"3200","name":{"ar":"الأرباح المبقاة","en":"Retained Earnings"},"class":"equity","normalSide":"credit","contra":false,"fsLine":"equity","ifrs18Category":"none"},{"code":"3900","name":{"ar":"ملخص الدخل","en":"Income Summary"},"class":"equity","normalSide":"credit","contra":false,"fsLine":"income_summary","ifrs18Category":"none"},{"code":"4010","name":{"ar":"إيرادات المبيعات المباشرة","en":"Direct E-Commerce Sales"},"class":"revenue","normalSide":"credit","contra":false,"fsLine":"revenue","ifrs18Category":"operating"},{"code":"4050","name":{"ar":"إيرادات عمولة الوساطة (الوكيل)","en":"Marketplace Commission Revenue (Agent)"},"class":"revenue","normalSide":"credit","contra":false,"fsLine":"revenue","ifrs18Category":"operating"},{"code":"5010","name":{"ar":"تكلفة البضاعة المباعة","en":"Cost of Goods Sold"},"class":"expense","normalSide":"debit","contra":false,"fsLine":"expense","ifrs18Category":"operating"},{"code":"5120","name":{"ar":"عمولات بوابات الدفع والشحن","en":"Payment Gateway & Delivery Fees"},"class":"expense","normalSide":"debit","contra":false,"fsLine":"expense","ifrs18Category":"operating"}],"documents":[{"id":"doc-ec1","type":{"ar":"تقرير تسوية بوابة الدفع الإلكتروني","en":"Payment Gateway Settlement Report"},"date":"2026-03-15","party":{"ar":"شركة المدفوعات الرقمية","en":"Digital Payments Gateway"},"number":"GW-2026-03","amount":40000000,"checks":{"dateValid":true,"addressedToCompany":true,"stamped":true,"taxNoApplicable":false,"taxNoValid":true},"expected":"accept","rejectReasons":[]}],"steps":[{"id":"ec-step-00","stage":"setup","prompt":{"ar":"تأسيس دليل حسابات التجارة الإلكترونية: صنّف حسابات المنصة الرقمية.","en":"E-Commerce Chart Setup: Classify digital platform accounts."},"rule":{"ar":"بوابات الدفع الوسيطة أصل متداول والتزام المرتجعات التزام متداول.","en":"Gateway clearing is a current asset; refund liability is a current liability."},"expected":{"lines":[]},"accept":[],"why":{"ar":"التفريق بين إيراد الأصيل وإيراد الوكيل جوهر IFRS 15.","en":"Principal vs Agent is central to IFRS 15."}},{"id":"ec-step-01","stage":"journal","prompt":{"ar":"في 1 مارس 2026، أودع المؤسسون رأس مال نقدي في المصرف بقيمة 80,000.000 د.ل.","en":"On Mar 1, 2026, founders deposited 80,000.000 LYD capital in bank."},"rule":{"ar":"المصرف مدين ورأس المال دائن.","en":"Debit Bank and credit Capital."},"expected":{"lines":[{"account":"1010","side":"debit","amount":80000000},{"account":"3010","side":"credit","amount":80000000}]},"accept":[],"why":{"ar":"إثبات رأس المال النقدي.","en":"Record initial cash capital."}},{"id":"ec-step-02","stage":"journal","prompt":{"ar":"في 4 مارس 2026، اشترت المنصة مخزوناً إلكترونياً بشيك مصرفي بقيمة 30,000.000 د.ل.","en":"On Mar 4, 2026, purchased inventory by bank check for 30,000.000 LYD."},"rule":{"ar":"المخزون مدين والمصرف دائن.","en":"Debit Inventory and credit Bank."},"expected":{"lines":[{"account":"1200","side":"debit","amount":30000000},{"account":"1010","side":"credit","amount":30000000}]},"accept":[],"why":{"ar":"توفير مخزون المبيعات المباشرة.","en":"Stocking direct-sale inventory."}},{"id":"ec-step-03","stage":"journal","prompt":{"ar":"في 10 مارس 2026، باعت المنصة بضائع مباشرة عبر الموقع ببطاقات الدفع بقيمة 40,000.000 د.ل (تكلفتها 24,000.000 د.ل).","en":"On Mar 10, 2026, direct online card sales totaled 40,000.000 LYD (cost 24,000.000 LYD)."},"rule":{"ar":"تُسجل المبيعات على حساب بوابات الدفع الوسيطة مع إثبات تكلفة البضاعة المباعة.","en":"Debit Payment Gateway Clearing and record COGS."},"expected":{"lines":[{"account":"1120","side":"debit","amount":40000000},{"account":"4010","side":"credit","amount":40000000},{"account":"5010","side":"debit","amount":24000000},{"account":"1200","side":"credit","amount":24000000}]},"accept":[],"why":{"ar":"إثبات إيراد المبيعات المباشرة وتخفيض المخزون.","en":"Recognize online sales and reduce inventory."}},{"id":"ec-step-04","stage":"journal","documentId":"doc-ec1","prompt":{"ar":"في 15 مارس 2026، حوّلت بوابة الدفع صافي مبيعات 10 مارس إلى المصرف بعد خصم عمولة 1,000.000 د.ل (2.5%).","en":"On Mar 15, 2026, gateway settled Mar 10 sales to bank after deducting 1,000.000 LYD fee."},"rule":{"ar":"المصرف مدين بالصافي (39,000) وعمولات بوابات الدفع مدينة (1,000) مقابل إقفال بوابة الدفع (40,000).","en":"Debit Bank (39,000) and Gateway Fees (1,000), crediting Gateway Clearing (40,000)."},"expected":{"lines":[{"account":"1010","side":"debit","amount":39000000},{"account":"5120","side":"debit","amount":1000000},{"account":"1120","side":"credit","amount":40000000}]},"accept":[],"why":{"ar":"تسوية بوابة الدفع وإثبات العمولة.","en":"Settle gateway clearing and expense fee."}},{"id":"ec-step-05","stage":"journal","prompt":{"ar":"في 20 مارس 2026، باعت المنصة كوكيل منتجات لتاجر شريك بقيمة 20,000.000 د.ل حُصّلت بالمصرف، وتستحق عمولة 15% (3,000.000 د.ل) والباقي (17,000.000 د.ل) للتاجر.","en":"On Mar 20, 2026, as agent, sold partner goods for 20,000.000 LYD in bank, earning 15% commission (3,000.000 LYD) and 17,000.000 LYD payable to seller."},"rule":{"ar":"بصفتها وكيلاً وفق IFRS 15، تعترف بالعمولة فقط كإيراد (3,000) والباقي التزام للتاجر (17,000).","en":"As agent under IFRS 15, recognize only commission revenue (3,000) and seller payable (17,000)."},"expected":{"lines":[{"account":"1010","side":"debit","amount":20000000},{"account":"4050","side":"credit","amount":3000000},{"account":"2010","side":"credit","amount":17000000}]},"accept":[],"why":{"ar":"عدم تضخيم الإيرادات بمبيعات الغير.","en":"Avoid overstating revenue with third-party sales."}},{"id":"ec-step-06","stage":"adjustment","prompt":{"ar":"تسوية نهاية الشهر (31 مارس 2026): تقدّر المنصة مرتجعات مبيعات متوقعة بنسبة 5% من المبيعات المباشرة البالغة 40,000.000 د.ل (2,000.000 د.ل).","en":"Month-end adjustment (Mar 31, 2026): Estimate expected sales returns at 5% of 40,000.000 LYD direct sales (2,000.000 LYD)."},"rule":{"ar":"يُخفض الإيراد بقيمة المرتجعات المتوقعة ويُثبت التزام مرتجعات مبيعات متوقعة.","en":"Reduce revenue and recognize refund liability under IFRS 15."},"expected":{"lines":[{"account":"4010","side":"debit","amount":2000000},{"account":"2250","side":"credit","amount":2000000}]},"accept":[],"why":{"ar":"تأجيل الاعتراف بإيراد الجزء المتوقع رده.","en":"Defer revenue for expected returns."}},{"id":"ec-step-07","stage":"statements","prompt":{"ar":"إعداد القوائم المالية وفق IFRS 18 والإقفال: صنّف الأرصدة وأعد قيد إقفال الإيرادات والمصروفات عبر ملخص الدخل (3900) إلى الأرباح المبقاة (3200).","en":"IFRS 18 Statements & Closing: Classify balances and close temporary accounts via Income Summary (3900) to Retained Earnings (3200)."},"rule":{"ar":"تُقفل الإيرادات والمصروفات في ملخص الدخل ويُرحّل صافي الربح (16,000.000 د.ل) إلى الأرباح المبقاة.","en":"Close revenues and expenses to Income Summary and transfer net profit (16,000.000 LYD) to Retained Earnings."},"expected":{"lines":[]},"accept":[],"why":{"ar":"إتمام الدورة المحاسبية للتجارة الإلكترونية.","en":"Completes the e-commerce accounting cycle."}}]}
+{
+  "schemaVersion": 1,
+  "id": "ecommerce-01",
+  "version": "4.0.0",
+  "type": "merchandising",
+  "title": {
+    "ar": "منصة المتجر الرقمي — محاسبة التجارة الإلكترونية وبوابات الدفع (IFRS 15)",
+    "en": "Digital Store Platform — E-Commerce & Payment Gateways Accounting (IFRS 15)"
+  },
+  "currency": {
+    "code": "LYD",
+    "minorUnit": 3
+  },
+  "period": {
+    "start": "2026-03-01",
+    "end": "2026-03-31"
+  },
+  "accounts": [
+    {
+      "code": "1010",
+      "name": {
+        "ar": "النقدية بالمصرف",
+        "en": "Cash at Bank"
+      },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none",
+      "isCash": true
+    },
+    {
+      "code": "1120",
+      "name": {
+        "ar": "حسابات وسيطة — بوابات الدفع الإلكتروني",
+        "en": "Payment Gateway Clearing"
+      },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "1200",
+      "name": {
+        "ar": "مخزون المتجر الإلكتروني",
+        "en": "E-Commerce Inventory"
+      },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "2010",
+      "name": {
+        "ar": "الموردون والتجار الشركاء",
+        "en": "Suppliers & Marketplace Sellers"
+      },
+      "class": "liability",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "current_liability",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "2250",
+      "name": {
+        "ar": "التزام مرتجعات المبيعات المتوقعة",
+        "en": "Refund Liability (IFRS 15)"
+      },
+      "class": "liability",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "current_liability",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "3010",
+      "name": {
+        "ar": "رأس المال",
+        "en": "Share Capital"
+      },
+      "class": "equity",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "equity",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "3200",
+      "name": {
+        "ar": "الأرباح المبقاة",
+        "en": "Retained Earnings"
+      },
+      "class": "equity",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "equity",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "3900",
+      "name": {
+        "ar": "ملخص الدخل",
+        "en": "Income Summary"
+      },
+      "class": "equity",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "income_summary",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "4010",
+      "name": {
+        "ar": "إيرادات المبيعات المباشرة",
+        "en": "Direct E-Commerce Sales"
+      },
+      "class": "revenue",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "revenue",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "4050",
+      "name": {
+        "ar": "إيرادات عمولة الوساطة (الوكيل)",
+        "en": "Marketplace Commission Revenue (Agent)"
+      },
+      "class": "revenue",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "revenue",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "5010",
+      "name": {
+        "ar": "تكلفة البضاعة المباعة",
+        "en": "Cost of Goods Sold"
+      },
+      "class": "expense",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "expense",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "5120",
+      "name": {
+        "ar": "عمولات بوابات الدفع والشحن",
+        "en": "Payment Gateway & Delivery Fees"
+      },
+      "class": "expense",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "expense",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "1250",
+      "name": {
+        "ar": "أصل حق استرداد البضائع",
+        "en": "Right to recover returned goods"
+      },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none"
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc-ec1",
+      "type": {
+        "ar": "تقرير تسوية بوابة الدفع الإلكتروني",
+        "en": "Payment Gateway Settlement Report"
+      },
+      "date": "2026-03-15",
+      "party": {
+        "ar": "شركة المدفوعات الرقمية",
+        "en": "Digital Payments Gateway"
+      },
+      "number": "GW-2026-03",
+      "amount": 40000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "ecommerce-v4-intake",
+      "type": {
+        "ar": "سند إيداع معتمد",
+        "en": "Approved deposit voucher"
+      },
+      "date": "2026-03-01",
+      "party": {
+        "ar": "المنشأة التدريبية",
+        "en": "Training entity"
+      },
+      "number": "V4-001",
+      "amount": 80000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    }
+  ],
+  "steps": [
+    {
+      "id": "ec-step-00",
+      "stage": "setup",
+      "prompt": {
+        "ar": "تأسيس دليل حسابات التجارة الإلكترونية: صنّف حسابات المنصة الرقمية.",
+        "en": "E-Commerce Chart Setup: Classify digital platform accounts."
+      },
+      "rule": {
+        "ar": "بوابات الدفع الوسيطة أصل متداول والتزام المرتجعات التزام متداول.",
+        "en": "Gateway clearing is a current asset; refund liability is a current liability."
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "التفريق بين إيراد الأصيل وإيراد الوكيل جوهر IFRS 15.",
+        "en": "Principal vs Agent is central to IFRS 15."
+      }
+    },
+    {
+      "id": "ecommerce-v4-document",
+      "stage": "document",
+      "documentId": "ecommerce-v4-intake",
+      "prompt": {
+        "ar": "افحص سند الإيداع قبل الترحيل",
+        "en": "Inspect the deposit voucher before posting"
+      },
+      "rule": {
+        "ar": "التحقق من الإثبات قبل القيد",
+        "en": "Verify evidence before posting"
+      },
+      "why": {
+        "ar": "السند مستوفٍ للشروط المفترضة",
+        "en": "The voucher meets the assumed control criteria"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": []
+    },
+    {
+      "id": "ec-step-01",
+      "stage": "journal",
+      "prompt": {
+        "ar": "في 1 مارس 2026، أودع المؤسسون رأس مال نقدي في المصرف بقيمة 80,000.000 د.ل.",
+        "en": "On Mar 1, 2026, founders deposited 80,000.000 LYD capital in bank."
+      },
+      "rule": {
+        "ar": "المصرف مدين ورأس المال دائن.",
+        "en": "Debit Bank and credit Capital."
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1010",
+            "side": "debit",
+            "amount": 80000000
+          },
+          {
+            "account": "3010",
+            "side": "credit",
+            "amount": 80000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "إثبات رأس المال النقدي.",
+        "en": "Record initial cash capital."
+      },
+      "documentId": "ecommerce-v4-intake"
+    },
+    {
+      "id": "ec-step-02",
+      "stage": "journal",
+      "prompt": {
+        "ar": "في 4 مارس 2026، اشترت المنصة مخزوناً إلكترونياً بشيك مصرفي بقيمة 30,000.000 د.ل.",
+        "en": "On Mar 4, 2026, purchased inventory by bank check for 30,000.000 LYD."
+      },
+      "rule": {
+        "ar": "المخزون مدين والمصرف دائن.",
+        "en": "Debit Inventory and credit Bank."
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1200",
+            "side": "debit",
+            "amount": 30000000
+          },
+          {
+            "account": "1010",
+            "side": "credit",
+            "amount": 30000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "توفير مخزون المبيعات المباشرة.",
+        "en": "Stocking direct-sale inventory."
+      }
+    },
+    {
+      "id": "ec-step-03",
+      "stage": "journal",
+      "prompt": {
+        "ar": "في 10 مارس 2026، باعت المنصة بضائع مباشرة عبر الموقع ببطاقات الدفع بقيمة 40,000.000 د.ل (تكلفتها 24,000.000 د.ل).",
+        "en": "On Mar 10, 2026, direct online card sales totaled 40,000.000 LYD (cost 24,000.000 LYD)."
+      },
+      "rule": {
+        "ar": "تُسجل المبيعات على حساب بوابات الدفع الوسيطة مع إثبات تكلفة البضاعة المباعة.",
+        "en": "Debit Payment Gateway Clearing and record COGS."
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1120",
+            "side": "debit",
+            "amount": 40000000
+          },
+          {
+            "account": "4010",
+            "side": "credit",
+            "amount": 40000000
+          },
+          {
+            "account": "5010",
+            "side": "debit",
+            "amount": 24000000
+          },
+          {
+            "account": "1200",
+            "side": "credit",
+            "amount": 24000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "إثبات إيراد المبيعات المباشرة وتخفيض المخزون.",
+        "en": "Recognize online sales and reduce inventory."
+      }
+    },
+    {
+      "id": "ec-step-04",
+      "stage": "journal",
+      "documentId": "doc-ec1",
+      "prompt": {
+        "ar": "في 15 مارس 2026، حوّلت بوابة الدفع صافي مبيعات 10 مارس إلى المصرف بعد خصم عمولة 1,000.000 د.ل (2.5%).",
+        "en": "On Mar 15, 2026, gateway settled Mar 10 sales to bank after deducting 1,000.000 LYD fee."
+      },
+      "rule": {
+        "ar": "المصرف مدين بالصافي (39,000) وعمولات بوابات الدفع مدينة (1,000) مقابل إقفال بوابة الدفع (40,000).",
+        "en": "Debit Bank (39,000) and Gateway Fees (1,000), crediting Gateway Clearing (40,000)."
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1010",
+            "side": "debit",
+            "amount": 39000000
+          },
+          {
+            "account": "5120",
+            "side": "debit",
+            "amount": 1000000
+          },
+          {
+            "account": "1120",
+            "side": "credit",
+            "amount": 40000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "تسوية بوابة الدفع وإثبات العمولة.",
+        "en": "Settle gateway clearing and expense fee."
+      }
+    },
+    {
+      "id": "ec-step-05",
+      "stage": "journal",
+      "prompt": {
+        "ar": "في 20 مارس 2026، باعت المنصة كوكيل منتجات لتاجر شريك بقيمة 20,000.000 د.ل حُصّلت بالمصرف، وتستحق عمولة 15% (3,000.000 د.ل) والباقي (17,000.000 د.ل) للتاجر.",
+        "en": "On Mar 20, 2026, as agent, sold partner goods for 20,000.000 LYD in bank, earning 15% commission (3,000.000 LYD) and 17,000.000 LYD payable to seller."
+      },
+      "rule": {
+        "ar": "بصفتها وكيلاً وفق IFRS 15، تعترف بالعمولة فقط كإيراد (3,000) والباقي التزام للتاجر (17,000).",
+        "en": "As agent under IFRS 15, recognize only commission revenue (3,000) and seller payable (17,000)."
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1010",
+            "side": "debit",
+            "amount": 20000000
+          },
+          {
+            "account": "4050",
+            "side": "credit",
+            "amount": 3000000
+          },
+          {
+            "account": "2010",
+            "side": "credit",
+            "amount": 17000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "عدم تضخيم الإيرادات بمبيعات الغير.",
+        "en": "Avoid overstating revenue with third-party sales."
+      }
+    },
+    {
+      "id": "ec-step-06",
+      "stage": "adjustment",
+      "prompt": {
+        "ar": "تقدّر المرتجعات 5% من المبيعات المباشرة 40,000 د.ل، وتكلفتها السابقة 1,200 د.ل، ولا تكلفة استرداد أو هبوط. أثبت الالتزام وأصل الاسترداد.",
+        "en": "Estimate returns at 5% of direct sales of LYD 40,000; former cost LYD 1,200, with no recovery costs or impairment. Record both effects."
+      },
+      "rule": {
+        "ar": "IFRS 15.B21: التزام رد المقابل وأصل استرداد البضاعة.",
+        "en": "IFRS 15.B21: refund liability and recovery asset."
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "4010",
+            "side": "debit",
+            "amount": 2000000
+          },
+          {
+            "account": "2250",
+            "side": "credit",
+            "amount": 2000000
+          },
+          {
+            "account": "1250",
+            "side": "debit",
+            "amount": 1200000
+          },
+          {
+            "account": "5010",
+            "side": "credit",
+            "amount": 1200000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "يخفض الإيراد 2,000 د.ل والتكلفة 1,200 د.ل حسب افتراض الاسترداد.",
+        "en": "Revenue falls by LYD 2,000 and cost of sales by LYD 1,200 under the recovery assumption."
+      }
+    },
+    {
+      "id": "ec-step-07",
+      "stage": "statements",
+      "prompt": {
+        "ar": "إعداد القوائم المالية وفق IFRS 18 والإقفال: صنّف الأرصدة وأعد قيد إقفال الإيرادات والمصروفات عبر ملخص الدخل (3900) إلى الأرباح المبقاة (3200).",
+        "en": "IFRS 18 Statements & Closing: Classify balances and close temporary accounts via Income Summary (3900) to Retained Earnings (3200)."
+      },
+      "rule": {
+        "ar": "تُقفل الإيرادات والمصروفات في ملخص الدخل ويُرحّل صافي الربح (16,000.000 د.ل) إلى الأرباح المبقاة.",
+        "en": "Close revenues and expenses to Income Summary and transfer net profit (16,000.000 LYD) to Retained Earnings."
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "إتمام الدورة المحاسبية للتجارة الإلكترونية.",
+        "en": "Completes the e-commerce accounting cycle."
+      }
+    }
+  ]
+}

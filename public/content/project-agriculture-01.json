@@ -1,1 +1,474 @@
-{"schemaVersion":1,"id":"agriculture-01","version":"2.0.0","type":"manufacturing","title":{"ar":"شركة الواحة الخضراء — محاسبة الأصول البيولوجية والزراعة (IAS 41 & IAS 2)","en":"Green Oasis Agri-Business — Biological Assets & Agriculture (IAS 41 & IAS 2)"},"currency":{"code":"LYD","minorUnit":3},"period":{"start":"2026-05-01","end":"2026-05-31"},"accounts":[{"code":"1010","name":{"ar":"النقدية بالمصرف","en":"Cash at Bank"},"class":"asset","normalSide":"debit","contra":false,"fsLine":"current_asset","ifrs18Category":"none","isCash":true},{"code":"1110","name":{"ar":"العملاء (الذمم المدينة)","en":"Accounts Receivable"},"class":"asset","normalSide":"debit","contra":false,"fsLine":"current_asset","ifrs18Category":"none"},{"code":"1250","name":{"ar":"مخزون منتجات زراعية محصودة (IAS 2)","en":"Harvested Agricultural Produce Inventory (IAS 2)"},"class":"asset","normalSide":"debit","contra":false,"fsLine":"current_asset","ifrs18Category":"none"},{"code":"1550","name":{"ar":"أصول بيولوجية — ثروة حيوانية وأشجار (IAS 41)","en":"Biological Assets — Livestock & Orchards (IAS 41)"},"class":"asset","normalSide":"debit","contra":false,"fsLine":"non_current_asset","ifrs18Category":"none"},{"code":"2010","name":{"ar":"الموردون (الذمم الدائنة)","en":"Accounts Payable"},"class":"liability","normalSide":"credit","contra":false,"fsLine":"current_liability","ifrs18Category":"none"},{"code":"3010","name":{"ar":"رأس المال","en":"Share Capital"},"class":"equity","normalSide":"credit","contra":false,"fsLine":"equity","ifrs18Category":"none"},{"code":"3200","name":{"ar":"الأرباح المبقاة","en":"Retained Earnings"},"class":"equity","normalSide":"credit","contra":false,"fsLine":"equity","ifrs18Category":"none"},{"code":"3900","name":{"ar":"ملخص الدخل","en":"Income Summary"},"class":"equity","normalSide":"credit","contra":false,"fsLine":"income_summary","ifrs18Category":"none"},{"code":"4010","name":{"ar":"إيرادات بيع المنتجات الزراعية","en":"Agricultural Produce Sales Revenue"},"class":"revenue","normalSide":"credit","contra":false,"fsLine":"revenue","ifrs18Category":"operating"},{"code":"4070","name":{"ar":"مكاسب التغير في القيمة العادلة للأصول البيولوجية (IAS 41)","en":"Fair Value Gains on Biological Assets (IAS 41)"},"class":"revenue","normalSide":"credit","contra":false,"fsLine":"revenue","ifrs18Category":"operating"},{"code":"5010","name":{"ar":"تكلفة المنتجات الزراعية المباعة","en":"Cost of Agricultural Produce Sold"},"class":"expense","normalSide":"debit","contra":false,"fsLine":"expense","ifrs18Category":"operating"},{"code":"5130","name":{"ar":"مصروفات أعلاف ورعاية بيطرية وتشغيل المزرعة","en":"Feed, Veterinary & Farm Operating Expenses"},"class":"expense","normalSide":"debit","contra":false,"fsLine":"expense","ifrs18Category":"operating"}],"documents":[{"id":"doc-ag1","type":{"ar":"فاتورة شراء قطيع أبقار حلوب","en":"Dairy Cattle Purchase Invoice"},"date":"2026-05-03","party":{"ar":"مزارع الساحل للإنتاج الحيواني","en":"Al-Sahel Livestock Farms"},"number":"BIO-2026-01","amount":90000000,"checks":{"dateValid":true,"addressedToCompany":true,"stamped":true,"taxNoApplicable":false,"taxNoValid":true},"expected":"accept","rejectReasons":[]}],"steps":[{"id":"ag-step-00","stage":"setup","prompt":{"ar":"تأسيس دليل حسابات النشاط الزراعي: صنّف الأصول البيولوجية (IAS 41) ومخزون المنتجات المحصودة (IAS 2) ومكاسب القيمة العادلة.","en":"Agri-Business Chart Setup: Classify Biological Assets (IAS 41), Harvested Produce Inventory (IAS 2), and Fair Value Gains."},"rule":{"ar":"الأصول البيولوجية الحية (1550) تُقاس بالقيمة العادلة ناقص تكاليف البيع، أما المحصول بعد الحصاد (1250) فيخضع لمعيار المخزون IAS 2.","en":"Living biological assets (1550) follow IAS 41 fair value less costs to sell; harvested produce (1250) follows IAS 2 inventory."},"expected":{"lines":[]},"accept":[],"why":{"ar":"التمييز بين الأصل البيولوجي الحي والمنتج الزراعي المحصود أساس معيار IAS 41.","en":"Distinguishing living biological assets from harvested produce is fundamental to IAS 41."}},{"id":"ag-step-01","stage":"journal","prompt":{"ar":"في 1 مايو 2026، أودع المؤسسون رأس مال نقدي في المصرف بقيمة 200,000.000 د.ل.","en":"On May 1, 2026, founders deposited 200,000.000 LYD capital into the bank."},"rule":{"ar":"المصرف مدين ورأس المال دائن.","en":"Debit Bank and credit Share Capital."},"expected":{"lines":[{"account":"1010","side":"debit","amount":200000000},{"account":"3010","side":"credit","amount":200000000}]},"accept":[],"why":{"ar":"إثبات رأس المال النقدي للشركة الزراعية.","en":"Record initial cash capital."}},{"id":"ag-step-02","stage":"journal","documentId":"doc-ag1","prompt":{"ar":"في 3 مايو 2026، اشترت الشركة قطيع أبقار حلوب بمبلغ 90,000.000 د.ل بشيك مصرفي (تساوي قيمتها العادلة ناقص تكاليف البيع).","en":"On May 3, 2026, purchased dairy cattle for 90,000.000 LYD by check (equal to fair value less costs to sell)."},"rule":{"ar":"تُثبت الأصول البيولوجية عند الاعتراف الأولي بالقيمة العادلة ناقص تكاليف البيع.","en":"Recognize biological assets initially at fair value less costs to sell."},"expected":{"lines":[{"account":"1550","side":"debit","amount":90000000},{"account":"1010","side":"credit","amount":90000000}]},"accept":[],"why":{"ar":"إثبات قطيع الإنتاج الحيواني كأصل بيولوجي.","en":"Records livestock as a biological asset."}},{"id":"ag-step-03","stage":"journal","prompt":{"ar":"في 12 مايو 2026، سددت الشركة مصروفات أعلاف ورعاية بيطرية وتشغيل المزرعة بمبلغ 14,000.000 د.ل بشيك مصرفي.","en":"On May 12, 2026, paid 14,000.000 LYD for feed, veterinary care, and farm operations by check."},"rule":{"ar":"تُحمّل مصروفات الأعلاف والرعاية الدورية كمصروفات تشغيلية في الفترة.","en":"Feed and routine veterinary care costs are expensed as incurred."},"expected":{"lines":[{"account":"5130","side":"debit","amount":14000000},{"account":"1010","side":"credit","amount":14000000}]},"accept":[],"why":{"ar":"تحميل الفترة بتكاليف التغذية والرعاية.","en":"Expenses period feed and care costs."}},{"id":"ag-step-04","stage":"journal","prompt":{"ar":"في 20 مايو 2026، تم حلب وحصاد منتجات ألبان قيمتها العادلة ناقص تكاليف البيع عند نقطة الحصاد 22,000.000 د.ل، وأُودعت مخازن التبريد (IAS 41 & IAS 2).","en":"On May 20, 2026, dairy produce harvested had fair value less costs to sell of 22,000.000 LYD at harvest point, transferred to cold storage."},"rule":{"ar":"عند نقطة الحصاد يُثبت مخزون المنتجات الزراعية (1250) بالقيمة العادلة ناقص تكاليف البيع مقابل مكاسب/إيراد التحول البيولوجي (4070).","en":"At harvest, debit Agricultural Produce Inventory (1250) at fair value less costs to sell and credit Fair Value Gains (4070)."},"expected":{"lines":[{"account":"1250","side":"debit","amount":22000000},{"account":"4070","side":"credit","amount":22000000}]},"accept":[],"why":{"ar":"تحول الإنتاج الزراعي من معيار IAS 41 إلى مخزون IAS 2 عند نقطة الحصاد.","en":"Transitions harvested produce from IAS 41 into IAS 2 inventory."}},{"id":"ag-step-05","stage":"journal","prompt":{"ar":"في 26 مايو 2026، باعت الشركة كامل مخزون المنتجات الزراعية (تكلفته الدفترية 22,000.000 د.ل) لمصانع الأغذية بشيك مصرفي بسعر 28,000.000 د.ل.","en":"On May 26, 2026, sold all harvested produce (carrying cost 22,000.000 LYD) by check for 28,000.000 LYD."},"rule":{"ar":"إثبات إيراد المبيعات (28,000) وتكلفة المنتجات الزراعية المباعة وتخفيض المخزون (22,000).","en":"Record sales revenue (28,000) and COGS reducing produce inventory (22,000)."},"expected":{"lines":[{"account":"1010","side":"debit","amount":28000000},{"account":"4010","side":"credit","amount":28000000},{"account":"5010","side":"debit","amount":22000000},{"account":"1250","side":"credit","amount":22000000}]},"accept":[],"why":{"ar":"تحقق إيراد بيع المنتجات الزراعية وإقفال تكلفتها.","en":"Recognizes produce sales and closes inventory cost."}},{"id":"ag-step-06","stage":"adjustment","prompt":{"ar":"تسوية نهاية الشهر (31 مايو 2026): ارتفعت القيمة العادلة ناقص تكاليف البيع لقطيع الأبقار نتيجة النمو الطبيعي من 90,000.000 د.ل إلى 96,000.000 د.ل (زيادة 6,000.000 د.ل).","en":"Month-end adjustment (May 31, 2026): Fair value less costs to sell of dairy cattle increased from 90,000.000 LYD to 96,000.000 LYD (+6,000.000 LYD)."},"rule":{"ar":"تُثبت الزيادة في القيمة العادلة ناقص تكاليف البيع للأصول البيولوجية في الربح أو الخسارة وفق IAS 41.","en":"Recognize the gain from change in fair value less costs to sell in profit or loss under IAS 41."},"expected":{"lines":[{"account":"1550","side":"debit","amount":6000000},{"account":"4070","side":"credit","amount":6000000}]},"accept":[],"why":{"ar":"عكس النمو البيولوجي بالقيمة العادلة في قائمة الدخل.","en":"Reflects biological growth at fair value in profit or loss."}},{"id":"ag-step-07","stage":"statements","prompt":{"ar":"إعداد القوائم المالية وفق IFRS 18 والإقفال: صنّف أرصدة النشاط الزراعي وأعد قيد إقفال الإيرادات والمصروفات عبر ملخص الدخل (3900) إلى الأرباح المبقاة (3200).","en":"IFRS 18 Statements & Closing: Classify balances and close temporary accounts via Income Summary (3900) to Retained Earnings (3200)."},"rule":{"ar":"تُقفل الإيرادات والمصروفات في ملخص الدخل ويُرحّل صافي الربح (20,000.000 د.ل) إلى الأرباح المبقاة.","en":"Close revenues and expenses to Income Summary and transfer net profit (20,000.000 LYD) to Retained Earnings."},"expected":{"lines":[]},"accept":[],"why":{"ar":"إتمام الدورة المحاسبية للزراعة والأصول البيولوجية.","en":"Completes the agricultural accounting cycle."}}]}
+{
+  "schemaVersion": 1,
+  "id": "agriculture-01",
+  "version": "4.0.0",
+  "type": "manufacturing",
+  "title": {
+    "ar": "شركة الواحة الخضراء — محاسبة الأصول البيولوجية والزراعة (IAS 41 & IAS 2)",
+    "en": "Green Oasis Agri-Business — Biological Assets & Agriculture (IAS 41 & IAS 2)"
+  },
+  "currency": {
+    "code": "LYD",
+    "minorUnit": 3
+  },
+  "period": {
+    "start": "2026-05-01",
+    "end": "2026-05-31"
+  },
+  "accounts": [
+    {
+      "code": "1010",
+      "name": {
+        "ar": "النقدية بالمصرف",
+        "en": "Cash at Bank"
+      },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none",
+      "isCash": true
+    },
+    {
+      "code": "1110",
+      "name": {
+        "ar": "العملاء (الذمم المدينة)",
+        "en": "Accounts Receivable"
+      },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "1250",
+      "name": {
+        "ar": "مخزون منتجات زراعية محصودة (IAS 2)",
+        "en": "Harvested Agricultural Produce Inventory (IAS 2)"
+      },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "1550",
+      "name": {
+        "ar": "أصول بيولوجية — ثروة حيوانية وأشجار (IAS 41)",
+        "en": "Biological Assets — Livestock & Orchards (IAS 41)"
+      },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "non_current_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "2010",
+      "name": {
+        "ar": "الموردون (الذمم الدائنة)",
+        "en": "Accounts Payable"
+      },
+      "class": "liability",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "current_liability",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "3010",
+      "name": {
+        "ar": "رأس المال",
+        "en": "Share Capital"
+      },
+      "class": "equity",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "equity",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "3200",
+      "name": {
+        "ar": "الأرباح المبقاة",
+        "en": "Retained Earnings"
+      },
+      "class": "equity",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "equity",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "3900",
+      "name": {
+        "ar": "ملخص الدخل",
+        "en": "Income Summary"
+      },
+      "class": "equity",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "income_summary",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "4010",
+      "name": {
+        "ar": "إيرادات بيع المنتجات الزراعية",
+        "en": "Agricultural Produce Sales Revenue"
+      },
+      "class": "revenue",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "revenue",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "4070",
+      "name": {
+        "ar": "مكاسب التغير في القيمة العادلة للأصول البيولوجية (IAS 41)",
+        "en": "Fair Value Gains on Biological Assets (IAS 41)"
+      },
+      "class": "revenue",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "revenue",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "5010",
+      "name": {
+        "ar": "تكلفة المنتجات الزراعية المباعة",
+        "en": "Cost of Agricultural Produce Sold"
+      },
+      "class": "expense",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "expense",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "5130",
+      "name": {
+        "ar": "مصروفات أعلاف ورعاية بيطرية وتشغيل المزرعة",
+        "en": "Feed, Veterinary & Farm Operating Expenses"
+      },
+      "class": "expense",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "expense",
+      "ifrs18Category": "operating"
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc-ag1",
+      "type": {
+        "ar": "فاتورة شراء قطيع أبقار حلوب",
+        "en": "Dairy Cattle Purchase Invoice"
+      },
+      "date": "2026-05-03",
+      "party": {
+        "ar": "مزارع الساحل للإنتاج الحيواني",
+        "en": "Al-Sahel Livestock Farms"
+      },
+      "number": "BIO-2026-01",
+      "amount": 90000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "agriculture-v4-intake",
+      "type": {
+        "ar": "سند إيداع معتمد",
+        "en": "Approved deposit voucher"
+      },
+      "date": "2026-05-01",
+      "party": {
+        "ar": "المنشأة التدريبية",
+        "en": "Training entity"
+      },
+      "number": "V4-001",
+      "amount": 200000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    }
+  ],
+  "steps": [
+    {
+      "id": "ag-step-00",
+      "stage": "setup",
+      "prompt": {
+        "ar": "تأسيس دليل حسابات النشاط الزراعي: صنّف الأصول البيولوجية (IAS 41) ومخزون المنتجات المحصودة (IAS 2) ومكاسب القيمة العادلة.",
+        "en": "Agri-Business Chart Setup: Classify Biological Assets (IAS 41), Harvested Produce Inventory (IAS 2), and Fair Value Gains."
+      },
+      "rule": {
+        "ar": "الأصول البيولوجية الحية (1550) تُقاس بالقيمة العادلة ناقص تكاليف البيع، أما المحصول بعد الحصاد (1250) فيخضع لمعيار المخزون IAS 2.",
+        "en": "Living biological assets (1550) follow IAS 41 fair value less costs to sell; harvested produce (1250) follows IAS 2 inventory."
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "التمييز بين الأصل البيولوجي الحي والمنتج الزراعي المحصود أساس معيار IAS 41.",
+        "en": "Distinguishing living biological assets from harvested produce is fundamental to IAS 41."
+      }
+    },
+    {
+      "id": "agriculture-v4-document",
+      "stage": "document",
+      "documentId": "agriculture-v4-intake",
+      "prompt": {
+        "ar": "افحص سند الإيداع قبل الترحيل",
+        "en": "Inspect the deposit voucher before posting"
+      },
+      "rule": {
+        "ar": "التحقق من الإثبات قبل القيد",
+        "en": "Verify evidence before posting"
+      },
+      "why": {
+        "ar": "السند مستوفٍ للشروط المفترضة",
+        "en": "The voucher meets the assumed control criteria"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": []
+    },
+    {
+      "id": "ag-step-01",
+      "stage": "journal",
+      "prompt": {
+        "ar": "في 1 مايو 2026، أودع المؤسسون رأس مال نقدي في المصرف بقيمة 200,000.000 د.ل.",
+        "en": "On May 1, 2026, founders deposited 200,000.000 LYD capital into the bank."
+      },
+      "rule": {
+        "ar": "المصرف مدين ورأس المال دائن.",
+        "en": "Debit Bank and credit Share Capital."
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1010",
+            "side": "debit",
+            "amount": 200000000
+          },
+          {
+            "account": "3010",
+            "side": "credit",
+            "amount": 200000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "إثبات رأس المال النقدي للشركة الزراعية.",
+        "en": "Record initial cash capital."
+      },
+      "documentId": "agriculture-v4-intake"
+    },
+    {
+      "id": "ag-step-02",
+      "stage": "journal",
+      "documentId": "doc-ag1",
+      "prompt": {
+        "ar": "في 3 مايو 2026، اشترت الشركة قطيع أبقار حلوب بمبلغ 90,000.000 د.ل بشيك مصرفي (تساوي قيمتها العادلة ناقص تكاليف البيع).",
+        "en": "On May 3, 2026, purchased dairy cattle for 90,000.000 LYD by check (equal to fair value less costs to sell)."
+      },
+      "rule": {
+        "ar": "تُثبت الأصول البيولوجية عند الاعتراف الأولي بالقيمة العادلة ناقص تكاليف البيع.",
+        "en": "Recognize biological assets initially at fair value less costs to sell."
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1550",
+            "side": "debit",
+            "amount": 90000000
+          },
+          {
+            "account": "1010",
+            "side": "credit",
+            "amount": 90000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "إثبات قطيع الإنتاج الحيواني كأصل بيولوجي.",
+        "en": "Records livestock as a biological asset."
+      }
+    },
+    {
+      "id": "ag-step-03",
+      "stage": "journal",
+      "prompt": {
+        "ar": "في 12 مايو 2026، سددت الشركة مصروفات أعلاف ورعاية بيطرية وتشغيل المزرعة بمبلغ 14,000.000 د.ل بشيك مصرفي.",
+        "en": "On May 12, 2026, paid 14,000.000 LYD for feed, veterinary care, and farm operations by check."
+      },
+      "rule": {
+        "ar": "تُحمّل مصروفات الأعلاف والرعاية الدورية كمصروفات تشغيلية في الفترة.",
+        "en": "Feed and routine veterinary care costs are expensed as incurred."
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "5130",
+            "side": "debit",
+            "amount": 14000000
+          },
+          {
+            "account": "1010",
+            "side": "credit",
+            "amount": 14000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "تحميل الفترة بتكاليف التغذية والرعاية.",
+        "en": "Expenses period feed and care costs."
+      }
+    },
+    {
+      "id": "ag-step-04",
+      "stage": "journal",
+      "prompt": {
+        "ar": "في 20 مايو 2026، تم حلب وحصاد منتجات ألبان قيمتها العادلة ناقص تكاليف البيع عند نقطة الحصاد 22,000.000 د.ل، وأُودعت مخازن التبريد (IAS 41 & IAS 2).",
+        "en": "On May 20, 2026, dairy produce harvested had fair value less costs to sell of 22,000.000 LYD at harvest point, transferred to cold storage."
+      },
+      "rule": {
+        "ar": "عند نقطة الحصاد يُثبت مخزون المنتجات الزراعية (1250) بالقيمة العادلة ناقص تكاليف البيع مقابل مكاسب/إيراد التحول البيولوجي (4070).",
+        "en": "At harvest, debit Agricultural Produce Inventory (1250) at fair value less costs to sell and credit Fair Value Gains (4070)."
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1250",
+            "side": "debit",
+            "amount": 22000000
+          },
+          {
+            "account": "4070",
+            "side": "credit",
+            "amount": 22000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "تحول الإنتاج الزراعي من معيار IAS 41 إلى مخزون IAS 2 عند نقطة الحصاد.",
+        "en": "Transitions harvested produce from IAS 41 into IAS 2 inventory."
+      }
+    },
+    {
+      "id": "ag-step-05",
+      "stage": "journal",
+      "prompt": {
+        "ar": "في 26 مايو 2026، باعت الشركة كامل مخزون المنتجات الزراعية (تكلفته الدفترية 22,000.000 د.ل) لمصانع الأغذية بشيك مصرفي بسعر 28,000.000 د.ل.",
+        "en": "On May 26, 2026, sold all harvested produce (carrying cost 22,000.000 LYD) by check for 28,000.000 LYD."
+      },
+      "rule": {
+        "ar": "إثبات إيراد المبيعات (28,000) وتكلفة المنتجات الزراعية المباعة وتخفيض المخزون (22,000).",
+        "en": "Record sales revenue (28,000) and COGS reducing produce inventory (22,000)."
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1010",
+            "side": "debit",
+            "amount": 28000000
+          },
+          {
+            "account": "4010",
+            "side": "credit",
+            "amount": 28000000
+          },
+          {
+            "account": "5010",
+            "side": "debit",
+            "amount": 22000000
+          },
+          {
+            "account": "1250",
+            "side": "credit",
+            "amount": 22000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "تحقق إيراد بيع المنتجات الزراعية وإقفال تكلفتها.",
+        "en": "Recognizes produce sales and closes inventory cost."
+      }
+    },
+    {
+      "id": "ag-step-06",
+      "stage": "adjustment",
+      "prompt": {
+        "ar": "تسوية نهاية الشهر (31 مايو 2026): ارتفعت القيمة العادلة ناقص تكاليف البيع لقطيع الأبقار نتيجة النمو الطبيعي من 90,000.000 د.ل إلى 96,000.000 د.ل (زيادة 6,000.000 د.ل).",
+        "en": "Month-end adjustment (May 31, 2026): Fair value less costs to sell of dairy cattle increased from 90,000.000 LYD to 96,000.000 LYD (+6,000.000 LYD)."
+      },
+      "rule": {
+        "ar": "تُثبت الزيادة في القيمة العادلة ناقص تكاليف البيع للأصول البيولوجية في الربح أو الخسارة وفق IAS 41.",
+        "en": "Recognize the gain from change in fair value less costs to sell in profit or loss under IAS 41."
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1550",
+            "side": "debit",
+            "amount": 6000000
+          },
+          {
+            "account": "4070",
+            "side": "credit",
+            "amount": 6000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "عكس النمو البيولوجي بالقيمة العادلة في قائمة الدخل.",
+        "en": "Reflects biological growth at fair value in profit or loss."
+      }
+    },
+    {
+      "id": "ag-step-07",
+      "stage": "statements",
+      "prompt": {
+        "ar": "إعداد القوائم المالية وفق IFRS 18 والإقفال: صنّف أرصدة النشاط الزراعي وأعد قيد إقفال الإيرادات والمصروفات عبر ملخص الدخل (3900) إلى الأرباح المبقاة (3200).",
+        "en": "IFRS 18 Statements & Closing: Classify balances and close temporary accounts via Income Summary (3900) to Retained Earnings (3200)."
+      },
+      "rule": {
+        "ar": "تُقفل الإيرادات والمصروفات في ملخص الدخل ويُرحّل صافي الربح (20,000.000 د.ل) إلى الأرباح المبقاة.",
+        "en": "Close revenues and expenses to Income Summary and transfer net profit (20,000.000 LYD) to Retained Earnings."
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "إتمام الدورة المحاسبية للزراعة والأصول البيولوجية.",
+        "en": "Completes the agricultural accounting cycle."
+      }
+    }
+  ]
+}

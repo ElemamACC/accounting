@@ -1,3 +1,4 @@
+import { safeHtml } from './safeHtml.js';
 import type { Lang } from '../domain/types.js';
 import type { AppIntegrations } from '../domain/packagesConfig.js';
 import { listAttempts } from '../storage/db.js';
@@ -43,7 +44,7 @@ export function renderAboutAndInstallView(
   topCard.style.gap = '0.75rem';
 
   const titleWrap = document.createElement('div');
-  titleWrap.innerHTML = `
+  titleWrap.innerHTML = safeHtml(`
     <h2 style="margin:0;">${lang === 'ar' ? 'حول المنصة ودليل التثبيت والأمان' : 'About, Install Guide & Privacy'}</h2>
     <p style="margin:0.25rem 0 0; color:var(--muted); font-size:0.88rem;">
       ${
@@ -52,7 +53,7 @@ export function renderAboutAndInstallView(
           : `Version ${PLATFORM_AUDIT_META.version} • Content updated: ${PLATFORM_AUDIT_META.contentUpdatedAt} • Accountant review required before publication`
       }
     </p>
-  `;
+  `);
 
   const backBtn = document.createElement('button');
   backBtn.className = 'btn';
@@ -66,7 +67,7 @@ export function renderAboutAndInstallView(
   // 1. Self-Assessment Disclaimer & Privacy
   const policyCard = document.createElement('div');
   policyCard.className = 'card';
-  policyCard.innerHTML = `
+  policyCard.innerHTML = safeHtml(`
     <h3 style="margin-top:0; color:var(--primary);">${lang === 'ar' ? '1. طبيعة التقييم والخصوصية' : '1. Self-Assessment Nature & Privacy'}</h3>
     <div class="feedback-box" style="margin-top:0; margin-bottom:0.85rem;">
       <strong>${
@@ -88,7 +89,7 @@ export function renderAboutAndInstallView(
           : 'Changing display currency updates the currency label only without exchange-rate conversion, and decimal settings affect display without rounding.'
       }</li>
     </ul>
-  `;
+  `);
   container.appendChild(policyCard);
 
   const integrationCard = document.createElement('section');
@@ -234,7 +235,7 @@ export function renderAboutAndInstallView(
   // 2. Install Instructions (Android & iPhone)
   const installCard = document.createElement('div');
   installCard.className = 'card';
-  installCard.innerHTML = `
+  installCard.innerHTML = safeHtml(`
     <h3 style="margin-top:0; color:var(--primary);">${lang === 'ar' ? '2. تعليمات التثبيت للعمل دون إنترنت (PWA)' : '2. Offline Installation Guide (PWA)'}</h3>
     <div class="grid-2">
       <div class="doc-box" style="margin:0;">
@@ -256,13 +257,13 @@ export function renderAboutAndInstallView(
         </ol>
       </div>
     </div>
-  `;
+  `);
   container.appendChild(installCard);
 
   // 3. Licenses & Rollback Procedure
   const techCard = document.createElement('div');
   techCard.className = 'card';
-  techCard.innerHTML = `
+  techCard.innerHTML = safeHtml(`
     <h3 style="margin-top:0; color:var(--primary);">${lang === 'ar' ? '3. تراخيص المكتبات وآلية الرجوع لإصدار سابق' : '3. Open-Source Licenses & Rollback Procedure'}</h3>
     <table class="journal-table">
       <thead>
@@ -296,7 +297,7 @@ export function renderAboutAndInstallView(
         }
       </p>
     </div>
-  `;
+  `);
   container.appendChild(techCard);
 
   return container;

@@ -3,9 +3,11 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
   base: './',
+  build:{manifest:true},
   plugins: [
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
+      injectRegister:false,
       includeAssets: ['favicon.svg', 'icon.svg', 'icon-192.png', 'icon-512.png', 'robots.txt'],
       manifest: {
         id: '/accounting/',
@@ -41,27 +43,14 @@ export default defineConfig({
             purpose: 'maskable'
           }
         ],
-        screenshots: [
-          {
-            src: './screenshot-wide.png',
-            sizes: '1280x720',
-            type: 'image/png',
-            form_factor: 'wide',
-            label: 'ElemamACC Desktop Dashboard'
-          },
-          {
-            src: './screenshot-mobile.png',
-            sizes: '540x960',
-            type: 'image/png',
-            form_factor: 'narrow',
-            label: 'ElemamACC Mobile Interface'
-          }
-        ]
+        screenshots:[{src:"./screenshot-wide.png",sizes:"1280x720",type:"image/png",form_factor:"wide"},{src:"./screenshot-mobile.png",sizes:"540x960",type:"image/png",form_factor:"narrow"}]
       },
       workbox: {
-        cacheId: 'elemamacc-v5-1',
+        cacheId: 'elemamacc-v4',
         cleanupOutdatedCaches: true,
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        clientsClaim:true,
+        skipWaiting:false,
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,json,csv}'],
         runtimeCaching: [
           {
             urlPattern: /\.json$/i,

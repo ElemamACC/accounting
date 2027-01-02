@@ -1,3 +1,4 @@
+import { isBalanced } from './engine.js';
 import type { ProjectPackage } from './types.js';
 import { projectSchema, type ValidationResult } from './schemaDefinitions.js';
 import { validateProjectFn } from './generatedProjectValidator.js';
@@ -29,6 +30,7 @@ export function validateProjectPackage(input: unknown): ValidationResult<Project
   }
 
   const documentIds = new Set(input.documents.map((document) => document.id));
+  if (documentIds.size !== input.documents.length || new Set(input.steps.map(s => s.id)).size !== input.steps.length) return {ok:false,errors:['Duplicate document or step ID']};
   for (const step of input.steps) {
     if (step.documentId && !documentIds.has(step.documentId)) {
       return {
@@ -58,7 +60,7 @@ export function validateProjectPackage(input: unknown): ValidationResult<Project
         if (line.side === 'debit') debit += line.amount;
         else credit += line.amount;
       }
-      if (debit !== credit) {
+      if (!isBalanced(candidate.lines)) {
         return {
           ok: false,
           errors: [`Step ${step.id} expected entry is unbalanced (${debit} != ${credit})`]

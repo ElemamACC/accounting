@@ -1,3 +1,4 @@
+import { fetchWithDeadline } from './deadline.js';
 const DAILY_LIMIT = 5;
 const STORAGE_KEY = 'elemamacc-cv-proxy-usage-v1';
 
@@ -20,7 +21,7 @@ export async function requestCVSuggestion(
     throw new RangeError('CV text is empty or too long.');
   }
   enforceLocalDailyLimit();
-  const response = await fetcher(url, {
+  const response = await fetchWithDeadline(fetcher, url, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ task: 'cv-phrasing', text })

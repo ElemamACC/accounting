@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "app": "accounting-trainer-pwa",
-  "generatedAt": "2026-12-29",
+  "generatedAt": "2027-01-02",
   "packages": [
     {
       "id": "service-01",
       "version": "2.1.0",
       "type": "service",
       "path": "./content/project-service-01.json",
-      "sizeBytes": 33828,
-      "sha256": "500384297205519f8f28a7ba79aaf325632d57488fd8e9a6d804022aee2d4399",
+      "sizeBytes": 33826,
+      "sha256": "603fa3a0b47f0b16226508f2836d028fd5d94223902df086ed2d67a7904cf5ad",
       "title": {
         "ar": "شركة الأفق للخدمات الاستشارية — الدورة المحاسبية الكاملة",
         "en": "Al-Ofoq Consulting Services — Complete Accounting Cycle"
@@ -53,11 +53,59 @@
     },
     {
       "id": "ecommerce-01",
-      "version": "2.0.0",
+      "version": "4.0.0",
       "type": "merchandising",
       "path": "./content/project-ecommerce-01.json",
-      "sizeBytes": 9993,
-      "sha256": "489e5bb082d15974ca10ad670b5088a4feb39c49077c658e2ad2754afb73176b",
+      "sizeBytes": 15648,
+      "sha256": "4d840663400cfdd280f8917fb91a5be9c41a015e207f36839bec2c15517ec0b3",
+      "title": {
+        "ar": "منصة المتجر الرقمي — التجارة الإلكترونية وبوابات الدفع",
+        "en": "Digital Store Platform — E-Commerce & Payment Gateways"
+      },
+      "description": {
+        "ar": "عمولات بوابات الدفع، الوكيل مقابل الأصيل (IFRS 15)، والتزامات المرتجعات.",
+        "en": "Payment gateway fees, Agent vs Principal (IFRS 15), and refund liabilities."
+      }
+    },
+    {
+      "id": "realestate-01",
+      "version": "4.0.0",
+      "type": "service",
+      "path": "./content/project-realestate-01.json",
+      "sizeBytes": 16902,
+      "sha256": "06c5aa4798158033bde6e3743cdb52b514db33e7ce53ec3a6f6efa37fd6fbdaf",
+      "title": {
+        "ar": "شركة البنيان للتطوير العقاري — البيع على الخارطة والعقارات الاستثمارية",
+        "en": "Al-Bunyan Real Estate — Off-Plan Sales & Investment Property"
+      },
+      "description": {
+        "ar": "مخزون عقاري قيد التطوير (IAS 2)، البيع على الخارطة (IFRS 15)، والعقارات الاستثمارية (IAS 40).",
+        "en": "Properties under development (IAS 2), off-plan sales (IFRS 15), and investment property (IAS 40)."
+      }
+    },
+    {
+      "id": "agriculture-01",
+      "version": "4.0.0",
+      "type": "manufacturing",
+      "path": "./content/project-agriculture-01.json",
+      "sizeBytes": 16186,
+      "sha256": "c25c813a5f1f9557ac829f2efebeb324a81c8bf8793d0fc16ea2e07a02c6effc",
+      "title": {
+        "ar": "شركة الواحة الخضراء — الأصول البيولوجية والزراعة (IAS 41)",
+        "en": "Green Oasis Agri-Business — Biological Assets & Agriculture (IAS 41)"
+      },
+      "description": {
+        "ar": "القياس بالقيمة العادلة ناقص تكاليف البيع، نقطة الحصاد، والمخزون الزراعي (IAS 2).",
+        "en": "Fair value less costs to sell, harvest point, and agricultural produce inventory (IAS 2)."
+      }
+    },
+    {
+      "id": "ecommerce-01",
+      "version": "2.0.0",
+      "type": "merchandising",
+      "path": "./content/archive/ecommerce-01/2.0.0/project-ecommerce-01.json",
+      "sizeBytes": 9991,
+      "sha256": "f5dc0359ea0e64efac937cb85e6fc9efbcb0b6a093ed486f2ed6dc0183454b0a",
       "title": {
         "ar": "منصة المتجر الرقمي — التجارة الإلكترونية وبوابات الدفع",
         "en": "Digital Store Platform — E-Commerce & Payment Gateways"
@@ -71,9 +119,9 @@
       "id": "realestate-01",
       "version": "2.0.0",
       "type": "service",
-      "path": "./content/project-realestate-01.json",
-      "sizeBytes": 11549,
-      "sha256": "03dcc124628e27bff5c637c8e6cc84f48ff229257e501d4d374d2f12f7a6cb53",
+      "path": "./content/archive/realestate-01/2.0.0/project-realestate-01.json",
+      "sizeBytes": 11547,
+      "sha256": "b2b27b64e02344453591423053657156bd78434d7d9a2a989668a23966186d31",
       "title": {
         "ar": "شركة البنيان للتطوير العقاري — البيع على الخارطة والعقارات الاستثمارية",
         "en": "Al-Bunyan Real Estate — Off-Plan Sales & Investment Property"
@@ -84,12 +132,108 @@
       }
     },
     {
+      "id": "construction-01",
+      "version": "4.0.0",
+      "type": "service",
+      "path": "./content/project-construction-cycle-01.json",
+      "sizeBytes": 35724,
+      "sha256": "795137a27cfac641ee66cc4e36ca7c33a7cfca8631b0e0719319894c0139451c",
+      "title": {
+        "ar": "دورة المقاولات",
+        "en": "Construction accounting cycle"
+      },
+      "description": {
+        "ar": "دورة تطبيقية كاملة وفق IFRS 15.35(c), IAS 37",
+        "en": "Interactive accounting cycle under IFRS 15.35(c), IAS 37"
+      }
+    },
+    {
+      "id": "concrete-01",
+      "version": "4.0.0",
+      "type": "manufacturing",
+      "path": "./content/project-concrete-cycle-01.json",
+      "sizeBytes": 22678,
+      "sha256": "58c14015e238b35f81d6dbb4a30413cb3abe5f56f18c5b76ba9779eaeba6fcf4",
+      "title": {
+        "ar": "دورة الخرسانة",
+        "en": "Ready-mix concrete accounting cycle"
+      },
+      "description": {
+        "ar": "دورة تطبيقية كاملة وفق IAS 2, IAS 16, IFRS 15",
+        "en": "Interactive accounting cycle under IAS 2, IAS 16, IFRS 15"
+      }
+    },
+    {
+      "id": "customs-01",
+      "version": "4.0.0",
+      "type": "service",
+      "path": "./content/project-customs-cycle-01.json",
+      "sizeBytes": 15859,
+      "sha256": "e5ce3992b9e112eca4bf6bc1bdbb1c0245be4e14ed7802df8a599e358f0070b8",
+      "title": {
+        "ar": "دورة التخليص الجمركي",
+        "en": "Customs clearance accounting cycle"
+      },
+      "description": {
+        "ar": "دورة تطبيقية كاملة وفق IFRS 15.B34–B38",
+        "en": "Interactive accounting cycle under IFRS 15.B34–B38"
+      }
+    },
+    {
+      "id": "restaurant-01",
+      "version": "4.0.0",
+      "type": "service",
+      "path": "./content/project-restaurant-cycle-01.json",
+      "sizeBytes": 31076,
+      "sha256": "4364bfb29cf6a35ef97f3a8e3d9838c223adc3d26d5663a79c7185897933abca",
+      "title": {
+        "ar": "دورة المطاعم",
+        "en": "Restaurant accounting cycle"
+      },
+      "description": {
+        "ar": "دورة تطبيقية كاملة وفق IAS 2, IFRS 15",
+        "en": "Interactive accounting cycle under IAS 2, IFRS 15"
+      }
+    },
+    {
+      "id": "hotel-01",
+      "version": "4.0.0",
+      "type": "service",
+      "path": "./content/project-hotel-cycle-01.json",
+      "sizeBytes": 31822,
+      "sha256": "e0198f8104e2d533c7297ab700bbd8747d68bf19e8ceb47e4adfeafa93ca6cb5",
+      "title": {
+        "ar": "دورة الفنادق",
+        "en": "Hotel accounting cycle"
+      },
+      "description": {
+        "ar": "دورة تطبيقية كاملة وفق IFRS 15, IAS 16",
+        "en": "Interactive accounting cycle under IFRS 15, IAS 16"
+      }
+    },
+    {
+      "id": "healthcare-01",
+      "version": "4.0.0",
+      "type": "service",
+      "path": "./content/project-healthcare-cycle-01.json",
+      "sizeBytes": 34971,
+      "sha256": "ee30b3ba2345f496c48c02e26dff5bc3ba3eb3875b8956ea49a99bb63be56511",
+      "title": {
+        "ar": "دورة الرعاية الصحية",
+        "en": "Healthcare accounting cycle"
+      },
+      "description": {
+        "ar": "دورة تطبيقية كاملة وفق IFRS 15, IFRS 9, IAS 2",
+        "en": "Interactive accounting cycle under IFRS 15, IFRS 9, IAS 2"
+      }
+    },
+    {
       "id": "agriculture-01",
       "version": "2.0.0",
       "type": "manufacturing",
-      "path": "./content/project-agriculture-01.json",
-      "sizeBytes": 11232,
-      "sha256": "e90f2a0cf8ba19e882097f4b071b242c3a3015f8342016aefe97926c42350bbb",
+      "path": "./content/archive/agriculture-01/2.0.0/project-agriculture-01.json",
+      "sizeBytes": 11230,
+      "sha256": "fc551d4109a29b08f5e8d0fc86ef38cef0b539f04f50090334c64012208f810d",
       "title": {
         "ar": "شركة الواحة الخضراء — الأصول البيولوجية والزراعة (IAS 41)",
         "en": "Green Oasis Agri-Business — Biological Assets & Agriculture (IAS 41)"

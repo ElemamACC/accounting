@@ -11,7 +11,7 @@ describe('v1.0.0 upgrade compatibility', () => {
     const packageJson = JSON.parse(
       readFileSync(resolve(process.cwd(), 'package.json'), 'utf8')
     ) as { version: string };
-    expect(packageJson.version).toBe('2.0.0');
+    expect(packageJson.version).toBe('4.0.0');
     expect(indexHtml).toContain('property="og:title"');
     expect(indexHtml).toContain('property="og:description"');
     expect(indexHtml).toContain('property="og:url"');

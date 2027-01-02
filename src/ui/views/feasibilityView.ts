@@ -1,3 +1,4 @@
+import { safeHtml } from '../safeHtml.js';
 import { estimateFeasibility, type FeasibilityInput } from '../../domain/feasibility.js';
 import type { Lang } from '../../domain/types.js';
 
@@ -20,7 +21,7 @@ export async function renderFeasibilityView(lang: Lang, onBack: () => void): Pro
     ['taxRatePercent','معدل الضريبة % (افتراضي)','Tax Rate % (Assumed)',1]
   ];
   for (const [k, lAr, lEn, mult] of controls) {
-    const w = document.createElement('label'); w.innerHTML = `<span style="display:block;font-weight:600;font-size:.85rem">${ar ? lAr : lEn}</span>`;
+    const w = document.createElement('label'); w.innerHTML = safeHtml(`<span style="display:block;font-weight:600;font-size:.85rem">${ar ? lAr : lEn}</span>`);
     const i = document.createElement('input'); i.type = 'number'; i.value = String((p[k] as number) / mult); i.style.minHeight = '44px';
     i.oninput = () => { (p[k] as number) = Math.max(0, Math.round((Number(i.value) || 0) * mult)); draw(); };
     w.appendChild(i); grid.appendChild(w);
@@ -29,7 +30,7 @@ export async function renderFeasibilityView(lang: Lang, onBack: () => void): Pro
   function draw(): void {
     const safeP = { ...p, sellingPriceMinor: Math.max(p.sellingPriceMinor, p.variableCostPerUnitMinor), taxRatePercent: Math.min(100, p.taxRatePercent) };
     const est = estimateFeasibility(safeP);
-    out.innerHTML = `<p><strong>${ar ? 'الاستثمار المبدئي:' : 'Initial Investment:'}</strong> ${(est.initialInvestmentMinor / 1000).toFixed(3)} LYD</p><table class="journal-table"><thead><tr><th>${ar ? 'السيناريو' : 'Scenario'}</th><th>${ar ? 'الوحدات' : 'Units'}</th><th>${ar ? 'التدفق التشغيلي السنوي (LYD)' : 'Annual Operating Cash Flow'}</th></tr></thead><tbody>${est.scenarios.map(s => `<tr><td>${s.name}</td><td>${s.units}</td><td><strong>${(s.annualOperatingCashFlowMinor / 1000).toFixed(3)}</strong></td></tr>`).join('')}</tbody></table>`;
+    out.innerHTML = safeHtml(`<p><strong>${ar ? 'الاستثمار المبدئي:' : 'Initial Investment:'}</strong> ${(est.initialInvestmentMinor / 1000).toFixed(3)} LYD</p><table class="journal-table"><thead><tr><th>${ar ? 'السيناريو' : 'Scenario'}</th><th>${ar ? 'الوحدات' : 'Units'}</th><th>${ar ? 'التدفق التشغيلي السنوي (LYD)' : 'Annual Operating Cash Flow'}</th></tr></thead><tbody>${est.scenarios.map(s => `<tr><td>${s.name}</td><td>${s.units}</td><td><strong>${(s.annualOperatingCashFlowMinor / 1000).toFixed(3)}</strong></td></tr>`).join('')}</tbody></table>`);
   }
   draw(); card.append(grid, out); return container;
 }

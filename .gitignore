@@ -1,40 +1,7 @@
-# Dependencies
 node_modules/
-
-# Build output
 dist/
-dev-dist/
-dist-ssr/
-
-# Local environment & logs
+test-results/
+playwright-report/
 .env
 .env.*
-!.env.example
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-
-# Test & Playwright artifacts
-coverage/
-playwright-report/
-test-results/
-blob-report/
-playwright/.cache/
-
-# Editor & OS files
-.vscode/*
-!.vscode/extensions.json
-.idea/
-.DS_Store
-Thumbs.db
-*.local
-
-# Temporary files
-*.tmp
-*.swp
-audit-platform-part*.mjs
-audit-output/
-*.rar
-full-code-snapshot.txt
+APPLY-MANIFEST.json

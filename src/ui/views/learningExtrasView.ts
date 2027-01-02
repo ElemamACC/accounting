@@ -200,4 +200,3 @@ export function renderLearningExtrasView(lang: Lang, onBack: () => void): HTMLEl
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
-

@@ -1,3 +1,4 @@
+import { safeHtml } from '../safeHtml.js';
 export type BadgeTone = 'teal'|'sky'|'amber'|'violet'|'rose'|'emerald'|'indigo'|'slate';
 const T: Record<BadgeTone,{bg:string;fg:string;darkBg:string;darkFg:string}> = {
   teal:{bg:'#ccfbf1',fg:'#0f766e',darkBg:'rgba(20,184,166,.22)',darkFg:'#5eead4'},
@@ -38,6 +39,6 @@ export function createSquircleIcon(svg:string, tone:BadgeTone='teal', size=32):H
   s.style.setProperty('--sq-bg',T[tone].bg); s.style.setProperty('--sq-fg',T[tone].fg);
   s.style.setProperty('--sq-dark-bg',T[tone].darkBg); s.style.setProperty('--sq-dark-fg',T[tone].darkFg);
   s.style.width = `${size}px`; s.style.height = `${size}px`;
-  s.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${svg}</svg>`;
+  s.innerHTML = safeHtml(`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${svg}</svg>`);
   return s;
 }

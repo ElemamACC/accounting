@@ -1,3 +1,4 @@
+import { safeHtml } from '../safeHtml.js';
 import { openCertificateDialog } from '../components/certificateModal.js';
 import { createProgressRing } from '../components/progressRing.js';
 import '../print.css';
@@ -137,7 +138,7 @@ export async function renderReadinessView(
   back.onclick = onBack;
   const title = document.createElement('h2');
   title.textContent = ar ? 'مساري والجاهزية المهنية' : 'My path & role readiness';
-  const howTo = document.createElement('div'); howTo.className = 'feedback-box'; howTo.innerHTML = ar ? '<strong>🧭 كيف تبدأ في مساري والجاهزية:</strong> ① اجتز اختبارات المشاريع الأساسية والقطاعية بدرجة 75% فأكثر • ② وثّق مهاراتك العملية في القائمة أدناه • ③ اطبع شهادة الإتمام التدريبية الذاتية بصيغة PDF.' : '<strong>🧭 How to Start in My Path:</strong> ① Pass core & sector exams (>=75%) • ② Check off verified practical skills below • ③ Issue your self-assessment PDF certificate.'; container.append(back, title, howTo);
+  const howTo = document.createElement('div'); howTo.className = 'feedback-box'; howTo.innerHTML = safeHtml(ar ? '<strong>🧭 كيف تبدأ في مساري والجاهزية:</strong> ① اجتز اختبارات المشاريع الأساسية والقطاعية بدرجة 75% فأكثر • ② وثّق مهاراتك العملية في القائمة أدناه • ③ اطبع شهادة الإتمام التدريبية الذاتية بصيغة PDF.' : '<strong>🧭 How to Start in My Path:</strong> ① Pass core & sector exams (>=75%) • ② Check off verified practical skills below • ③ Issue your self-assessment PDF certificate.'); container.append(back, title, howTo);
 
   const progressCard = document.createElement('section');
   progressCard.className = 'card';
@@ -159,7 +160,7 @@ export async function renderReadinessView(
       error instanceof Error ? error.message : 'Unable to read local progress.';
   }
 
-  const scoreRecords = getFirstCompletedExamScores(attempts.map(toCompletedExam));
+  const scoreRecords = getFirstCompletedExamScores(attempts.filter(a=>a.rubricVersion!=='legacy-import-unverified').map(toCompletedExam));
   let adaptive = parseAdaptiveLearningData(
     localStorage.getItem('elemamacc-adaptive-learning-v1')
   );
@@ -183,13 +184,14 @@ export async function renderReadinessView(
     ringsGrid.append(
       createProgressRing((readiness.highestLevel / 5) * 100, ar ? 'المستوى التقديري' : 'Estimated Level', `${readiness.highestLevel} / 5`, '#0f766e'),
       createProgressRing((progress.skillIds.length / SKILLS.length) * 100, ar ? 'المهارات الموثقة' : 'Verified Skills', `${progress.skillIds.length} / ${SKILLS.length}`, '#0284c7'),
-      createProgressRing((passedProjects / 9) * 100, ar ? 'المشاريع المجتازة' : 'Passed Projects', `${passedProjects} / 9`, '#7c3aed')
+      createProgressRing((passedProjects / 12) * 100, ar ? 'المشاريع المجتازة' : 'Passed Projects', `${passedProjects} / 12`, '#7c3aed')
     );
     const certBtn = document.createElement('button');
     certBtn.type = 'button';
     certBtn.className = 'btn btn-primary';
     certBtn.style.cssText = 'min-height:44px;margin:0.5rem 0;';
     certBtn.textContent = ar ? '🏅 إصدار شهادة إتمام تدريبية (PDF)' : '🏅 Issue Training Certificate (PDF)';
+    certBtn.disabled=passedProjects<1||readiness.highestLevel<1;
     certBtn.onclick = () => openCertificateDialog(lang, passedProjects, readiness.highestLevel);
     pathSummary.append(ringsGrid, level, certBtn, disclaimer);
     for (const stage of readiness.stages) {
@@ -202,7 +204,7 @@ export async function renderReadinessView(
       pathSummary.appendChild(details);
     }
     const examScores = document.createElement('div');
-    examScores.innerHTML = `<h3>${ar ? 'أول نتيجة اختبار مكتمل لكل مشروع وإصدار' : 'First completed exam score per project version'}</h3>`;
+    examScores.innerHTML = safeHtml(`<h3>${ar ? 'أول نتيجة اختبار مكتمل لكل مشروع وإصدار' : 'First completed exam score per project version'}</h3>`);
     if (scoreRecords.length === 0) {
       const empty = document.createElement('p');
       empty.textContent = ar
@@ -218,6 +220,12 @@ export async function renderReadinessView(
       }
       examScores.appendChild(list);
     }
+    const heat=document.createElement('section');heat.className='grid-2';heat.setAttribute('aria-label',ar?'خريطة الإتقان':'Mastery heatmap');
+    for (const id of ['service','merchandising','manufacturing','ecommerce','realestate','agriculture','construction','concrete','customs','restaurant','hotel','healthcare']){
+      const records=scoreRecords.filter(x=>x.projectId===id+'-01');const latest=records.sort((a,b)=>b.projectVersion.localeCompare(a.projectVersion,undefined,{numeric:true}))[0];
+      const cell=document.createElement('div');cell.className='card';cell.style.borderInlineStart='5px solid '+(!latest?'#94a3b8':latest.score>=80?'#15803d':latest.score>=50?'#b45309':'#b91c1c');cell.textContent=id+' — '+(latest?latest.score+'%':ar?'غير مقاس':'Not assessed');heat.append(cell);
+    }
+    pathSummary.appendChild(heat);
     pathSummary.appendChild(examScores);
   }
   renderPathSummary();
@@ -507,5 +515,4 @@ export async function renderReadinessView(
   container.appendChild(rolesCard);
   return container;
 }
-
 

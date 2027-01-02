@@ -1,3 +1,4 @@
+import { safeHtml } from '../safeHtml.js';
 import { calculateFinancialRatios, calculateHorizontalAnalysis, calculateVerticalAnalysis } from '../../domain/ratios.js';
 import type { Lang } from '../../domain/types.js';
 
@@ -18,7 +19,7 @@ export function renderAnalysisView(lang: Lang, onBack: () => void): HTMLElement 
   ];
   const grid = document.createElement('div'); grid.className = 'grid-2';
   for (const [k, lAr, lEn] of labels) {
-    const w = document.createElement('label'); w.innerHTML = `<span style="display:block;font-weight:600;font-size:.85rem">${ar ? lAr : lEn}</span>`;
+    const w = document.createElement('label'); w.innerHTML = safeHtml(`<span style="display:block;font-weight:600;font-size:.85rem">${ar ? lAr : lEn}</span>`);
     const i = document.createElement('input'); i.type = 'number'; i.value = String(vals[k]); i.style.minHeight = '44px';
     i.oninput = () => { vals[k] = Math.round(Number(i.value) || 0); draw(); };
     w.appendChild(i); grid.appendChild(w);
@@ -28,7 +29,7 @@ export function renderAnalysisView(lang: Lang, onBack: () => void): HTMLElement 
     const r = calculateFinancialRatios({ currentAssetsMinor: vals.ca, inventoryMinor: vals.inv, currentLiabilitiesMinor: vals.cl, totalLiabilitiesMinor: vals.tl, equityMinor: vals.eq, revenueMinor: vals.rev, costOfSalesMinor: vals.cogs, netProfitMinor: vals.np, totalAssetsMinor: vals.ta });
     const h = calculateHorizontalAnalysis(vals.prior, vals.curr);
     const v = calculateVerticalAnalysis(vals.cogs, vals.rev);
-    out.innerHTML = `<strong>${ar ? 'النتائج الفورية:' : 'Live Results:'}</strong><p>${ar ? 'النسبة الجارية' : 'Current Ratio'}: <b>${r.currentRatio?.toFixed(2) ?? '—'}</b> • ${ar ? 'السريعة' : 'Quick'}: <b>${r.quickRatio?.toFixed(2) ?? '—'}</b> • ${ar ? 'الديون/الملكية' : 'D/E'}: <b>${r.debtToEquity?.toFixed(2) ?? '—'}</b></p><p>${ar ? 'هامش مجمل الربح' : 'Gross Margin'}: <b>${r.grossMarginPercent?.toFixed(2) ?? '—'}%</b> • ${ar ? 'صافي الربح' : 'Net Margin'}: <b>${r.netMarginPercent?.toFixed(2) ?? '—'}%</b> • ROA: <b>${r.returnOnAssetsPercent?.toFixed(2) ?? '—'}%</b></p><p>${ar ? 'التغير الأفقي' : 'Horizontal'}: <b>${h.varianceMinor} (${h.variancePercent?.toFixed(2) ?? '—'}%)</b> • ${ar ? 'التحليل الرأسي (التكلفة/الإيراد)' : 'Vertical'}: <b>${v?.toFixed(2) ?? '—'}%</b></p>`;
+    out.innerHTML = safeHtml(`<strong>${ar ? 'النتائج الفورية:' : 'Live Results:'}</strong><p>${ar ? 'النسبة الجارية' : 'Current Ratio'}: <b>${r.currentRatio?.toFixed(2) ?? '—'}</b> • ${ar ? 'السريعة' : 'Quick'}: <b>${r.quickRatio?.toFixed(2) ?? '—'}</b> • ${ar ? 'الديون/الملكية' : 'D/E'}: <b>${r.debtToEquity?.toFixed(2) ?? '—'}</b></p><p>${ar ? 'هامش مجمل الربح' : 'Gross Margin'}: <b>${r.grossMarginPercent?.toFixed(2) ?? '—'}%</b> • ${ar ? 'صافي الربح' : 'Net Margin'}: <b>${r.netMarginPercent?.toFixed(2) ?? '—'}%</b> • ROA: <b>${r.returnOnAssetsPercent?.toFixed(2) ?? '—'}%</b></p><p>${ar ? 'التغير الأفقي' : 'Horizontal'}: <b>${h.varianceMinor} (${h.variancePercent?.toFixed(2) ?? '—'}%)</b> • ${ar ? 'التحليل الرأسي (التكلفة/الإيراد)' : 'Vertical'}: <b>${v?.toFixed(2) ?? '—'}%</b></p>`);
   }
   draw(); card.append(grid, out); container.append(back, title, card); return container;
 }

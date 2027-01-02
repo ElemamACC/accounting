@@ -1,3 +1,6 @@
+import { CountryProfiles } from '../domain/countryProfiles.js';
+import {parseMinor} from '../domain/money.js';
+import { safeHtml } from './safeHtml.js';
 import { createSquircleIcon, UI_ICONS, type BadgeTone } from './components/iconBadges.js';
 import type { Lang } from '../domain/types.js';
 import { formatMoney } from '../i18n/strings.js';
@@ -18,6 +21,22 @@ import {
 } from '../domain/erpTaxZakat.js';
 
 export function renderErpTaxZakatView(lang: Lang, onBack: () => void): HTMLElement {
+  let profile=CountryProfiles[0]!;
+  let currency=profile.currency,decimals=profile.decimals,calendar=profile.calendar,manualRate=profile.vatRate;
+  const profileControls=document.createElement('section');profileControls.className='card';
+  const profileLabel=document.createElement('label');profileLabel.textContent=lang==='ar'?'بيئة تدريبية للدولة (قابلة للتعديل؛ ليست إقراراً ضريبياً)':'Training country profile (editable; not a tax filing)';
+  const country=document.createElement('select');country.setAttribute('aria-label',profileLabel.textContent);
+  CountryProfiles.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.name[lang];country.append(o);});
+  const curr=document.createElement('input');curr.value=currency;curr.maxLength=3;curr.setAttribute('aria-label',lang==='ar'?'رمز العملة':'Currency code');
+  const places=document.createElement('input');places.type='number';places.min='0';places.max='6';places.value=String(decimals);places.setAttribute('aria-label',lang==='ar'?'المنازل العشرية':'Decimal places');
+  const cal=document.createElement('select');cal.setAttribute('aria-label',lang==='ar'?'الحول':'Calendar');for(const c of ['hijri','gregorian'] as const){const o=document.createElement('option');o.value=c;o.textContent=c==='hijri'?'هجري / Hijri (2.5%)':'ميلادي / Gregorian (2.577%)';cal.append(o);}
+  cal.value=calendar;
+  const rate=document.createElement('input');rate.type='number';rate.min='0';rate.max='100';rate.step='.001';rate.value=String(manualRate);rate.setAttribute('aria-label','VAT %');
+  const change=()=>{if(/^[A-Z]{3}$/.test(curr.value.toUpperCase()))currency=curr.value.toUpperCase();const d=Number(places.value);if(Number.isInteger(d)&&d>=0&&d<=6)decimals=d;calendar=cal.value==='gregorian'?'gregorian':'hijri';const rt=Number(rate.value);if(Number.isFinite(rt)&&rt>=0&&rt<=100)manualRate=rt;profileControls.dispatchEvent(new Event('profilechange'));};
+  country.onchange=()=>{profile=CountryProfiles.find(p=>p.id===country.value)??CountryProfiles[0]!;curr.value=profile.currency;places.value=String(profile.decimals);cal.value=profile.calendar;rate.value=String(profile.vatRate);change();};
+  for(const input of [curr,places,cal,rate])input.onchange=change;
+  profileControls.append(profileLabel,country,curr,places,cal,rate);
+
   const container = document.createElement('div');
   container.className = 'container';
 
@@ -43,7 +62,7 @@ export function renderErpTaxZakatView(lang: Lang, onBack: () => void): HTMLEleme
   topCard.style.gap = '0.75rem';
 
   const titleWrap = document.createElement('div');
-  titleWrap.innerHTML = `
+  titleWrap.innerHTML = safeHtml(`
     <h2 style="margin:0;">${lang === 'ar' ? 'منطق ERP السحابي وضريبة القيمة المضافة والزكاة' : 'Cloud ERP Logic, VAT & Zakat'}</h2>
     <p style="margin:0.25rem 0 0; color:var(--muted); font-size:0.88rem;">
       ${
@@ -52,7 +71,7 @@ export function renderErpTaxZakatView(lang: Lang, onBack: () => void): HTMLEleme
           : 'Back-end journal impact • ERP terminology matrix • Source-verified VAT & Zakat exercises'
       }
     </p>
-  `;
+  `);
 
   const backBtn = document.createElement('button');
   backBtn.className = 'btn';
@@ -97,7 +116,7 @@ export function renderErpTaxZakatView(lang: Lang, onBack: () => void): HTMLEleme
   const host = document.createElement('div');
 
   function renderSub(): void {
-    navBar.innerHTML = '';
+    navBar.replaceChildren();
     const tabs: { id: typeof activeTab; label: { ar: string; en: string } }[] = [
       { id: 'flows', label: { ar: '1. مسارات ERP والقيود الخلفية (6)', en: '1. ERP Flows & Entries (6)' } },
       { id: 'compare', label: { ar: '2. مقارنة الأنظمة الستة', en: '2. 6-ERP Comparison' } },
@@ -117,7 +136,7 @@ export function renderErpTaxZakatView(lang: Lang, onBack: () => void): HTMLEleme
       navBar.appendChild(btn);
     }
 
-    host.innerHTML = '';
+    host.replaceChildren();
 
     if (activeTab === 'flows') {
       const card = document.createElement('div');
@@ -155,7 +174,7 @@ export function renderErpTaxZakatView(lang: Lang, onBack: () => void): HTMLEleme
       }
 
       const detailBox = document.createElement('div');
-      detailBox.innerHTML = `
+      detailBox.innerHTML = safeHtml(`
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
           <h3 style="margin:0; color:var(--primary);">${current.title[lang]}</h3>
           <span class="badge ${balanced ? 'badge-success' : 'badge-danger'}">
@@ -194,14 +213,14 @@ export function renderErpTaxZakatView(lang: Lang, onBack: () => void): HTMLEleme
           <span>${lang === 'ar' ? 'إجمالي المدين:' : 'Total Debit:'} ${formatMoney(totalDebit, current.minorUnit, current.currencyCode, lang)}</span>
           <span>${lang === 'ar' ? 'إجمالي الدائن:' : 'Total Credit:'} ${formatMoney(totalCredit, current.minorUnit, current.currencyCode, lang)}</span>
         </div>
-      `;
+      `);
 
       card.appendChild(detailBox);
       host.appendChild(card);
     } else if (activeTab === 'compare') {
       const card = document.createElement('div');
       card.className = 'card';
-      card.innerHTML = `
+      card.innerHTML = safeHtml(`
         <h3 style="margin-top:0;">${lang === 'ar' ? 'مقارنة المصطلحات المحاسبية عبر الأنظمة السحابية الستة' : 'Accounting Terminology Comparison Across 6 Cloud ERPs'}</h3>
         <p style="font-size:0.88rem; color:var(--muted);">
           ${
@@ -247,7 +266,7 @@ export function renderErpTaxZakatView(lang: Lang, onBack: () => void): HTMLEleme
               `<li><strong>${s.systemName}:</strong> ${s.sourceTitle[lang]} (${lang === 'ar' ? 'تاريخ التحقق:' : 'Verified:'} ${s.verifiedAt})</li>`
           ).join('')}
         </ul>
-      `;
+      `);
       host.appendChild(card);
     } else if (activeTab === 'vat') {
       const card = document.createElement('div');
@@ -257,7 +276,7 @@ export function renderErpTaxZakatView(lang: Lang, onBack: () => void): HTMLEleme
       noteBox.className = 'feedback-box';
       noteBox.style.marginTop = '0';
       noteBox.style.marginBottom = '1rem';
-      noteBox.innerHTML = `<strong>${ERP_REGIONAL_VAT_NOTE[lang]}</strong>`;
+      noteBox.innerHTML = safeHtml(`<strong>${ERP_REGIONAL_VAT_NOTE[lang]}</strong>`);
       card.appendChild(noteBox);
 
       const rule = VAT_RATE_RULES.find((r) => r.id === selectedVatRuleId) ?? VAT_RATE_RULES[0]!;
@@ -267,7 +286,7 @@ export function renderErpTaxZakatView(lang: Lang, onBack: () => void): HTMLEleme
       controls.style.marginBottom = '1rem';
 
       const countryWrap = document.createElement('div');
-      countryWrap.innerHTML = `<label style="display:block; font-weight:600; margin-bottom:0.3rem;">${lang === 'ar' ? '1. اختر الدولة / النسبة الموثقة:' : '1. Select Country / Verified Rate:'}</label>`;
+      countryWrap.innerHTML = safeHtml(`<label style="display:block; font-weight:600; margin-bottom:0.3rem;">${lang === 'ar' ? '1. اختر الدولة / النسبة الموثقة:' : '1. Select Country / Verified Rate:'}</label>`);
       const countrySelect = document.createElement('select');
       countrySelect.style.minHeight = '44px';
       for (const r of VAT_RATE_RULES) {
@@ -278,19 +297,20 @@ export function renderErpTaxZakatView(lang: Lang, onBack: () => void): HTMLEleme
         countrySelect.appendChild(opt);
       }
       countrySelect.onchange = () => {
+        manualRate=VAT_RATE_RULES.find(r=>r.id===countrySelect.value)?.ratePercent??manualRate;rate.value=String(manualRate);
         selectedVatRuleId = countrySelect.value as VatRateRule['id'];
         renderSub();
       };
       countryWrap.appendChild(countrySelect);
 
       const modeWrap = document.createElement('div');
-      modeWrap.innerHTML = `<label style="display:block; font-weight:600; margin-bottom:0.3rem;">${lang === 'ar' ? '2. نوع السعر المدخل:' : '2. Price Basis:'}</label>`;
+      modeWrap.innerHTML = safeHtml(`<label style="display:block; font-weight:600; margin-bottom:0.3rem;">${lang === 'ar' ? '2. نوع السعر المدخل:' : '2. Price Basis:'}</label>`);
       const modeSelect = document.createElement('select');
       modeSelect.style.minHeight = '44px';
-      modeSelect.innerHTML = `
+      modeSelect.innerHTML = safeHtml(`
         <option value="exclusive" ${vatMode === 'exclusive' ? 'selected' : ''}>${lang === 'ar' ? 'غير شامل الضريبة (Tax Exclusive)' : 'Tax Exclusive (Net)'}</option>
         <option value="inclusive" ${vatMode === 'inclusive' ? 'selected' : ''}>${lang === 'ar' ? 'شامل الضريبة (Tax Inclusive)' : 'Tax Inclusive (Gross)'}</option>
-      `;
+      `);
       modeSelect.onchange = () => {
         vatMode = modeSelect.value as 'exclusive' | 'inclusive';
         renderSub();
@@ -302,7 +322,7 @@ export function renderErpTaxZakatView(lang: Lang, onBack: () => void): HTMLEleme
 
       const metaBox = document.createElement('div');
       metaBox.className = 'doc-box';
-      metaBox.innerHTML = `
+      metaBox.innerHTML = safeHtml(`
         <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
           <strong>${rule.country[lang]} — ${rule.ratePercent}%</strong>
           <span class="badge ${rule.isHypotheticalTraining ? 'badge-info' : 'badge-success'}">
@@ -321,14 +341,14 @@ export function renderErpTaxZakatView(lang: Lang, onBack: () => void): HTMLEleme
           📚 ${lang === 'ar' ? 'المصدر:' : 'Source:'} ${rule.source[lang]}<br/>
           📅 ${lang === 'ar' ? 'تاريخ السريان:' : 'Effective Date:'} ${rule.effectiveDate} • ${lang === 'ar' ? 'تاريخ التحقق:' : 'Verified:'} ${rule.verifiedAt}
         </p>
-      `;
+      `);
       card.appendChild(metaBox);
 
       const amtWrap = document.createElement('div');
       amtWrap.style.marginBottom = '1rem';
-      amtWrap.innerHTML = `<label style="display:block; font-weight:600; margin-bottom:0.3rem;">${lang === 'ar' ? '3. المبلغ الأساسي (بالوحدة الرئيسية):' : '3. Base Amount (Major Units):'}</label>`;
+      amtWrap.innerHTML = safeHtml(`<label style="display:block; font-weight:600; margin-bottom:0.3rem;">${lang === 'ar' ? '3. المبلغ الأساسي (بالوحدة الرئيسية):' : '3. Base Amount (Major Units):'}</label>`);
       const amtInput = document.createElement('input');
-      amtInput.type = 'number';
+      amtInput.type = 'text';
       amtInput.inputMode = 'decimal';
       amtInput.min = '0';
       amtInput.style.minHeight = '44px';
@@ -344,31 +364,33 @@ export function renderErpTaxZakatView(lang: Lang, onBack: () => void): HTMLEleme
       card.appendChild(vatOutDiv);
 
       function renderVatOutput(): void {
-        const parsed = parseFloat(vatAmountMajor);
-        const minor = Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed * 1000) : 0;
-        const calc = calculateVat(minor, rule.ratePercent, vatMode);
-        vatOutDiv.innerHTML = `
+        const minor = parseMinor(vatAmountMajor,decimals);
+        if(minor===null){vatOutDiv.textContent=lang==='ar'?'أدخل مبلغاً صالحاً':'Enter a valid amount';return;}
+        const calc = calculateVat(minor, manualRate, vatMode);
+        vatOutDiv.innerHTML = safeHtml(`
           <div class="totals-bar">
-            <span>${lang === 'ar' ? 'صافي المبلغ قبل الضريبة:' : 'Net Amount:'} ${formatMoney(calc.netAmountMinor, 3, 'UNIT', lang)}</span>
-            <span>${lang === 'ar' ? 'قيمة الضريبة (VAT):' : 'VAT Amount:'} ${formatMoney(calc.vatAmountMinor, 3, 'UNIT', lang)}</span>
-            <span>${lang === 'ar' ? 'الإجمالي شامل الضريبة:' : 'Gross Total:'} ${formatMoney(calc.grossAmountMinor, 3, 'UNIT', lang)}</span>
+            <span>${lang === 'ar' ? 'صافي المبلغ قبل الضريبة:' : 'Net Amount:'} ${formatMoney(calc.netAmountMinor, decimals, currency, lang)}</span>
+            <span>${lang === 'ar' ? 'قيمة الضريبة (VAT):' : 'VAT Amount:'} ${formatMoney(calc.vatAmountMinor, decimals, currency, lang)}</span>
+            <span>${lang === 'ar' ? 'الإجمالي شامل الضريبة:' : 'Gross Total:'} ${formatMoney(calc.grossAmountMinor, decimals, currency, lang)}</span>
           </div>
-        `;
+        `);
       }
+      profileControls.onchange=()=>renderVatOutput();
+      profileControls.addEventListener('profilechange',()=>{if(vatOutDiv.isConnected)renderVatOutput();});
       renderVatOutput();
 
       const netVatCard = document.createElement('div');
       netVatCard.style.marginTop = '1.25rem';
       netVatCard.style.paddingTop = '1rem';
       netVatCard.style.borderTop = '1px solid var(--border)';
-      netVatCard.innerHTML = `<h4 style="margin-top:0;">${lang === 'ar' ? '4. تسوية الإقرار الضريبي (ضريبة المخرجات − ضريبة المدخلات):' : '4. Net VAT Return (Output VAT − Input VAT):'}</h4>`;
+      netVatCard.innerHTML = safeHtml(`<h4 style="margin-top:0;">${lang === 'ar' ? '4. تسوية الإقرار الضريبي (ضريبة المخرجات − ضريبة المدخلات):' : '4. Net VAT Return (Output VAT − Input VAT):'}</h4>`);
 
       const ioGrid = document.createElement('div');
       ioGrid.className = 'grid-2';
       ioGrid.style.marginBottom = '0.75rem';
 
       const outField = document.createElement('div');
-      outField.innerHTML = `<label style="display:block; font-weight:600; margin-bottom:0.3rem;">${lang === 'ar' ? 'ضريبة المخرجات (على المبيعات):' : 'Output VAT (Sales):'}</label>`;
+      outField.innerHTML = safeHtml(`<label style="display:block; font-weight:600; margin-bottom:0.3rem;">${lang === 'ar' ? 'ضريبة المخرجات (على المبيعات):' : 'Output VAT (Sales):'}</label>`);
       const outInp = document.createElement('input');
       outInp.type = 'number';
       outInp.inputMode = 'decimal';
@@ -377,7 +399,7 @@ export function renderErpTaxZakatView(lang: Lang, onBack: () => void): HTMLEleme
       outField.appendChild(outInp);
 
       const inField = document.createElement('div');
-      inField.innerHTML = `<label style="display:block; font-weight:600; margin-bottom:0.3rem;">${lang === 'ar' ? 'ضريبة المدخلات (على المشتريات القابلة للخصم):' : 'Input VAT (Deductible Purchases):'}</label>`;
+      inField.innerHTML = safeHtml(`<label style="display:block; font-weight:600; margin-bottom:0.3rem;">${lang === 'ar' ? 'ضريبة المدخلات (على المشتريات القابلة للخصم):' : 'Input VAT (Deductible Purchases):'}</label>`);
       const inInp = document.createElement('input');
       inInp.type = 'number';
       inInp.inputMode = 'decimal';
@@ -396,7 +418,7 @@ export function renderErpTaxZakatView(lang: Lang, onBack: () => void): HTMLEleme
         const iVal = Math.round((parseFloat(inputVatMajor) || 0) * 1000);
         const net = calculateNetVatPayable(oVal, iVal);
         const absVal = Math.abs(net.netPayableMinor);
-        netResBox.innerHTML = `
+        netResBox.innerHTML = safeHtml(`
           <div class="totals-bar">
             <span>${
               net.isRefundOrCredit
@@ -409,7 +431,7 @@ export function renderErpTaxZakatView(lang: Lang, onBack: () => void): HTMLEleme
             }</span>
             <strong>${formatMoney(absVal, 3, 'UNIT', lang)}</strong>
           </div>
-        `;
+        `);
       }
 
       outInp.oninput = () => {
@@ -432,12 +454,12 @@ export function renderErpTaxZakatView(lang: Lang, onBack: () => void): HTMLEleme
       warnBox.className = 'feedback-box error';
       warnBox.style.marginTop = '0';
       warnBox.style.marginBottom = '1rem';
-      warnBox.innerHTML = `
+      warnBox.innerHTML = safeHtml(`
         <strong>⚠️ ${ZAKAT_DISCLAIMER_NOTE[lang]}</strong>
         <p style="margin:0.4rem 0 0; font-size:0.85rem;">
           📚 ${lang === 'ar' ? 'المرجع المحاسبي:' : 'Accounting Reference:'} ${ZAKAT_SOURCE_META.source[lang]} (${lang === 'ar' ? 'تاريخ التحقق:' : 'Verified:'} ${ZAKAT_SOURCE_META.verifiedAt})
         </p>
-      `;
+      `);
       card.appendChild(warnBox);
 
       const grid = document.createElement('div');
@@ -445,27 +467,27 @@ export function renderErpTaxZakatView(lang: Lang, onBack: () => void): HTMLEleme
       grid.style.marginBottom = '1rem';
 
       const f1 = document.createElement('div');
-      f1.innerHTML = `<label style="display:block; font-weight:600; margin-bottom:0.3rem;">${lang === 'ar' ? 'الأصول الزكوية (نقدية + ذمم جيدة + مخزون بغرض البيع):' : 'Zakatable Assets (Cash + Good AR + Inventory):'}</label>`;
+      f1.innerHTML = safeHtml(`<label style="display:block; font-weight:600; margin-bottom:0.3rem;">${lang === 'ar' ? 'الأصول الزكوية (نقدية + ذمم جيدة + مخزون بغرض البيع):' : 'Zakatable Assets (Cash + Good AR + Inventory):'}</label>`);
       const i1 = document.createElement('input');
-      i1.type = 'number';
+      i1.type = 'text';
       i1.inputMode = 'decimal';
       i1.style.minHeight = '44px';
       i1.value = zakatAssetsMajor;
       f1.appendChild(i1);
 
       const f2 = document.createElement('div');
-      f2.innerHTML = `<label style="display:block; font-weight:600; margin-bottom:0.3rem;">${lang === 'ar' ? 'الالتزامات المتداولة الحالة الواجبة الخصم:' : 'Deductible Current Liabilities:'}</label>`;
+      f2.innerHTML = safeHtml(`<label style="display:block; font-weight:600; margin-bottom:0.3rem;">${lang === 'ar' ? 'الالتزامات المتداولة الحالة الواجبة الخصم:' : 'Deductible Current Liabilities:'}</label>`);
       const i2 = document.createElement('input');
-      i2.type = 'number';
+      i2.type = 'text';
       i2.inputMode = 'decimal';
       i2.style.minHeight = '44px';
       i2.value = zakatLiabMajor;
       f2.appendChild(i2);
 
       const f3 = document.createElement('div');
-      f3.innerHTML = `<label style="display:block; font-weight:600; margin-bottom:0.3rem;">${lang === 'ar' ? 'قيمة النصاب التقديرية بالعملة المحلية (للتدريب):' : 'Estimated Nisab Threshold (Training):'}</label>`;
+      f3.innerHTML = safeHtml(`<label style="display:block; font-weight:600; margin-bottom:0.3rem;">${lang === 'ar' ? 'قيمة النصاب التقديرية بالعملة المحلية (للتدريب):' : 'Estimated Nisab Threshold (Training):'}</label>`);
       const i3 = document.createElement('input');
-      i3.type = 'number';
+      i3.type = 'text';
       i3.inputMode = 'decimal';
       i3.style.minHeight = '44px';
       i3.value = zakatNisabMajor;
@@ -478,28 +500,27 @@ export function renderErpTaxZakatView(lang: Lang, onBack: () => void): HTMLEleme
       card.appendChild(zResultBox);
 
       function renderZakatOutput(): void {
-        const aMinor = Math.round((parseFloat(zakatAssetsMajor) || 0) * 1000);
-        const lMinor = Math.round((parseFloat(zakatLiabMajor) || 0) * 1000);
-        const nMinor = Math.round((parseFloat(zakatNisabMajor) || 0) * 1000);
-        const res = calculateZakat(aMinor, lMinor, nMinor);
+        const aMinor=parseMinor(zakatAssetsMajor,decimals),lMinor=parseMinor(zakatLiabMajor,decimals),nMinor=parseMinor(zakatNisabMajor,decimals);
+        if(aMinor===null||lMinor===null||nMinor===null){zResultBox.textContent=lang==='ar'?'تحقق من المبالغ':'Check the amounts';return;}
+        const res=calculateZakat(aMinor,lMinor,nMinor,calendar);
 
-        zResultBox.innerHTML = `
+        zResultBox.innerHTML = safeHtml(`
           <div class="totals-bar">
-            <span>${lang === 'ar' ? 'صافي الوعاء الزكوي:' : 'Net Zakat Base:'} ${formatMoney(res.zakatBaseMinor, 3, 'LYD', lang)}</span>
+            <span>${lang === 'ar' ? 'صافي الوعاء الزكوي:' : 'Net Zakat Base:'} ${formatMoney(res.zakatBaseMinor, decimals, currency, lang)}</span>
             <span class="badge ${res.meetsNisab ? 'badge-success' : 'badge-info'}">
               ${
                 res.meetsNisab
                   ? lang === 'ar'
-                    ? 'بلغ النصاب (تُحسب 2.5%)'
-                    : 'Meets Nisab (2.5% applies)'
+                    ? 'بلغ النصاب'
+                    : 'Meets Nisab'
                   : lang === 'ar'
                     ? 'دون النصاب (لا زكاة)'
                     : 'Below Nisab (0 Zakat)'
               }
             </span>
-            <strong>${lang === 'ar' ? 'مقدار الزكاة (2.5%):' : 'Zakat Due (2.5%):'} ${formatMoney(res.zakatDueMinor, 3, 'LYD', lang)}</strong>
+            <strong>${lang === 'ar' ? 'مقدار الزكاة:' : 'Zakat Due:'} ${formatMoney(res.zakatDueMinor, decimals, currency, lang)}</strong>
           </div>
-        `;
+        `);
       }
 
       i1.oninput = () => {
@@ -515,6 +536,7 @@ export function renderErpTaxZakatView(lang: Lang, onBack: () => void): HTMLEleme
         renderZakatOutput();
       };
 
+      profileControls.addEventListener('profilechange',()=>{if(zResultBox.isConnected)renderZakatOutput();});
       renderZakatOutput();
       host.appendChild(card);
     }
@@ -522,7 +544,7 @@ export function renderErpTaxZakatView(lang: Lang, onBack: () => void): HTMLEleme
 
   renderSub();
   container.append(navBar, host);
+  container.insertBefore(profileControls,container.children[1]??null);
   return container;
 }
-
 

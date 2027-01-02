@@ -1,3 +1,4 @@
+import { safeHtml } from './safeHtml.js';
 import type { AttemptRecord, Lang } from '../domain/types.js';
 import {
   fetchPackageCatalog,
@@ -39,7 +40,7 @@ export function renderPackagesManagerView(
   topCard.style.gap = '0.75rem';
 
   const titleWrap = document.createElement('div');
-  titleWrap.innerHTML = `
+  titleWrap.innerHTML = safeHtml(`
     <h2 style="margin:0;">${lang === 'ar' ? 'إدارة الحزم عند الطلب والإعدادات الحية' : 'On-Demand Packages & Runtime Config'}</h2>
     <p style="margin:0.25rem 0 0; color:var(--muted); font-size:0.88rem;">
       ${
@@ -48,7 +49,7 @@ export function renderPackagesManagerView(
           : 'Download & SHA-256 verification for offline use • Protects versions linked to active attempts'
       }
     </p>
-  `;
+  `);
 
   const backBtn = document.createElement('button');
   backBtn.className = 'btn';
@@ -63,14 +64,14 @@ export function renderPackagesManagerView(
   container.appendChild(host);
 
   function renderBody(): void {
-    host.innerHTML = '';
+    host.replaceChildren();
     const cfg = loadLastValidRuntimeConfig();
     const installed = listInstalledPackages();
     const totalBytes = getTotalInstalledBytes();
 
     const metaCard = document.createElement('div');
     metaCard.className = 'card';
-    metaCard.innerHTML = `
+    metaCard.innerHTML = safeHtml(`
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
         <div>
           <strong>${lang === 'ar' ? 'إصدار المحتوى النشط:' : 'Active Content Version:'}</strong> v${cfg.contentVersion}
@@ -80,7 +81,7 @@ export function renderPackagesManagerView(
           ${lang === 'ar' ? 'المساحة المخزنة للحزم:' : 'Stored Packages Size:'} ${formatBytes(totalBytes, lang)}
         </span>
       </div>
-    `;
+    `);
 
     const refreshBtn = document.createElement('button');
     refreshBtn.className = 'btn';
@@ -133,7 +134,7 @@ export function renderPackagesManagerView(
 
       const card = document.createElement('div');
       card.className = 'card';
-      card.innerHTML = `
+      card.innerHTML = safeHtml(`
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
           <span class="badge badge-info">${pkg.type.toUpperCase()} • v${pkg.version} • ~${formatBytes(pkg.sizeBytes, lang)}</span>
           <span class="badge ${isInstalled ? 'badge-success' : 'badge-info'}">
@@ -150,7 +151,7 @@ export function renderPackagesManagerView(
         </div>
         <h3 style="margin:0.6rem 0 0.3rem;">${pkg.title[lang]}</h3>
         <p style="margin:0 0 0.85rem; color:var(--muted); font-size:0.9rem;">${pkg.description[lang]}</p>
-      `;
+      `);
 
       const btnRow = document.createElement('div');
       btnRow.style.display = 'flex';

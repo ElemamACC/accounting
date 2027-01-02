@@ -1,3 +1,4 @@
+import {checkedMinor,mulDivHalfAway} from './money.js';
 export interface FeasibilityScenario {
   name: string;
   units: number;
@@ -54,7 +55,6 @@ function validateInput(input: FeasibilityInput): void {
     input.workingCapitalRecoveryYear === 0 ||
     input.workingCapitalRecoveryYear > input.years ||
     input.taxRatePercent > 100 ||
-    input.sellingPriceMinor < input.variableCostPerUnitMinor ||
     input.scenarios.length === 0 ||
     input.scenarios.some(
       (scenario) =>
@@ -78,15 +78,13 @@ export function estimateFeasibility(
   return {
     initialInvestmentMinor,
     scenarios: input.scenarios.map((scenario) => {
-      const revenueMinor = scenario.units * input.sellingPriceMinor;
+      const revenueMinor = checkedMinor(BigInt(scenario.units) * BigInt(input.sellingPriceMinor));
       const operatingProfitBeforeTaxMinor =
         revenueMinor -
-        scenario.units * input.variableCostPerUnitMinor -
+        checkedMinor(BigInt(scenario.units) * BigInt(input.variableCostPerUnitMinor)) -
         input.annualFixedCashCostsMinor -
         input.annualDepreciationMinor;
-      const taxMinor = Math.round(
-        (Math.max(0, operatingProfitBeforeTaxMinor) * input.taxRatePercent) / 100
-      );
+      const taxMinor = mulDivHalfAway(Math.max(0,operatingProfitBeforeTaxMinor),input.taxRatePercent,100);
       const annualOperatingCashFlowMinor =
         operatingProfitBeforeTaxMinor - taxMinor + input.annualDepreciationMinor;
       const annualCashFlowsMinor = Array.from(

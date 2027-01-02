@@ -49,7 +49,7 @@ describe('readiness and first completed exam scoring', () => {
       'hotel-01',
       'healthcare-01',
       'customs-01',
-      'concrete-01'
+      'concrete-01','ecommerce-01','realestate-01','agriculture-01'
     ].map((projectId) => ({
       projectId,
       projectVersion: '2.0.0',

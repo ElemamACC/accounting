@@ -1,3 +1,7 @@
+import {diagnosticFeedback} from '../domain/diagnostics.js';
+import { safeHtml } from './safeHtml.js';
+import { parseMinor } from '../domain/money.js';
+import { loadVerifiedProject } from '../storage/packageStore.js';
 import { renderLiveBalanceWidget } from './components/balanceScale.js';
 import { VIEW_REGISTRY, type LazyViewName } from './viewRegistry.js';
 import { createSkeleton } from './components/skeleton.js';
@@ -9,7 +13,7 @@ import {
 } from './auditHelper.js';
 import { refreshRuntimeConfig } from '../storage/packageStore.js';
 import { configureCloudflareAnalytics } from './analytics.js';
-import { getAttemptStepIds, migrateAttemptRecord } from '../domain/migrations.js';
+import { migrateAttemptRecord } from '../domain/migrations.js';
 import {
   isAssessmentErrorCode,
   parseAdaptiveLearningData,
@@ -37,8 +41,8 @@ import type {
   StepDef,
   UserSettings
 } from '../domain/types.js';
-import { validateProjectPackage } from '../domain/projectValidation.js';
 import {
+  beginAttempt, hasOpenExam, claimExam, subscribeExamChanges,
   exportBackup,
   getAttemptDraft,
   getSettings,
@@ -123,7 +127,13 @@ const AVAILABLE_PROJECTS: ProjectOption[] = [
       ar: 'شركة الواحة الخضراء',
       en: 'Green Oasis Agri'
     }
-  }
+  },
+{"id": "construction-01", "path": "./content/project-construction-cycle-01.json", "typeLabel": {"ar": "المقاولات", "en": "Construction"}, "title": {"ar": "دورة المقاولات", "en": "Construction accounting cycle"}},
+{"id": "concrete-01", "path": "./content/project-concrete-cycle-01.json", "typeLabel": {"ar": "الخرسانة الجاهزة", "en": "Concrete"}, "title": {"ar": "دورة الخرسانة الجاهزة", "en": "Concrete accounting cycle"}},
+{"id": "customs-01", "path": "./content/project-customs-cycle-01.json", "typeLabel": {"ar": "التخليص الجمركي", "en": "Customs"}, "title": {"ar": "دورة التخليص الجمركي", "en": "Customs accounting cycle"}},
+{"id": "restaurant-01", "path": "./content/project-restaurant-cycle-01.json", "typeLabel": {"ar": "المطاعم", "en": "Restaurant"}, "title": {"ar": "دورة المطاعم", "en": "Restaurant accounting cycle"}},
+{"id": "hotel-01", "path": "./content/project-hotel-cycle-01.json", "typeLabel": {"ar": "الفنادق", "en": "Hotel"}, "title": {"ar": "دورة الفنادق", "en": "Hotel accounting cycle"}},
+{"id": "healthcare-01", "path": "./content/project-healthcare-cycle-01.json", "typeLabel": {"ar": "الرعاية الصحية", "en": "Healthcare"}, "title": {"ar": "دورة الرعاية الصحية", "en": "Healthcare accounting cycle"}}
 ];
 
 type ActiveView =
@@ -153,13 +163,21 @@ const VALID_VIEWS = new Set<ActiveView>([
   'readiness', 'library', 'practice', 'sectors', 'cv', 'chartLab', 'officeAcademy'
 ]);
 
-window.addEventListener('hashchange', () => { const examActive = state.activeAttempt?.mode === 'exam' || state.allAttempts.some((a) => a.mode === 'exam' && a.status === 'in_progress'); const autoP = localStorage.getItem('elemamacc-autostart-practice'); if (autoP) { localStorage.removeItem('elemamacc-autostart-practice'); if (!examActive) { void switchProject(autoP).then(() => startAttempt('practice')); } return; } const pending = localStorage.getItem('elemamacc-open-project'); if (pending) { localStorage.removeItem('elemamacc-open-project'); if (!examActive) { void switchProject(pending); } return; }
+async function handleRoute():Promise<void> {
+  state.allAttempts = await listAttempts();
+  const open = state.allAttempts.some(a=>a.mode==='exam'&&a.status==='in_progress');
+  const auto = localStorage.getItem('elemamacc-autostart-practice');
+  const pending = localStorage.getItem('elemamacc-open-project');
+  localStorage.removeItem('elemamacc-autostart-practice');
+  localStorage.removeItem('elemamacc-open-project');
+  if (open) { state.activeView='dashboard'; render(); return; }
+  if (auto || pending) { if (await switchProject((auto || pending)! ) && auto) await startAttempt('practice'); return; }
   const route = window.location.hash.slice(1) as ActiveView;
   if (!VALID_VIEWS.has(route)) return;
-  state.activeView = route;
-  state.error = null;
-  render();
-});
+  state.activeView=route; state.error=null; clearAttemptForNavigation(); render();
+}
+window.addEventListener('hashchange',()=>void handleRoute().catch(e=>reportFailure(e,'تعذر التنقل','Navigation failed')));
+window.addEventListener('popstate',()=>void handleRoute().catch(e=>reportFailure(e,'تعذر التنقل','Navigation failed')));
 
 interface AppState {
   loading: boolean;
@@ -432,21 +450,22 @@ function getPriorJournalEntries(upToIndex: number): JournalLine[][] {
     const s = steps[i];
     if (!s) continue;
     if (s.stage === 'setup' || s.stage === 'document' || s.stage === 'statements') continue;
-    if (s.expected.lines.length > 0) {
-      entries.push(s.expected.lines);
-    }
+    const ans = state.activeAttempt?.answers.find(a=>a.stepId===s.id);
+    if (ans?.response.kind==='journal' && ans.score===100) entries.push(ans.response.lines);
   }
   return entries;
 }
 
-async function switchProject(path: string): Promise<void> {
-  if (state.activeAttempt?.mode === 'exam' && state.activeAttempt.status === 'in_progress') {
+async function switchProject(path: string): Promise<boolean> {
+  path = AVAILABLE_PROJECTS.find(p=>p.id===path||p.path===path)?.path ?? "";
+  if (!path) return false;
+  if (await hasOpenExam()) {
     showErrorToast(
       state.settings.lang === 'ar'
         ? 'أكمل محاولة الاختبار قبل تغيير المشروع.'
         : 'Complete the active exam before switching projects.'
     );
-    return;
+    return false;
   }
   state.loading = true;
   state.error = null;
@@ -456,13 +475,7 @@ async function switchProject(path: string): Promise<void> {
   render();
 
   try {
-    const res = await fetch(path);
-    if (!res.ok) throw new Error('Failed to load selected project file');
-    const json: unknown = await res.json();
-    const valid = validateProjectPackage(json);
-    if (!valid.ok) throw new Error(`Invalid project: ${valid.errors.join(', ')}`);
-
-    state.project = valid.data;
+    state.project = await loadVerifiedProject(path);
     state.allAttempts = await loadAttemptsForProject(state.project);
     state.attempts = state.allAttempts.filter((a) => a.projectId === state.project!.id);
     state.loading = false;
@@ -477,18 +490,25 @@ async function switchProject(path: string): Promise<void> {
     );
   }
   render();
+  return state.project !== null && !state.error && state.project.id===AVAILABLE_PROJECTS.find(p=>p.path===path)?.id;
 }
 
+let starting = false;
 async function startAttempt(mode: AttemptMode): Promise<void> {
+  if (starting) return; starting=true;
+  try { await startAttemptInner(mode); } finally {starting=false;}
+}
+async function startAttemptInner(mode: AttemptMode): Promise<void> {
+  if (await hasOpenExam()) {showErrorToast(state.settings.lang==='ar'?'يوجد اختبار مفتوح':'An exam is open');return;}
   if (!state.project) return;
   const { RUBRIC_VERSION } = await import('../domain/engine.js');
   const now = new Date().toISOString();
   const attempt: AttemptRecord = {
     schemaVersion: 1,
-    attemptId: `att-${Date.now()}`,
+    attemptId: crypto.randomUUID(),
     projectId: state.project.id,
     projectVersion: state.project.version,
-    stepIds: getAttemptStepIds(state.project, state.project.version),
+    stepIds: state.project.steps.map(s=>s.id),
     rubricVersion: RUBRIC_VERSION,
     mode,
     status: 'in_progress',
@@ -498,7 +518,7 @@ async function startAttempt(mode: AttemptMode): Promise<void> {
     finalScore: null
   };
   state.error = null;
-  await saveAttempt(attempt);
+  await beginAttempt(attempt);
   state.allAttempts = await loadAttemptsForProject(state.project);
   state.attempts = state.allAttempts.filter((a) => a.projectId === state.project!.id);
   state.activeAttempt = attempt;
@@ -510,7 +530,13 @@ async function startAttempt(mode: AttemptMode): Promise<void> {
 }
 
 async function resumeAttempt(attempt: AttemptRecord): Promise<void> {
-  if (!state.project) return;
+  if (attempt.status==='in_progress' && attempt.mode==='exam') { try {await claimExam(attempt.attemptId);} catch(e) {reportFailure(e,'الاختبار مفتوح في تبويب آخر','Exam is open in another tab');return;} }
+  else if (await hasOpenExam()) return;
+  const opt=AVAILABLE_PROJECTS.find(p=>p.id===attempt.projectId);
+  if (!opt) return;
+  try {state.project=await loadVerifiedProject(opt.path,attempt.projectVersion);} catch(e) {reportFailure(e,'نسخة المشروع غير متاحة','Historical project version unavailable');return;}
+  state.selectedProjectPath=opt.path;
+  if (!state.project || (attempt.stepIds && attempt.stepIds.some(id=>!state.project!.steps.some(s=>s.id===id)))) return;
   state.error = null;
   state.activeAttempt = attempt;
   state.activeView = 'dashboard';
@@ -555,28 +581,30 @@ async function resumeAttempt(attempt: AttemptRecord): Promise<void> {
 function parseDraftLines(lines: DraftLine[], minorFactor: number): JournalLine[] {
   const parsed: JournalLine[] = [];
   for (const line of lines) {
-    const val = parseFloat(line.amountMajor);
-    if (line.account && line.side && Number.isFinite(val) && val > 0) {
-      parsed.push({
-        account: line.account,
-        side: line.side,
-        amount: Math.round(val * minorFactor)
-      });
-    }
+    if (!line.account && !line.side && !line.amountMajor.trim()) continue;
+    const val=parseMinor(line.amountMajor,Math.round(Math.log10(minorFactor)));
+    if (!line.account || !line.side || val===null || val<=0 || !state.project?.accounts.some(a=>a.code===line.account)) throw new RangeError('Invalid journal amount or account');
+    parsed.push({account:line.account,side:line.side,amount:val});
   }
   return parsed;
 }
-async function handleSubmitStep(): Promise<void> {
+let submitting=false;
+async function handleSubmitStep():Promise<void> {
+ if(submitting) return; submitting=true;
+ try {await submitStepInner();} catch(e) {reportFailure(e,'تحقق من البيانات أو ملكية الاختبار','Check journal fields or exam ownership');} finally{submitting=false;}
+}
+async function submitStepInner(): Promise<void> {
   if (!state.project || !state.activeAttempt) return;
   const engine = await import('../domain/engine.js');
   const steps = getActiveSteps();
   const step = steps[state.currentStepIndex];
-  if (!step) return;
-
+  if (!step || state.activeAttempt.status!=='in_progress') return;
+  if (state.activeAttempt.mode==='exam') await claimExam(state.activeAttempt.attemptId);
+  else if(await hasOpenExam()) return;
   const lang = state.settings.lang;
   const minorFactor = 10 ** state.project.currency.minorUnit;
   const whyText = pickText(step.why, lang);
-  const prevTries = state.activeAttempt.answers.filter((a) => a.stepId === step.id).length;
+  const prevTries = state.activeAttempt.answers.find(a=>a.stepId===step.id)?.tryNo??0;
 
   let answer: StepAnswer;
   let submittedGrade: { score: number; feedback: { code: string }[] } | null = null;
@@ -743,6 +771,11 @@ async function handleSubmitStep(): Promise<void> {
       why: whyText
     };
   } else {
+    const inspection = step.documentId ? steps.find(st=>st.stage==='document'&&st.documentId===step.documentId) : undefined;
+    const decision = inspection ? state.activeAttempt.answers.find(a=>a.stepId===inspection.id) : undefined;
+    if (inspection && (!decision || decision.response.kind!=='document' || decision.response.decision!=='accept' || decision.score!==100)) {
+      if (state.activeAttempt.mode==='practice') {state.currentStepIndex=steps.indexOf(inspection);resetStepInputs();showErrorToast(lang==='ar'?'راجع قرار المستند قبل الترحيل':'Review document decision before posting');render();return;}
+    }
     const parsedLines = parseDraftLines(state.draftLines, minorFactor);
 
     if (parsedLines.length > 0 && !engine.isBalanced(parsedLines)) {
@@ -763,7 +796,7 @@ async function handleSubmitStep(): Promise<void> {
       kind: 'journal',
       lines: parsedLines
     };
-    const evalRes = engine.gradeJournalStep(step, response);
+    const evalRes = inspection && (!decision || decision.score!==100 || decision.response.kind!=='document' || decision.response.decision!=='accept') ? {score:0,passed:false,feedback:[{code:'DOC_WRONG_DECISION'} as const]} : engine.gradeJournalStep(step, response);
     submittedGrade = evalRes;
 
     answer = {
@@ -789,7 +822,8 @@ async function handleSubmitStep(): Promise<void> {
     };
   }
 
-  if (submittedGrade) {
+  if (submittedGrade && state.activeAttempt.mode==='practice') {
+    if(state.lastFeedback)state.lastFeedback.why=diagnosticFeedback(step,submittedGrade.feedback.map(f=>f.code),lang);
     const alreadyAnswered = state.activeAttempt.answers.filter(
       (item) => item.stepId !== step.id
     ).length;
@@ -801,8 +835,9 @@ async function handleSubmitStep(): Promise<void> {
     return;
   }
 
-  const filtered = state.activeAttempt.answers.filter((a) => a.stepId !== step.id);
-  filtered.push(answer);
+  const byId = new Map(state.activeAttempt.answers.map(a=>[a.stepId,a]));
+  byId.set(answer.stepId,answer);
+  const filtered = steps.flatMap(st=>byId.has(st.id)?[byId.get(st.id)!]:[]);
   state.activeAttempt.answers = filtered;
   state.activeAttempt.updatedAt = new Date().toISOString();
 
@@ -811,15 +846,18 @@ async function handleSubmitStep(): Promise<void> {
     state.activeAttempt.finalScore = engine.computeWeightedAttemptScore(steps, filtered);
   }
 
+  if (state.activeAttempt.mode==='exam') state.lastFeedback=null;
   await saveAttempt(state.activeAttempt);
   await deleteAttemptDraft(state.activeAttempt.attemptId);
   state.allAttempts = await listAttempts();
   state.attempts = state.allAttempts.filter((a) => a.projectId === state.project!.id);
+  if (state.activeAttempt.mode==='exam') {state.currentStepIndex=state.activeAttempt.status==='completed'?steps.length:state.currentStepIndex+1;resetStepInputs();await persistCurrentDraft();}
   render();
 }
 
 function goNextStep(): void {
   const steps = getActiveSteps();
+  if (!state.activeAttempt?.answers.some(a=>a.stepId===steps[state.currentStepIndex]?.id)) return;
   if (state.currentStepIndex < steps.length - 1) {
     state.currentStepIndex++;
     resetStepInputs();
@@ -846,8 +884,9 @@ function handleImportClick(): void {
   input.type = 'file';
   input.accept = 'application/json';
   input.onchange = async () => {
+    if (await hasOpenExam()) return;
     const file = input.files?.[0];
-    if (!file) return;
+    if (!file || file.size>10*1024*1024) return;
     try {
       const text = await file.text();
       const parsed: unknown = JSON.parse(text);
@@ -875,7 +914,7 @@ function renderHeader(lang: Lang): HTMLElement {
 
   const brand = document.createElement('div');
   brand.className = 'brand';
-  brand.innerHTML = `<h1 style='display:flex;align-items:center;gap:.45rem'><span class='brand-mark' aria-hidden='true'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='#fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 2L2 7l10 5 10-5-10-5z'/><path d='M2 17l10 5 10-5'/><path d='M2 12l10 5 10-5'/></svg></span>ElemamACC</h1>`;
+  brand.innerHTML = safeHtml(`<h1 style='display:flex;align-items:center;gap:.45rem'><span class='brand-mark' aria-hidden='true'><svg width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='#fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 2L2 7l10 5 10-5-10-5z'/><path d='M2 17l10 5 10-5'/><path d='M2 12l10 5 10-5'/></svg></span>ElemamACC</h1>`);
 
   const searchWrap = document.createElement('div');
   searchWrap.className = 'header-search';
@@ -907,8 +946,9 @@ function renderHeader(lang: Lang): HTMLElement {
   installBtn.type = 'button';
   installBtn.className = 'btn topbar-control topbar-install';
   installBtn.setAttribute('aria-label', lang === 'ar' ? 'تحميل التطبيق' : 'Install the app');
-  installBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+  installBtn.innerHTML = safeHtml('<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>');
   installBtn.onclick = () => {
+    if (state.allAttempts.some(a=>a.status==='in_progress'&&a.mode==='exam')) return;
     void VIEW_REGISTRY.homeExperience()
       .then((view) => view.openInstallDialog(lang))
       .catch(() => {
@@ -922,7 +962,7 @@ function renderHeader(lang: Lang): HTMLElement {
   themeBtn.type = 'button';
   themeBtn.className = 'btn topbar-control';
   themeBtn.setAttribute('aria-label', lang === 'ar' ? 'تغيير المظهر' : 'Toggle appearance');
-  themeBtn.innerHTML = document.documentElement.dataset.theme === 'dark' ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+  themeBtn.innerHTML = safeHtml(document.documentElement.dataset.theme === 'dark' ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>' : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>');
   themeBtn.onclick = async () => {
     const view = await VIEW_REGISTRY.homeExperience();
     view.toggleTheme(lang);
@@ -959,24 +999,24 @@ function renderDashboard(lang: Lang): HTMLElement {
   }).catch((error: unknown) => { console.error('Home error', error); homeMount.textContent = lang === 'ar' ? 'تعذر تحميل الصفحة الرئيسية.' : 'Home could not be loaded.'; });
   if (state.appConfig && state.appConfig.announcements.length > 0) {
     const safeText = formatSafeNoticeBanner(state.appConfig.announcements[0]?.text, lang);
-    if (safeText) { const noticeCard = document.createElement('div'); noticeCard.className = 'feedback-box'; noticeCard.style.margin = '0'; noticeCard.innerHTML = `<strong>${safeText}</strong>`; container.appendChild(noticeCard); }
+    if (safeText) { const noticeCard = document.createElement('div'); noticeCard.className = 'feedback-box'; noticeCard.style.margin = '0'; noticeCard.innerHTML = safeHtml(`<strong>${safeText}</strong>`); container.appendChild(noticeCard); }
   }
   const mainWorkspace = document.createElement('div'); mainWorkspace.className = 'dashboard-workspace-60-40';
   const rightCol = document.createElement('div'); rightCol.className = 'workspace-col-main card';
-  rightCol.innerHTML = `<h3 style="margin:0 0 .2rem;font-size:1rem">${lang === 'ar' ? 'اختر نوع المنشأة للتدريب' : 'Select Entity Type to Practice'}</h3><p style="margin:0 0 .75rem;color:var(--muted);font-size:.82rem">${lang === 'ar' ? 'اختر القطاع والشركة لبدء الدورة المحاسبية' : 'Pick a sector and company to start'}</p>`;
+  rightCol.innerHTML = safeHtml(`<h3 style="margin:0 0 .2rem;font-size:1rem">${lang === 'ar' ? 'اختر نوع المنشأة للتدريب' : 'Select Entity Type to Practice'}</h3><p style="margin:0 0 .75rem;color:var(--muted);font-size:.82rem">${lang === 'ar' ? 'اختر القطاع والشركة لبدء الدورة المحاسبية' : 'Pick a sector and company to start'}</p>`);
   const projGrid = document.createElement('div'); projGrid.className = 'grid-2';
   for (const opt of AVAILABLE_PROJECTS) {
     const isSelected = opt.path === state.selectedProjectPath;
     const optBtn = document.createElement('button');
     optBtn.className = `btn entity-select-card ${isSelected ? 'btn-primary is-selected' : ''}`;
     optBtn.style.cssText = 'min-height:58px;flex-direction:column;align-items:flex-start;text-align:start';
-    optBtn.innerHTML = `<div style="display:flex;justify-content:space-between;width:100%;align-items:center"><span style="font-size:.75rem;opacity:.9">${opt.typeLabel[lang]}</span>${isSelected ? `<span style="font-size:.72rem;background:rgba(255,255,255,.22);padding:1px 7px;border-radius:999px">✓ ${lang === 'ar' ? 'محددة' : 'Selected'}</span>` : ''}</div><strong style="font-size:.88rem;margin-top:2px">${opt.title[lang]}</strong>`;
+    optBtn.innerHTML = safeHtml(`<div style="display:flex;justify-content:space-between;width:100%;align-items:center"><span style="font-size:.75rem;opacity:.9">${opt.typeLabel[lang]}</span>${isSelected ? `<span style="font-size:.72rem;background:rgba(255,255,255,.22);padding:1px 7px;border-radius:999px">✓ ${lang === 'ar' ? 'محددة' : 'Selected'}</span>` : ''}</div><strong style="font-size:.88rem;margin-top:2px">${opt.title[lang]}</strong>`);
     optBtn.onclick = () => void switchProject(opt.path); projGrid.appendChild(optBtn);
   }
   rightCol.appendChild(projGrid);
   const safeTitle = formatSafeProjectTitle(state.project, lang);
   const coursePanel = document.createElement('div'); coursePanel.className = 'active-course-panel';
-  coursePanel.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.4rem"><h2 style="margin:0;font-size:1rem;color:var(--primary)">${safeTitle}</h2><span class="badge badge-info">${state.project.type.toUpperCase()} • ${state.project.currency.code} • v${state.project.version}</span></div><p style="color:var(--muted);margin:.35rem 0 .85rem;font-size:.84rem">${lang === 'ar' ? 'الفترة المالية:' : 'Fiscal Period:'} <bdi dir="ltr">${state.project.period.start}</bdi> → <bdi dir="ltr">${state.project.period.end}</bdi> (<bdi dir="ltr">${state.project.steps.length}</bdi> ${lang === 'ar' ? 'خطوة تطبيقية' : 'steps'})</p>`;
+  coursePanel.innerHTML = safeHtml(`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.4rem"><h2 style="margin:0;font-size:1rem;color:var(--primary)">${safeTitle}</h2><span class="badge badge-info">${state.project.type.toUpperCase()} • ${state.project.currency.code} • v${state.project.version}</span></div><p style="color:var(--muted);margin:.35rem 0 .85rem;font-size:.84rem">${lang === 'ar' ? 'الفترة المالية:' : 'Fiscal Period:'} <bdi dir="ltr">${state.project.period.start}</bdi> → <bdi dir="ltr">${state.project.period.end}</bdi> (<bdi dir="ltr">${state.project.steps.length}</bdi> ${lang === 'ar' ? 'خطوة تطبيقية' : 'steps'})</p>`);
   const btnRow = document.createElement('div'); btnRow.style.cssText = 'display:flex;flex-wrap:wrap;gap:.65rem';
   const practiceBtn = document.createElement('button'); practiceBtn.className = 'btn btn-primary'; practiceBtn.style.cssText = 'min-height:46px;flex:1 1 210px';
   practiceBtn.textContent = `▶ ${t('startNewAttempt', lang)} (${t('modePractice', lang)})`; practiceBtn.onclick = () => { void startAttempt('practice').catch((err: unknown) => reportFailure(err, 'تعذر بدء التدريب.', 'Practice failed.')); };
@@ -985,32 +1025,33 @@ function renderDashboard(lang: Lang): HTMLElement {
   btnRow.append(practiceBtn, examBtn); coursePanel.appendChild(btnRow); rightCol.appendChild(coursePanel);
   const leftCol = document.createElement('div'); leftCol.className = 'workspace-col-side';
   const bestByProject = new Map<string, number>();
-  for (const attempt of state.allAttempts) { if (attempt.mode === 'exam' && attempt.status === 'completed' && attempt.finalScore !== null) { const prev = bestByProject.get(attempt.projectId); if (prev === undefined || attempt.finalScore > prev) bestByProject.set(attempt.projectId, attempt.finalScore); } }
+  for (const attempt of state.allAttempts) { if (attempt.mode === 'exam' && attempt.status === 'completed' && attempt.finalScore !== null && attempt.rubricVersion!=='legacy-import-unverified') { const prev = bestByProject.get(attempt.projectId); if (prev === undefined || attempt.finalScore > prev) bestByProject.set(attempt.projectId, attempt.finalScore); } }
   const cnt = bestByProject.size;
   const avg = cnt >= 3 ? Math.round((Array.from(bestByProject.values()).reduce((s, v) => s + v, 0) / cnt) * 100) / 100 : null;
   const lvl = avg === null ? null : (avg >= 90 ? 'excellent' : avg >= 75 ? 'very_good' : avg >= 65 ? 'good' : avg >= 50 ? 'intermediate' : 'beginner') as ProficiencyLevel | null;
   const overallCard = document.createElement('div'); overallCard.className = 'card';
-  overallCard.innerHTML = avg !== null && lvl ? `<span class="badge badge-success">${lang === 'ar' ? 'التقييم الذاتي الشامل (3 مشاريع)' : 'Overall Self-Assessment (3 Projects)'}</span><h3 style="margin:.5rem 0 .25rem">${lang === 'ar' ? 'المستوى التقديري:' : 'Estimated Level:'} ${getLevelName(lvl, lang)} (<bdi dir="ltr">${avg}%</bdi>)</h3><p style="margin:0;font-size:.82rem;color:var(--muted)">${lang === 'ar' ? 'تنويه: تقييم ذاتي تدريبي وليس شهادة مهنية.' : 'Note: Self-assessment only, not a formal certification.'}</p>` : `<div style="display:flex;justify-content:space-between;align-items:center"><span class="badge badge-info">${lang === 'ar' ? 'تقدم التقييم الشامل' : 'Overall Assessment Progress'}</span><strong style="font-size:.85rem;color:var(--primary)"><bdi dir="ltr">${cnt}/3</bdi></strong></div><p style="margin:.5rem 0 .6rem;font-size:.85rem;color:var(--muted)">${lang === 'ar' ? `أكملت ${cnt} من أصل 3 مشاريع مختلفة (خدمي، تجاري، صناعي) في وضع الاختبار.` : `Completed ${cnt} of 3 distinct projects in Exam mode.`}</p><div class="progress-track" style="margin:.4rem 0"><div class="progress-fill" style="width:${Math.round((Math.min(cnt,3)/3)*100)}%"></div></div><div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-top:.35rem"><span>${bestByProject.has('service-01') ? '✓' : '○'} ${lang === 'ar' ? 'الخدمي' : 'Service'}</span><span>${bestByProject.has('merchandising-01') ? '✓' : '○'} ${lang === 'ar' ? 'التجاري' : 'Commercial'}</span><span>${bestByProject.has('manufacturing-01') ? '✓' : '○'} ${lang === 'ar' ? 'الصناعي' : 'Manufacturing'}</span></div>`;
+  overallCard.innerHTML = safeHtml(avg !== null && lvl ? `<span class="badge badge-success">${lang === 'ar' ? 'التقييم الذاتي الشامل (3 مشاريع)' : 'Overall Self-Assessment (3 Projects)'}</span><h3 style="margin:.5rem 0 .25rem">${lang === 'ar' ? 'المستوى التقديري:' : 'Estimated Level:'} ${getLevelName(lvl, lang)} (<bdi dir="ltr">${avg}%</bdi>)</h3><p style="margin:0;font-size:.82rem;color:var(--muted)">${lang === 'ar' ? 'تنويه: تقييم ذاتي تدريبي وليس شهادة مهنية.' : 'Note: Self-assessment only, not a formal certification.'}</p>` : `<div style="display:flex;justify-content:space-between;align-items:center"><span class="badge badge-info">${lang === 'ar' ? 'تقدم التقييم الشامل' : 'Overall Assessment Progress'}</span><strong style="font-size:.85rem;color:var(--primary)"><bdi dir="ltr">${cnt}/3</bdi></strong></div><p style="margin:.5rem 0 .6rem;font-size:.85rem;color:var(--muted)">${lang === 'ar' ? `أكملت ${cnt} من أصل 3 مشاريع مختلفة (خدمي، تجاري، صناعي) في وضع الاختبار.` : `Completed ${cnt} of 3 distinct projects in Exam mode.`}</p><div class="progress-track" style="margin:.4rem 0"><div class="progress-fill" style="width:${Math.round((Math.min(cnt,3)/3)*100)}%"></div></div><div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);margin-top:.35rem"><span>${bestByProject.has('service-01') ? '✓' : '○'} ${lang === 'ar' ? 'الخدمي' : 'Service'}</span><span>${bestByProject.has('merchandising-01') ? '✓' : '○'} ${lang === 'ar' ? 'التجاري' : 'Commercial'}</span><span>${bestByProject.has('manufacturing-01') ? '✓' : '○'} ${lang === 'ar' ? 'الصناعي' : 'Manufacturing'}</span></div>`);
   leftCol.appendChild(overallCard);
   const examInProgress = state.activeAttempt?.mode === 'exam' || state.allAttempts.some((a) => a.mode === 'exam' && a.status === 'in_progress');
   if (!examInProgress) {
     const sectorCard = document.createElement('section'); sectorCard.className = 'card';
-    sectorCard.innerHTML = `<h3 style="margin:0 0 .35rem;font-size:.95rem">${lang === 'ar' ? 'تدريب مستقل على القطاعات' : 'Standalone Sector Practice'}</h3><p style="margin:0 0 .85rem;font-size:.84rem;color:var(--muted)">${lang === 'ar' ? 'استكشف حالات المقاولات والمطاعم والفنادق والرعاية الصحية. لا تدخل هذه الممارسة في درجات الاختبار أو الجاهزية.' : 'Explore construction, restaurant, hotel and healthcare cases.'}</p>`;
+    sectorCard.innerHTML = safeHtml(`<h3 style="margin:0 0 .35rem;font-size:.95rem">${lang === 'ar' ? 'تدريب مستقل على القطاعات' : 'Standalone Sector Practice'}</h3><p style="margin:0 0 .85rem;font-size:.84rem;color:var(--muted)">${lang === 'ar' ? 'استكشف حالات المقاولات والمطاعم والفنادق والرعاية الصحية. لا تدخل هذه الممارسة في درجات الاختبار أو الجاهزية.' : 'Explore construction, restaurant, hotel and healthcare cases.'}</p>`);
     const sectorBtn = document.createElement('button'); sectorBtn.type = 'button'; sectorBtn.className = 'btn btn-outline-primary'; sectorBtn.style.cssText = 'min-height:44px;width:100%';
     sectorBtn.textContent = lang === 'ar' ? 'فتح حالات القطاعات ↗' : 'Open Sector Cases ↗'; sectorBtn.onclick = () => { state.activeView = 'sectors'; render(); };
     sectorCard.appendChild(sectorBtn); leftCol.appendChild(sectorCard);
   }
     const quickCard = document.createElement('section'); quickCard.className = 'card';
-    quickCard.innerHTML = `<h3 style="margin:0 0 .45rem;font-size:.92rem">${lang === 'ar' ? 'وصول سريع للمختبرات' : 'Quick Lab Access'}</h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem"><button type="button" class="btn" style="min-height:38px;font-size:.76rem" onclick="location.hash='#practice'">⚡ ${lang === 'ar' ? 'الميدان' : 'Practice'}</button><button type="button" class="btn" style="min-height:38px;font-size:.76rem" onclick="location.hash='#readiness'">🎯 ${lang === 'ar' ? 'الجاهزية' : 'Readiness'}</button><button type="button" class="btn" style="min-height:38px;font-size:.76rem" onclick="location.hash='#archive'">🗂️ ${lang === 'ar' ? 'الأرشيف' : 'Archive'}</button></div>`;
+    quickCard.innerHTML = safeHtml(`<h3 style="margin:0 0 .45rem;font-size:.92rem">${lang === 'ar' ? 'وصول سريع للمختبرات' : 'Quick Lab Access'}</h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem"><button type="button" class="btn" style="min-height:38px;font-size:.76rem" data-quick-route="#practice">⚡ ${lang === 'ar' ? 'الميدان' : 'Practice'}</button><button type="button" class="btn" style="min-height:38px;font-size:.76rem" data-quick-route="#readiness">🎯 ${lang === 'ar' ? 'الجاهزية' : 'Readiness'}</button><button type="button" class="btn" style="min-height:38px;font-size:.76rem" data-quick-route="#archive">🗂️ ${lang === 'ar' ? 'الأرشيف' : 'Archive'}</button></div>`);
+    quickCard.querySelectorAll<HTMLButtonElement>('[data-quick-route]').forEach(btn=>btn.addEventListener('click',()=>{location.hash=btn.dataset.quickRoute!;}));
     leftCol.appendChild(quickCard);
   mainWorkspace.append(rightCol, leftCol); container.appendChild(mainWorkspace);
   if (state.attempts.length > 0) {
     const historyCard = document.createElement('div'); historyCard.className = 'card'; historyCard.style.gridColumn = '1 / -1';
-    historyCard.innerHTML = `<h3 style="margin-top:0">${lang === 'ar' ? 'سجل محاولات هذا المشروع' : 'Attempts for this Project'}</h3>`;
+    historyCard.innerHTML = safeHtml(`<h3 style="margin-top:0">${lang === 'ar' ? 'سجل محاولات هذا المشروع' : 'Attempts for this Project'}</h3>`);
     for (const att of state.attempts) {
       const row = document.createElement('div'); row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:.75rem 0;border-bottom:1px solid var(--border)';
       const scoreBadge = att.finalScore !== null ? `<span class="badge badge-success"><bdi dir="ltr">${att.finalScore}%</bdi> (${getLevelLabel(att.finalScore, lang)})</span>` : `<span class="badge badge-info"><bdi dir="ltr">${att.answers.length}</bdi></span>`;
-      const info = document.createElement('div'); info.innerHTML = `<strong>${att.mode === 'practice' ? t('modePractice', lang) : t('modeExam', lang)}</strong> • <small style="color:var(--muted)">${formatSafeAttemptMeta(att, lang)}</small> ${scoreBadge}`;
+      const info = document.createElement('div'); info.innerHTML = safeHtml(`<strong>${att.mode === 'practice' ? t('modePractice', lang) : t('modeExam', lang)}</strong> • <small style="color:var(--muted)">${formatSafeAttemptMeta(att, lang)}</small> ${scoreBadge}`);
       const actBtn = document.createElement('button'); actBtn.className = 'btn'; actBtn.style.minHeight = '44px'; actBtn.textContent = att.status === 'in_progress' ? t('resumeAttempt', lang) : (lang === 'ar' ? 'مراجعة' : 'Review');
       actBtn.onclick = () => void resumeAttempt(att); row.append(info, actBtn); historyCard.appendChild(row);
     }
@@ -1028,14 +1069,14 @@ function renderSummary(lang: Lang): HTMLElement {
 
   const card = document.createElement('div');
   card.className = 'card';
-  card.innerHTML = `
+  card.innerHTML = safeHtml(`
     <span class="badge badge-success">${lang === 'ar' ? 'اكتمل المشروع!' : 'Project Completed!'}</span>
     <h2 style="margin: 0.6rem 0;">${t('scoreLabel', lang)}: <bdi dir="ltr">${finalScore}%</bdi> — ${getLevelLabel(finalScore, lang)}</h2>
     <p style="color: var(--muted);">${formatSafeProjectTitle(state.project, lang)}</p>
     <p style="font-size:0.85rem; color:var(--muted);">
       ${lang === 'ar' ? 'هذه النتيجة تقييم ذاتي تدريبي وليست شهادة مهنية.' : 'This score is a self-assessment result, not a formal certificate.'}
     </p>
-  `;
+  `);
 
   const backBtn = document.createElement('button');
   backBtn.className = 'btn btn-primary';
@@ -1133,7 +1174,7 @@ function renderJournalEditor(
 
   const table = document.createElement('table');
   table.className = 'journal-table';
-  table.innerHTML = `
+  table.innerHTML = safeHtml(`
     <thead>
       <tr>
         <th style="width:45%">${t('account', lang)}</th>
@@ -1142,7 +1183,7 @@ function renderJournalEditor(
         <th style="width:10%"></th>
       </tr>
     </thead>
-  `;
+  `);
   const tbody = document.createElement('tbody');
 
   const minorFactor = 10 ** state.project.currency.minorUnit;
@@ -1151,9 +1192,9 @@ function renderJournalEditor(
   const validLines: JournalLine[] = [];
 
   linesList.forEach((line, idx) => {
-    const val = parseFloat(line.amountMajor);
-    if (line.account && line.side && Number.isFinite(val) && val > 0) {
-      const minor = Math.round(val * minorFactor);
+    const val = parseMinor(line.amountMajor,Math.round(Math.log10(minorFactor)));
+    if (line.account && line.side && val!==null && val>0) {
+      const minor = val;
       if (line.side === 'debit') totalDebitMinor += minor;
       else totalCreditMinor += minor;
       validLines.push({ account: line.account, side: line.side, amount: minor });
@@ -1207,7 +1248,7 @@ function renderJournalEditor(
     const tdAmt = document.createElement('td');
     tdAmt.dataset.label = t('amount', lang);
     const inpAmt = document.createElement('input');
-    inpAmt.type = 'number';
+    inpAmt.type = 'text';
     inpAmt.inputMode = 'decimal';
     inpAmt.min = '0';
     inpAmt.step = 'any';
@@ -1216,9 +1257,8 @@ function renderJournalEditor(
     inpAmt.placeholder = '0.000';
     inpAmt.oninput = () => {
       line.amountMajor = inpAmt.value;
-      scheduleDraftSave();
+      scheduleDraftSave(); updateTotals();
     };
-    inpAmt.onchange = () => onMutate();
     tdAmt.appendChild(inpAmt);
 
     const tdDel = document.createElement('td');
@@ -1257,17 +1297,19 @@ function renderJournalEditor(
   };
   wrap.appendChild(addLineBtn);
 
-  const balanced = totalDebitMinor === totalCreditMinor;
-  const totalsBar = document.createElement('div');
-  totalsBar.className = 'totals-bar';
-  totalsBar.innerHTML = `
-    <span>${t('debit', lang)}: <bdi dir="ltr">${formatMoney(totalDebitMinor, state.project.currency.minorUnit, state.project.currency.code, lang)}</bdi></span>
-    <span>${t('credit', lang)}: <bdi dir="ltr">${formatMoney(totalCreditMinor, state.project.currency.minorUnit, state.project.currency.code, lang)}</bdi></span>
-    <span class="badge ${balanced ? 'badge-success' : 'badge-danger'}">
-      ${balanced ? t('balancedLabel', lang) : t('unbalancedLabel', lang)}
-    </span>
-  `;
-  wrap.appendChild(totalsBar); wrap.appendChild(renderLiveBalanceWidget(validLines, state.project.accounts, state.project.currency.minorUnit, state.project.currency.code, lang)); return wrap;
+  const totalsBar=document.createElement('div'); totalsBar.className='totals-bar'; totalsBar.setAttribute('aria-live','polite');
+  const balanceHost=document.createElement('div');
+  function updateTotals():void {
+    if (!state.project) return;
+    const valid:JournalLine[]=[];
+    for(const line of linesList) {const value=parseMinor(line.amountMajor,state.project.currency.minorUnit); if(line.account&&line.side&&value!==null&&value>0) valid.push({account:line.account,side:line.side,amount:value});}
+    const dr=valid.filter(l=>l.side==='debit').reduce((a,l)=>a+BigInt(l.amount),0n),cr=valid.filter(l=>l.side==='credit').reduce((a,l)=>a+BigInt(l.amount),0n);
+    if(dr>BigInt(Number.MAX_SAFE_INTEGER)||cr>BigInt(Number.MAX_SAFE_INTEGER)) {totalsBar.textContent=lang==='ar'?'المبلغ كبير جداً':'Amount exceeds limits';balanceHost.replaceChildren();return;}
+    const fmt=(v:bigint)=>formatMoney(Number(v),state.project!.currency.minorUnit,state.project!.currency.code,lang);
+    totalsBar.textContent=t('debit',lang)+': '+fmt(dr)+' | '+t('credit',lang)+': '+fmt(cr)+' | '+(dr>0n&&dr===cr?t('balancedLabel',lang):t('unbalancedLabel',lang));
+    balanceHost.replaceChildren(renderLiveBalanceWidget(valid,state.project.accounts,state.project.currency.minorUnit,state.project.currency.code,lang));
+  }
+  updateTotals(); wrap.append(totalsBar,balanceHost);return wrap;
 }
 
 function renderStatementsWorkspace(lang: Lang): HTMLElement {
@@ -1309,13 +1351,13 @@ function renderStatementsWorkspaceContent(
   const noteBox = document.createElement('div');
   noteBox.className = 'feedback-box';
   noteBox.style.marginBottom = '1rem';
-  noteBox.innerHTML = `<strong>${statements.IFRS18_AND_SMES_NOTE[lang]}</strong>`;
+  noteBox.innerHTML = safeHtml(`<strong>${statements.IFRS18_AND_SMES_NOTE[lang]}</strong>`);
   wrap.appendChild(noteBox);
 
   const summaryGrid = document.createElement('div');
   summaryGrid.className = 'grid-2';
   summaryGrid.style.marginBottom = '1rem';
-  summaryGrid.innerHTML = `
+  summaryGrid.innerHTML = safeHtml(`
     <div class="doc-box" style="margin:0;">
       <strong>${lang === 'ar' ? 'قائمة الربح أو الخسارة (IFRS 18)' : 'Statement of Profit or Loss (IFRS 18)'}</strong>
       <p style="margin:0.4rem 0 0; font-size:0.9rem;">
@@ -1341,7 +1383,7 @@ function renderStatementsWorkspaceContent(
         ${lang === 'ar' ? 'حقوق الملكية الختامية:' : 'Ending Equity:'} <strong><bdi dir="ltr">${formatMoney(fs.equityStatement.endingTotalEquity, minor, code, lang)}</bdi></strong>
       </p>
     </div>
-  `;
+  `);
   wrap.appendChild(summaryGrid);
 
   const activeRows = tb.rows.filter((r) => r.account.fsLine !== 'income_summary');
@@ -1400,7 +1442,7 @@ function renderStatementsWorkspaceContent(
     top.style.display = 'flex';
     top.style.justifyContent = 'space-between';
     top.style.marginBottom = '0.45rem';
-    top.innerHTML = `<strong>${acc.code} — ${pickText(acc.name, lang)}</strong><span><bdi dir="ltr">${formatMoney(netAmt, minor, code, lang)}</bdi></span>`;
+    top.innerHTML = safeHtml(`<strong>${acc.code} — ${pickText(acc.name, lang)}</strong><span><bdi dir="ltr">${formatMoney(netAmt, minor, code, lang)}</bdi></span>`);
     card.appendChild(top);
 
     const btnWrap = document.createElement('div');
@@ -1430,13 +1472,13 @@ function renderStatementsWorkspaceContent(
   const eqBar = document.createElement('div');
   eqBar.className = 'totals-bar';
   const isEqBalanced = classifiedAssets === classifiedLiabEq;
-  eqBar.innerHTML = `
+  eqBar.innerHTML = safeHtml(`
     <span>${lang === 'ar' ? 'الأصول المصنفة:' : 'Classified Assets:'} <bdi dir="ltr">${formatMoney(classifiedAssets, minor, code, lang)}</bdi></span>
     <span>${lang === 'ar' ? 'الالتزامات + حقوق الملكية:' : 'Liabilities + Equity:'} <bdi dir="ltr">${formatMoney(classifiedLiabEq, minor, code, lang)}</bdi></span>
     <span class="badge ${isEqBalanced ? 'badge-success' : 'badge-danger'}">
       ${isEqBalanced ? t('balancedLabel', lang) : t('unbalancedLabel', lang)}
     </span>
-  `;
+  `);
   wrap.appendChild(eqBar);
 
   const caution = document.createElement('p');
@@ -1468,7 +1510,7 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
   if (!state.project || !state.activeAttempt) return container;
 
   const steps = getActiveSteps();
-  if (state.currentStepIndex >= steps.length) {
+  if (state.activeAttempt.status==='completed' || state.currentStepIndex >= steps.length) {
     return renderSummary(lang);
   }
 
@@ -1482,16 +1524,16 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
   topMeta.style.display = 'flex';
   topMeta.style.justifyContent = 'space-between';
   topMeta.style.alignItems = 'center';
-  topMeta.innerHTML = `
+  topMeta.innerHTML = safeHtml(`
     <span class="badge badge-info">${getStageLabel(step.stage, lang)}</span>
     <span style="font-size:0.85rem; color:var(--muted); font-weight:600;">
       ${lang === 'ar' ? 'الخطوة' : 'Step'} <bdi dir="ltr">${state.currentStepIndex + 1} / ${steps.length}</bdi>
     </span>
-  `;
+  `);
 
   const track = document.createElement('div');
   track.className = 'progress-track';
-  track.innerHTML = `<div class="progress-fill" style="width:${pct}%"></div>`;
+  track.innerHTML = safeHtml(`<div class="progress-fill" style="width:${pct}%"></div>`);
 
   const promptEl = document.createElement('h3');
   promptEl.style.marginTop = '0';
@@ -1525,7 +1567,7 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
           ? 'غير منطبق'
           : 'N/A';
 
-      docBox.innerHTML = `
+      docBox.innerHTML = safeHtml(`
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
           <strong>📄 ${pickText(doc.type, lang)} (<bdi dir="ltr">#${doc.number}</bdi>)</strong>
           <span class="badge badge-info">${t('trainingWatermark', lang)}</span>
@@ -1537,7 +1579,7 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
           <div class="doc-field"><span>${lang === 'ar' ? 'الختم الرسمي' : 'Official Stamp'}</span><strong>${stampText}</strong></div>
           <div class="doc-field"><span>${lang === 'ar' ? 'الرقم الضريبي' : 'Tax Number'}</span><strong><bdi dir="ltr">${taxDisplay}</bdi></strong></div>
         </div>
-      `;
+      `);
       card.appendChild(docBox);
     }
   }
@@ -1549,7 +1591,7 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
   } else if (step.stage === 'document') {
     const decisionWrap = document.createElement('div');
     decisionWrap.style.margin = '1rem 0';
-    decisionWrap.innerHTML = `<label style="font-weight:600; display:block; margin-bottom:0.5rem;">${lang === 'ar' ? 'القرار المحاسبي للمستند:' : 'Document Decision:'}</label>`;
+    decisionWrap.innerHTML = safeHtml(`<label style="font-weight:600; display:block; margin-bottom:0.5rem;">${lang === 'ar' ? 'القرار المحاسبي للمستند:' : 'Document Decision:'}</label>`);
 
     const acceptBtn = document.createElement('button');
     acceptBtn.className = `btn ${state.docDecision === 'accept' ? 'btn-primary' : ''}`;
@@ -1641,13 +1683,14 @@ function renderStepWorkspace(lang: Lang): HTMLElement {
 
   card.appendChild(actionRow);
 
-  if (state.lastFeedback) {
+  if (state.lastFeedback && state.activeAttempt.mode==='exam' && !state.activeAttempt.answers.some(a=>a.stepId===step.id)) {const n=document.createElement('p');n.setAttribute('role','alert');n.textContent=lang==='ar'?'تحقق من اكتمال صيغة الإجابة وتوازن القيد.':'Check response completeness and journal balance.';card.append(n);}
+  if (state.lastFeedback && state.activeAttempt.mode==='practice') {
     const fb = document.createElement('div');
     fb.className = `feedback-box ${state.lastFeedback.passed ? 'success' : 'error'}`;
-    fb.innerHTML = `
+    fb.innerHTML = safeHtml(`
       <strong>${state.lastFeedback.message}</strong>
       ${state.activeAttempt.mode === 'practice' ? `<p style="margin:0.4rem 0 0;">${state.lastFeedback.why}</p>` : ''}
-    `;
+    `);
     card.appendChild(fb);
   }
 
@@ -1659,7 +1702,6 @@ function renderLazyRoute(route: LazyViewName, lang: Lang, root: HTMLElement): vo
   const placeholder = createSkeleton(lang === 'ar' ? 'جاري تحميل الوحدة...' : 'Loading module...');
   placeholder.classList.add('container');
   root.appendChild(placeholder);
-  root.appendChild(renderBottomNavigation(lang));
 
   const toolRoutes: ActiveView[] = [
     'managerial', 'analysis', 'feasibility', 'assets', 'toolbox', 'treasury', 'trade', 'audit'
@@ -1869,7 +1911,7 @@ function renderBottomNavigation(lang: Lang): HTMLElement {
     button.className = `bottom-navigation-tab ${state.activeView === tab.view || toolsSelected || pathSelected || academySelected ? 'is-active' : ''}`;
     button.setAttribute('aria-label', tab.label[lang]);
     button.setAttribute('aria-current', state.activeView === tab.view ? 'page' : 'false');
-    button.innerHTML = `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${tab.icon}</svg><span>${tab.label[lang]}</span>`;
+    button.innerHTML = safeHtml(`<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${tab.icon}</svg><span>${tab.label[lang]}</span>`);
     button.onclick = () => {
       state.activeView = tab.view;
       clearAttemptForNavigation();
@@ -1882,8 +1924,20 @@ function renderBottomNavigation(lang: Lang): HTMLElement {
 }
 
 export function render(): void {
-  const root = document.getElementById('app');
-  if (!root) return;
+  const app = document.getElementById('app');
+  if (!app) return;
+  const lang=state.settings.lang;
+  const open=state.allAttempts.find(a=>a.mode==='exam'&&a.status==='in_progress');
+  if(open) {state.activeView='dashboard';if(state.activeAttempt?.attemptId!==open.attemptId) state.activeAttempt=null;document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach(d=>{d.close();d.remove();});}
+  let root=app.querySelector<HTMLElement>('#route-host');
+  if(!root) {root=document.createElement('main');root.id='route-host';app.replaceChildren(renderHeader(lang),root,renderBottomNavigation(lang));app.removeAttribute('role');}
+  const header=app.querySelector('header')!;
+  const shellKey=lang+':'+document.documentElement.dataset.theme;
+  if(app.dataset.shell!==shellKey){header.replaceWith(renderHeader(lang));app.dataset.shell=shellKey;}
+  const navKey=lang+':'+state.activeView;
+  if(app.dataset.nav!==navKey){app.querySelector('.bottom-navigation')?.replaceWith(renderBottomNavigation(lang));app.dataset.nav=navKey;}
+  const search=app.querySelector<HTMLInputElement>('.header-search input'); if(search) search.disabled=Boolean(open);
+  app.querySelectorAll<HTMLButtonElement>('.topbar-install').forEach(b=>b.disabled=Boolean(open));
   const currentHash = window.location.hash.slice(1);
   if (currentHash !== state.activeView) {
     const replace = !currentHash || !VALID_VIEWS.has(currentHash as ActiveView);
@@ -1893,11 +1947,8 @@ export function render(): void {
       `#${state.activeView}`
     );
   }
-  root.innerHTML = '';
-
-  const lang = state.settings.lang;
+  root.replaceChildren();
   applyAuditAccessibility(root, lang);
-  root.appendChild(renderHeader(lang));
 
   if (state.error) {
     const err = document.createElement('div');
@@ -1908,8 +1959,7 @@ export function render(): void {
     message.textContent = state.error;
     err.appendChild(message);
     root.appendChild(err);
-    root.appendChild(renderBottomNavigation(lang));
-    return;
+      return;
   }
 
   if (state.activeView !== 'dashboard') {
@@ -1927,7 +1977,7 @@ export function render(): void {
         lang === 'ar'
           ? 'الأكاديمية ومساري مخفيان أثناء محاولة الاختبار.'
           : 'Academy and role-path content are hidden during an exam attempt.';
-      root.append(restricted, renderBottomNavigation(lang));
+      root.append(restricted);
       return;
     }
     renderLazyRoute(state.activeView, lang, root);
@@ -1942,12 +1992,14 @@ export function render(): void {
     return;
   }
 
+  if (open && !state.activeAttempt) {
+    const card=document.createElement('div');card.className='container card';const b=document.createElement('button');b.className='btn btn-primary';b.textContent=lang==='ar'?'استئناف الاختبار المفتوح':'Resume open exam';b.onclick = ()=>void resumeAttempt(open);card.append(b);root.append(card);return;
+  }
   if (state.activeAttempt) {
     root.appendChild(renderStepWorkspace(lang));
   } else {
     root.appendChild(renderDashboard(lang));
   }
-  root.appendChild(renderBottomNavigation(lang));
 }
 
 export async function initApp(): Promise<void> {
@@ -1962,13 +2014,7 @@ export async function initApp(): Promise<void> {
       state.appConfig.integrations.cloudflareAnalyticsToken
     );
 
-    const res = await fetch(state.selectedProjectPath);
-    if (!res.ok) throw new Error('Failed to load project file');
-    const json: unknown = await res.json();
-    const valid = validateProjectPackage(json);
-    if (!valid.ok) throw new Error(`Invalid project: ${valid.errors.join(', ')}`);
-
-    state.project = valid.data;
+    state.project = await loadVerifiedProject(state.selectedProjectPath);
     state.allAttempts = await loadAttemptsForProject(state.project);
     state.attempts = state.allAttempts.filter((a) => a.projectId === state.project!.id);
     state.loading = false;
@@ -1986,7 +2032,9 @@ export async function initApp(): Promise<void> {
     state.activeView = initialRoute;
   }
   render();
-  if (!state.error) {
+  subscribeExamChanges(()=>{void listAttempts().then(attempts=>{state.allAttempts=attempts;if(attempts.some(a=>a.mode==='exam'&&a.status==='in_progress')) render();});});
+  window.setInterval(()=>{if(state.activeAttempt?.mode==='exam'&&state.activeAttempt.status==='in_progress') void claimExam(state.activeAttempt.attemptId).catch(()=>{state.activeAttempt=null;render();});},15000);
+  if (!state.error && !await hasOpenExam()) {
     void import('./components/welcomeTour.js')
       .then(({ showWelcomeTour }) => showWelcomeTour(state.settings.lang))
       .catch((error: unknown) =>
@@ -2004,7 +2052,6 @@ window.addEventListener('keydown', (e: KeyboardEvent) => {
     }
   }
 });
-
 
 
 

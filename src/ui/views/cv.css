@@ -75,16 +75,16 @@
 }
 
 @media print {
-  body * {
+  body[data-print-target="cv"] * {
     visibility: hidden !important;
   }
 
-  .cv-paper,
-  .cv-paper * {
+  body[data-print-target="cv"] .cv-paper,
+  body[data-print-target="cv"] .cv-paper * {
     visibility: visible !important;
   }
 
-  .cv-paper {
+  body[data-print-target="cv"] .cv-paper {
     position: absolute;
     inset: 0 auto auto 0;
     width: 210mm;

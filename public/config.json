@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "app": "accounting-trainer-pwa",
-  "contentVersion": "2.0.0",
+  "contentVersion": "4.0.0",
   "reviewedAt": "2026-12-24",
   "defaultCurrency": {
     "code": "LYD",
@@ -16,7 +16,7 @@
     "googleDriveClientId": "",
     "cloudflareAnalyticsToken": "",
     "feedbackUrl": "",
-    "aiProxyUrl": "https://lucky-thunder-80f2.maabdelaziz7.workers.dev"
+    "aiProxyUrl": ""
   },
   "announcements": [
     {
@@ -97,12 +97,13 @@
       "type": "service",
       "version": "2.1.0",
       "path": "./content/project-service-01.json",
-      "estimatedBytes": 33828,
+      "estimatedBytes": 33826,
       "status": "available",
       "title": {
-        "ar": "شركة الأفق للخدمات الاستشارية",
-        "en": "Al-Ofoq Consulting Services"
-      }
+        "ar": "شركة الأفق للخدمات الاستشارية — الدورة المحاسبية الكاملة",
+        "en": "Al-Ofoq Consulting Services — Complete Accounting Cycle"
+      },
+      "sha256": "603fa3a0b47f0b16226508f2836d028fd5d94223902df086ed2d67a7904cf5ad"
     },
     {
       "id": "merchandising-01",
@@ -112,9 +113,10 @@
       "estimatedBytes": 27622,
       "status": "available",
       "title": {
-        "ar": "شركة النور للتجارة والتوريدات",
-        "en": "Al-Noor Trading Co."
-      }
+        "ar": "شركة النور للتجارة والتوريدات — الدورة التجارية الكاملة",
+        "en": "Al-Noor Trading Co. — Complete Merchandising Cycle"
+      },
+      "sha256": "f1170b04a6f1f677d07c489f289ee4cb5b96b88ace4050f4d96cff0da86a3882"
     },
     {
       "id": "manufacturing-01",
@@ -124,9 +126,127 @@
       "estimatedBytes": 26278,
       "status": "available",
       "title": {
-        "ar": "مصنع الواحة للصناعات الغذائية",
-        "en": "Al-Waha Food Industries"
-      }
+        "ar": "مصنع الواحة للصناعات الغذائية — الدورة المحاسبية الصناعية",
+        "en": "Al-Waha Food Industries — Complete Manufacturing Cycle"
+      },
+      "sha256": "ef54df0d0e8835c1f14cc9ba1d88c609a024883a458ee6e950fd1d4050af2679"
+    },
+    {
+      "id": "ecommerce-01",
+      "type": "merchandising",
+      "version": "4.0.0",
+      "path": "./content/project-ecommerce-01.json",
+      "estimatedBytes": 15648,
+      "status": "available",
+      "title": {
+        "ar": "منصة المتجر الرقمي — التجارة الإلكترونية وبوابات الدفع",
+        "en": "Digital Store Platform — E-Commerce & Payment Gateways"
+      },
+      "sha256": "4d840663400cfdd280f8917fb91a5be9c41a015e207f36839bec2c15517ec0b3"
+    },
+    {
+      "id": "realestate-01",
+      "type": "service",
+      "version": "4.0.0",
+      "path": "./content/project-realestate-01.json",
+      "estimatedBytes": 16902,
+      "status": "available",
+      "title": {
+        "ar": "شركة البنيان للتطوير العقاري — البيع على الخارطة والعقارات الاستثمارية",
+        "en": "Al-Bunyan Real Estate — Off-Plan Sales & Investment Property"
+      },
+      "sha256": "06c5aa4798158033bde6e3743cdb52b514db33e7ce53ec3a6f6efa37fd6fbdaf"
+    },
+    {
+      "id": "agriculture-01",
+      "type": "manufacturing",
+      "version": "4.0.0",
+      "path": "./content/project-agriculture-01.json",
+      "estimatedBytes": 16186,
+      "status": "available",
+      "title": {
+        "ar": "شركة الواحة الخضراء — الأصول البيولوجية والزراعة (IAS 41)",
+        "en": "Green Oasis Agri-Business — Biological Assets & Agriculture (IAS 41)"
+      },
+      "sha256": "c25c813a5f1f9557ac829f2efebeb324a81c8bf8793d0fc16ea2e07a02c6effc"
+    },
+    {
+      "id": "construction-01",
+      "type": "service",
+      "version": "4.0.0",
+      "path": "./content/project-construction-cycle-01.json",
+      "estimatedBytes": 35724,
+      "status": "available",
+      "title": {
+        "ar": "دورة المقاولات",
+        "en": "Construction accounting cycle"
+      },
+      "sha256": "795137a27cfac641ee66cc4e36ca7c33a7cfca8631b0e0719319894c0139451c"
+    },
+    {
+      "id": "concrete-01",
+      "type": "manufacturing",
+      "version": "4.0.0",
+      "path": "./content/project-concrete-cycle-01.json",
+      "estimatedBytes": 22678,
+      "status": "available",
+      "title": {
+        "ar": "دورة الخرسانة",
+        "en": "Ready-mix concrete accounting cycle"
+      },
+      "sha256": "58c14015e238b35f81d6dbb4a30413cb3abe5f56f18c5b76ba9779eaeba6fcf4"
+    },
+    {
+      "id": "customs-01",
+      "type": "service",
+      "version": "4.0.0",
+      "path": "./content/project-customs-cycle-01.json",
+      "estimatedBytes": 15859,
+      "status": "available",
+      "title": {
+        "ar": "دورة التخليص الجمركي",
+        "en": "Customs clearance accounting cycle"
+      },
+      "sha256": "e5ce3992b9e112eca4bf6bc1bdbb1c0245be4e14ed7802df8a599e358f0070b8"
+    },
+    {
+      "id": "restaurant-01",
+      "type": "service",
+      "version": "4.0.0",
+      "path": "./content/project-restaurant-cycle-01.json",
+      "estimatedBytes": 31076,
+      "status": "available",
+      "title": {
+        "ar": "دورة المطاعم",
+        "en": "Restaurant accounting cycle"
+      },
+      "sha256": "4364bfb29cf6a35ef97f3a8e3d9838c223adc3d26d5663a79c7185897933abca"
+    },
+    {
+      "id": "hotel-01",
+      "type": "service",
+      "version": "4.0.0",
+      "path": "./content/project-hotel-cycle-01.json",
+      "estimatedBytes": 31822,
+      "status": "available",
+      "title": {
+        "ar": "دورة الفنادق",
+        "en": "Hotel accounting cycle"
+      },
+      "sha256": "e0198f8104e2d533c7297ab700bbd8747d68bf19e8ceb47e4adfeafa93ca6cb5"
+    },
+    {
+      "id": "healthcare-01",
+      "type": "service",
+      "version": "4.0.0",
+      "path": "./content/project-healthcare-cycle-01.json",
+      "estimatedBytes": 34971,
+      "status": "available",
+      "title": {
+        "ar": "دورة الرعاية الصحية",
+        "en": "Healthcare accounting cycle"
+      },
+      "sha256": "ee30b3ba2345f496c48c02e26dff5bc3ba3eb3875b8956ea49a99bb63be56511"
     }
   ]
 }

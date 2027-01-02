@@ -64,4 +64,3 @@ export function renderCareerToolsView(lang: Lang, onBack: () => void): HTMLEleme
   void load(active);
   return root;
 }
-

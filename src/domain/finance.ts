@@ -1,3 +1,4 @@
+import { checkedMinor } from './money.js';
 function roundHalfUp(value: number): number {
   return Math.sign(value) * Math.floor(Math.abs(value) + 0.5);
 }
@@ -82,21 +83,29 @@ export function calculateInvestmentMetrics(
     discountRateBps < 0 ||
     cashFlowsMinor.length === 0 ||
     cashFlowsMinor.some(
-      (flow) => !Number.isSafeInteger(flow) || flow < 0
+      (flow) => !Number.isSafeInteger(flow)
     )
   ) {
     throw new RangeError('Investment inputs must be non-negative integer minor units.');
   }
 
+  if (cashFlowsMinor.length > 1000 || discountRateBps > 1000000) throw new RangeError('Investment horizon or rate too large');
   const rate = discountRateBps / 10_000;
+  const base = BigInt(10000 + discountRateBps);
+  const denom = base ** BigInt(cashFlowsMinor.length);
+  let npv = -BigInt(initialInvestmentMinor) * denom;
+  cashFlowsMinor.forEach((flow,i) => { npv += BigInt(flow) * 10000n ** BigInt(i+1) * base ** BigInt(cashFlowsMinor.length-i-1); });
+  const npvMinor = checkedMinor((npv < 0n ? -1n : 1n) * ((2n * (npv < 0n ? -npv : npv) + denom) / (2n*denom)));
+  const signs = [-initialInvestmentMinor].concat(cashFlowsMinor).filter(n=>n!==0).map(Math.sign);
+  const changes = signs.filter((n,i) => i>0 && n !== signs[i-1]).length;
   const discountedInflows = presentValue(cashFlowsMinor, rate);
   return {
     netPresentValueMinor:
-      roundHalfUp((discountedInflows - initialInvestmentMinor) / 10) * 10,
-    internalRateOfReturnPercent: calculateIrr(
+      npvMinor,
+    internalRateOfReturnPercent: changes === 1 ? calculateIrr(
       initialInvestmentMinor,
       cashFlowsMinor
-    ),
+    ) : null,
     profitabilityIndex: Math.round(
       (discountedInflows / initialInvestmentMinor) * 100
     ) / 100,

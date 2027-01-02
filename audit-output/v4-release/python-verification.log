@@ -1,0 +1,3 @@
+contracts=5 identical; files=385; JSON=109; catalog versions=15; balanced journal arrays=217
+TypeScript syntax and bracket balance: npm run typecheck and source guard (AST parser, not raw character count).
+Ellipsis (...) spread/rest is valid JavaScript; verified via TypeScript, not forbidden as placeholder.

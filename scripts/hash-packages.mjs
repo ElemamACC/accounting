@@ -21,8 +21,9 @@ for (const item of catalog.packages) {
   const configPackage = config.packs.find(
     (pack) => pack.id === item.id && pack.version === item.version
   );
-  if (configPackage && configPackage.estimatedBytes !== bytes.byteLength) {
+  if (configPackage && (configPackage.estimatedBytes !== bytes.byteLength || configPackage.sha256 !== sha256)) {
     configPackage.estimatedBytes = bytes.byteLength;
+    configPackage.sha256=sha256;
     changed = true;
   }
 }

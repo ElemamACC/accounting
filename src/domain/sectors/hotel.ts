@@ -46,7 +46,7 @@ export const HOTEL_BASE_CASE: HotelBaseCase = {
 
 export interface HotelOutcome {
   occupancyPercent: number;
-  adrMinor: number;
+  adrMinor: number | null;
   revparMinor: number;
   profitMinor: number;
   cashMinor: number;
@@ -65,7 +65,7 @@ export function calculateHotelOutcome(input: HotelBaseCase): HotelOutcome {
       throw new RangeError(`${field} must be a non-negative safe integer`);
     }
   }
-  if (input.roomCount <= 0 || input.days <= 0 || input.soldRoomNights <= 0) {
+  if (input.roomCount <= 0 || input.days <= 0) {
     throw new RangeError('Room inventory, period days, and sold nights must be positive');
   }
 
@@ -98,6 +98,7 @@ export function calculateHotelOutcome(input: HotelBaseCase): HotelOutcome {
     input.tourismFeeMinor +
     input.capitalMinor +
     profitMinor;
+  if(assetsMinor!==liabilitiesAndEquityMinor||inventoryMinor<0||netFurnitureMinor<0||input.soldRoomNights===0&&input.roomRevenueMinor!==0)throw new RangeError('Inconsistent hotel balances');
   const trialBalanceTotalMinor =
     cashMinor +
     input.receivableMinor +
@@ -110,7 +111,7 @@ export function calculateHotelOutcome(input: HotelBaseCase): HotelOutcome {
 
   return {
     occupancyPercent: roundToTwoDecimals(input.soldRoomNights * 100, availableNights),
-    adrMinor: Math.floor(
+    adrMinor: input.soldRoomNights===0?null:Math.floor(
       (input.roomRevenueMinor + input.soldRoomNights / 2) / input.soldRoomNights
     ),
     revparMinor: Math.floor(

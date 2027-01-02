@@ -1,0 +1,1232 @@
+{
+  "schemaVersion": 1,
+  "id": "healthcare-01",
+  "version": "4.0.0",
+  "type": "service",
+  "title": {
+    "ar": "دورة الرعاية الصحية",
+    "en": "Healthcare accounting cycle"
+  },
+  "currency": {
+    "code": "LYD",
+    "minorUnit": 3
+  },
+  "period": {
+    "start": "2027-01-01",
+    "end": "2027-01-31"
+  },
+  "accounts": [
+    {
+      "code": "1010",
+      "name": {
+        "ar": "الصندوق",
+        "en": "Cash"
+      },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none",
+      "isCash": true
+    },
+    {
+      "code": "3010",
+      "name": {
+        "ar": "رأس المال",
+        "en": "Capital"
+      },
+      "class": "equity",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "equity",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "1100",
+      "name": {
+        "ar": "معدات",
+        "en": "Equipment"
+      },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "non_current_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "1110",
+      "name": {
+        "ar": "مخزون الأدوية",
+        "en": "Drug inventory"
+      },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "2100",
+      "name": {
+        "ar": "الموردون",
+        "en": "Accounts payable"
+      },
+      "class": "liability",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "current_liability",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "1120",
+      "name": {
+        "ar": "ذمم التأمين",
+        "en": "Insurance receivables"
+      },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "4100",
+      "name": {
+        "ar": "إيراد الخدمات",
+        "en": "Service revenue"
+      },
+      "class": "revenue",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "revenue",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "4110",
+      "name": {
+        "ar": "مردود المطالبات",
+        "en": "Claim denials"
+      },
+      "class": "revenue",
+      "normalSide": "debit",
+      "contra": true,
+      "fsLine": "revenue",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "5100",
+      "name": {
+        "ar": "تكلفة الأدوية المصروفة",
+        "en": "Drug consumption"
+      },
+      "class": "expense",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "expense",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "5110",
+      "name": {
+        "ar": "مصروف الانتهاء",
+        "en": "Expiry expense"
+      },
+      "class": "expense",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "expense",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "5120",
+      "name": {
+        "ar": "مصروف الأجور",
+        "en": "Wages expense"
+      },
+      "class": "expense",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "expense",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "5130",
+      "name": {
+        "ar": "مصروف الخسارة الائتمانية",
+        "en": "ECL expense"
+      },
+      "class": "expense",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "expense",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "1190",
+      "name": {
+        "ar": "مخصص الخسائر الائتمانية",
+        "en": "ECL allowance"
+      },
+      "class": "asset",
+      "normalSide": "credit",
+      "contra": true,
+      "fsLine": "contra_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "5140",
+      "name": {
+        "ar": "مصروف الإهلاك",
+        "en": "Depreciation expense"
+      },
+      "class": "expense",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "expense",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "1130",
+      "name": {
+        "ar": "مجمع الإهلاك",
+        "en": "Accumulated depreciation"
+      },
+      "class": "asset",
+      "normalSide": "credit",
+      "contra": true,
+      "fsLine": "contra_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "3200",
+      "name": {
+        "ar": "الأرباح المبقاة",
+        "en": "Retained earnings"
+      },
+      "class": "equity",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "equity",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "3900",
+      "name": {
+        "ar": "ملخص الدخل",
+        "en": "Income summary"
+      },
+      "class": "equity",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "income_summary",
+      "ifrs18Category": "none"
+    }
+  ],
+  "documents": [
+    {
+      "id": "healthcare-doc-1",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-01",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "001",
+      "amount": 150000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "healthcare-doc-2",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-02",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "002",
+      "amount": 60000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "healthcare-doc-3",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-03",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "003",
+      "amount": 40000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "healthcare-doc-4",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-04",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "004",
+      "amount": 100000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "healthcare-doc-5",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-05",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "005",
+      "amount": 5000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "healthcare-doc-6",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-06",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "006",
+      "amount": 45000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "healthcare-doc-7",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-07",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "007",
+      "amount": 22000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "healthcare-doc-8",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-08",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "008",
+      "amount": 1000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "healthcare-doc-9",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-09",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "009",
+      "amount": 35000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "healthcare-doc-10",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-10",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "010",
+      "amount": 25000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "healthcare-doc-11",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-11",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "011",
+      "amount": 1000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "healthcare-doc-12",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-12",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "012",
+      "amount": 1000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "healthcare-doc-rejected",
+      "type": {
+        "ar": "سند غير معتمد",
+        "en": "Unapproved voucher"
+      },
+      "date": "2027-01-31",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "R01",
+      "amount": 100000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": false,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "reject",
+      "rejectReasons": [
+        "MISSING_STAMP"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "healthcare-setup",
+      "stage": "setup",
+      "prompt": {
+        "ar": "صنّف دليل الحسابات وحدد طبيعته",
+        "en": "Classify the chart and normal balances"
+      },
+      "rule": {
+        "ar": "IFRS 15, IFRS 9, IAS 2",
+        "en": "IFRS 15, IFRS 9, IAS 2"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      }
+    },
+    {
+      "id": "healthcare-doc-1",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 1 قبل القيد",
+        "en": "Inspect voucher 1 before posting"
+      },
+      "rule": {
+        "ar": "IFRS 15, IFRS 9, IAS 2",
+        "en": "IFRS 15, IFRS 9, IAS 2"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "healthcare-doc-1"
+    },
+    {
+      "id": "healthcare-entry-1",
+      "stage": "journal",
+      "prompt": {
+        "ar": "تمويل العيادة نقداً — مبلغ/مبالغ العملية (د.ل): 150,000.000",
+        "en": "Owner contributes capital — transaction amount(s) LYD: 150,000.000"
+      },
+      "rule": {
+        "ar": "IFRS 15, IFRS 9, IAS 2",
+        "en": "IFRS 15, IFRS 9, IAS 2"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1010",
+            "side": "debit",
+            "amount": 150000000
+          },
+          {
+            "account": "3010",
+            "side": "credit",
+            "amount": 150000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: تمويل العيادة نقداً. الحسابات: الصندوق مدين؛ رأس المال دائن",
+        "en": "Transaction: Owner contributes capital. Cash debit; Capital credit"
+      },
+      "documentId": "healthcare-doc-1"
+    },
+    {
+      "id": "healthcare-doc-2",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 2 قبل القيد",
+        "en": "Inspect voucher 2 before posting"
+      },
+      "rule": {
+        "ar": "IFRS 15, IFRS 9, IAS 2",
+        "en": "IFRS 15, IFRS 9, IAS 2"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "healthcare-doc-2"
+    },
+    {
+      "id": "healthcare-entry-2",
+      "stage": "journal",
+      "prompt": {
+        "ar": "شراء معدات نقداً — مبلغ/مبالغ العملية (د.ل): 60,000.000",
+        "en": "Buy equipment for cash — transaction amount(s) LYD: 60,000.000"
+      },
+      "rule": {
+        "ar": "IFRS 15, IFRS 9, IAS 2",
+        "en": "IFRS 15, IFRS 9, IAS 2"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1100",
+            "side": "debit",
+            "amount": 60000000
+          },
+          {
+            "account": "1010",
+            "side": "credit",
+            "amount": 60000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: شراء معدات نقداً. الحسابات: معدات مدين؛ الصندوق دائن",
+        "en": "Transaction: Buy equipment for cash. Equipment debit; Cash credit"
+      },
+      "documentId": "healthcare-doc-2"
+    },
+    {
+      "id": "healthcare-doc-3",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 3 قبل القيد",
+        "en": "Inspect voucher 3 before posting"
+      },
+      "rule": {
+        "ar": "IFRS 15, IFRS 9, IAS 2",
+        "en": "IFRS 15, IFRS 9, IAS 2"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "healthcare-doc-3"
+    },
+    {
+      "id": "healthcare-entry-3",
+      "stage": "journal",
+      "prompt": {
+        "ar": "شراء أدوية بالأجل — مبلغ/مبالغ العملية (د.ل): 40,000.000",
+        "en": "Buy medicines on credit — transaction amount(s) LYD: 40,000.000"
+      },
+      "rule": {
+        "ar": "IFRS 15, IFRS 9, IAS 2",
+        "en": "IFRS 15, IFRS 9, IAS 2"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1110",
+            "side": "debit",
+            "amount": 40000000
+          },
+          {
+            "account": "2100",
+            "side": "credit",
+            "amount": 40000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: شراء أدوية بالأجل. الحسابات: مخزون الأدوية مدين؛ الموردون دائن",
+        "en": "Transaction: Buy medicines on credit. Drug inventory debit; Accounts payable credit"
+      },
+      "documentId": "healthcare-doc-3"
+    },
+    {
+      "id": "healthcare-doc-4",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 4 قبل القيد",
+        "en": "Inspect voucher 4 before posting"
+      },
+      "rule": {
+        "ar": "IFRS 15, IFRS 9, IAS 2",
+        "en": "IFRS 15, IFRS 9, IAS 2"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "healthcare-doc-4"
+    },
+    {
+      "id": "healthcare-entry-4",
+      "stage": "journal",
+      "prompt": {
+        "ar": "خدمات 100,000، نقد 30,000 وتأمين 70,000 — مبلغ/مبالغ العملية (د.ل): 30,000.000, 70,000.000",
+        "en": "Services 100,000; cash 30,000 and insurance claims 70,000 — transaction amount(s) LYD: 30,000.000, 70,000.000"
+      },
+      "rule": {
+        "ar": "IFRS 15, IFRS 9, IAS 2",
+        "en": "IFRS 15, IFRS 9, IAS 2"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1010",
+            "side": "debit",
+            "amount": 30000000
+          },
+          {
+            "account": "1120",
+            "side": "debit",
+            "amount": 70000000
+          },
+          {
+            "account": "4100",
+            "side": "credit",
+            "amount": 100000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: خدمات 100,000، نقد 30,000 وتأمين 70,000. الحسابات: الصندوق مدين؛ ذمم التأمين مدين؛ إيراد الخدمات دائن",
+        "en": "Transaction: Services 100,000; cash 30,000 and insurance claims 70,000. Cash debit; Insurance receivables debit; Service revenue credit"
+      },
+      "documentId": "healthcare-doc-4"
+    },
+    {
+      "id": "healthcare-doc-5",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 5 قبل القيد",
+        "en": "Inspect voucher 5 before posting"
+      },
+      "rule": {
+        "ar": "IFRS 15, IFRS 9, IAS 2",
+        "en": "IFRS 15, IFRS 9, IAS 2"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "healthcare-doc-5"
+    },
+    {
+      "id": "healthcare-entry-5",
+      "stage": "journal",
+      "prompt": {
+        "ar": "رفض مطالبات 5,000 بسبب عدم استحقاق مقابل الخدمة — مبلغ/مبالغ العملية (د.ل): 5,000.000",
+        "en": "Reject 5,000 claims due to no entitlement to consideration — transaction amount(s) LYD: 5,000.000"
+      },
+      "rule": {
+        "ar": "IFRS 15, IFRS 9, IAS 2",
+        "en": "IFRS 15, IFRS 9, IAS 2"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "4110",
+            "side": "debit",
+            "amount": 5000000
+          },
+          {
+            "account": "1120",
+            "side": "credit",
+            "amount": 5000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: رفض مطالبات 5,000 بسبب عدم استحقاق مقابل الخدمة. الحسابات: مردود المطالبات مدين؛ ذمم التأمين دائن",
+        "en": "Transaction: Reject 5,000 claims due to no entitlement to consideration. Claim denials debit; Insurance receivables credit"
+      },
+      "documentId": "healthcare-doc-5"
+    },
+    {
+      "id": "healthcare-doc-6",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 6 قبل القيد",
+        "en": "Inspect voucher 6 before posting"
+      },
+      "rule": {
+        "ar": "IFRS 15, IFRS 9, IAS 2",
+        "en": "IFRS 15, IFRS 9, IAS 2"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "healthcare-doc-6"
+    },
+    {
+      "id": "healthcare-entry-6",
+      "stage": "journal",
+      "prompt": {
+        "ar": "تحصيل 45,000 من التأمين — مبلغ/مبالغ العملية (د.ل): 45,000.000",
+        "en": "Collect 45,000 insurance receivables — transaction amount(s) LYD: 45,000.000"
+      },
+      "rule": {
+        "ar": "IFRS 15, IFRS 9, IAS 2",
+        "en": "IFRS 15, IFRS 9, IAS 2"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1010",
+            "side": "debit",
+            "amount": 45000000
+          },
+          {
+            "account": "1120",
+            "side": "credit",
+            "amount": 45000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: تحصيل 45,000 من التأمين. الحسابات: الصندوق مدين؛ ذمم التأمين دائن",
+        "en": "Transaction: Collect 45,000 insurance receivables. Cash debit; Insurance receivables credit"
+      },
+      "documentId": "healthcare-doc-6"
+    },
+    {
+      "id": "healthcare-doc-7",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 7 قبل القيد",
+        "en": "Inspect voucher 7 before posting"
+      },
+      "rule": {
+        "ar": "IFRS 15, IFRS 9, IAS 2",
+        "en": "IFRS 15, IFRS 9, IAS 2"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "healthcare-doc-7"
+    },
+    {
+      "id": "healthcare-entry-7",
+      "stage": "journal",
+      "prompt": {
+        "ar": "صرف أدوية 22,000 — مبلغ/مبالغ العملية (د.ل): 22,000.000",
+        "en": "Consume medicines 22,000 — transaction amount(s) LYD: 22,000.000"
+      },
+      "rule": {
+        "ar": "IFRS 15, IFRS 9, IAS 2",
+        "en": "IFRS 15, IFRS 9, IAS 2"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "5100",
+            "side": "debit",
+            "amount": 22000000
+          },
+          {
+            "account": "1110",
+            "side": "credit",
+            "amount": 22000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: صرف أدوية 22,000. الحسابات: تكلفة الأدوية المصروفة مدين؛ مخزون الأدوية دائن",
+        "en": "Transaction: Consume medicines 22,000. Drug consumption debit; Drug inventory credit"
+      },
+      "documentId": "healthcare-doc-7"
+    },
+    {
+      "id": "healthcare-doc-8",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 8 قبل القيد",
+        "en": "Inspect voucher 8 before posting"
+      },
+      "rule": {
+        "ar": "IFRS 15, IFRS 9, IAS 2",
+        "en": "IFRS 15, IFRS 9, IAS 2"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "healthcare-doc-8"
+    },
+    {
+      "id": "healthcare-entry-8",
+      "stage": "journal",
+      "prompt": {
+        "ar": "شطب أدوية منتهية 1,000 — مبلغ/مبالغ العملية (د.ل): 1,000.000",
+        "en": "Write off expired medicines 1,000 — transaction amount(s) LYD: 1,000.000"
+      },
+      "rule": {
+        "ar": "IFRS 15, IFRS 9, IAS 2",
+        "en": "IFRS 15, IFRS 9, IAS 2"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "5110",
+            "side": "debit",
+            "amount": 1000000
+          },
+          {
+            "account": "1110",
+            "side": "credit",
+            "amount": 1000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: شطب أدوية منتهية 1,000. الحسابات: مصروف الانتهاء مدين؛ مخزون الأدوية دائن",
+        "en": "Transaction: Write off expired medicines 1,000. Expiry expense debit; Drug inventory credit"
+      },
+      "documentId": "healthcare-doc-8"
+    },
+    {
+      "id": "healthcare-doc-9",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 9 قبل القيد",
+        "en": "Inspect voucher 9 before posting"
+      },
+      "rule": {
+        "ar": "IFRS 15, IFRS 9, IAS 2",
+        "en": "IFRS 15, IFRS 9, IAS 2"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "healthcare-doc-9"
+    },
+    {
+      "id": "healthcare-entry-9",
+      "stage": "journal",
+      "prompt": {
+        "ar": "دفع أجور — مبلغ/مبالغ العملية (د.ل): 35,000.000",
+        "en": "Pay wages — transaction amount(s) LYD: 35,000.000"
+      },
+      "rule": {
+        "ar": "IFRS 15, IFRS 9, IAS 2",
+        "en": "IFRS 15, IFRS 9, IAS 2"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "5120",
+            "side": "debit",
+            "amount": 35000000
+          },
+          {
+            "account": "1010",
+            "side": "credit",
+            "amount": 35000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: دفع أجور. الحسابات: مصروف الأجور مدين؛ الصندوق دائن",
+        "en": "Transaction: Pay wages. Wages expense debit; Cash credit"
+      },
+      "documentId": "healthcare-doc-9"
+    },
+    {
+      "id": "healthcare-doc-10",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 10 قبل القيد",
+        "en": "Inspect voucher 10 before posting"
+      },
+      "rule": {
+        "ar": "IFRS 15, IFRS 9, IAS 2",
+        "en": "IFRS 15, IFRS 9, IAS 2"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "healthcare-doc-10"
+    },
+    {
+      "id": "healthcare-entry-10",
+      "stage": "journal",
+      "prompt": {
+        "ar": "سداد موردين — مبلغ/مبالغ العملية (د.ل): 25,000.000",
+        "en": "Pay suppliers — transaction amount(s) LYD: 25,000.000"
+      },
+      "rule": {
+        "ar": "IFRS 15, IFRS 9, IAS 2",
+        "en": "IFRS 15, IFRS 9, IAS 2"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "2100",
+            "side": "debit",
+            "amount": 25000000
+          },
+          {
+            "account": "1010",
+            "side": "credit",
+            "amount": 25000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: سداد موردين. الحسابات: الموردون مدين؛ الصندوق دائن",
+        "en": "Transaction: Pay suppliers. Accounts payable debit; Cash credit"
+      },
+      "documentId": "healthcare-doc-10"
+    },
+    {
+      "id": "healthcare-doc-11",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 11 قبل القيد",
+        "en": "Inspect voucher 11 before posting"
+      },
+      "rule": {
+        "ar": "IFRS 15, IFRS 9, IAS 2",
+        "en": "IFRS 15, IFRS 9, IAS 2"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "healthcare-doc-11"
+    },
+    {
+      "id": "healthcare-entry-11",
+      "stage": "adjustment",
+      "prompt": {
+        "ar": "مخصص ECL 5% من 20,000 — مبلغ/مبالغ العملية (د.ل): 1,000.000",
+        "en": "Recognize 5% ECL on 20,000 accepted claims — transaction amount(s) LYD: 1,000.000"
+      },
+      "rule": {
+        "ar": "IFRS 15, IFRS 9, IAS 2",
+        "en": "IFRS 15, IFRS 9, IAS 2"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "5130",
+            "side": "debit",
+            "amount": 1000000
+          },
+          {
+            "account": "1190",
+            "side": "credit",
+            "amount": 1000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: مخصص ECL 5% من 20,000. الحسابات: مصروف الخسارة الائتمانية مدين؛ مخصص الخسائر الائتمانية دائن",
+        "en": "Transaction: Recognize 5% ECL on 20,000 accepted claims. ECL expense debit; ECL allowance credit"
+      },
+      "documentId": "healthcare-doc-11"
+    },
+    {
+      "id": "healthcare-doc-12",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 12 قبل القيد",
+        "en": "Inspect voucher 12 before posting"
+      },
+      "rule": {
+        "ar": "IFRS 15, IFRS 9, IAS 2",
+        "en": "IFRS 15, IFRS 9, IAS 2"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "healthcare-doc-12"
+    },
+    {
+      "id": "healthcare-entry-12",
+      "stage": "adjustment",
+      "prompt": {
+        "ar": "إهلاك المعدات — مبلغ/مبالغ العملية (د.ل): 1,000.000",
+        "en": "Depreciate equipment — transaction amount(s) LYD: 1,000.000"
+      },
+      "rule": {
+        "ar": "IFRS 15, IFRS 9, IAS 2",
+        "en": "IFRS 15, IFRS 9, IAS 2"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "5140",
+            "side": "debit",
+            "amount": 1000000
+          },
+          {
+            "account": "1130",
+            "side": "credit",
+            "amount": 1000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: إهلاك المعدات. الحسابات: مصروف الإهلاك مدين؛ مجمع الإهلاك دائن",
+        "en": "Transaction: Depreciate equipment. Depreciation expense debit; Accumulated depreciation credit"
+      },
+      "documentId": "healthcare-doc-12"
+    },
+    {
+      "id": "healthcare-reject",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند غير المكتمل",
+        "en": "Inspect the incomplete document"
+      },
+      "rule": {
+        "ar": "IFRS 15, IFRS 9, IAS 2",
+        "en": "IFRS 15, IFRS 9, IAS 2"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "healthcare-doc-rejected"
+    },
+    {
+      "id": "healthcare-close",
+      "stage": "statements",
+      "prompt": {
+        "ar": "صنّف القوائم وأقفل الحسابات المؤقتة",
+        "en": "Classify statements and close temporary accounts"
+      },
+      "rule": {
+        "ar": "IFRS 15, IFRS 9, IAS 2",
+        "en": "IFRS 15, IFRS 9, IAS 2"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      }
+    }
+  ]
+}

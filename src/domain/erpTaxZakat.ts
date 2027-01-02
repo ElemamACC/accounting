@@ -1,3 +1,4 @@
+import { mulDivHalfAway, sumMinor } from './money.js';
 import type { JournalLine, LocalizedText } from './types.js';
 import { isBalanced } from './engine.js';
 
@@ -400,21 +401,23 @@ export function calculateVat(
   ratePercent: number,
   mode: 'exclusive' | 'inclusive'
 ): VatCalculationResult {
-  const safeAmount = Math.max(0, Math.round(amountMinor));
-  const rate = Math.max(0, ratePercent);
+  if (!Number.isSafeInteger(amountMinor) || amountMinor < 0 || !Number.isFinite(ratePercent) || ratePercent < 0 || ratePercent > 100) throw new RangeError('Invalid VAT amount or rate');
+  const safeAmount = amountMinor;
+  const rate = ratePercent;
+  const rateMilli = Math.round(rate * 1000);
 
   if (mode === 'exclusive') {
-    const vat = Math.round((safeAmount * rate) / 100);
+    const vat = mulDivHalfAway(safeAmount,rateMilli,100000);
     return {
       netAmountMinor: safeAmount,
       vatAmountMinor: vat,
-      grossAmountMinor: safeAmount + vat,
+      grossAmountMinor: sumMinor(safeAmount,vat),
       ratePercent: rate,
       mode
     };
   }
 
-  const net = Math.round((safeAmount * 100) / (100 + rate));
+  const net = mulDivHalfAway(safeAmount,100000,100000+rateMilli);
   const vat = safeAmount - net;
   return {
     netAmountMinor: net,
@@ -439,21 +442,23 @@ export function calculateNetVatPayable(
 export function calculateZakat(
   zakatableAssetsMinor: number,
   deductibleLiabilitiesMinor: number,
-  nisabThresholdMinor: number
+  nisabThresholdMinor: number,
+  calendar: 'hijri' | 'gregorian' = 'hijri'
 ): ZakatCalculationResult {
-  const assets = Math.max(0, Math.round(zakatableAssetsMinor));
-  const liabilities = Math.max(0, Math.round(deductibleLiabilitiesMinor));
-  const nisab = Math.max(0, Math.round(nisabThresholdMinor));
+  if (![zakatableAssetsMinor,deductibleLiabilitiesMinor,nisabThresholdMinor].every(n => Number.isSafeInteger(n) && n >= 0)) throw new RangeError('Invalid zakat amount');
+  const assets = zakatableAssetsMinor;
+  const liabilities = deductibleLiabilitiesMinor;
+  const nisab = nisabThresholdMinor;
   const base = Math.max(0, assets - liabilities);
   const meetsNisab = base >= nisab;
-  const due = meetsNisab ? Math.round((base * 25) / 1000) : 0;
+  const due = meetsNisab ? mulDivHalfAway(base, calendar === 'hijri' ? 2500 : 2577, 100000) : 0;
 
   return {
     zakatableAssetsMinor: assets,
     deductibleLiabilitiesMinor: liabilities,
     zakatBaseMinor: base,
     zakatDueMinor: due,
-    ratePercent: 2.5,
+    ratePercent: calendar === 'hijri' ? 2.5 : 2.577,
     meetsNisab
   };
 }

@@ -1,5 +1,6 @@
+import { fetchWithDeadline } from '../services/deadline.js';
 import type { BackupPackage } from '../domain/types.js';
-import { exportBackup, importBackup } from './db.js';
+import { exportBackup, importBackup, hasOpenExam } from './db.js';
 
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 const BACKUP_NAME = 'elemamacc-progress-v2.json';
@@ -67,12 +68,13 @@ export async function syncBackupWithGoogleDrive(
   accessToken: string,
   fetcher: typeof fetch = globalThis.fetch
 ): Promise<{ importedAttempts: number; uploadedAt: string }> {
+  if (await hasOpenExam()) throw new Error('Sync prohibited during examination');
   const headers = { Authorization: `Bearer ${accessToken}` };
   const listUrl = new URL('https://www.googleapis.com/drive/v3/files');
   listUrl.searchParams.set('spaces', 'appDataFolder');
   listUrl.searchParams.set('fields', 'files(id,name)');
   const listed = await checkedJson<{ files?: { id: string; name: string }[] }>(
-    await fetcher(listUrl, { headers }),
+    await fetchWithDeadline(fetcher, listUrl, { headers }),
     'Google Drive file listing'
   );
   if (!Array.isArray(listed.files)) throw new Error('Google Drive returned an invalid file list.');
@@ -80,7 +82,7 @@ export async function syncBackupWithGoogleDrive(
   let importedAttempts = 0;
   if (remoteFile) {
     const remote = await checkedJson<unknown>(
-      await fetcher(
+      await fetchWithDeadline(fetcher, 
         `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(remoteFile.id)}?alt=media`,
         { headers }
       ),
@@ -90,11 +92,12 @@ export async function syncBackupWithGoogleDrive(
     importedAttempts = result.importedAttempts;
   }
 
+  if (await hasOpenExam()) throw new Error('Sync prohibited during examination');
   const backup: BackupPackage = await exportBackup();
   const body = JSON.stringify(backup);
   if (remoteFile) {
     await checkedJson<unknown>(
-      await fetcher(
+      await fetchWithDeadline(fetcher, 
         `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(remoteFile.id)}?uploadType=media`,
         {
           method: 'PATCH',
@@ -124,7 +127,7 @@ export async function syncBackupWithGoogleDrive(
       ''
     ].join('\r\n');
     await checkedJson<unknown>(
-      await fetcher('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+      await fetchWithDeadline(fetcher, 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
         method: 'POST',
         headers: { ...headers, 'Content-Type': `multipart/related; boundary=${boundary}` },
         body: multipartBody

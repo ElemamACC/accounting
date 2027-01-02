@@ -1,3 +1,4 @@
+import { safeHtml } from './safeHtml.js';
 import { createSquircleIcon, UI_ICONS } from './components/iconBadges.js';
 import type { Lang } from '../domain/types.js';
 import {
@@ -25,12 +26,12 @@ export function renderReferenceView(lang: Lang, onBack: () => void): HTMLElement
   topCard.style.gap = '0.75rem';
 
   const titleWrap = document.createElement('div');
-  titleWrap.innerHTML = `
+  titleWrap.innerHTML = safeHtml(`
     <h2 style="margin:0;">${lang === 'ar' ? 'المرجع المحاسبي والقاموس التفاعلي' : 'Accounting Reference & Bilingual Glossary'}</h2>
     <p style="margin:0.25rem 0 0; color:var(--muted); font-size:0.9rem;">
       ${lang === 'ar' ? 'يعمل بالكامل دون اتصال بالإنترنت • موثق بالمصادر المحاسبية' : '100% Offline • Verified with Accounting Sources'}
     </p>
-  `;
+  `);
 
   const backBtn = document.createElement('button');
   backBtn.className = 'btn';
@@ -53,7 +54,7 @@ export function renderReferenceView(lang: Lang, onBack: () => void): HTMLElement
   const contentHost = document.createElement('div');
 
   function renderSubContent(): void {
-    navBar.innerHTML = '';
+    navBar.replaceChildren();
     const tabs: { id: typeof activeSubTab; label: { ar: string; en: string } }[] = [
       { id: 'rules', label: { ar: '1. القواعد الأساسية (5)', en: '1. Core Rules (5)' } },
       { id: 'chart', label: { ar: '2. شجرة الحسابات التعليمية', en: '2. Educational Chart' } },
@@ -73,7 +74,7 @@ export function renderReferenceView(lang: Lang, onBack: () => void): HTMLElement
       navBar.appendChild(btn);
     }
 
-    contentHost.innerHTML = '';
+    contentHost.replaceChildren();
 
     if (activeSubTab === 'rules') {
       const modeBar = document.createElement('div');
@@ -98,7 +99,7 @@ export function renderReferenceView(lang: Lang, onBack: () => void): HTMLElement
         inner.setAttribute('role', 'button');
         inner.setAttribute('tabindex', '0');
         inner.setAttribute('aria-label', lang === 'ar' ? 'اضغط لقلب البطاقة' : 'Click to flip flashcard');
-        inner.innerHTML = `
+        inner.innerHTML = safeHtml(`
           <div class="flashcard-face flashcard-front">
             <div>
               <span class="badge badge-info">${lang === 'ar' ? `بطاقة ${cardIdx + 1} من ${ACCOUNTING_RULES.length}` : `Card ${cardIdx + 1} of ${ACCOUNTING_RULES.length}`}</span>
@@ -116,7 +117,7 @@ export function renderReferenceView(lang: Lang, onBack: () => void): HTMLElement
             </div>
             <small style="color:var(--muted);">📚 ${rule.source[lang]} (${rule.reviewedAt})</small>
           </div>
-        `;
+        `);
         const flipCard = () => { flipped = !flipped; inner.classList.toggle('is-flipped', flipped); };
         inner.onclick = flipCard;
         inner.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipCard(); } };
@@ -145,7 +146,7 @@ export function renderReferenceView(lang: Lang, onBack: () => void): HTMLElement
         for (const rule of ACCOUNTING_RULES) {
           const card = document.createElement('div');
           card.className = 'card';
-          card.innerHTML = `<h3 style="margin-top:0;color:var(--primary);">${rule.title[lang]}</h3><p>${rule.summary[lang]}</p><div class="doc-box"><strong>${lang === 'ar' ? 'مثال عملي:' : 'Example:'}</strong> ${rule.example[lang]}</div><details style="margin:0.75rem 0;padding:0.65rem;border:1px solid var(--border);border-radius:8px;"><summary style="cursor:pointer;font-weight:600;">${rule.question[lang]}</summary><p style="margin:0.5rem 0 0;color:var(--success);font-weight:600;">✓ ${rule.answer[lang]}</p></details><small style="color:var(--muted);display:block;">📚 ${lang === 'ar' ? 'المصدر:' : 'Source:'} ${rule.source[lang]} • ${lang === 'ar' ? 'تاريخ المراجعة:' : 'Reviewed:'} ${rule.reviewedAt}</small>`;
+          card.innerHTML = safeHtml(`<h3 style="margin-top:0;color:var(--primary);">${rule.title[lang]}</h3><p>${rule.summary[lang]}</p><div class="doc-box"><strong>${lang === 'ar' ? 'مثال عملي:' : 'Example:'}</strong> ${rule.example[lang]}</div><details style="margin:0.75rem 0;padding:0.65rem;border:1px solid var(--border);border-radius:8px;"><summary style="cursor:pointer;font-weight:600;">${rule.question[lang]}</summary><p style="margin:0.5rem 0 0;color:var(--success);font-weight:600;">✓ ${rule.answer[lang]}</p></details><small style="color:var(--muted);display:block;">📚 ${lang === 'ar' ? 'المصدر:' : 'Source:'} ${rule.source[lang]} • ${lang === 'ar' ? 'تاريخ المراجعة:' : 'Reviewed:'} ${rule.reviewedAt}</small>`);
           contentHost.appendChild(card);
         }
       }
@@ -221,7 +222,7 @@ export function renderReferenceView(lang: Lang, onBack: () => void): HTMLElement
 
         const table = document.createElement('table');
         table.className = 'journal-table';
-        table.innerHTML = `
+        table.innerHTML = safeHtml(`
           <thead>
             <tr>
               <th>${lang === 'ar' ? 'الرمز' : 'Code'}</th>
@@ -246,8 +247,8 @@ export function renderReferenceView(lang: Lang, onBack: () => void): HTMLElement
               )
               .join('')}
           </tbody>
-        `;
-        tableWrap.innerHTML = '';
+        `);
+        tableWrap.replaceChildren();
         tableWrap.appendChild(table);
       }
 
@@ -282,7 +283,7 @@ export function renderReferenceView(lang: Lang, onBack: () => void): HTMLElement
           );
         });
 
-        listWrap.innerHTML = '';
+        listWrap.replaceChildren();
         for (const term of filtered) {
           const item = document.createElement('div');
           item.style.border = '1px solid var(--border)';
@@ -294,13 +295,13 @@ export function renderReferenceView(lang: Lang, onBack: () => void): HTMLElement
           item.style.gap = '0.5rem';
 
           const info = document.createElement('div');
-          info.innerHTML = `
+          info.innerHTML = safeHtml(`
             <strong style="display:block; color:var(--primary);">${term.ar}</strong>
             <span dir="ltr" style="display:inline-block; font-weight:600; font-size:0.95rem;">${term.display}</span>
             <small style="display:block; color:var(--muted); margin-top:0.2rem;">
               ${lang === 'ar' ? 'النطق بالعربية:' : 'Arabic Phonetic:'} <strong>${term.phoneticAr}</strong>
             </small>
-          `;
+          `);
           item.appendChild(info);
 
           if (canSpeak) {
@@ -330,16 +331,16 @@ export function renderReferenceView(lang: Lang, onBack: () => void): HTMLElement
       for (const st of STATEMENT_GUIDES) {
         const card = document.createElement('div');
         card.className = 'card';
-        card.innerHTML = `
+        card.innerHTML = safeHtml(`
           <h3 style="margin-top:0; color:var(--primary);">${st.title[lang]}</h3>
           <p>${st.explanation[lang]}</p>
           <div style="margin:0.75rem 0;">
-            <audio controls preload="none" src="${st.audioPath}" style="width:100%; max-width:360px; height:36px;" onerror="this.style.display='none'"></audio>
+            <audio controls preload="none" src="${st.audioPath}" style="width:100%; max-width:360px; height:36px;"></audio>
           </div>
           <small style="color:var(--muted);">
             📚 ${st.source[lang]} • ${st.reviewedAt}
           </small>
-        `;
+        `);
         contentHost.appendChild(card);
       }
     }
@@ -349,5 +350,4 @@ export function renderReferenceView(lang: Lang, onBack: () => void): HTMLElement
   container.append(navBar, contentHost);
   return container;
 }
-
 

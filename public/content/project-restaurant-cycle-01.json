@@ -1,0 +1,1125 @@
+{
+  "schemaVersion": 1,
+  "id": "restaurant-01",
+  "version": "4.0.0",
+  "type": "service",
+  "title": {
+    "ar": "دورة المطاعم",
+    "en": "Restaurant accounting cycle"
+  },
+  "currency": {
+    "code": "LYD",
+    "minorUnit": 3
+  },
+  "period": {
+    "start": "2027-01-01",
+    "end": "2027-01-31"
+  },
+  "accounts": [
+    {
+      "code": "1010",
+      "name": {
+        "ar": "الصندوق",
+        "en": "Cash"
+      },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none",
+      "isCash": true
+    },
+    {
+      "code": "3010",
+      "name": {
+        "ar": "رأس المال",
+        "en": "Capital"
+      },
+      "class": "equity",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "equity",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "1100",
+      "name": {
+        "ar": "معدات",
+        "en": "Equipment"
+      },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "non_current_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "1110",
+      "name": {
+        "ar": "المخزون",
+        "en": "Inventory"
+      },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "2100",
+      "name": {
+        "ar": "الموردون",
+        "en": "Accounts payable"
+      },
+      "class": "liability",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "current_liability",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "1120",
+      "name": {
+        "ar": "وسيط البطاقات",
+        "en": "Card clearing"
+      },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "4100",
+      "name": {
+        "ar": "المبيعات",
+        "en": "Sales"
+      },
+      "class": "revenue",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "revenue",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "1020",
+      "name": {
+        "ar": "المصرف",
+        "en": "Bank"
+      },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none",
+      "isCash": true
+    },
+    {
+      "code": "5100",
+      "name": {
+        "ar": "عمولة البطاقات",
+        "en": "Card fees"
+      },
+      "class": "expense",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "expense",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "5110",
+      "name": {
+        "ar": "تكلفة الطعام",
+        "en": "Food cost"
+      },
+      "class": "expense",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "expense",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "5120",
+      "name": {
+        "ar": "مصروف الهدر",
+        "en": "Waste expense"
+      },
+      "class": "expense",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "expense",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "5130",
+      "name": {
+        "ar": "وجبات العاملين",
+        "en": "Staff meals"
+      },
+      "class": "expense",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "expense",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "5140",
+      "name": {
+        "ar": "عجز المخزون",
+        "en": "Inventory shortage"
+      },
+      "class": "expense",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "expense",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "5150",
+      "name": {
+        "ar": "مصروف الأجور",
+        "en": "Wages expense"
+      },
+      "class": "expense",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "expense",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "5160",
+      "name": {
+        "ar": "مصروف الإيجار",
+        "en": "Rent expense"
+      },
+      "class": "expense",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "expense",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "5170",
+      "name": {
+        "ar": "مصروف الإهلاك",
+        "en": "Depreciation expense"
+      },
+      "class": "expense",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "expense",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "1130",
+      "name": {
+        "ar": "مجمع الإهلاك",
+        "en": "Accumulated depreciation"
+      },
+      "class": "asset",
+      "normalSide": "credit",
+      "contra": true,
+      "fsLine": "contra_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "3200",
+      "name": {
+        "ar": "الأرباح المبقاة",
+        "en": "Retained earnings"
+      },
+      "class": "equity",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "equity",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "3900",
+      "name": {
+        "ar": "ملخص الدخل",
+        "en": "Income summary"
+      },
+      "class": "equity",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "income_summary",
+      "ifrs18Category": "none"
+    }
+  ],
+  "documents": [
+    {
+      "id": "restaurant-doc-1",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-01",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "001",
+      "amount": 80000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "restaurant-doc-2",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-02",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "002",
+      "amount": 24000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "restaurant-doc-3",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-03",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "003",
+      "amount": 30000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "restaurant-doc-4",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-04",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "004",
+      "amount": 50000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "restaurant-doc-5",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-05",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "005",
+      "amount": 30000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "restaurant-doc-6",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-06",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "006",
+      "amount": 16000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "restaurant-doc-7",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-07",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "007",
+      "amount": 12000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "restaurant-doc-8",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-08",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "008",
+      "amount": 6000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "restaurant-doc-9",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-09",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "009",
+      "amount": 20000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "restaurant-doc-10",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-10",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "010",
+      "amount": 400000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "restaurant-doc-rejected",
+      "type": {
+        "ar": "سند غير معتمد",
+        "en": "Unapproved voucher"
+      },
+      "date": "2027-01-31",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "R01",
+      "amount": 100000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": false,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "reject",
+      "rejectReasons": [
+        "MISSING_STAMP"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "restaurant-setup",
+      "stage": "setup",
+      "prompt": {
+        "ar": "صنّف دليل الحسابات وحدد طبيعته",
+        "en": "Classify the chart and normal balances"
+      },
+      "rule": {
+        "ar": "IAS 2, IFRS 15",
+        "en": "IAS 2, IFRS 15"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      }
+    },
+    {
+      "id": "restaurant-doc-1",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 1 قبل القيد",
+        "en": "Inspect voucher 1 before posting"
+      },
+      "rule": {
+        "ar": "IAS 2, IFRS 15",
+        "en": "IAS 2, IFRS 15"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "restaurant-doc-1"
+    },
+    {
+      "id": "restaurant-entry-1",
+      "stage": "journal",
+      "prompt": {
+        "ar": "تمويل نقدي من المالك — مبلغ/مبالغ العملية (د.ل): 80,000.000",
+        "en": "Owner investment in cash — transaction amount(s) LYD: 80,000.000"
+      },
+      "rule": {
+        "ar": "IAS 2, IFRS 15",
+        "en": "IAS 2, IFRS 15"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1010",
+            "side": "debit",
+            "amount": 80000000
+          },
+          {
+            "account": "3010",
+            "side": "credit",
+            "amount": 80000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: تمويل نقدي من المالك. الحسابات: الصندوق مدين؛ رأس المال دائن",
+        "en": "Transaction: Owner investment in cash. Cash debit; Capital credit"
+      },
+      "documentId": "restaurant-doc-1"
+    },
+    {
+      "id": "restaurant-doc-2",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 2 قبل القيد",
+        "en": "Inspect voucher 2 before posting"
+      },
+      "rule": {
+        "ar": "IAS 2, IFRS 15",
+        "en": "IAS 2, IFRS 15"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "restaurant-doc-2"
+    },
+    {
+      "id": "restaurant-entry-2",
+      "stage": "journal",
+      "prompt": {
+        "ar": "شراء معدات نقداً — مبلغ/مبالغ العملية (د.ل): 24,000.000",
+        "en": "Buy equipment for cash — transaction amount(s) LYD: 24,000.000"
+      },
+      "rule": {
+        "ar": "IAS 2, IFRS 15",
+        "en": "IAS 2, IFRS 15"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1100",
+            "side": "debit",
+            "amount": 24000000
+          },
+          {
+            "account": "1010",
+            "side": "credit",
+            "amount": 24000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: شراء معدات نقداً. الحسابات: معدات مدين؛ الصندوق دائن",
+        "en": "Transaction: Buy equipment for cash. Equipment debit; Cash credit"
+      },
+      "documentId": "restaurant-doc-2"
+    },
+    {
+      "id": "restaurant-doc-3",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 3 قبل القيد",
+        "en": "Inspect voucher 3 before posting"
+      },
+      "rule": {
+        "ar": "IAS 2, IFRS 15",
+        "en": "IAS 2, IFRS 15"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "restaurant-doc-3"
+    },
+    {
+      "id": "restaurant-entry-3",
+      "stage": "journal",
+      "prompt": {
+        "ar": "شراء مخزون بالأجل — مبلغ/مبالغ العملية (د.ل): 30,000.000",
+        "en": "Buy stock on credit — transaction amount(s) LYD: 30,000.000"
+      },
+      "rule": {
+        "ar": "IAS 2, IFRS 15",
+        "en": "IAS 2, IFRS 15"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1110",
+            "side": "debit",
+            "amount": 30000000
+          },
+          {
+            "account": "2100",
+            "side": "credit",
+            "amount": 30000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: شراء مخزون بالأجل. الحسابات: المخزون مدين؛ الموردون دائن",
+        "en": "Transaction: Buy stock on credit. Inventory debit; Accounts payable credit"
+      },
+      "documentId": "restaurant-doc-3"
+    },
+    {
+      "id": "restaurant-doc-4",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 4 قبل القيد",
+        "en": "Inspect voucher 4 before posting"
+      },
+      "rule": {
+        "ar": "IAS 2, IFRS 15",
+        "en": "IAS 2, IFRS 15"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "restaurant-doc-4"
+    },
+    {
+      "id": "restaurant-entry-4",
+      "stage": "journal",
+      "prompt": {
+        "ar": "تقرير Z: مبيعات 50,000، منها نقد 20,000 وبطاقات 30,000 — مبلغ/مبالغ العملية (د.ل): 20,000.000, 30,000.000",
+        "en": "Z report: sales 50,000; cash 20,000, cards 30,000 — transaction amount(s) LYD: 20,000.000, 30,000.000"
+      },
+      "rule": {
+        "ar": "IAS 2, IFRS 15",
+        "en": "IAS 2, IFRS 15"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1010",
+            "side": "debit",
+            "amount": 20000000
+          },
+          {
+            "account": "1120",
+            "side": "debit",
+            "amount": 30000000
+          },
+          {
+            "account": "4100",
+            "side": "credit",
+            "amount": 50000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: تقرير Z: مبيعات 50,000، منها نقد 20,000 وبطاقات 30,000. الحسابات: الصندوق مدين؛ وسيط البطاقات مدين؛ المبيعات دائن",
+        "en": "Transaction: Z report: sales 50,000; cash 20,000, cards 30,000. Cash debit; Card clearing debit; Sales credit"
+      },
+      "documentId": "restaurant-doc-4"
+    },
+    {
+      "id": "restaurant-doc-5",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 5 قبل القيد",
+        "en": "Inspect voucher 5 before posting"
+      },
+      "rule": {
+        "ar": "IAS 2, IFRS 15",
+        "en": "IAS 2, IFRS 15"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "restaurant-doc-5"
+    },
+    {
+      "id": "restaurant-entry-5",
+      "stage": "journal",
+      "prompt": {
+        "ar": "تسوية البطاقات 30,000 بعد عمولة 600 — مبلغ/مبالغ العملية (د.ل): 29,400.000, 600.000",
+        "en": "Settle card sales of 30,000 less fee of 600 — transaction amount(s) LYD: 29,400.000, 600.000"
+      },
+      "rule": {
+        "ar": "IAS 2, IFRS 15",
+        "en": "IAS 2, IFRS 15"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1020",
+            "side": "debit",
+            "amount": 29400000
+          },
+          {
+            "account": "5100",
+            "side": "debit",
+            "amount": 600000
+          },
+          {
+            "account": "1120",
+            "side": "credit",
+            "amount": 30000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: تسوية البطاقات 30,000 بعد عمولة 600. الحسابات: المصرف مدين؛ عمولة البطاقات مدين؛ وسيط البطاقات دائن",
+        "en": "Transaction: Settle card sales of 30,000 less fee of 600. Bank debit; Card fees debit; Card clearing credit"
+      },
+      "documentId": "restaurant-doc-5"
+    },
+    {
+      "id": "restaurant-doc-6",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 6 قبل القيد",
+        "en": "Inspect voucher 6 before posting"
+      },
+      "rule": {
+        "ar": "IAS 2, IFRS 15",
+        "en": "IAS 2, IFRS 15"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "restaurant-doc-6"
+    },
+    {
+      "id": "restaurant-entry-6",
+      "stage": "journal",
+      "prompt": {
+        "ar": "استهلاك 14,000 وهدر 800 ووجبات 700 وعجز 500 — مبلغ/مبالغ العملية (د.ل): 14,000.000, 800.000, 700.000, 500.000",
+        "en": "Consumption 14,000, waste 800, staff meals 700 and shortage 500 — transaction amount(s) LYD: 14,000.000, 800.000, 700.000, 500.000"
+      },
+      "rule": {
+        "ar": "IAS 2, IFRS 15",
+        "en": "IAS 2, IFRS 15"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "5110",
+            "side": "debit",
+            "amount": 14000000
+          },
+          {
+            "account": "5120",
+            "side": "debit",
+            "amount": 800000
+          },
+          {
+            "account": "5130",
+            "side": "debit",
+            "amount": 700000
+          },
+          {
+            "account": "5140",
+            "side": "debit",
+            "amount": 500000
+          },
+          {
+            "account": "1110",
+            "side": "credit",
+            "amount": 16000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: استهلاك 14,000 وهدر 800 ووجبات 700 وعجز 500. الحسابات: تكلفة الطعام مدين؛ مصروف الهدر مدين؛ وجبات العاملين مدين؛ عجز المخزون مدين؛ المخزون دائن",
+        "en": "Transaction: Consumption 14,000, waste 800, staff meals 700 and shortage 500. Food cost debit; Waste expense debit; Staff meals debit; Inventory shortage debit; Inventory credit"
+      },
+      "documentId": "restaurant-doc-6"
+    },
+    {
+      "id": "restaurant-doc-7",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 7 قبل القيد",
+        "en": "Inspect voucher 7 before posting"
+      },
+      "rule": {
+        "ar": "IAS 2, IFRS 15",
+        "en": "IAS 2, IFRS 15"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "restaurant-doc-7"
+    },
+    {
+      "id": "restaurant-entry-7",
+      "stage": "journal",
+      "prompt": {
+        "ar": "دفع أجور — مبلغ/مبالغ العملية (د.ل): 12,000.000",
+        "en": "Pay wages — transaction amount(s) LYD: 12,000.000"
+      },
+      "rule": {
+        "ar": "IAS 2, IFRS 15",
+        "en": "IAS 2, IFRS 15"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "5150",
+            "side": "debit",
+            "amount": 12000000
+          },
+          {
+            "account": "1010",
+            "side": "credit",
+            "amount": 12000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: دفع أجور. الحسابات: مصروف الأجور مدين؛ الصندوق دائن",
+        "en": "Transaction: Pay wages. Wages expense debit; Cash credit"
+      },
+      "documentId": "restaurant-doc-7"
+    },
+    {
+      "id": "restaurant-doc-8",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 8 قبل القيد",
+        "en": "Inspect voucher 8 before posting"
+      },
+      "rule": {
+        "ar": "IAS 2, IFRS 15",
+        "en": "IAS 2, IFRS 15"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "restaurant-doc-8"
+    },
+    {
+      "id": "restaurant-entry-8",
+      "stage": "journal",
+      "prompt": {
+        "ar": "دفع إيجار — مبلغ/مبالغ العملية (د.ل): 6,000.000",
+        "en": "Pay rent — transaction amount(s) LYD: 6,000.000"
+      },
+      "rule": {
+        "ar": "IAS 2, IFRS 15",
+        "en": "IAS 2, IFRS 15"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "5160",
+            "side": "debit",
+            "amount": 6000000
+          },
+          {
+            "account": "1010",
+            "side": "credit",
+            "amount": 6000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: دفع إيجار. الحسابات: مصروف الإيجار مدين؛ الصندوق دائن",
+        "en": "Transaction: Pay rent. Rent expense debit; Cash credit"
+      },
+      "documentId": "restaurant-doc-8"
+    },
+    {
+      "id": "restaurant-doc-9",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 9 قبل القيد",
+        "en": "Inspect voucher 9 before posting"
+      },
+      "rule": {
+        "ar": "IAS 2, IFRS 15",
+        "en": "IAS 2, IFRS 15"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "restaurant-doc-9"
+    },
+    {
+      "id": "restaurant-entry-9",
+      "stage": "journal",
+      "prompt": {
+        "ar": "سداد الموردين — مبلغ/مبالغ العملية (د.ل): 20,000.000",
+        "en": "Pay suppliers — transaction amount(s) LYD: 20,000.000"
+      },
+      "rule": {
+        "ar": "IAS 2, IFRS 15",
+        "en": "IAS 2, IFRS 15"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "2100",
+            "side": "debit",
+            "amount": 20000000
+          },
+          {
+            "account": "1010",
+            "side": "credit",
+            "amount": 20000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: سداد الموردين. الحسابات: الموردون مدين؛ الصندوق دائن",
+        "en": "Transaction: Pay suppliers. Accounts payable debit; Cash credit"
+      },
+      "documentId": "restaurant-doc-9"
+    },
+    {
+      "id": "restaurant-doc-10",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 10 قبل القيد",
+        "en": "Inspect voucher 10 before posting"
+      },
+      "rule": {
+        "ar": "IAS 2, IFRS 15",
+        "en": "IAS 2, IFRS 15"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "restaurant-doc-10"
+    },
+    {
+      "id": "restaurant-entry-10",
+      "stage": "adjustment",
+      "prompt": {
+        "ar": "إهلاك المعدات — مبلغ/مبالغ العملية (د.ل): 400.000",
+        "en": "Depreciate equipment — transaction amount(s) LYD: 400.000"
+      },
+      "rule": {
+        "ar": "IAS 2, IFRS 15",
+        "en": "IAS 2, IFRS 15"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "5170",
+            "side": "debit",
+            "amount": 400000
+          },
+          {
+            "account": "1130",
+            "side": "credit",
+            "amount": 400000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: إهلاك المعدات. الحسابات: مصروف الإهلاك مدين؛ مجمع الإهلاك دائن",
+        "en": "Transaction: Depreciate equipment. Depreciation expense debit; Accumulated depreciation credit"
+      },
+      "documentId": "restaurant-doc-10"
+    },
+    {
+      "id": "restaurant-reject",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند غير المكتمل",
+        "en": "Inspect the incomplete document"
+      },
+      "rule": {
+        "ar": "IAS 2, IFRS 15",
+        "en": "IAS 2, IFRS 15"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "restaurant-doc-rejected"
+    },
+    {
+      "id": "restaurant-close",
+      "stage": "statements",
+      "prompt": {
+        "ar": "صنّف القوائم وأقفل الحسابات المؤقتة",
+        "en": "Classify statements and close temporary accounts"
+      },
+      "rule": {
+        "ar": "IAS 2, IFRS 15",
+        "en": "IAS 2, IFRS 15"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      }
+    }
+  ]
+}

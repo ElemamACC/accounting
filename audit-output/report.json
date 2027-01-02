@@ -1,0 +1,2273 @@
+{
+  "baseUrl": "https://elemamacc.github.io/accounting/",
+  "auditedAt": "2026-12-28T11:14:38.950Z",
+  "totalPagesCrawled": 3,
+  "totalInteractiveTested": 21,
+  "externalLinksChecked": [],
+  "targets": [
+    {
+      "index": 1,
+      "type": "page",
+      "depth": 0,
+      "label": "الصفحة الرئيسية",
+      "url": "https://elemamacc.github.io/accounting",
+      "viewports": {
+        "desktop": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 1366,
+          "clientWidth": 1366,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\001_page_desktop.png"
+        },
+        "mobile": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [
+              "\"ElemamACC\""
+            ],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [
+              "\"التدريب\" (10.88px)",
+              "\"الأكاديمية\" (10.88px)",
+              "\"الأدوات\" (10.88px)",
+              "\"مساري\" (10.88px)"
+            ],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\001_page_mobile.png"
+        }
+      },
+      "formulaTest": {
+        "inputsFilled": 0,
+        "selectsChanged": 0,
+        "clickedCalcButton": null,
+        "postCalcTokens": {},
+        "zeroDivisionTokens": {},
+        "negativeInputTokens": {}
+      },
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "url": "https://elemamacc.github.io/accounting/assets/app-CS9JkEIy.js",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        }
+      ],
+      "httpErrors": []
+    },
+    {
+      "index": 2,
+      "type": "interactive",
+      "parentUrl": "https://elemamacc.github.io/accounting",
+      "label": "الصفحة الرئيسية -> [فتح]",
+      "viewports": {
+        "desktop": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 1366,
+          "clientWidth": 1366,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\002_ui_desktop.png"
+        },
+        "mobile": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [
+              "\"ElemamACC\""
+            ],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [
+              "\"التدريب\" (10.88px)",
+              "\"الأكاديمية\" (10.88px)",
+              "\"الأدوات\" (10.88px)",
+              "\"مساري\" (10.88px)"
+            ],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\002_ui_mobile.png"
+        }
+      },
+      "formulaTest": {
+        "inputsFilled": 0,
+        "selectsChanged": 0,
+        "clickedCalcButton": null,
+        "postCalcTokens": {},
+        "zeroDivisionTokens": {},
+        "negativeInputTokens": {}
+      },
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "url": "https://elemamacc.github.io/accounting/config.json",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        }
+      ],
+      "httpErrors": []
+    },
+    {
+      "index": 3,
+      "type": "interactive",
+      "parentUrl": "https://elemamacc.github.io/accounting",
+      "label": "الصفحة الرئيسية -> [خدمي\nشركة الأفق للخدمات الاستشارية]",
+      "viewports": {
+        "desktop": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 1366,
+          "clientWidth": 1366,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\003_ui_desktop.png"
+        },
+        "mobile": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [
+              "\"ElemamACC\""
+            ],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [
+              "\"التدريب\" (10.88px)",
+              "\"الأكاديمية\" (10.88px)",
+              "\"الأدوات\" (10.88px)",
+              "\"مساري\" (10.88px)"
+            ],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\003_ui_mobile.png"
+        }
+      },
+      "formulaTest": {
+        "inputsFilled": 0,
+        "selectsChanged": 0,
+        "clickedCalcButton": null,
+        "postCalcTokens": {},
+        "zeroDivisionTokens": {},
+        "negativeInputTokens": {}
+      },
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "url": "https://elemamacc.github.io/accounting/config.json",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        }
+      ],
+      "httpErrors": []
+    },
+    {
+      "index": 4,
+      "type": "interactive",
+      "parentUrl": "https://elemamacc.github.io/accounting",
+      "label": "الصفحة الرئيسية -> [تجاري\nشركة النور للتجارة والتوريدات]",
+      "viewports": {
+        "desktop": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 1366,
+          "clientWidth": 1366,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\004_ui_desktop.png"
+        },
+        "mobile": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [
+              "\"ElemamACC\""
+            ],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [
+              "\"التدريب\" (10.88px)",
+              "\"الأكاديمية\" (10.88px)",
+              "\"الأدوات\" (10.88px)",
+              "\"مساري\" (10.88px)"
+            ],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\004_ui_mobile.png"
+        }
+      },
+      "formulaTest": {
+        "inputsFilled": 0,
+        "selectsChanged": 0,
+        "clickedCalcButton": null,
+        "postCalcTokens": {},
+        "zeroDivisionTokens": {},
+        "negativeInputTokens": {}
+      },
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "url": "https://elemamacc.github.io/accounting/config.json",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        }
+      ],
+      "httpErrors": []
+    },
+    {
+      "index": 5,
+      "type": "interactive",
+      "parentUrl": "https://elemamacc.github.io/accounting",
+      "label": "الصفحة الرئيسية -> [صناعي\nمصنع الواحة للصناعات الغذائية]",
+      "viewports": {
+        "desktop": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 1366,
+          "clientWidth": 1366,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\005_ui_desktop.png"
+        },
+        "mobile": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [
+              "\"ElemamACC\""
+            ],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [
+              "\"التدريب\" (10.88px)",
+              "\"الأكاديمية\" (10.88px)",
+              "\"الأدوات\" (10.88px)",
+              "\"مساري\" (10.88px)"
+            ],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\005_ui_mobile.png"
+        }
+      },
+      "formulaTest": {
+        "inputsFilled": 0,
+        "selectsChanged": 0,
+        "clickedCalcButton": null,
+        "postCalcTokens": {},
+        "zeroDivisionTokens": {},
+        "negativeInputTokens": {}
+      },
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "url": "https://elemamacc.github.io/accounting/config.json",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        }
+      ],
+      "httpErrors": []
+    },
+    {
+      "index": 6,
+      "type": "interactive",
+      "parentUrl": "https://elemamacc.github.io/accounting",
+      "label": "الصفحة الرئيسية -> [فتح حالات القطاعات]",
+      "viewports": {
+        "desktop": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 1366,
+          "clientWidth": 1366,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 3,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\006_ui_desktop.png"
+        },
+        "mobile": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 3,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [
+              "\"ElemamACC\""
+            ],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [
+              "\"التدريب\" (10.88px)",
+              "\"الأكاديمية\" (10.88px)",
+              "\"الأدوات\" (10.88px)",
+              "\"مساري\" (10.88px)"
+            ],
+            "overlappingPairs": [
+              "\"إظهار التحليل\" <-> \"التدريب\"",
+              "\"إظهار التحليل\" <-> \"الأكاديمية\""
+            ],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\006_ui_mobile.png"
+        }
+      },
+      "formulaTest": {
+        "inputsFilled": 0,
+        "selectsChanged": 2,
+        "clickedCalcButton": "إظهار التحليل",
+        "postCalcTokens": {},
+        "zeroDivisionTokens": {},
+        "negativeInputTokens": {}
+      },
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "url": "https://elemamacc.github.io/accounting/config.json",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        }
+      ],
+      "httpErrors": []
+    },
+    {
+      "index": 7,
+      "type": "interactive",
+      "parentUrl": "https://elemamacc.github.io/accounting",
+      "label": "الصفحة الرئيسية -> [بدء محاولة جديدة (وضع التدريب الموجه)]",
+      "viewports": {
+        "desktop": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 1366,
+          "clientWidth": 1366,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\007_ui_desktop.png"
+        },
+        "mobile": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [
+              "\"ElemamACC\""
+            ],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [
+              "\"التدريب\" (10.88px)",
+              "\"الأكاديمية\" (10.88px)",
+              "\"الأدوات\" (10.88px)",
+              "\"مساري\" (10.88px)"
+            ],
+            "overlappingPairs": [
+              "\"الإيرادات\" <-> \"التدريب\"",
+              "\"الإيرادات\" <-> \"الأكاديمية\"",
+              "\"المصروفات\" <-> \"الأكاديمية\"",
+              "\"المصروفات\" <-> \"الأدوات\"",
+              "\"الطبيعة: مدين\" <-> \"التدريب\"",
+              "\"الطبيعة: مدين\" <-> \"الأكاديمية\"",
+              "\"الطبيعة: دائن\" <-> \"الأكاديمية\"",
+              "\"الطبيعة: دائن\" <-> \"الأدوات\""
+            ],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\007_ui_mobile.png"
+        }
+      },
+      "formulaTest": {
+        "inputsFilled": 0,
+        "selectsChanged": 0,
+        "clickedCalcButton": null,
+        "postCalcTokens": {},
+        "zeroDivisionTokens": {},
+        "negativeInputTokens": {}
+      },
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "url": "https://elemamacc.github.io/accounting/assets/app-CS9JkEIy.js",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        }
+      ],
+      "httpErrors": []
+    },
+    {
+      "index": 8,
+      "type": "interactive",
+      "parentUrl": "https://elemamacc.github.io/accounting",
+      "label": "الصفحة الرئيسية -> [بدء محاولة جديدة (وضع الاختبار التقييمي)]",
+      "viewports": {
+        "desktop": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 1366,
+          "clientWidth": 1366,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [],
+            "overlappingPairs": [
+              "\"بحث سريع\" <-> \"حقوق الملكية\"",
+              "\"بحث سريع\" <-> \"الإيرادات\"",
+              "\"بحث سريع\" <-> \"المصروفات\""
+            ],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\008_ui_desktop.png"
+        },
+        "mobile": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [
+              "\"ElemamACC\""
+            ],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [
+              "\"التدريب\" (10.88px)",
+              "\"الأكاديمية\" (10.88px)",
+              "\"الأدوات\" (10.88px)",
+              "\"مساري\" (10.88px)"
+            ],
+            "overlappingPairs": [
+              "\"بحث سريع\" <-> \"الإيرادات\"",
+              "\"بحث سريع\" <-> \"المصروفات\""
+            ],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\008_ui_mobile.png"
+        }
+      },
+      "formulaTest": {
+        "inputsFilled": 0,
+        "selectsChanged": 0,
+        "clickedCalcButton": null,
+        "postCalcTokens": {},
+        "zeroDivisionTokens": {},
+        "negativeInputTokens": {}
+      },
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "pageErrors": [],
+      "failedRequests": [],
+      "httpErrors": []
+    },
+    {
+      "index": 9,
+      "type": "page",
+      "depth": 1,
+      "label": "فتح",
+      "url": "https://elemamacc.github.io/accounting#dashboard",
+      "viewports": {
+        "desktop": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 1366,
+          "clientWidth": 1366,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\009_page_desktop.png"
+        },
+        "mobile": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [
+              "\"ElemamACC\""
+            ],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [
+              "\"التدريب\" (10.88px)",
+              "\"الأكاديمية\" (10.88px)",
+              "\"الأدوات\" (10.88px)",
+              "\"مساري\" (10.88px)"
+            ],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\009_page_mobile.png"
+        }
+      },
+      "formulaTest": {
+        "inputsFilled": 0,
+        "selectsChanged": 0,
+        "clickedCalcButton": null,
+        "postCalcTokens": {},
+        "zeroDivisionTokens": {},
+        "negativeInputTokens": {}
+      },
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "url": "https://elemamacc.github.io/accounting/config.json",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        }
+      ],
+      "httpErrors": []
+    },
+    {
+      "index": 10,
+      "type": "interactive",
+      "parentUrl": "https://elemamacc.github.io/accounting#dashboard",
+      "label": "فتح -> [فتح]",
+      "viewports": {
+        "desktop": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 1366,
+          "clientWidth": 1366,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\010_ui_desktop.png"
+        },
+        "mobile": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [
+              "\"ElemamACC\""
+            ],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [
+              "\"التدريب\" (10.88px)",
+              "\"الأكاديمية\" (10.88px)",
+              "\"الأدوات\" (10.88px)",
+              "\"مساري\" (10.88px)"
+            ],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\010_ui_mobile.png"
+        }
+      },
+      "formulaTest": {
+        "inputsFilled": 0,
+        "selectsChanged": 0,
+        "clickedCalcButton": null,
+        "postCalcTokens": {},
+        "zeroDivisionTokens": {},
+        "negativeInputTokens": {}
+      },
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "pageErrors": [],
+      "failedRequests": [],
+      "httpErrors": []
+    },
+    {
+      "index": 11,
+      "type": "interactive",
+      "parentUrl": "https://elemamacc.github.io/accounting#dashboard",
+      "label": "فتح -> [خدمي\nشركة الأفق للخدمات الاستشارية]",
+      "viewports": {
+        "desktop": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 1366,
+          "clientWidth": 1366,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\011_ui_desktop.png"
+        },
+        "mobile": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [
+              "\"ElemamACC\""
+            ],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [
+              "\"التدريب\" (10.88px)",
+              "\"الأكاديمية\" (10.88px)",
+              "\"الأدوات\" (10.88px)",
+              "\"مساري\" (10.88px)"
+            ],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\011_ui_mobile.png"
+        }
+      },
+      "formulaTest": {
+        "inputsFilled": 0,
+        "selectsChanged": 0,
+        "clickedCalcButton": null,
+        "postCalcTokens": {},
+        "zeroDivisionTokens": {},
+        "negativeInputTokens": {}
+      },
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "url": "https://elemamacc.github.io/accounting/content/project-service-01.json",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        }
+      ],
+      "httpErrors": []
+    },
+    {
+      "index": 12,
+      "type": "interactive",
+      "parentUrl": "https://elemamacc.github.io/accounting#dashboard",
+      "label": "فتح -> [تجاري\nشركة النور للتجارة والتوريدات]",
+      "viewports": {
+        "desktop": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 1366,
+          "clientWidth": 1366,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\012_ui_desktop.png"
+        },
+        "mobile": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [
+              "\"ElemamACC\""
+            ],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [
+              "\"التدريب\" (10.88px)",
+              "\"الأكاديمية\" (10.88px)",
+              "\"الأدوات\" (10.88px)",
+              "\"مساري\" (10.88px)"
+            ],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\012_ui_mobile.png"
+        }
+      },
+      "formulaTest": {
+        "inputsFilled": 0,
+        "selectsChanged": 0,
+        "clickedCalcButton": null,
+        "postCalcTokens": {},
+        "zeroDivisionTokens": {},
+        "negativeInputTokens": {}
+      },
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "pageErrors": [],
+      "failedRequests": [],
+      "httpErrors": []
+    },
+    {
+      "index": 13,
+      "type": "interactive",
+      "parentUrl": "https://elemamacc.github.io/accounting#dashboard",
+      "label": "فتح -> [صناعي\nمصنع الواحة للصناعات الغذائية]",
+      "viewports": {
+        "desktop": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 1366,
+          "clientWidth": 1366,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\013_ui_desktop.png"
+        },
+        "mobile": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [
+              "\"ElemamACC\""
+            ],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [
+              "\"التدريب\" (10.88px)",
+              "\"الأكاديمية\" (10.88px)",
+              "\"الأدوات\" (10.88px)",
+              "\"مساري\" (10.88px)"
+            ],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\013_ui_mobile.png"
+        }
+      },
+      "formulaTest": {
+        "inputsFilled": 0,
+        "selectsChanged": 0,
+        "clickedCalcButton": null,
+        "postCalcTokens": {},
+        "zeroDivisionTokens": {},
+        "negativeInputTokens": {}
+      },
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "url": "https://elemamacc.github.io/accounting/config.json",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        }
+      ],
+      "httpErrors": []
+    },
+    {
+      "index": 14,
+      "type": "interactive",
+      "parentUrl": "https://elemamacc.github.io/accounting#dashboard",
+      "label": "فتح -> [بدء محاولة جديدة (وضع التدريب الموجه)]",
+      "viewports": {
+        "desktop": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 1366,
+          "clientWidth": 1366,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [],
+            "overlappingPairs": [
+              "\"بحث سريع\" <-> \"حقوق الملكية\"",
+              "\"بحث سريع\" <-> \"الإيرادات\"",
+              "\"بحث سريع\" <-> \"المصروفات\"",
+              "\"بحث سريع\" <-> \"الطبيعة: دائن\""
+            ],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\014_ui_desktop.png"
+        },
+        "mobile": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [
+              "\"ElemamACC\""
+            ],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [
+              "\"التدريب\" (10.88px)",
+              "\"الأكاديمية\" (10.88px)",
+              "\"الأدوات\" (10.88px)",
+              "\"مساري\" (10.88px)"
+            ],
+            "overlappingPairs": [
+              "\"بحث سريع\" <-> \"الإيرادات\"",
+              "\"بحث سريع\" <-> \"المصروفات\"",
+              "\"بحث سريع\" <-> \"الطبيعة: مدين\"",
+              "\"بحث سريع\" <-> \"الطبيعة: دائن\"",
+              "\"الأصول\" <-> \"التدريب\"",
+              "\"الأصول\" <-> \"الأكاديمية\"",
+              "\"الالتزامات\" <-> \"الأكاديمية\"",
+              "\"الالتزامات\" <-> \"الأدوات\"",
+              "\"حقوق الملكية\" <-> \"الأدوات\"",
+              "\"حقوق الملكية\" <-> \"مساري\""
+            ],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\014_ui_mobile.png"
+        }
+      },
+      "formulaTest": {
+        "inputsFilled": 0,
+        "selectsChanged": 0,
+        "clickedCalcButton": null,
+        "postCalcTokens": {},
+        "zeroDivisionTokens": {},
+        "negativeInputTokens": {}
+      },
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "url": "https://elemamacc.github.io/accounting/config.json",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        }
+      ],
+      "httpErrors": []
+    },
+    {
+      "index": 15,
+      "type": "interactive",
+      "parentUrl": "https://elemamacc.github.io/accounting#dashboard",
+      "label": "فتح -> [بدء محاولة جديدة (وضع الاختبار التقييمي)]",
+      "viewports": {
+        "desktop": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 1366,
+          "clientWidth": 1366,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [],
+            "overlappingPairs": [
+              "\"بحث سريع\" <-> \"حقوق الملكية\"",
+              "\"بحث سريع\" <-> \"الإيرادات\"",
+              "\"بحث سريع\" <-> \"المصروفات\""
+            ],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\015_ui_desktop.png"
+        },
+        "mobile": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [
+              "\"ElemamACC\""
+            ],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [
+              "\"التدريب\" (10.88px)",
+              "\"الأكاديمية\" (10.88px)",
+              "\"الأدوات\" (10.88px)",
+              "\"مساري\" (10.88px)"
+            ],
+            "overlappingPairs": [
+              "\"بحث سريع\" <-> \"الأصول\"",
+              "\"بحث سريع\" <-> \"الالتزامات\"",
+              "\"بحث سريع\" <-> \"حقوق الملكية\"",
+              "\"بحث سريع\" <-> \"الإيرادات\"",
+              "\"بحث سريع\" <-> \"المصروفات\""
+            ],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\015_ui_mobile.png"
+        }
+      },
+      "formulaTest": {
+        "inputsFilled": 0,
+        "selectsChanged": 0,
+        "clickedCalcButton": null,
+        "postCalcTokens": {},
+        "zeroDivisionTokens": {},
+        "negativeInputTokens": {}
+      },
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "pageErrors": [],
+      "failedRequests": [],
+      "httpErrors": []
+    },
+    {
+      "index": 16,
+      "type": "interactive",
+      "parentUrl": "https://elemamacc.github.io/accounting#dashboard",
+      "label": "فتح -> [استكمال المحاولة السابقة]",
+      "viewports": {
+        "desktop": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 1366,
+          "clientWidth": 1366,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [],
+            "overlappingPairs": [
+              "\"بحث سريع\" <-> \"حقوق الملكية\"",
+              "\"بحث سريع\" <-> \"الإيرادات\"",
+              "\"بحث سريع\" <-> \"المصروفات\""
+            ],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\016_ui_desktop.png"
+        },
+        "mobile": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [
+              "\"ElemamACC\""
+            ],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [
+              "\"التدريب\" (10.88px)",
+              "\"الأكاديمية\" (10.88px)",
+              "\"الأدوات\" (10.88px)",
+              "\"مساري\" (10.88px)"
+            ],
+            "overlappingPairs": [
+              "\"بحث سريع\" <-> \"الأصول\"",
+              "\"بحث سريع\" <-> \"الالتزامات\"",
+              "\"بحث سريع\" <-> \"حقوق الملكية\"",
+              "\"الإيرادات\" <-> \"التدريب\"",
+              "\"الإيرادات\" <-> \"الأكاديمية\"",
+              "\"المصروفات\" <-> \"الأكاديمية\"",
+              "\"المصروفات\" <-> \"الأدوات\"",
+              "\"الطبيعة: مدين\" <-> \"التدريب\"",
+              "\"الطبيعة: مدين\" <-> \"الأكاديمية\"",
+              "\"الطبيعة: دائن\" <-> \"الأكاديمية\""
+            ],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\016_ui_mobile.png"
+        }
+      },
+      "formulaTest": {
+        "inputsFilled": 0,
+        "selectsChanged": 0,
+        "clickedCalcButton": null,
+        "postCalcTokens": {},
+        "zeroDivisionTokens": {},
+        "negativeInputTokens": {}
+      },
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "url": "https://elemamacc.github.io/accounting/config.json",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        }
+      ],
+      "httpErrors": []
+    },
+    {
+      "index": 17,
+      "type": "page",
+      "depth": 1,
+      "label": "فتح حالات القطاعات",
+      "url": "https://elemamacc.github.io/accounting#sectors",
+      "viewports": {
+        "desktop": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 1366,
+          "clientWidth": 1366,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\017_page_desktop.png"
+        },
+        "mobile": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [
+              "\"ElemamACC\""
+            ],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [
+              "\"التدريب\" (10.88px)",
+              "\"الأكاديمية\" (10.88px)",
+              "\"الأدوات\" (10.88px)",
+              "\"مساري\" (10.88px)"
+            ],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\017_page_mobile.png"
+        }
+      },
+      "formulaTest": {
+        "inputsFilled": 0,
+        "selectsChanged": 0,
+        "clickedCalcButton": null,
+        "postCalcTokens": {},
+        "zeroDivisionTokens": {},
+        "negativeInputTokens": {}
+      },
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "pageErrors": [],
+      "failedRequests": [],
+      "httpErrors": []
+    },
+    {
+      "index": 18,
+      "type": "interactive",
+      "parentUrl": "https://elemamacc.github.io/accounting#sectors",
+      "label": "فتح حالات القطاعات -> [فتح]",
+      "viewports": {
+        "desktop": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 1366,
+          "clientWidth": 1366,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\018_ui_desktop.png"
+        },
+        "mobile": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [
+              "\"ElemamACC\""
+            ],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [
+              "\"التدريب\" (10.88px)",
+              "\"الأكاديمية\" (10.88px)",
+              "\"الأدوات\" (10.88px)",
+              "\"مساري\" (10.88px)"
+            ],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\018_ui_mobile.png"
+        }
+      },
+      "formulaTest": {
+        "inputsFilled": 0,
+        "selectsChanged": 0,
+        "clickedCalcButton": null,
+        "postCalcTokens": {},
+        "zeroDivisionTokens": {},
+        "negativeInputTokens": {}
+      },
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "pageErrors": [],
+      "failedRequests": [],
+      "httpErrors": []
+    },
+    {
+      "index": 19,
+      "type": "interactive",
+      "parentUrl": "https://elemamacc.github.io/accounting#sectors",
+      "label": "فتح حالات القطاعات -> [خدمي\nشركة الأفق للخدمات الاستشارية]",
+      "viewports": {
+        "desktop": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 1366,
+          "clientWidth": 1366,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\019_ui_desktop.png"
+        },
+        "mobile": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [
+              "\"ElemamACC\""
+            ],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [
+              "\"التدريب\" (10.88px)",
+              "\"الأكاديمية\" (10.88px)",
+              "\"الأدوات\" (10.88px)",
+              "\"مساري\" (10.88px)"
+            ],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\019_ui_mobile.png"
+        }
+      },
+      "formulaTest": {
+        "inputsFilled": 0,
+        "selectsChanged": 0,
+        "clickedCalcButton": null,
+        "postCalcTokens": {},
+        "zeroDivisionTokens": {},
+        "negativeInputTokens": {}
+      },
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "url": "https://elemamacc.github.io/accounting/config.json",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        }
+      ],
+      "httpErrors": []
+    },
+    {
+      "index": 20,
+      "type": "interactive",
+      "parentUrl": "https://elemamacc.github.io/accounting#sectors",
+      "label": "فتح حالات القطاعات -> [تجاري\nشركة النور للتجارة والتوريدات]",
+      "viewports": {
+        "desktop": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 1366,
+          "clientWidth": 1366,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\020_ui_desktop.png"
+        },
+        "mobile": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [
+              "\"ElemamACC\""
+            ],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [
+              "\"التدريب\" (10.88px)",
+              "\"الأكاديمية\" (10.88px)",
+              "\"الأدوات\" (10.88px)",
+              "\"مساري\" (10.88px)"
+            ],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\020_ui_mobile.png"
+        }
+      },
+      "formulaTest": {
+        "inputsFilled": 0,
+        "selectsChanged": 0,
+        "clickedCalcButton": null,
+        "postCalcTokens": {},
+        "zeroDivisionTokens": {},
+        "negativeInputTokens": {}
+      },
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "pageErrors": [],
+      "failedRequests": [],
+      "httpErrors": []
+    },
+    {
+      "index": 21,
+      "type": "interactive",
+      "parentUrl": "https://elemamacc.github.io/accounting#sectors",
+      "label": "فتح حالات القطاعات -> [صناعي\nمصنع الواحة للصناعات الغذائية]",
+      "viewports": {
+        "desktop": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 1366,
+          "clientWidth": 1366,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\021_ui_desktop.png"
+        },
+        "mobile": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [
+              "\"ElemamACC\""
+            ],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [
+              "\"التدريب\" (10.88px)",
+              "\"الأكاديمية\" (10.88px)",
+              "\"الأدوات\" (10.88px)",
+              "\"مساري\" (10.88px)"
+            ],
+            "overlappingPairs": [],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\021_ui_mobile.png"
+        }
+      },
+      "formulaTest": {
+        "inputsFilled": 0,
+        "selectsChanged": 0,
+        "clickedCalcButton": null,
+        "postCalcTokens": {},
+        "zeroDivisionTokens": {},
+        "negativeInputTokens": {}
+      },
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "url": "https://elemamacc.github.io/accounting/config.json",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        }
+      ],
+      "httpErrors": []
+    },
+    {
+      "index": 22,
+      "type": "interactive",
+      "parentUrl": "https://elemamacc.github.io/accounting#sectors",
+      "label": "فتح حالات القطاعات -> [بدء محاولة جديدة (وضع التدريب الموجه)]",
+      "viewports": {
+        "desktop": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 1366,
+          "clientWidth": 1366,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [],
+            "overlappingPairs": [
+              "\"بحث سريع\" <-> \"حقوق الملكية\"",
+              "\"بحث سريع\" <-> \"الإيرادات\"",
+              "\"بحث سريع\" <-> \"المصروفات\"",
+              "\"بحث سريع\" <-> \"الطبيعة: دائن\""
+            ],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\022_ui_desktop.png"
+        },
+        "mobile": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [
+              "\"ElemamACC\""
+            ],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [
+              "\"التدريب\" (10.88px)",
+              "\"الأكاديمية\" (10.88px)",
+              "\"الأدوات\" (10.88px)",
+              "\"مساري\" (10.88px)"
+            ],
+            "overlappingPairs": [
+              "\"بحث سريع\" <-> \"الإيرادات\"",
+              "\"بحث سريع\" <-> \"المصروفات\"",
+              "\"بحث سريع\" <-> \"الطبيعة: مدين\"",
+              "\"بحث سريع\" <-> \"الطبيعة: دائن\"",
+              "\"الأصول\" <-> \"التدريب\"",
+              "\"الأصول\" <-> \"الأكاديمية\"",
+              "\"الالتزامات\" <-> \"الأكاديمية\"",
+              "\"الالتزامات\" <-> \"الأدوات\"",
+              "\"حقوق الملكية\" <-> \"الأدوات\"",
+              "\"حقوق الملكية\" <-> \"مساري\""
+            ],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\022_ui_mobile.png"
+        }
+      },
+      "formulaTest": {
+        "inputsFilled": 0,
+        "selectsChanged": 0,
+        "clickedCalcButton": null,
+        "postCalcTokens": {},
+        "zeroDivisionTokens": {},
+        "negativeInputTokens": {}
+      },
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "pageErrors": [],
+      "failedRequests": [],
+      "httpErrors": []
+    },
+    {
+      "index": 23,
+      "type": "interactive",
+      "parentUrl": "https://elemamacc.github.io/accounting#sectors",
+      "label": "فتح حالات القطاعات -> [بدء محاولة جديدة (وضع الاختبار التقييمي)]",
+      "viewports": {
+        "desktop": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 1366,
+          "clientWidth": 1366,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [],
+            "overlappingPairs": [
+              "\"بحث سريع\" <-> \"حقوق الملكية\"",
+              "\"بحث سريع\" <-> \"الإيرادات\"",
+              "\"بحث سريع\" <-> \"المصروفات\""
+            ],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\023_ui_desktop.png"
+        },
+        "mobile": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [
+              "\"ElemamACC\""
+            ],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [
+              "\"التدريب\" (10.88px)",
+              "\"الأكاديمية\" (10.88px)",
+              "\"الأدوات\" (10.88px)",
+              "\"مساري\" (10.88px)"
+            ],
+            "overlappingPairs": [
+              "\"بحث سريع\" <-> \"الأصول\"",
+              "\"بحث سريع\" <-> \"الالتزامات\"",
+              "\"بحث سريع\" <-> \"حقوق الملكية\"",
+              "\"بحث سريع\" <-> \"الإيرادات\"",
+              "\"بحث سريع\" <-> \"المصروفات\""
+            ],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\023_ui_mobile.png"
+        }
+      },
+      "formulaTest": {
+        "inputsFilled": 0,
+        "selectsChanged": 0,
+        "clickedCalcButton": null,
+        "postCalcTokens": {},
+        "zeroDivisionTokens": {},
+        "negativeInputTokens": {}
+      },
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "url": "https://elemamacc.github.io/accounting/config.json",
+          "method": "GET",
+          "reason": "net::ERR_ABORTED"
+        }
+      ],
+      "httpErrors": []
+    },
+    {
+      "index": 24,
+      "type": "interactive",
+      "parentUrl": "https://elemamacc.github.io/accounting#sectors",
+      "label": "فتح حالات القطاعات -> [استكمال المحاولة السابقة]",
+      "viewports": {
+        "desktop": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 1366,
+          "clientWidth": 1366,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [],
+            "overlappingPairs": [
+              "\"بحث سريع\" <-> \"حقوق الملكية\"",
+              "\"بحث سريع\" <-> \"الإيرادات\"",
+              "\"بحث سريع\" <-> \"المصروفات\""
+            ],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\024_ui_desktop.png"
+        },
+        "mobile": {
+          "title": "ElemamACC | المدرب المحاسبي التفاعلي",
+          "dir": "rtl",
+          "isRtlPage": true,
+          "isEmptyPage": false,
+          "hasHorizontalOverflow": false,
+          "scrollWidth": 390,
+          "clientWidth": 390,
+          "brokenImagesCount": 0,
+          "brokenImages": [],
+          "missingAltImages": 0,
+          "visibleFormControls": 1,
+          "tokenHits": {},
+          "designIssues": {
+            "truncatedTexts": [
+              "\"ElemamACC\""
+            ],
+            "overflowingTexts": [],
+            "clippedElements": [],
+            "smallTouchTargets": [],
+            "tinyFonts": [
+              "\"التدريب\" (10.88px)",
+              "\"الأكاديمية\" (10.88px)",
+              "\"الأدوات\" (10.88px)",
+              "\"مساري\" (10.88px)"
+            ],
+            "overlappingPairs": [
+              "\"بحث سريع\" <-> \"الأصول\"",
+              "\"بحث سريع\" <-> \"الالتزامات\"",
+              "\"بحث سريع\" <-> \"حقوق الملكية\"",
+              "\"الإيرادات\" <-> \"التدريب\"",
+              "\"الإيرادات\" <-> \"الأكاديمية\"",
+              "\"المصروفات\" <-> \"الأكاديمية\"",
+              "\"المصروفات\" <-> \"الأدوات\"",
+              "\"الطبيعة: مدين\" <-> \"التدريب\"",
+              "\"الطبيعة: مدين\" <-> \"الأكاديمية\"",
+              "\"الطبيعة: دائن\" <-> \"الأكاديمية\""
+            ],
+            "unscrollableTables": 0,
+            "contrastWarnings": 0,
+            "unlabeledInputs": 0,
+            "duplicateConsecutiveLines": [],
+            "ltrInsideRtlWarnings": []
+          },
+          "screenshot": "audit-output\\screenshots\\024_ui_mobile.png"
+        }
+      },
+      "formulaTest": {
+        "inputsFilled": 0,
+        "selectsChanged": 0,
+        "clickedCalcButton": null,
+        "postCalcTokens": {},
+        "zeroDivisionTokens": {},
+        "negativeInputTokens": {}
+      },
+      "consoleErrors": [
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.",
+        "The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element."
+      ],
+      "pageErrors": [],
+      "failedRequests": [],
+      "httpErrors": []
+    }
+  ]
+}

@@ -1,0 +1,792 @@
+{
+  "schemaVersion": 1,
+  "id": "concrete-01",
+  "version": "4.0.0",
+  "type": "manufacturing",
+  "title": {
+    "ar": "دورة الخرسانة",
+    "en": "Ready-mix concrete accounting cycle"
+  },
+  "currency": {
+    "code": "LYD",
+    "minorUnit": 3
+  },
+  "period": {
+    "start": "2027-01-01",
+    "end": "2027-01-31"
+  },
+  "accounts": [
+    {
+      "code": "1010",
+      "name": {
+        "ar": "الصندوق",
+        "en": "Cash"
+      },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none",
+      "isCash": true
+    },
+    {
+      "code": "3010",
+      "name": {
+        "ar": "رأس المال",
+        "en": "Capital"
+      },
+      "class": "equity",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "equity",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "1100",
+      "name": {
+        "ar": "مخزون المواد الخام",
+        "en": "Raw materials"
+      },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "2100",
+      "name": {
+        "ar": "الموردون",
+        "en": "Payables"
+      },
+      "class": "liability",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "current_liability",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "1110",
+      "name": {
+        "ar": "تكاليف صناعية غير مباشرة",
+        "en": "Manufacturing overhead clearing"
+      },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "1120",
+      "name": {
+        "ar": "إنتاج تحت التشغيل",
+        "en": "Work in process"
+      },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "5100",
+      "name": {
+        "ar": "مصروف التوصيل",
+        "en": "Delivery expense"
+      },
+      "class": "expense",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "expense",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "1130",
+      "name": {
+        "ar": "العملاء",
+        "en": "Receivables"
+      },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "4100",
+      "name": {
+        "ar": "إيراد العقود",
+        "en": "Contract revenue"
+      },
+      "class": "revenue",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "revenue",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "5110",
+      "name": {
+        "ar": "تكلفة المبيعات",
+        "en": "Cost of goods sold"
+      },
+      "class": "expense",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "expense",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "3200",
+      "name": {
+        "ar": "الأرباح المبقاة",
+        "en": "Retained earnings"
+      },
+      "class": "equity",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "equity",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "3900",
+      "name": {
+        "ar": "ملخص الدخل",
+        "en": "Income summary"
+      },
+      "class": "equity",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "income_summary",
+      "ifrs18Category": "none"
+    }
+  ],
+  "documents": [
+    {
+      "id": "concrete-doc-1",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-01",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "001",
+      "amount": 20000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "concrete-doc-2",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-02",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "002",
+      "amount": 27000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "concrete-doc-3",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-03",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "003",
+      "amount": 6800000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "concrete-doc-4",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-04",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "004",
+      "amount": 33800000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "concrete-doc-5",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-05",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "005",
+      "amount": 2700000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "concrete-doc-6",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-06",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "006",
+      "amount": 50000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "concrete-doc-7",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-07",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "007",
+      "amount": 33800000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "concrete-doc-rejected",
+      "type": {
+        "ar": "سند غير معتمد",
+        "en": "Unapproved voucher"
+      },
+      "date": "2027-01-31",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "R01",
+      "amount": 100000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": false,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "reject",
+      "rejectReasons": [
+        "MISSING_STAMP"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "concrete-setup",
+      "stage": "setup",
+      "prompt": {
+        "ar": "صنّف دليل الحسابات وحدد طبيعته",
+        "en": "Classify the chart and normal balances"
+      },
+      "rule": {
+        "ar": "IAS 2, IAS 16, IFRS 15",
+        "en": "IAS 2, IAS 16, IFRS 15"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      }
+    },
+    {
+      "id": "concrete-doc-1",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 1 قبل القيد",
+        "en": "Inspect voucher 1 before posting"
+      },
+      "rule": {
+        "ar": "IAS 2, IAS 16, IFRS 15",
+        "en": "IAS 2, IAS 16, IFRS 15"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "concrete-doc-1"
+    },
+    {
+      "id": "concrete-entry-1",
+      "stage": "journal",
+      "prompt": {
+        "ar": "تمويل المنشأة نقداً — مبلغ/مبالغ العملية (د.ل): 20,000.000",
+        "en": "Owner contributes cash — transaction amount(s) LYD: 20,000.000"
+      },
+      "rule": {
+        "ar": "IAS 2, IAS 16, IFRS 15",
+        "en": "IAS 2, IAS 16, IFRS 15"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1010",
+            "side": "debit",
+            "amount": 20000000
+          },
+          {
+            "account": "3010",
+            "side": "credit",
+            "amount": 20000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: تمويل المنشأة نقداً. الحسابات: الصندوق مدين؛ رأس المال دائن",
+        "en": "Transaction: Owner contributes cash. Cash debit; Capital credit"
+      },
+      "documentId": "concrete-doc-1"
+    },
+    {
+      "id": "concrete-doc-2",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 2 قبل القيد",
+        "en": "Inspect voucher 2 before posting"
+      },
+      "rule": {
+        "ar": "IAS 2, IAS 16, IFRS 15",
+        "en": "IAS 2, IAS 16, IFRS 15"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "concrete-doc-2"
+    },
+    {
+      "id": "concrete-entry-2",
+      "stage": "journal",
+      "prompt": {
+        "ar": "شراء مواد خام بالأجل — مبلغ/مبالغ العملية (د.ل): 27,000.000",
+        "en": "Buy raw materials on credit — transaction amount(s) LYD: 27,000.000"
+      },
+      "rule": {
+        "ar": "IAS 2, IAS 16, IFRS 15",
+        "en": "IAS 2, IAS 16, IFRS 15"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1100",
+            "side": "debit",
+            "amount": 27000000
+          },
+          {
+            "account": "2100",
+            "side": "credit",
+            "amount": 27000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: شراء مواد خام بالأجل. الحسابات: مخزون المواد الخام مدين؛ الموردون دائن",
+        "en": "Transaction: Buy raw materials on credit. Raw materials debit; Payables credit"
+      },
+      "documentId": "concrete-doc-2"
+    },
+    {
+      "id": "concrete-doc-3",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 3 قبل القيد",
+        "en": "Inspect voucher 3 before posting"
+      },
+      "rule": {
+        "ar": "IAS 2, IAS 16, IFRS 15",
+        "en": "IAS 2, IAS 16, IFRS 15"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "concrete-doc-3"
+    },
+    {
+      "id": "concrete-entry-3",
+      "stage": "journal",
+      "prompt": {
+        "ar": "دفع تكلفة تشغيل المحطة النقدية — مبلغ/مبالغ العملية (د.ل): 6,800.000",
+        "en": "Pay plant overhead in cash — transaction amount(s) LYD: 6,800.000"
+      },
+      "rule": {
+        "ar": "IAS 2, IAS 16, IFRS 15",
+        "en": "IAS 2, IAS 16, IFRS 15"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1110",
+            "side": "debit",
+            "amount": 6800000
+          },
+          {
+            "account": "1010",
+            "side": "credit",
+            "amount": 6800000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: دفع تكلفة تشغيل المحطة النقدية. الحسابات: تكاليف صناعية غير مباشرة مدين؛ الصندوق دائن",
+        "en": "Transaction: Pay plant overhead in cash. Manufacturing overhead clearing debit; Cash credit"
+      },
+      "documentId": "concrete-doc-3"
+    },
+    {
+      "id": "concrete-doc-4",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 4 قبل القيد",
+        "en": "Inspect voucher 4 before posting"
+      },
+      "rule": {
+        "ar": "IAS 2, IAS 16, IFRS 15",
+        "en": "IAS 2, IAS 16, IFRS 15"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "concrete-doc-4"
+    },
+    {
+      "id": "concrete-entry-4",
+      "stage": "journal",
+      "prompt": {
+        "ar": "تحميل إنتاج 100 م³ بتكلفة 338 د.ل/م³: مواد 270، تشغيل 68 — مبلغ/مبالغ العملية (د.ل): 33,800.000",
+        "en": "Allocate production cost for 100 m³: materials 270 and plant overhead 68 per m³ — transaction amount(s) LYD: 33,800.000"
+      },
+      "rule": {
+        "ar": "IAS 2, IAS 16, IFRS 15",
+        "en": "IAS 2, IAS 16, IFRS 15"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1120",
+            "side": "debit",
+            "amount": 33800000
+          },
+          {
+            "account": "1100",
+            "side": "credit",
+            "amount": 27000000
+          },
+          {
+            "account": "1110",
+            "side": "credit",
+            "amount": 6800000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: تحميل إنتاج 100 م³ بتكلفة 338 د.ل/م³: مواد 270، تشغيل 68. الحسابات: إنتاج تحت التشغيل مدين؛ مخزون المواد الخام دائن؛ تكاليف صناعية غير مباشرة دائن",
+        "en": "Transaction: Allocate production cost for 100 m³: materials 270 and plant overhead 68 per m³. Work in process debit; Raw materials credit; Manufacturing overhead clearing credit"
+      },
+      "documentId": "concrete-doc-4"
+    },
+    {
+      "id": "concrete-doc-5",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 5 قبل القيد",
+        "en": "Inspect voucher 5 before posting"
+      },
+      "rule": {
+        "ar": "IAS 2, IAS 16, IFRS 15",
+        "en": "IAS 2, IAS 16, IFRS 15"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "concrete-doc-5"
+    },
+    {
+      "id": "concrete-entry-5",
+      "stage": "journal",
+      "prompt": {
+        "ar": "دفع مصروف التوصيل خارج تكلفة المخزون — مبلغ/مبالغ العملية (د.ل): 2,700.000",
+        "en": "Pay distribution expense outside inventory cost — transaction amount(s) LYD: 2,700.000"
+      },
+      "rule": {
+        "ar": "IAS 2, IAS 16, IFRS 15",
+        "en": "IAS 2, IAS 16, IFRS 15"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "5100",
+            "side": "debit",
+            "amount": 2700000
+          },
+          {
+            "account": "1010",
+            "side": "credit",
+            "amount": 2700000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: دفع مصروف التوصيل خارج تكلفة المخزون. الحسابات: مصروف التوصيل مدين؛ الصندوق دائن",
+        "en": "Transaction: Pay distribution expense outside inventory cost. Delivery expense debit; Cash credit"
+      },
+      "documentId": "concrete-doc-5"
+    },
+    {
+      "id": "concrete-doc-6",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 6 قبل القيد",
+        "en": "Inspect voucher 6 before posting"
+      },
+      "rule": {
+        "ar": "IAS 2, IAS 16, IFRS 15",
+        "en": "IAS 2, IAS 16, IFRS 15"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "concrete-doc-6"
+    },
+    {
+      "id": "concrete-entry-6",
+      "stage": "journal",
+      "prompt": {
+        "ar": "بيع إنتاج الخرسانة بالأجل بسعر 500 د.ل/م³ — مبلغ/مبالغ العملية (د.ل): 50,000.000",
+        "en": "Sell concrete on credit at LYD 500/m³ — transaction amount(s) LYD: 50,000.000"
+      },
+      "rule": {
+        "ar": "IAS 2, IAS 16, IFRS 15",
+        "en": "IAS 2, IAS 16, IFRS 15"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1130",
+            "side": "debit",
+            "amount": 50000000
+          },
+          {
+            "account": "4100",
+            "side": "credit",
+            "amount": 50000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: بيع إنتاج الخرسانة بالأجل بسعر 500 د.ل/م³. الحسابات: العملاء مدين؛ إيراد العقود دائن",
+        "en": "Transaction: Sell concrete on credit at LYD 500/m³. Receivables debit; Contract revenue credit"
+      },
+      "documentId": "concrete-doc-6"
+    },
+    {
+      "id": "concrete-doc-7",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 7 قبل القيد",
+        "en": "Inspect voucher 7 before posting"
+      },
+      "rule": {
+        "ar": "IAS 2, IAS 16, IFRS 15",
+        "en": "IAS 2, IAS 16, IFRS 15"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "concrete-doc-7"
+    },
+    {
+      "id": "concrete-entry-7",
+      "stage": "adjustment",
+      "prompt": {
+        "ar": "إثبات تكلفة الإنتاج المباع — مبلغ/مبالغ العملية (د.ل): 33,800.000",
+        "en": "Recognize cost of concrete sold — transaction amount(s) LYD: 33,800.000"
+      },
+      "rule": {
+        "ar": "IAS 2, IAS 16, IFRS 15",
+        "en": "IAS 2, IAS 16, IFRS 15"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "5110",
+            "side": "debit",
+            "amount": 33800000
+          },
+          {
+            "account": "1120",
+            "side": "credit",
+            "amount": 33800000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: إثبات تكلفة الإنتاج المباع. الحسابات: تكلفة المبيعات مدين؛ إنتاج تحت التشغيل دائن",
+        "en": "Transaction: Recognize cost of concrete sold. Cost of goods sold debit; Work in process credit"
+      },
+      "documentId": "concrete-doc-7"
+    },
+    {
+      "id": "concrete-reject",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند غير المكتمل",
+        "en": "Inspect the incomplete document"
+      },
+      "rule": {
+        "ar": "IAS 2, IAS 16, IFRS 15",
+        "en": "IAS 2, IAS 16, IFRS 15"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "concrete-doc-rejected"
+    },
+    {
+      "id": "concrete-close",
+      "stage": "statements",
+      "prompt": {
+        "ar": "صنّف القوائم وأقفل الحسابات المؤقتة",
+        "en": "Classify statements and close temporary accounts"
+      },
+      "rule": {
+        "ar": "IAS 2, IAS 16, IFRS 15",
+        "en": "IAS 2, IAS 16, IFRS 15"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      }
+    }
+  ]
+}

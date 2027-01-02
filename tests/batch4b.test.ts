@@ -33,7 +33,7 @@ describe('Batch 4B: Security Audit, Sanitization, Accessibility & Launch Readine
 
   it('audits production dependencies to ensure minimal local footprint and no heavy UI framework', () => {
     const deps = Object.keys(pkgJson.dependencies ?? {});
-    expect(deps).toEqual(['ajv', 'idb']);
+    expect(deps).toEqual(['ajv', 'dompurify', 'idb']);
     expect(deps).not.toContain('react');
     expect(deps).not.toContain('vue');
     expect(deps).not.toContain('angular');

@@ -1,0 +1,563 @@
+{
+  "schemaVersion": 1,
+  "id": "customs-01",
+  "version": "4.0.0",
+  "type": "service",
+  "title": {
+    "ar": "دورة التخليص الجمركي",
+    "en": "Customs clearance accounting cycle"
+  },
+  "currency": {
+    "code": "LYD",
+    "minorUnit": 3
+  },
+  "period": {
+    "start": "2027-01-01",
+    "end": "2027-01-31"
+  },
+  "accounts": [
+    {
+      "code": "1010",
+      "name": {
+        "ar": "الصندوق",
+        "en": "Cash"
+      },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none",
+      "isCash": true
+    },
+    {
+      "code": "2100",
+      "name": {
+        "ar": "عهدة العميل",
+        "en": "Client advance"
+      },
+      "class": "liability",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "current_liability",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "4100",
+      "name": {
+        "ar": "أتعاب التخليص",
+        "en": "Clearance fee revenue"
+      },
+      "class": "revenue",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "revenue",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "5100",
+      "name": {
+        "ar": "مصروف الإدارة",
+        "en": "Administrative expense"
+      },
+      "class": "expense",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "expense",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "3200",
+      "name": {
+        "ar": "الأرباح المبقاة",
+        "en": "Retained earnings"
+      },
+      "class": "equity",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "equity",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "3900",
+      "name": {
+        "ar": "ملخص الدخل",
+        "en": "Income summary"
+      },
+      "class": "equity",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "income_summary",
+      "ifrs18Category": "none"
+    }
+  ],
+  "documents": [
+    {
+      "id": "customs-doc-1",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-01",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "001",
+      "amount": 10000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "customs-doc-2",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-02",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "002",
+      "amount": 8000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "customs-doc-3",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-03",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "003",
+      "amount": 1500000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "customs-doc-4",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-04",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "004",
+      "amount": 500000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "customs-doc-5",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-05",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "005",
+      "amount": 200000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "customs-doc-rejected",
+      "type": {
+        "ar": "سند غير معتمد",
+        "en": "Unapproved voucher"
+      },
+      "date": "2027-01-31",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "R01",
+      "amount": 100000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": false,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "reject",
+      "rejectReasons": [
+        "MISSING_STAMP"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "customs-setup",
+      "stage": "setup",
+      "prompt": {
+        "ar": "صنّف دليل الحسابات وحدد طبيعته",
+        "en": "Classify the chart and normal balances"
+      },
+      "rule": {
+        "ar": "IFRS 15.B34–B38",
+        "en": "IFRS 15.B34–B38"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      }
+    },
+    {
+      "id": "customs-doc-1",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 1 قبل القيد",
+        "en": "Inspect voucher 1 before posting"
+      },
+      "rule": {
+        "ar": "IFRS 15.B34–B38",
+        "en": "IFRS 15.B34–B38"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "customs-doc-1"
+    },
+    {
+      "id": "customs-entry-1",
+      "stage": "journal",
+      "prompt": {
+        "ar": "استلام عهدة من المستورد — مبلغ/مبالغ العملية (د.ل): 10,000.000",
+        "en": "Receive client advance — transaction amount(s) LYD: 10,000.000"
+      },
+      "rule": {
+        "ar": "IFRS 15.B34–B38",
+        "en": "IFRS 15.B34–B38"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1010",
+            "side": "debit",
+            "amount": 10000000
+          },
+          {
+            "account": "2100",
+            "side": "credit",
+            "amount": 10000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: استلام عهدة من المستورد. الحسابات: الصندوق مدين؛ عهدة العميل دائن",
+        "en": "Transaction: Receive client advance. Cash debit; Client advance credit"
+      },
+      "documentId": "customs-doc-1"
+    },
+    {
+      "id": "customs-doc-2",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 2 قبل القيد",
+        "en": "Inspect voucher 2 before posting"
+      },
+      "rule": {
+        "ar": "IFRS 15.B34–B38",
+        "en": "IFRS 15.B34–B38"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "customs-doc-2"
+    },
+    {
+      "id": "customs-entry-2",
+      "stage": "journal",
+      "prompt": {
+        "ar": "دفع الرسوم الجمركية والميناء لحساب المستورد (وكيل) — مبلغ/مبالغ العملية (د.ل): 8,000.000",
+        "en": "Pay duties and port charges on behalf of client as agent — transaction amount(s) LYD: 8,000.000"
+      },
+      "rule": {
+        "ar": "IFRS 15.B34–B38",
+        "en": "IFRS 15.B34–B38"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "2100",
+            "side": "debit",
+            "amount": 8000000
+          },
+          {
+            "account": "1010",
+            "side": "credit",
+            "amount": 8000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: دفع الرسوم الجمركية والميناء لحساب المستورد (وكيل). الحسابات: عهدة العميل مدين؛ الصندوق دائن",
+        "en": "Transaction: Pay duties and port charges on behalf of client as agent. Client advance debit; Cash credit"
+      },
+      "documentId": "customs-doc-2"
+    },
+    {
+      "id": "customs-doc-3",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 3 قبل القيد",
+        "en": "Inspect voucher 3 before posting"
+      },
+      "rule": {
+        "ar": "IFRS 15.B34–B38",
+        "en": "IFRS 15.B34–B38"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "customs-doc-3"
+    },
+    {
+      "id": "customs-entry-3",
+      "stage": "journal",
+      "prompt": {
+        "ar": "استحقاق أتعاب التخليص من العهدة — مبلغ/مبالغ العملية (د.ل): 1,500.000",
+        "en": "Earn clearance fee from advance — transaction amount(s) LYD: 1,500.000"
+      },
+      "rule": {
+        "ar": "IFRS 15.B34–B38",
+        "en": "IFRS 15.B34–B38"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "2100",
+            "side": "debit",
+            "amount": 1500000
+          },
+          {
+            "account": "4100",
+            "side": "credit",
+            "amount": 1500000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: استحقاق أتعاب التخليص من العهدة. الحسابات: عهدة العميل مدين؛ أتعاب التخليص دائن",
+        "en": "Transaction: Earn clearance fee from advance. Client advance debit; Clearance fee revenue credit"
+      },
+      "documentId": "customs-doc-3"
+    },
+    {
+      "id": "customs-doc-4",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 4 قبل القيد",
+        "en": "Inspect voucher 4 before posting"
+      },
+      "rule": {
+        "ar": "IFRS 15.B34–B38",
+        "en": "IFRS 15.B34–B38"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "customs-doc-4"
+    },
+    {
+      "id": "customs-entry-4",
+      "stage": "journal",
+      "prompt": {
+        "ar": "رد بقية العهدة للعميل — مبلغ/مبالغ العملية (د.ل): 500.000",
+        "en": "Refund remaining advance — transaction amount(s) LYD: 500.000"
+      },
+      "rule": {
+        "ar": "IFRS 15.B34–B38",
+        "en": "IFRS 15.B34–B38"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "2100",
+            "side": "debit",
+            "amount": 500000
+          },
+          {
+            "account": "1010",
+            "side": "credit",
+            "amount": 500000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: رد بقية العهدة للعميل. الحسابات: عهدة العميل مدين؛ الصندوق دائن",
+        "en": "Transaction: Refund remaining advance. Client advance debit; Cash credit"
+      },
+      "documentId": "customs-doc-4"
+    },
+    {
+      "id": "customs-doc-5",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 5 قبل القيد",
+        "en": "Inspect voucher 5 before posting"
+      },
+      "rule": {
+        "ar": "IFRS 15.B34–B38",
+        "en": "IFRS 15.B34–B38"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "customs-doc-5"
+    },
+    {
+      "id": "customs-entry-5",
+      "stage": "adjustment",
+      "prompt": {
+        "ar": "دفع مصاريف تشغيل المكتب — مبلغ/مبالغ العملية (د.ل): 200.000",
+        "en": "Pay office operating expenses — transaction amount(s) LYD: 200.000"
+      },
+      "rule": {
+        "ar": "IFRS 15.B34–B38",
+        "en": "IFRS 15.B34–B38"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "5100",
+            "side": "debit",
+            "amount": 200000
+          },
+          {
+            "account": "1010",
+            "side": "credit",
+            "amount": 200000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: دفع مصاريف تشغيل المكتب. الحسابات: مصروف الإدارة مدين؛ الصندوق دائن",
+        "en": "Transaction: Pay office operating expenses. Administrative expense debit; Cash credit"
+      },
+      "documentId": "customs-doc-5"
+    },
+    {
+      "id": "customs-reject",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند غير المكتمل",
+        "en": "Inspect the incomplete document"
+      },
+      "rule": {
+        "ar": "IFRS 15.B34–B38",
+        "en": "IFRS 15.B34–B38"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "customs-doc-rejected"
+    },
+    {
+      "id": "customs-close",
+      "stage": "statements",
+      "prompt": {
+        "ar": "صنّف القوائم وأقفل الحسابات المؤقتة",
+        "en": "Classify statements and close temporary accounts"
+      },
+      "rule": {
+        "ar": "IFRS 15.B34–B38",
+        "en": "IFRS 15.B34–B38"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      }
+    }
+  ]
+}

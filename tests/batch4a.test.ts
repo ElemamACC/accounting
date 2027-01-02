@@ -45,6 +45,9 @@ function createMemoryStorage() {
 
 describe('Batch 4A: On-Demand Packages, Atomic Cache & Safe config.json', () => {
   beforeEach(() => {
+    const data=new Map<string,Response>();
+    vi.stubGlobal('caches',{open:async()=>({put:async(key:string,res:Response)=>{data.set(key,res.clone());},match:async(key:string)=>data.get(key)?.clone(),delete:async(key:string)=>data.delete(key)})});
+
     Object.defineProperty(globalThis, 'localStorage', {
       value: createMemoryStorage(),
       configurable: true
@@ -158,7 +161,7 @@ describe('Batch 4A: On-Demand Packages, Atomic Cache & Safe config.json', () => 
       version: '2.1.0',
       type: 'service' as const,
       path: './content/project-service-01.json',
-      sizeBytes: rawServiceProjectText.length,
+      sizeBytes: new TextEncoder().encode(rawServiceProjectText).length,
       sha256: realHash,
       title: { ar: 'خدمي', en: 'Service' },
       description: { ar: 'وصف', en: 'Desc' }
@@ -221,7 +224,7 @@ describe('Batch 4A: On-Demand Packages, Atomic Cache & Safe config.json', () => 
       version: '2.1.0',
       type: 'service' as const,
       path: './content/project-service-01.json',
-      sizeBytes: rawServiceProjectText.length,
+      sizeBytes: new TextEncoder().encode(rawServiceProjectText).length,
       sha256: realHash,
       title: { ar: 'خدمي', en: 'Service' },
       description: { ar: 'وصف', en: 'Desc' }

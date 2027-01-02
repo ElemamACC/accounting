@@ -1,3 +1,4 @@
+import { safeHtml } from '../safeHtml.js';
 import { evaluateClosingChecklist } from '../../domain/closing.js';
 import {
   calculateWorkingCapitalMetrics,
@@ -42,13 +43,13 @@ export async function renderTreasuryView(lang: Lang, onBack: () => void): Promis
         `<tr><td>${period.label}</td><td>${period.receiptsMinor}</td><td>${period.paymentsMinor}</td><td>${period.endingCashMinor}</td></tr>`
     )
     .join('');
-  card.innerHTML = `
+  card.innerHTML = safeHtml(`
     <h3>${ar ? 'تنبؤ النقد' : 'Cash forecast'}</h3>
     <div style="overflow-x:auto"><table class="journal-table"><thead><tr><th>${ar ? 'الفترة' : 'Period'}</th><th>${ar ? 'المقبوضات' : 'Receipts'}</th><th>${ar ? 'المدفوعات' : 'Payments'}</th><th>${ar ? 'رصيد الختام' : 'Ending cash'}</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p>${ar ? 'أقصى تمويل للحفاظ على الحد الأدنى' : 'Peak funding to preserve minimum cash'}: ${forecast.peakFundingRequiredMinor}</p>
     <h3>${ar ? 'دورة رأس المال العامل (365 يوماً)' : 'Working-capital cycle (365 days)'}</h3>
     <p>DSO: ${cycle.daysSalesOutstanding} • DIO: ${cycle.daysInventoryOutstanding} • DPO: ${cycle.daysPayablesOutstanding} • CCC: ${cycle.cashConversionCycle}</p>
-  `;
+  `);
   const csv = document.createElement('button');
   csv.className = 'btn';
   csv.style.minHeight = '44px';

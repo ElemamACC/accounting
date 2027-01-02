@@ -1,6 +1,7 @@
 export function createSkeleton(label: string): HTMLElement {
   const skeleton = document.createElement('div');
   skeleton.className = 'skeleton-stack';
+  skeleton.style.minHeight='180px';
   skeleton.setAttribute('role', 'status');
   skeleton.setAttribute('aria-label', label);
   skeleton.setAttribute('aria-busy', 'true');

@@ -196,126 +196,87 @@ export function buildFinancialStatementsFromEntries(
   const totalLiabilitiesAndEquity =
     currentLiabilities + nonCurrentLiabilities + endingEquity;
 
-  let operatingCashInflows = 0;
-  let operatingCashOutflows = 0;
-  let investingCashFlow = 0;
-  let financingCashFlow = 0;
-
-  let nonCashInvestingPayables = 0;
-  const markedCashAccounts = accounts.filter((account) => account.isCash);
-  const hasStandardCashAccount = accounts.some(
-    (account) =>
-      account.fsLine === 'current_asset' &&
-      (account.code === '1010' || account.code === '1020')
-  );
-  const cashCodes = new Set(
-    (markedCashAccounts.length > 0
-      ? markedCashAccounts
-      : accounts.filter(
-          (account) =>
-            account.fsLine === 'current_asset' &&
-            (account.code === '1010' ||
-              account.code === '1020' ||
-              (account.code === '1110' && !hasStandardCashAccount))
-        )
-    ).map((account) => account.code)
-  );
-
-  for (const entry of entries) {
-    let entryCashDelta = 0;
-    const counterClasses = new Set<AccountDef['class']>();
-    const counterFsLines = new Set<AccountDef['fsLine']>();
-
-    for (const line of entry) {
-      if (cashCodes.has(line.account)) {
-        entryCashDelta += line.side === 'debit' ? line.amount : -line.amount;
-      } else {
-        const def = accMap.get(line.account);
-        if (def) {
-          counterClasses.add(def.class);
-          counterFsLines.add(def.fsLine);
-        }
-      }
-    }
-
-    if (counterFsLines.has('non_current_asset')) {
-      for (const line of entry) {
-        if (accMap.get(line.account)?.fsLine === 'current_liability') {
-          nonCashInvestingPayables += line.side === 'credit' ? line.amount : -line.amount;
-        }
-      }
-    }
-
-    if (entryCashDelta === 0) continue;
-
-    if (counterClasses.has('equity') || counterFsLines.has('non_current_liability')) {
-      financingCashFlow += entryCashDelta;
-    } else if (counterFsLines.has('non_current_asset')) {
-      investingCashFlow += entryCashDelta;
-    } else {
-      if (entryCashDelta > 0) operatingCashInflows += entryCashDelta;
-      else operatingCashOutflows += -entryCashDelta;
+  const cashCodes = new Set(accounts.filter(a=>a.isCash === true).map(a=>a.code));
+  if (!cashCodes.size) accounts.filter(a=>a.fsLine==='current_asset'&&['1010','1020'].includes(a.code)).forEach(a=>cashCodes.add(a.code));
+  type Category='operating'|'investing'|'financing';
+  const wc=(a:AccountDef):boolean=>a.fsLine==='current_asset'||a.fsLine==='current_liability';
+  const pnl=(a:AccountDef):boolean=>a.class==='revenue'||a.class==='expense';
+  const category=(a:AccountDef):Category=>{
+    if(a.class==='equity'||a.fsLine==='non_current_liability')return 'financing';
+    if(pnl(a)&&a.ifrs18Category==='financing')return 'financing';
+    if(a.fsLine==='non_current_asset'||(pnl(a)&&a.ifrs18Category==='investing'))return 'investing';
+    return 'operating';
+  };
+  const accruals = new Map<string,{category:Category;amount:number}[]>();
+  let operatingCashInflows=0,operatingCashOutflows=0,investingCashFlow=0,financingCashFlow=0;
+  let receivablesChange=0,inventoryChange=0,prepaymentsChange=0,payablesAndAccrualsChange=0,unearnedRevenueChange=0;
+  function addWorking(a:AccountDef,value:number):void {
+    if(a.fsLine==='current_liability'){
+      if(a.name.en.toLowerCase().includes('unearned')||a.code==='2210')unearnedRevenueChange+=value;
+      else payablesAndAccrualsChange+=value;
+    }else if(a.name.en.toLowerCase().includes('receivable')||a.name.en.toLowerCase().includes('allowance')||['1100','1110','1120','1130','1190'].includes(a.code))receivablesChange+=value;
+    else if(a.name.en.toLowerCase().includes('inventory')||a.name.en.toLowerCase().includes('stock')||a.name.en.toLowerCase().includes('work in process'))inventoryChange+=value;
+    else prepaymentsChange+=value;
+  }
+  function opEffect(a:AccountDef,side:'debit'|'credit',v:number):number {
+    return pnl(a)&&category(a)==='operating' ? (side==='credit'?v:-v) : 0;
+  }
+  function cashMovement(c:Category,delta:number,counter:AccountDef):void {
+    if(c==='investing')investingCashFlow+=delta;
+    else if(c==='financing')financingCashFlow+=delta;
+    else {
+      if(delta>0)operatingCashInflows+=delta;else operatingCashOutflows-=delta;
+      if(!pnl(counter))addWorking(counter,delta);
     }
   }
-
-  const directOperatingCF = operatingCashInflows - operatingCashOutflows;
-  const directNetCashChange = directOperatingCF + investingCashFlow + financingCashFlow;
-
-    let receivablesChange = 0;
-  let inventoryChange = 0;
-  let prepaymentsChange = 0;
-  let payablesAndAccrualsChange = 0;
-  let unearnedRevenueChange = 0;
-
-  for (const row of tb.rows) {
-    const acc = row.account;
-    if (acc.isCash || cashCodes.has(acc.code)) continue;
-    const netBal =
-      acc.normalSide === 'debit'
-        ? row.netDebit - row.netCredit
-        : row.netCredit - row.netDebit;
-
-    if (acc.fsLine === 'contra_asset') {
-      if (acc.code === '1190' || acc.name.en.toLowerCase().includes('credit loss') || acc.name.en.toLowerCase().includes('allowance')) {
-        receivablesChange += netBal;
-      } else {
-        nonCashDepreciation += netBal;
-      }
-    } else if (acc.fsLine === 'current_asset') {
-      if (acc.code === '1100' || acc.code === '1110' || acc.code === '1120' || acc.code === '1130') {
-        receivablesChange -= netBal;
-      } else if (acc.code === '1200' || acc.code === '1210' || acc.code === '1220' || acc.code === '1230') {
-        if (acc.name.en.toLowerCase().includes('prepaid')) {
-          prepaymentsChange -= netBal;
-        } else {
-          inventoryChange -= netBal;
+  // Pair the debit and credit legs of each source voucher. Consume noncash pairs
+  // first to isolate cash in combined cash/noncash transactions. Track credit
+  // acquisitions/disposals through their settlement account, FIFO within it.
+  for(const voucher of entries){
+    const net=new Map<string,number>();
+    for(const l of voucher)net.set(l.account,(net.get(l.account)??0)+(l.side==='debit'?l.amount:-l.amount));
+    const ds=Array.from(net).filter(([,v])=>v>0).map(([code,amount])=>({a:accMap.get(code)!,amount}));
+    const cs=Array.from(net).filter(([,v])=>v<0).map(([code,v])=>({a:accMap.get(code)!,amount:-v}));
+    ds.sort((x,y)=>Number(cashCodes.has(x.a.code))-Number(cashCodes.has(y.a.code)));
+    cs.sort((x,y)=>Number(cashCodes.has(x.a.code))-Number(cashCodes.has(y.a.code)));
+    for(const d of ds)for(const c of cs){
+      const n=Math.min(d.amount,c.amount);if(!n)continue;d.amount-=n;c.amount-=n;
+      const dc=cashCodes.has(d.a.code),cc=cashCodes.has(c.a.code);
+      if(dc&&cc)continue;
+      if(dc||cc){
+        const counter=dc?c.a:d.a;
+        let remaining=n;
+        const queue=accruals.get(counter.code);
+        if(queue&&((counter.class==='liability'&&cc)||(counter.class==='asset'&&dc))){
+          for(const record of queue){const paid=Math.min(record.amount,remaining);if(!paid)continue;record.amount-=paid;remaining-=paid;cashMovement(record.category,dc?paid:-paid,counter);}
         }
-      } else {
-        prepaymentsChange -= netBal;
+        if(remaining)cashMovement(category(counter),dc?remaining:-remaining,counter);
+        continue;
       }
-    } else if (acc.fsLine === 'current_liability') {
-      if (acc.code === '2210' || acc.name.en.toLowerCase().includes('unearned')) {
-        unearnedRevenueChange += netBal;
-      } else {
-        payablesAndAccrualsChange += netBal;
+      const dcat=category(d.a),ccat=category(c.a);
+      // Record the origin of a non-operating payable/receivable independently
+      // of settlement. Record operating origins too for mixed account FIFO.
+      if(c.a.class==='liability'&&wc(c.a)){
+        const q=accruals.get(c.a.code)??[];q.push({category:dcat,amount:n});accruals.set(c.a.code,q);
+      }
+      if(d.a.class==='asset'&&wc(d.a)){
+        const q=accruals.get(d.a.code)??[];q.push({category:ccat,amount:n});accruals.set(d.a.code,q);
+      }
+      const effect=opEffect(d.a,'debit',n)+opEffect(c.a,'credit',n);
+      if(effect!==0){
+        const other=pnl(d.a)?c.a:d.a;
+        if(wc(other)||other.code==='1190'||other.name.en.toLowerCase().includes('allowance'))addWorking(other,-effect);
+        else nonCashDepreciation-=effect;
+      } else if(wc(d.a)&&wc(c.a)&&dcat==='operating'&&ccat==='operating'){
+        addWorking(d.a,-n);addWorking(c.a,n);
       }
     }
   }
-
-  payablesAndAccrualsChange -= nonCashInvestingPayables;
-  const indirectWorkingCapitalAdjustments =
-    receivablesChange +
-    inventoryChange +
-    prepaymentsChange +
-    payablesAndAccrualsChange +
-    unearnedRevenueChange;
-  const indirectOperatingCF =
-    operatingProfit +
-    nonCashDepreciation +
-    indirectWorkingCapitalAdjustments -
-    incomeTax;
-
-  const indirectNetCashChange = indirectOperatingCF + investingCashFlow + financingCashFlow;
+  const directOperatingCF=operatingCashInflows-operatingCashOutflows;
+  const directNetCashChange=directOperatingCF+investingCashFlow+financingCashFlow;
+  const indirectWorkingCapitalAdjustments=receivablesChange+inventoryChange+prepaymentsChange+payablesAndAccrualsChange+unearnedRevenueChange;
+  const indirectOperatingCF=operatingProfit+nonCashDepreciation+indirectWorkingCapitalAdjustments-incomeTax+discontinuedNet;
+  const indirectNetCashChange=indirectOperatingCF+investingCashFlow+financingCashFlow;
 
   return {
     trialBalance,
@@ -394,5 +355,4 @@ export function buildFinancialStatements(
   }
   return buildFinancialStatementsFromEntries(project.accounts, entries);
 }
-
 

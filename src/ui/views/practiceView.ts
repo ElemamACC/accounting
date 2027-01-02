@@ -1,3 +1,4 @@
+import { safeHtml } from '../safeHtml.js';
 import { createSquircleIcon, UI_ICONS } from '../components/iconBadges.js';
 import '../print.css';
 import { parseAccountingCaseLibrary, parseFieldCaseLibrary } from '../../domain/caseLibrary.js';
@@ -250,6 +251,7 @@ export function renderPracticeView(lang: Lang, onBack: () => void): HTMLElement 
       selectQuestion();
       start.disabled = true;
       activeTimer = setInterval(() => {
+        if (!container.isConnected) {if(activeTimer!==null)clearInterval(activeTimer);activeTimer=null;return;}
         remaining -= 1;
         timer.textContent = ar ? `الوقت: ${remaining} ثانية` : `Time: ${remaining} seconds`;
         if (remaining <= 0) {
@@ -330,8 +332,7 @@ export function renderPracticeView(lang: Lang, onBack: () => void): HTMLElement 
     button.onclick = () => void loadTab(tab.id);
     nav.appendChild(button);
   }
-  const howToPrac = document.createElement('div'); howToPrac.className = 'feedback-box'; howToPrac.innerHTML = ar ? '<strong>🧭 كيف تبدأ في التدريب والمحاكاة:</strong> ① ابدأ بـ (بنك الحالات) أو (مآزق الميدان) • ② جرّب (محاكاة الإقفال) لاتخاذ قرارات إقفال نهاية العام • ③ اختبر سرعتك في (تحدي المقابلة 60 ثانية).' : '<strong>🧭 How to Start:</strong> ① Start with Case Bank or Field Cases • ② Try Close Simulation • ③ Test yourself in the 60-sec Interview Challenge.'; container.append(back, heading, howToPrac, streakCard, nav, status, host);
+  const howToPrac = document.createElement('div'); howToPrac.className = 'feedback-box'; howToPrac.innerHTML = safeHtml(ar ? '<strong>🧭 كيف تبدأ في التدريب والمحاكاة:</strong> ① ابدأ بـ (بنك الحالات) أو (مآزق الميدان) • ② جرّب (محاكاة الإقفال) لاتخاذ قرارات إقفال نهاية العام • ③ اختبر سرعتك في (تحدي المقابلة 60 ثانية).' : '<strong>🧭 How to Start:</strong> ① Start with Case Bank or Field Cases • ② Try Close Simulation • ③ Test yourself in the 60-sec Interview Challenge.'); container.append(back, heading, howToPrac, streakCard, nav, status, host);
   void loadTab('cases');
   return container;
 }
-

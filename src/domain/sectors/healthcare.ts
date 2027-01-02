@@ -33,7 +33,7 @@ export const HEALTHCARE_BASE_CASE: HealthcareBaseCase = {
 };
 
 export interface HealthcareOutcome {
-  collectionPercent: number;
+  collectionPercent: number | null;
   rejectionPercent: number;
   profitMinor: number;
   cashMinor: number;
@@ -73,6 +73,7 @@ export function calculateHealthcareOutcome(input: HealthcareBaseCase): Healthcar
     throw new RangeError('eclRatePercent must not exceed 100');
   }
 
+  if(input.serviceRevenueMinor!==input.cashServicesMinor+input.insuranceClaimsMinor||input.drugsUsedMinor+input.expiredDrugsMinor>input.drugPurchasesMinor||input.depreciationMinor>input.equipmentMinor||input.supplierPaymentsMinor>input.drugPurchasesMinor)throw new RangeError('Inconsistent healthcare balances');
   const netRevenueMinor = input.serviceRevenueMinor - input.rejectedClaimsMinor;
   const grossInsuranceReceivableMinor =
     input.insuranceClaimsMinor -
@@ -123,7 +124,7 @@ export function calculateHealthcareOutcome(input: HealthcareBaseCase): Healthcar
     input.depreciationMinor;
 
   return {
-    collectionPercent: percentageToTwoDecimals(
+    collectionPercent: input.insuranceClaimsMinor===input.rejectedClaimsMinor?null:percentageToTwoDecimals(
       input.insuranceCollectionsMinor,
       input.insuranceClaimsMinor - input.rejectedClaimsMinor
     ),

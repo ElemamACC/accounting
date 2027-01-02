@@ -58,7 +58,7 @@ describe('fixed assets, lease measurement and investment appraisal', () => {
       [35_600_000, 35_600_000, 35_600_000, 35_600_000, 65_600_000],
       1_200
     );
-    expect(metrics.netPresentValueMinor).toBe(25_352_840);
+    expect(metrics.netPresentValueMinor).toBe(25_352_838);
     expect(metrics.internalRateOfReturnPercent).toBe(19.49);
     expect(metrics.profitabilityIndex).toBe(1.21);
     expect(metrics.paybackYears).toBeCloseTo(3.37, 2);

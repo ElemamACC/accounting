@@ -1,53 +1,5 @@
 @import './styles/tokens.css';
 
-@font-face {
-  font-family: Cairo;
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/cairo-400.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: Cairo;
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('/fonts/cairo-600.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: Cairo;
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('/fonts/cairo-700.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: Inter;
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/inter-400.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: Inter;
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('/fonts/inter-600.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: Inter;
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('/fonts/inter-700.woff2') format('woff2');
-}
-
 * {
   box-sizing: border-box;
 }
@@ -148,7 +100,7 @@ body {
   font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: opacity 0.15s ease;
 }
 
 .btn:hover:not(:disabled) {
@@ -722,22 +674,22 @@ dialog.install-dialog::backdrop {
 
 .progress-rings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.75rem;margin:.75rem 0 1rem}.progress-ring-card{display:flex;flex-direction:column;align-items:center;text-align:center;padding:.85rem .5rem;border:1px solid var(--border);border-radius:14px;background:var(--surface)}.progress-ring-wrap{position:relative;display:grid;place-items:center;margin-bottom:.45rem}.progress-ring-wrap svg{transform:rotate(-90deg)}.progress-ring-bg{fill:none;stroke:var(--border)}.progress-ring-fg{fill:none;stroke-linecap:round;transition:stroke-dashoffset .5s ease}.progress-ring-val{position:absolute;font-size:.95rem;font-weight:800;color:var(--text)}.progress-ring-title{font-size:.82rem;color:var(--text);line-height:1.25}.progress-ring-sub{font-size:.72rem;color:var(--muted);margin-top:.15rem}
 
-.flashcard-stage{perspective:1000px;margin:1rem 0}.flashcard-inner{position:relative;width:100%;min-height:230px;transition:transform .55s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d;cursor:pointer}.flashcard-inner.is-flipped{transform:rotateY(180deg)}.flashcard-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1.5px solid var(--border);border-radius:16px;padding:1.25rem;background:var(--surface-raised);display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 24px rgba(15,23,42,.06)}.flashcard-back{transform:rotateY(180deg);border-color:var(--primary);background:linear-gradient(135deg,var(--surface-raised) 0%,var(--success-bg) 100%)}.flashcard-nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.75rem}
+.flashcard-stage{perspective:1000px;margin:1rem 0}.flashcard-inner{position:relative;width:100%;min-height:230px;transition:transform .55s ease-out;transform-style:preserve-3d;cursor:pointer}.flashcard-inner.is-flipped{transform:rotateY(180deg)}.flashcard-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1.5px solid var(--border);border-radius:16px;padding:1.25rem;background:var(--surface-raised);display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 24px rgba(15,23,42,.06)}.flashcard-back{transform:rotateY(180deg);border-color:var(--primary);background:linear-gradient(135deg,var(--surface-raised) 0%,var(--success-bg) 100%)}.flashcard-nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.75rem}
 
-.flashcard-stage{perspective:1000px;margin:1rem 0}.flashcard-inner{position:relative;width:100%;min-height:230px;transition:transform .55s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d;cursor:pointer}.flashcard-inner.is-flipped{transform:rotateY(180deg)}.flashcard-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1.5px solid var(--border);border-radius:16px;padding:1.25rem;background:var(--surface-raised);display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 24px rgba(15,23,42,.06)}.flashcard-back{transform:rotateY(180deg);border-color:var(--primary);background:linear-gradient(135deg,var(--surface-raised) 0%,var(--success-bg) 100%)}.flashcard-nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.75rem}
+.flashcard-stage{perspective:1000px;margin:1rem 0}.flashcard-inner{position:relative;width:100%;min-height:230px;transition:transform .55s ease-out;transform-style:preserve-3d;cursor:pointer}.flashcard-inner.is-flipped{transform:rotateY(180deg)}.flashcard-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1.5px solid var(--border);border-radius:16px;padding:1.25rem;background:var(--surface-raised);display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 24px rgba(15,23,42,.06)}.flashcard-back{transform:rotateY(180deg);border-color:var(--primary);background:linear-gradient(135deg,var(--surface-raised) 0%,var(--success-bg) 100%)}.flashcard-nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.75rem}
 
 @media(max-width:640px){.container{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}.bottom-navigation-tab{font-size:.76rem!important}}
 /* === MODERN 2026 FINTECH DESIGN UPGRADE === */
-body{background-image:radial-gradient(circle at 85% 0%,rgba(15,118,110,.07) 0%,transparent 48%),radial-gradient(circle at 15% 10%,rgba(2,132,199,.05) 0%,transparent 42%);background-attachment:fixed}
+body{background-image:radial-gradient(circle at 85% 0%,rgba(15,118,110,.07) 0%,transparent 48%),radial-gradient(circle at 15% 10%,rgba(2,132,199,.05) 0%,transparent 42%);background-attachment:scroll}
 :root[data-theme='dark'] body{background-image:radial-gradient(circle at 85% 0%,rgba(45,212,191,.1) 0%,transparent 50%),radial-gradient(circle at 15% 15%,rgba(56,189,248,.07) 0%,transparent 45%)}
 .app-header,.topbar,header{height:56px!important;min-height:56px!important;max-height:56px!important;background:rgba(255,255,255,.84)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 1px 12px rgba(15,23,42,.04)}
 :root[data-theme='dark'] .app-header,:root[data-theme='dark'] .topbar,:root[data-theme='dark'] header{background:rgba(15,23,42,.78)!important}
 .brand-mark{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#0f766e 0%,#0284c7 100%);box-shadow:0 3px 10px rgba(15,118,110,.28)}
-.topbar-control{border-radius:11px;transition:transform .2s cubic-bezier(.34,1.56,.64,1),background .15s ease}
+.topbar-control{border-radius:11px;transition:transform .2s ease-out,background .15s ease}
 .topbar-control:hover{transform:translateY(-1px) scale(1.04)}
-.dashboard-bento .bento-card{transition:transform .24s cubic-bezier(.34,1.56,.64,1),box-shadow .24s ease,border-color .2s ease!important}
+.dashboard-bento .bento-card{transition:transform .24s ease-out,box-shadow .24s ease,border-color .2s ease!important}
 .dashboard-bento .bento-card:hover{transform:translateY(-3px)!important;box-shadow:0 12px 26px rgba(15,118,110,.14)!important}
-.dashboard-bento .bento-icon-badge,.ui-squircle-icon{box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 4px 10px rgba(15,23,42,.06);transition:transform .26s cubic-bezier(.34,1.56,.64,1)!important}
+.dashboard-bento .bento-icon-badge,.ui-squircle-icon{box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 4px 10px rgba(15,23,42,.06);transition:transform .26s ease-out!important}
 .dashboard-bento .bento-card:hover .bento-icon-badge,.btn:hover .ui-squircle-icon{transform:scale(1.09) rotate(-4deg)!important}
 .dashboard-bento .bento-card h3{font-weight:800!important;letter-spacing:-.01em}
 .card{box-shadow:0 4px 20px rgba(15,23,42,.035);transition:border-color .2s ease}
@@ -745,3 +697,4 @@ body{background-image:radial-gradient(circle at 85% 0%,rgba(15,118,110,.07) 0%,t
 :root[data-theme='dark'] .btn-primary{color:#042f2e!important;font-weight:700}:root[data-theme='dark'] .badge-info{background:rgba(2,132,199,.25);color:#7dd3fc}
 :root[data-theme='dark'] .ui-squircle-icon{background:var(--sq-dark-bg,rgba(45,212,191,.18))!important;color:var(--sq-dark-fg,#5eead4)!important}
 button,input,select{scroll-margin-top:68px;scroll-margin-bottom:88px}
+html{scrollbar-gutter:stable} #route-host{min-height:65vh;min-width:0} .container,.card,.dashboard-experience{min-width:0;max-width:100%;overflow-wrap:anywhere} .journal-table{max-width:100%} @media(max-width:480px){.app-header{flex-wrap:wrap}.header-search{min-width:0;flex:1}.header-actions{flex-shrink:0}.dashboard-bento{grid-template-columns:minmax(0,1fr)}.dashboard-bento>*{grid-column:1/-1!important}.journal-table td{min-width:0}.journal-table input,.journal-table select{max-width:100%;min-width:0}} @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}

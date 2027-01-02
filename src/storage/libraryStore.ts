@@ -104,4 +104,3 @@ export async function downloadLibraryForOffline(
     onProgress({ completed, total, path: pkgMeta.path });
   }
 }
-

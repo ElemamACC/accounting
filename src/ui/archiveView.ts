@@ -1,3 +1,4 @@
+import { safeHtml } from './safeHtml.js';
 import { createSquircleIcon, UI_ICONS } from './components/iconBadges.js';
 import type { Lang } from '../domain/types.js';
 import {
@@ -51,7 +52,7 @@ export function renderArchiveLabView(lang: Lang, onBack: () => void): HTMLElemen
   topCard.style.gap = '0.75rem';
 
   const titleWrap = document.createElement('div');
-  titleWrap.innerHTML = `
+  titleWrap.innerHTML = safeHtml(`
     <h2 style="margin:0;">${lang === 'ar' ? 'مختبر الأرشفة المحاسبية وقوالب Excel' : 'Accounting Archive Lab & Excel Templates'}</h2>
     <p style="margin:0.25rem 0 0; color:var(--muted); font-size:0.88rem;">
       ${
@@ -60,7 +61,7 @@ export function renderArchiveLabView(lang: Lang, onBack: () => void): HTMLElemen
           : 'Safe in-app simulation (never touches device files) • Lab score is separate from accounting level'
       }
     </p>
-  `;
+  `);
 
   const backBtn = document.createElement('button');
   backBtn.className = 'btn';
@@ -80,7 +81,7 @@ export function renderArchiveLabView(lang: Lang, onBack: () => void): HTMLElemen
   const host = document.createElement('div');
 
   function renderSub(): void {
-    navBar.innerHTML = '';
+    navBar.replaceChildren();
     const tabs: { id: typeof activeTab; label: { ar: string; en: string } }[] = [
       { id: 'tree', label: { ar: '1. شجرة الأرشفة وتنزيل ZIP', en: '1. Folder Tree & ZIP' } },
       { id: 'exercise', label: { ar: '2. تمارين التسمية والتصنيف', en: '2. Naming Exercises' } },
@@ -100,12 +101,12 @@ export function renderArchiveLabView(lang: Lang, onBack: () => void): HTMLElemen
       navBar.appendChild(btn);
     }
 
-    host.innerHTML = '';
+    host.replaceChildren();
 
     if (activeTab === 'tree') {
       const card = document.createElement('div');
       card.className = 'card';
-      card.innerHTML = `
+      card.innerHTML = safeHtml(`
         <h3 style="margin-top:0;">${lang === 'ar' ? 'الهيكل القياسي للأرشفة المحاسبية' : 'Standard Accounting Archive Structure'}</h3>
         <p style="color:var(--muted); font-size:0.9rem;">
           ${
@@ -114,7 +115,7 @@ export function renderArchiveLabView(lang: Lang, onBack: () => void): HTMLElemen
               : 'Standard file naming rule: YYYY-MM-DD_Section_Party_Number.pdf'
           }
         </p>
-      `;
+      `);
 
       const zipBtn = document.createElement('button');
       zipBtn.className = 'btn btn-primary';
@@ -137,10 +138,10 @@ export function renderArchiveLabView(lang: Lang, onBack: () => void): HTMLElemen
         row.style.padding = '0.85rem';
         row.style.marginBottom = '0.6rem';
         row.style.background = 'var(--surface)';
-        row.innerHTML = `
+        row.innerHTML = safeHtml(`
           <strong dir="ltr" style="display:inline-block; color:var(--primary);">📁 ${folder.label[lang]}</strong>
           <p style="margin:0.35rem 0 0; font-size:0.9rem;">${folder.description[lang]}</p>
-        `;
+        `);
         card.appendChild(row);
       }
 
@@ -157,14 +158,14 @@ export function renderArchiveLabView(lang: Lang, onBack: () => void): HTMLElemen
 
       const card = document.createElement('div');
       card.className = 'card';
-      card.innerHTML = `
+      card.innerHTML = safeHtml(`
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
           <span class="badge badge-info">${lang === 'ar' ? 'تمرين' : 'Exercise'} ${exerciseIdx + 1} / ${ARCHIVE_EXERCISES.length}</span>
           <span class="badge badge-success">${lang === 'ar' ? 'نتيجة المختبر (مستقلة):' : 'Lab Score (Separate):'} ${avgLab}%</span>
         </div>
         <h3 style="margin:0.75rem 0 0.5rem;">${ex.prompt[lang]}</h3>
         <p style="font-size:0.88rem; color:var(--muted);">💡 ${ex.hint[lang]}</p>
-      `;
+      `);
 
       const nameLabel = document.createElement('label');
       nameLabel.style.display = 'block';
@@ -259,11 +260,11 @@ export function renderArchiveLabView(lang: Lang, onBack: () => void): HTMLElemen
           .map((code) => errLabels[code]?.[lang] ?? code)
           .join(' • ');
 
-        fb.innerHTML = lastEval.passed
+        fb.innerHTML = safeHtml(lastEval.passed
           ? `<strong>✓ ${lang === 'ar' ? 'ممتاز! اسم الملف والمجلد صحيحان 100%.' : 'Excellent! Filename and folder are 100% correct.'}</strong>`
           : `<strong>${lang === 'ar' ? `الدرجة: ${lastEval.score}/100` : `Score: ${lastEval.score}/100`}</strong>
              <p style="margin:0.35rem 0 0;">${details}</p>
-             <p style="margin:0.35rem 0 0; font-size:0.88rem;">${lang === 'ar' ? 'الإجابة النموذجية:' : 'Expected:'} <code dir="ltr">${ex.expectedFileName}</code> → <code dir="ltr">${ex.expectedFolder}</code></p>`;
+             <p style="margin:0.35rem 0 0; font-size:0.88rem;">${lang === 'ar' ? 'الإجابة النموذجية:' : 'Expected:'} <code dir="ltr">${ex.expectedFileName}</code> → <code dir="ltr">${ex.expectedFolder}</code></p>`);
         card.appendChild(fb);
       }
 
@@ -305,7 +306,7 @@ export function renderArchiveLabView(lang: Lang, onBack: () => void): HTMLElemen
           );
         });
 
-        tableWrap.innerHTML = `
+        tableWrap.innerHTML = safeHtml(`
           <table class="journal-table">
             <thead>
               <tr>
@@ -336,7 +337,7 @@ export function renderArchiveLabView(lang: Lang, onBack: () => void): HTMLElemen
                 .join('')}
             </tbody>
           </table>
-        `;
+        `);
       }
 
       searchInput.oninput = () => {
@@ -350,7 +351,7 @@ export function renderArchiveLabView(lang: Lang, onBack: () => void): HTMLElemen
     } else if (activeTab === 'templates') {
       const card = document.createElement('div');
       card.className = 'card';
-      card.innerHTML = `
+      card.innerHTML = safeHtml(`
         <h3 style="margin-top:0;">${lang === 'ar' ? 'قوالب Excel المحاسبية الجاهزة (.xlsx)' : 'Ready Accounting Excel Templates (.xlsx)'}</h3>
         <p style="color:var(--muted); font-size:0.9rem;">
           ${
@@ -359,7 +360,7 @@ export function renderArchiveLabView(lang: Lang, onBack: () => void): HTMLElemen
               : 'Generated offline locally and opens directly in Excel with live SUM, COUNTA, and balance-check formulas.'
           }
         </p>
-      `;
+      `);
 
       const templates: {
         id: ExcelTemplateId;
@@ -405,7 +406,7 @@ export function renderArchiveLabView(lang: Lang, onBack: () => void): HTMLElemen
         box.style.gap = '0.75rem';
 
         const info = document.createElement('div');
-        info.innerHTML = `<strong>${tpl.title[lang]}</strong><p style="margin:0.3rem 0 0; font-size:0.88rem; color:var(--muted);">${tpl.desc[lang]}</p>`;
+        info.innerHTML = safeHtml(`<strong>${tpl.title[lang]}</strong><p style="margin:0.3rem 0 0; font-size:0.88rem; color:var(--muted);">${tpl.desc[lang]}</p>`);
 
         const dlBtn = document.createElement('button');
         dlBtn.className = 'btn btn-primary';
@@ -432,4 +433,3 @@ export function renderArchiveLabView(lang: Lang, onBack: () => void): HTMLElemen
   container.append(navBar, host);
   return container;
 }
-

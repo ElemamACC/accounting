@@ -1,3 +1,4 @@
+import { safeHtml } from '../safeHtml.js';
 import type { AccountClass, Lang, Side } from '../../domain/types.js';
 import { CLASSIFICATION_BANK, evaluateClassificationAnswer } from '../../domain/classificationLab.js';
 import { validateTrainingAccountTree, type AccountKind, type TrainingAccount } from '../../domain/training.js';
@@ -22,7 +23,7 @@ export function renderChartBuilderLabView(lang: Lang, onBack: () => void): HTMLE
   const hdr = document.createElement('section');
   hdr.className = 'card';
   hdr.style.cssText = 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem';
-  hdr.innerHTML = `<h2 style="margin:0">${ar ? '🌳 مختبر تأسيس شجرة الحسابات وتوجيه البنود' : '🌳 Chart Builder & Account Classification Lab'}</h2>`;
+  hdr.innerHTML = safeHtml(`<h2 style="margin:0">${ar ? '🌳 مختبر تأسيس شجرة الحسابات وتوجيه البنود' : '🌳 Chart Builder & Account Classification Lab'}</h2>`);
   const back = document.createElement('button');
   back.className = 'btn'; back.style.minHeight = '44px'; back.textContent = ar ? '→ العودة للرئيسية' : '← Back to Home';
   back.onclick = onBack; hdr.appendChild(back);
@@ -33,7 +34,7 @@ export function renderChartBuilderLabView(lang: Lang, onBack: () => void): HTMLE
   root.append(hdr, nav, host);
 
   function draw(): void {
-    nav.innerHTML = '';
+    nav.replaceChildren();
     for (const [id, tAr, tEn] of [['classify', '1. اختبار توجيه البنود بالتعليل الفوري', '1. Item Classification & Feedback'], ['build', '2. ورشة تأسيس شجرة الحسابات', '2. Build Chart of Accounts']] as const) {
       const b = document.createElement('button');
       b.className = `btn ${tab === id ? 'btn-primary' : ''}`; b.style.minHeight = '44px';
@@ -41,12 +42,12 @@ export function renderChartBuilderLabView(lang: Lang, onBack: () => void): HTMLE
       b.onclick = () => { tab = id; draw(); };
       nav.appendChild(b);
     }
-    host.innerHTML = '';
+    host.replaceChildren();
     if (tab === 'classify') {
       const item = CLASSIFICATION_BANK[idx]!;
       const card = document.createElement('section');
       card.className = 'card';
-      card.innerHTML = `
+      card.innerHTML = safeHtml(`
         <span class="badge badge-info">${ar ? `البند ${idx + 1} من ${CLASSIFICATION_BANK.length}` : `Item ${idx + 1} of ${CLASSIFICATION_BANK.length}`}</span>
         <h3 style="margin:.65rem 0 .25rem;color:var(--primary)">${item.nameAr}</h3>
         <p dir="ltr" style="margin:0 0 .85rem;color:var(--muted);font-weight:600">${item.nameEn}</p>
@@ -67,7 +68,7 @@ export function renderChartBuilderLabView(lang: Lang, onBack: () => void): HTMLE
             </select>
           </label>
         </div>
-      `;
+      `);
       (card.querySelector('#cls-grp') as HTMLSelectElement).onchange = (e) => { chosenClass = (e.target as HTMLSelectElement).value as AccountClass; };
       (card.querySelector('#cls-side') as HTMLSelectElement).onchange = (e) => { chosenSide = (e.target as HTMLSelectElement).value as Side; };
 
@@ -88,27 +89,27 @@ export function renderChartBuilderLabView(lang: Lang, onBack: () => void): HTMLE
         const res = evaluateClassificationAnswer(item, chosenClass, chosenSide);
         const fb = document.createElement('div');
         fb.className = `feedback-box ${res.correct ? 'success' : 'error'}`;
-        fb.innerHTML = `
+        fb.innerHTML = safeHtml(`
           <strong>${res.correct ? (ar ? '✅ أحسنت! توجيه محاسبي دقيق 100%' : '✅ Correct Classification!') : (ar ? '❌ توجيه غير دقيق — إليك المكان الصحيح والسبب:' : '❌ Incorrect — See Correct Placement & Reason:')}</strong>
           <p style="margin:.4rem 0"><strong>${ar ? 'الحساب الدقيق:' : 'Exact Account:'}</strong> ${item.expectedSubAccountAr} (${item.expectedSubAccountEn}) • <strong>${ar ? 'الطبيعة:' : 'Side:'}</strong> ${res.expectedSide === 'debit' ? 'مدين (Debit)' : 'دائن (Credit)'}</p>
           <p style="margin:.25rem 0"><strong>${ar ? 'القائمة المالية:' : 'Statement:'}</strong> ${item.statementAr} / ${item.statementEn}</p>
           <p style="margin:.4rem 0 0">💡 <strong>${ar ? 'السبب المحاسبي لتثبيت المعلومة:' : 'Accounting Reason:'}</strong> ${ar ? item.reasonAr : item.reasonEn}</p>
-        `;
+        `);
         card.appendChild(fb);
       }
       host.appendChild(card);
     } else {
       const card = document.createElement('section');
       card.className = 'card';
-      card.innerHTML = `<h3 style="margin-top:0">${ar ? 'أضف حسابات فرعية واربطها بالحساب الأب الصحيح:' : 'Add Sub-Accounts & Link to Parent:'}</h3>`;
+      card.innerHTML = safeHtml(`<h3 style="margin-top:0">${ar ? 'أضف حسابات فرعية واربطها بالحساب الأب الصحيح:' : 'Add Sub-Accounts & Link to Parent:'}</h3>`);
       const form = document.createElement('div');
       form.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.5rem;margin-bottom:.75rem';
-      form.innerHTML = `
+      form.innerHTML = safeHtml(`
         <input id="t-code" placeholder="${ar ? 'الرمز (مثال: 1110)' : 'Code (e.g. 1110)'}" style="min-height:44px;padding:.5rem;border:1px solid var(--border);border-radius:8px" />
         <input id="t-parent" placeholder="${ar ? 'رمز الأب (مثال: 1000)' : 'Parent (e.g. 1000)'}" style="min-height:44px;padding:.5rem;border:1px solid var(--border);border-radius:8px" />
         <input id="t-name" placeholder="${ar ? 'اسم الحساب (عربي / EN)' : 'Account Name'}" style="min-height:44px;padding:.5rem;border:1px solid var(--border);border-radius:8px" />
         <select id="t-kind" style="min-height:44px"><option value="asset">Asset / أصل</option><option value="liability">Liability / التزام</option><option value="equity">Equity / ملكية</option><option value="revenue">Revenue / إيراد</option><option value="expense">Expense / مصروف</option></select>
-      `;
+      `);
       const addBtn = document.createElement('button');
       addBtn.className = 'btn btn-primary'; addBtn.style.minHeight = '44px';
       addBtn.textContent = ar ? '+ إضافة للشجرة' : '+ Add to Tree';
@@ -133,7 +134,7 @@ export function renderChartBuilderLabView(lang: Lang, onBack: () => void): HTMLE
 
       const tbl = document.createElement('table');
       tbl.className = 'journal-table';
-      tbl.innerHTML = `<thead><tr><th>Code</th><th>Parent</th><th>Account</th><th>Class</th></tr></thead><tbody>${tree.map((a) => `<tr><td><strong>${a.code}</strong></td><td>${a.parentCode ?? 'ROOT'}</td><td>${a.name}</td><td>${a.kind}</td></tr>`).join('')}</tbody>`;
+      tbl.innerHTML = safeHtml(`<thead><tr><th>Code</th><th>Parent</th><th>Account</th><th>Class</th></tr></thead><tbody>${tree.map((a) => `<tr><td><strong>${a.code}</strong></td><td>${a.parentCode ?? 'ROOT'}</td><td>${a.name}</td><td>${a.kind}</td></tr>`).join('')}</tbody>`);
       card.appendChild(tbl);
       host.appendChild(card);
     }

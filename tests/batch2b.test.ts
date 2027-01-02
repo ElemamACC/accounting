@@ -108,7 +108,7 @@ describe('Batch 2B: IFRS 18 Financial Statements, Cash Flows & Closing Entries',
 
   it('verifies plan benchmark scenario: profit 3850, assets 24000, OCF -2100, ICF -6000, FCF 20000, post-close TB 24100', () => {
     const benchmarkAccounts: AccountDef[] = [
-      { code: '1110', name: { ar: 'المصرف', en: 'Bank' }, class: 'asset', normalSide: 'debit', contra: false, fsLine: 'current_asset', ifrs18Category: 'none' },
+      { code: '1110', isCash:true, name: { ar: 'المصرف', en: 'Bank' }, class: 'asset', normalSide: 'debit', contra: false, fsLine: 'current_asset', ifrs18Category: 'none' },
       { code: '1120', name: { ar: 'ذمم مدينة', en: 'Receivables' }, class: 'asset', normalSide: 'debit', contra: false, fsLine: 'current_asset', ifrs18Category: 'none' },
       { code: '1140', name: { ar: 'إيجار مقدم', en: 'Prepaid Rent' }, class: 'asset', normalSide: 'debit', contra: false, fsLine: 'current_asset', ifrs18Category: 'none' },
       { code: '1510', name: { ar: 'معدات', en: 'Equipment' }, class: 'asset', normalSide: 'debit', contra: false, fsLine: 'non_current_asset', ifrs18Category: 'none' },

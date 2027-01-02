@@ -1,3 +1,4 @@
+import { fetchWithDeadline } from '../services/deadline.js';
 import type { AttemptRecord, ProjectPackage } from '../domain/types.js';
 import { validateProjectPackage } from '../domain/projectValidation.js';
 import {
@@ -42,7 +43,7 @@ export async function refreshRuntimeConfig(
 ): Promise<{ config: AppRuntimeConfig; updated: boolean; error?: string }> {
   const prev = loadLastValidRuntimeConfig();
   try {
-    const res = await fetcher('./config.json', { cache: 'no-store' });
+    const res = await fetchWithDeadline(fetcher,'./config.json', { cache: 'no-store' });
     if (!res.ok) {
       return { config: prev, updated: false, error: `HTTP ${res.status}` };
     }
@@ -64,7 +65,7 @@ export async function refreshRuntimeConfig(
 export async function fetchPackageCatalog(
   fetcher: typeof fetch = globalThis.fetch
 ): Promise<PackageCatalog> {
-  const res = await fetcher('./catalog.json');
+  const res = await fetchWithDeadline(fetcher,'./catalog.json');
   if (!res.ok) {
     throw new Error(`Failed to fetch catalog: HTTP ${res.status}`);
   }
@@ -127,10 +128,14 @@ async function installPackageAttempt(
   };
 
   try {
+    if (typeof navigator !== 'undefined' && navigator.storage?.estimate) {
+      const estimate=await navigator.storage.estimate();
+      if(estimate.quota!==undefined&&estimate.usage!==undefined&&estimate.quota-estimate.usage < pkgMeta.sizeBytes*2) return {ok:false,error:'Insufficient offline storage'};
+    }
     const requestUrl = validationRetry === 0
       ? pkgMeta.path
       : `${pkgMeta.path}?refresh=${Date.now()}`;
-    const res = await fetcher(requestUrl, {
+    const res = await fetchWithDeadline(fetcher,requestUrl, {
       cache: validationRetry === 0 ? 'default' : 'no-store'
     });
     if (!res.ok) {
@@ -141,6 +146,7 @@ async function installPackageAttempt(
       return { ok: false, error: 'Downloaded payload is empty (interrupted)' };
     }
 
+    if (new TextEncoder().encode(rawText).length!==pkgMeta.sizeBytes) return retryAfterValidationFailure('Package byte length mismatch');
     const actualHash = await computeSha256Hex(rawText);
     if (!/^[a-f0-9]{64}$/i.test(pkgMeta.sha256)) {
       return retryAfterValidationFailure('Catalog package is missing a valid SHA-256 digest');
@@ -173,8 +179,10 @@ async function installPackageAttempt(
       const cachedResponse = new Response(rawText, {
         headers: { 'Content-Type': 'application/json; charset=utf-8' }
       });
-      await cache.put(pkgMeta.path, cachedResponse);
-    }
+      const key=keyFor(pkgMeta);
+      await cache.put(key, cachedResponse);
+      if (!await cache.match(key)) throw new Error('Offline storage did not persist');
+    } else { return {ok:false,error:'Cache API unavailable'}; }
 
     const byteSize = new TextEncoder().encode(rawText).byteLength;
     const current = listInstalledPackages().filter(
@@ -188,7 +196,7 @@ async function installPackageAttempt(
       sha256: actualHash,
       installedAt: new Date().toISOString()
     });
-    saveInstalledPackages(current);
+    try {saveInstalledPackages(current);} catch(e) {if(cachesApi){const cache=await cachesApi.open(PACKAGES_CACHE_NAME);await cache.delete(keyFor(pkgMeta));}throw e;}
 
     return { ok: true, project: validSchema.data };
   } catch (err) {
@@ -219,9 +227,34 @@ export async function removeInstalledPackage(
   const cachesApi = cacheStorage ?? (typeof caches !== 'undefined' ? caches : undefined);
   if (cachesApi) {
     const cache = await cachesApi.open(PACKAGES_CACHE_NAME);
-    await cache.delete(target.path);
+    await cache.delete(keyFor(target));
   }
 
   saveInstalledPackages(all.filter((p) => !(p.id === packageId && p.version === version)));
   return { ok: true };
+}
+function keyFor(meta: Pick<CatalogPackageItem,'path'|'version'|'sha256'>):string {
+ const separator=meta.path.includes('?')?'&':'?';
+ return meta.path+separator+'version='+encodeURIComponent(meta.version)+'&sha256='+meta.sha256;
+}
+export async function loadVerifiedProject(path:string,version?:string):Promise<ProjectPackage>{
+ let catalog:PackageCatalog;
+ try {catalog=await fetchPackageCatalog(); if(typeof localStorage!=='undefined')localStorage.setItem('elemamacc-verified-catalog-v4',JSON.stringify(catalog));}
+ catch(e) {const cached=typeof localStorage!=='undefined'?localStorage.getItem('elemamacc-verified-catalog-v4'):null;if(!cached)throw e;const result=validatePackageCatalog(JSON.parse(cached));if(!result.ok)throw e;catalog=result.data;}
+ const current=catalog.packages.find(item=>item.path===path);
+ const meta=version?catalog.packages.find(item=>item.id===current?.id&&item.version===version):current;
+ if(!meta)throw new Error('Project version not found in catalog');
+ const verify=async(response:Response):Promise<ProjectPackage>=>{
+  if(!response.ok) throw new Error('Project download failed');
+  const raw=await response.text();
+  if(new TextEncoder().encode(raw).length!==meta.sizeBytes||await computeSha256Hex(raw)!==meta.sha256)throw new Error('Project integrity check failed');
+  const checked=validateProjectPackage(JSON.parse(raw));
+  if(!checked.ok||checked.data.id!==meta.id||checked.data.version!==meta.version)throw new Error('Project schema or identity invalid');
+  return checked.data;
+ };
+ if(typeof caches!=='undefined'){
+  const cached=await (await caches.open(PACKAGES_CACHE_NAME)).match(keyFor(meta));
+  if(cached){try{return await verify(cached);}catch{await (await caches.open(PACKAGES_CACHE_NAME)).delete(keyFor(meta));}}
+ }
+ return verify(await fetchWithDeadline(fetch,meta.path,{cache:'no-cache'}));
 }

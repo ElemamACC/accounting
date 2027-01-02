@@ -1,3 +1,4 @@
+import { sumMinor } from './money.js';
 import type {
   AccountDef,
   AttemptRecord,
@@ -15,7 +16,7 @@ import type {
   StepResponse
 } from './types.js';
 
-export const RUBRIC_VERSION = '2.2.0';
+export const RUBRIC_VERSION = '4.0.0';
 
 export const STAGE_WEIGHTS: Record<StepDef['stage'], number> = {
   setup: 10,
@@ -52,9 +53,9 @@ export interface GradeResult {
 export function normalizeJournalLines(lines: JournalLine[]): JournalLine[] {
   const grouped = new Map<string, number>();
   for (const line of lines) {
-    if (line.amount <= 0) continue;
+    if (!Number.isSafeInteger(line.amount) || line.amount <= 0 || !line.account) throw new RangeError('Invalid journal line');
     const key = `${line.account}::${line.side}`;
-    grouped.set(key, (grouped.get(key) ?? 0) + line.amount);
+    grouped.set(key, sumMinor(grouped.get(key) ?? 0, line.amount));
   }
   const normalized: JournalLine[] = [];
   for (const [key, amount] of grouped.entries()) {
@@ -71,17 +72,19 @@ export function normalizeJournalLines(lines: JournalLine[]): JournalLine[] {
 
 export function isBalanced(lines: JournalLine[]): boolean {
   if (lines.length === 0) return false;
-  let debit = 0;
-  let credit = 0;
+  let debit = 0n;
+  let credit = 0n;
   for (const line of lines) {
-    if (line.side === 'debit') debit += line.amount;
-    else credit += line.amount;
+    if (!Number.isSafeInteger(line.amount) || line.amount <= 0 || !line.account || !['debit','credit'].includes(line.side)) return false;
+    if (line.side === 'debit') debit += BigInt(line.amount);
+    else credit += BigInt(line.amount);
   }
-  return debit > 0 && debit === credit;
+  return debit > 0n && debit === credit && debit <= BigInt(Number.MAX_SAFE_INTEGER);
 }
 
 function gradeAgainstCandidate(userLines: JournalLine[], candidate: JournalExpected): GradeResult {
   const feedback: GradeFeedback[] = [];
+  if (!isBalanced(userLines)) return { score: 0, passed: false, feedback: [{ code: userLines.length ? 'UNBALANCED_ENTRY' : 'EMPTY_ENTRY' }] };
   const normUser = normalizeJournalLines(userLines);
   const normExp = normalizeJournalLines(candidate.lines);
 
@@ -375,7 +378,7 @@ export function gradeStatementsStep(
   let closingScore = 0;
   if (expectedClosing.length === 0) {
     closingScore = 50;
-  } else if (!isBalanced(response.closingLines)) {
+  } else if (!isBalanced(response.closingLines) || response.closingLines.some(l => !accounts.some(a => a.code === l.account))) {
     feedback.push({ code: 'CLOSING_UNBALANCED' });
     closingScore = 0;
   } else {
@@ -405,7 +408,11 @@ export function gradeStatementsStep(
     if (exactClosing && tempRemaining.length === 0 && postClosingTb.balanced) {
       closingScore = 50;
     } else if (tempRemaining.length === 0 && postClosingTb.balanced) {
-      closingScore = 45;
+      const expectedPost = computeTrialBalance(accounts, priorEntries.concat([expectedClosing]));
+      const expectedBalances = new Map(expectedPost.rows.map(r => [r.account.code, r.netDebit-r.netCredit]));
+      const actual = new Map(postClosingTb.rows.map(r => [r.account.code,r.netDebit-r.netCredit]));
+      closingScore = accounts.every(a => (actual.get(a.code) ?? 0) === (expectedBalances.get(a.code) ?? 0)) ? 45 : 20;
+      if (closingScore === 20) feedback.push({code:'CLOSING_INCOMPLETE'});
     } else {
       feedback.push({ code: 'CLOSING_INCOMPLETE' });
       closingScore = 20;
@@ -476,9 +483,10 @@ export function computeTrialBalance(
 
   for (const entry of entries) {
     for (const line of entry) {
-      const current = totals.get(line.account) ?? { debit: 0, credit: 0 };
-      if (line.side === 'debit') current.debit += line.amount;
-      else current.credit += line.amount;
+      const current = totals.get(line.account);
+      if (!current || !Number.isSafeInteger(line.amount) || line.amount <= 0 || !['debit','credit'].includes(line.side)) throw new RangeError('Unknown account or invalid amount');
+      if (line.side === 'debit') current.debit = sumMinor(current.debit,line.amount);
+      else current.credit = sumMinor(current.credit,line.amount);
       totals.set(line.account, current);
     }
   }
@@ -493,8 +501,8 @@ export function computeTrialBalance(
     const diff = t.debit - t.credit;
     const netDebit = diff > 0 ? diff : 0;
     const netCredit = diff < 0 ? -diff : 0;
-    totalDebit += netDebit;
-    totalCredit += netCredit;
+    totalDebit = sumMinor(totalDebit,netDebit);
+    totalCredit = sumMinor(totalCredit,netCredit);
     rows.push({
       account: acc,
       debitTotal: t.debit,

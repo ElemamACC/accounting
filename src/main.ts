@@ -1,35 +1,22 @@
 import './ui/styles.css';
+import './ui/print.css';
 
-let refreshing = false;
 if ('serviceWorker' in navigator) {
-  let firstControllerChange = !navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (firstControllerChange) {
-      firstControllerChange = false;
-      return;
-    }
-    if (refreshing) return;
-    refreshing = true;
-    window.location.reload();
-  });
-
-  void navigator.serviceWorker.ready
-    .then((registration) => {
-      const update = () => {
-        void registration.update().catch((error: unknown) => {
-          console.error('Scheduled service worker update failed', error);
-        });
-      };
-      window.setInterval(update, 60 * 60 * 1000);
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') update();
-      });
-    })
-    .catch((error: unknown) => {
-      console.error('Service worker registration is unavailable', error);
-    });
+  void navigator.serviceWorker.register('./sw.js').then(reg=>{
+    const display=()=> {
+      if (!reg.waiting || document.getElementById('sw-update')) return;
+      const box=document.createElement('aside');box.id='sw-update';box.className='app-toast';box.setAttribute('role','status');
+      const label=document.createElement('span');label.textContent=document.documentElement.lang==='ar'?'نسخة جديدة متاحة.':'An update is available.';
+      const button=document.createElement('button');button.className='btn';button.textContent=document.documentElement.lang==='ar'?'تحديث':'Update';
+      button.onclick = async()=>{const {hasOpenExam}=await import('./storage/db.js');if(await hasOpenExam()){label.textContent='أكمل الاختبار قبل التحديث / Complete the exam first';return;}if(!confirm('تحديث الصفحة بعد حفظ عملك؟ / Update after saving your work?'))return;navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});reg.waiting?.postMessage({type:'SKIP_WAITING'});};
+      box.append(label,button);document.body.append(box);
+    };
+    display();reg.addEventListener('updatefound',()=>reg.installing?.addEventListener('statechange',()=>{if(navigator.serviceWorker.controller)display();}));
+    const update=()=>void reg.update().catch(console.error);
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')update();});
+    setInterval(update,3600000);
+  }).catch(console.error);
 }
-
 const root = document.getElementById('app');
 
 function showGlobalError(error: unknown, arMessage: string, enMessage: string): void {

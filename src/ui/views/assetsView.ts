@@ -1,3 +1,4 @@
+import { safeHtml } from '../safeHtml.js';
 import '../print.css';
 import { assessImpairment, calculateDisposalResult, doubleDecliningBalanceSchedule, straightLineSchedule } from '../../domain/fixedAssets.js';
 import type { Lang } from '../../domain/types.js';
@@ -15,7 +16,7 @@ export function renderAssetsView(lang: Lang, onBack: () => void): HTMLElement {
   ];
   const grid = document.createElement('div'); grid.className = 'grid-2';
   for (const [k, lAr, lEn] of fields) {
-    const w = document.createElement('label'); w.innerHTML = `<span style="display:block;font-weight:600;font-size:.85rem">${ar ? lAr : lEn}</span>`;
+    const w = document.createElement('label'); w.innerHTML = safeHtml(`<span style="display:block;font-weight:600;font-size:.85rem">${ar ? lAr : lEn}</span>`);
     const i = document.createElement('input'); i.type = 'number'; i.value = String(v[k]); i.style.minHeight = '44px';
     i.oninput = () => { v[k] = Math.max(0, Math.round(Number(i.value) || 0)); draw(); };
     w.appendChild(i); grid.appendChild(w);
@@ -28,7 +29,7 @@ export function renderAssetsView(lang: Lang, onBack: () => void): HTMLElement {
     const ddb = doubleDecliningBalanceSchedule({ costMinor: v.cost * 1000, residualValueMinor: res * 1000, usefulLifeYears: life }).map(x => (x / 1000).toFixed(3));
     const imp = assessImpairment(v.carry * 1000, v.viu * 1000, v.fvlcd * 1000);
     const disp = calculateDisposalResult(v.proc * 1000, v.carry * 1000);
-    out.innerHTML = `<p><strong>${ar ? 'القسط الثابت:' : 'Straight-Line:'}</strong> ${sl.join(' • ')}</p><p><strong>${ar ? 'المتناقص المزدوج:' : 'Double-Declining:'}</strong> ${ddb.join(' • ')}</p><p><strong>IAS 36:</strong> ${ar ? 'القابل للاسترداد' : 'Recoverable'} = <b>${(imp.recoverableAmountMinor / 1000).toFixed(3)}</b> • ${ar ? 'خسارة الهبوط' : 'Impairment Loss'} = <b>${(imp.impairmentLossMinor / 1000).toFixed(3)}</b></p><p><strong>${ar ? 'ربح/خسارة الاستبعاد:' : 'Disposal Gain/Loss:'}</strong> <b>${(disp.gainOrLossMinor / 1000).toFixed(3)} LYD</b></p>`;
+    out.innerHTML = safeHtml(`<p><strong>${ar ? 'القسط الثابت:' : 'Straight-Line:'}</strong> ${sl.join(' • ')}</p><p><strong>${ar ? 'المتناقص المزدوج:' : 'Double-Declining:'}</strong> ${ddb.join(' • ')}</p><p><strong>IAS 36:</strong> ${ar ? 'القابل للاسترداد' : 'Recoverable'} = <b>${(imp.recoverableAmountMinor / 1000).toFixed(3)}</b> • ${ar ? 'خسارة الهبوط' : 'Impairment Loss'} = <b>${(imp.impairmentLossMinor / 1000).toFixed(3)}</b></p><p><strong>${ar ? 'ربح/خسارة الاستبعاد:' : 'Disposal Gain/Loss:'}</strong> <b>${(disp.gainOrLossMinor / 1000).toFixed(3)} LYD</b></p>`);
   }
   draw(); card.append(grid, out); container.append(back, title, card); return container;
 }

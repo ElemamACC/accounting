@@ -1,0 +1,1254 @@
+{
+  "schemaVersion": 1,
+  "id": "construction-01",
+  "version": "4.0.0",
+  "type": "service",
+  "title": {
+    "ar": "دورة المقاولات",
+    "en": "Construction accounting cycle"
+  },
+  "currency": {
+    "code": "LYD",
+    "minorUnit": 3
+  },
+  "period": {
+    "start": "2027-01-01",
+    "end": "2027-01-31"
+  },
+  "accounts": [
+    {
+      "code": "1010",
+      "name": {
+        "ar": "الصندوق",
+        "en": "Cash"
+      },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none",
+      "isCash": true
+    },
+    {
+      "code": "3010",
+      "name": {
+        "ar": "رأس المال",
+        "en": "Capital"
+      },
+      "class": "equity",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "equity",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "1100",
+      "name": {
+        "ar": "معدات",
+        "en": "Equipment"
+      },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "non_current_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "2100",
+      "name": {
+        "ar": "التزامات العقد",
+        "en": "Contract liability"
+      },
+      "class": "liability",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "current_liability",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "1110",
+      "name": {
+        "ar": "المخزون",
+        "en": "Inventory"
+      },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "2110",
+      "name": {
+        "ar": "الموردون",
+        "en": "Payables"
+      },
+      "class": "liability",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "current_liability",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "5100",
+      "name": {
+        "ar": "مصروف المواد",
+        "en": "Materials expense"
+      },
+      "class": "expense",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "expense",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "5110",
+      "name": {
+        "ar": "مصروف الأجور",
+        "en": "Wages expense"
+      },
+      "class": "expense",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "expense",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "5120",
+      "name": {
+        "ar": "مصروف المقاولين",
+        "en": "Subcontractor expense"
+      },
+      "class": "expense",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "expense",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "1120",
+      "name": {
+        "ar": "العملاء",
+        "en": "Receivables"
+      },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "1130",
+      "name": {
+        "ar": "محتجزات العملاء",
+        "en": "Retention receivables"
+      },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "1140",
+      "name": {
+        "ar": "أصل العقد",
+        "en": "Contract asset"
+      },
+      "class": "asset",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "current_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "4100",
+      "name": {
+        "ar": "إيراد العقود",
+        "en": "Contract revenue"
+      },
+      "class": "revenue",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "revenue",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "5130",
+      "name": {
+        "ar": "مصروف الإدارة",
+        "en": "Administrative expense"
+      },
+      "class": "expense",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "expense",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "5140",
+      "name": {
+        "ar": "مصروف الإهلاك",
+        "en": "Depreciation expense"
+      },
+      "class": "expense",
+      "normalSide": "debit",
+      "contra": false,
+      "fsLine": "expense",
+      "ifrs18Category": "operating"
+    },
+    {
+      "code": "1150",
+      "name": {
+        "ar": "مجمع الإهلاك",
+        "en": "Accumulated depreciation"
+      },
+      "class": "asset",
+      "normalSide": "credit",
+      "contra": true,
+      "fsLine": "contra_asset",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "3200",
+      "name": {
+        "ar": "الأرباح المبقاة",
+        "en": "Retained earnings"
+      },
+      "class": "equity",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "equity",
+      "ifrs18Category": "none"
+    },
+    {
+      "code": "3900",
+      "name": {
+        "ar": "ملخص الدخل",
+        "en": "Income summary"
+      },
+      "class": "equity",
+      "normalSide": "credit",
+      "contra": false,
+      "fsLine": "income_summary",
+      "ifrs18Category": "none"
+    }
+  ],
+  "documents": [
+    {
+      "id": "construction-doc-1",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-01",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "001",
+      "amount": 150000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "construction-doc-2",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-02",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "002",
+      "amount": 48000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "construction-doc-3",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-03",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "003",
+      "amount": 50000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "construction-doc-4",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-04",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "004",
+      "amount": 90000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "construction-doc-5",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-05",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "005",
+      "amount": 70000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "construction-doc-6",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-06",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "006",
+      "amount": 37600000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "construction-doc-7",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-07",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "007",
+      "amount": 30000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "construction-doc-8",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-08",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "008",
+      "amount": 175000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "construction-doc-9",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-09",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "009",
+      "amount": 100000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "construction-doc-10",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-10",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "010",
+      "amount": 9000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "construction-doc-11",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-11",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "011",
+      "amount": 60000000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "construction-doc-12",
+      "type": {
+        "ar": "سند العملية",
+        "en": "Transaction voucher"
+      },
+      "date": "2027-01-12",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "012",
+      "amount": 2400000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": true,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "accept",
+      "rejectReasons": []
+    },
+    {
+      "id": "construction-doc-rejected",
+      "type": {
+        "ar": "سند غير معتمد",
+        "en": "Unapproved voucher"
+      },
+      "date": "2027-01-31",
+      "party": {
+        "ar": "منشأة تدريبية",
+        "en": "Training entity"
+      },
+      "number": "R01",
+      "amount": 100000,
+      "checks": {
+        "dateValid": true,
+        "addressedToCompany": true,
+        "stamped": false,
+        "taxNoApplicable": false,
+        "taxNoValid": true
+      },
+      "expected": "reject",
+      "rejectReasons": [
+        "MISSING_STAMP"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "construction-setup",
+      "stage": "setup",
+      "prompt": {
+        "ar": "صنّف دليل الحسابات وحدد طبيعته",
+        "en": "Classify the chart and normal balances"
+      },
+      "rule": {
+        "ar": "IFRS 15.35(c), IAS 37",
+        "en": "IFRS 15.35(c), IAS 37"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      }
+    },
+    {
+      "id": "construction-doc-1",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 1 قبل القيد",
+        "en": "Inspect voucher 1 before posting"
+      },
+      "rule": {
+        "ar": "IFRS 15.35(c), IAS 37",
+        "en": "IFRS 15.35(c), IAS 37"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "construction-doc-1"
+    },
+    {
+      "id": "construction-entry-1",
+      "stage": "journal",
+      "prompt": {
+        "ar": "تمويل المشروع نقداً — مبلغ/مبالغ العملية (د.ل): 150,000.000",
+        "en": "Owners contribute cash — transaction amount(s) LYD: 150,000.000"
+      },
+      "rule": {
+        "ar": "IFRS 15.35(c), IAS 37",
+        "en": "IFRS 15.35(c), IAS 37"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1010",
+            "side": "debit",
+            "amount": 150000000
+          },
+          {
+            "account": "3010",
+            "side": "credit",
+            "amount": 150000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: تمويل المشروع نقداً. الحسابات: الصندوق مدين؛ رأس المال دائن",
+        "en": "Transaction: Owners contribute cash. Cash debit; Capital credit"
+      },
+      "documentId": "construction-doc-1"
+    },
+    {
+      "id": "construction-doc-2",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 2 قبل القيد",
+        "en": "Inspect voucher 2 before posting"
+      },
+      "rule": {
+        "ar": "IFRS 15.35(c), IAS 37",
+        "en": "IFRS 15.35(c), IAS 37"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "construction-doc-2"
+    },
+    {
+      "id": "construction-entry-2",
+      "stage": "journal",
+      "prompt": {
+        "ar": "شراء معدات نقداً — مبلغ/مبالغ العملية (د.ل): 48,000.000",
+        "en": "Purchase equipment for cash — transaction amount(s) LYD: 48,000.000"
+      },
+      "rule": {
+        "ar": "IFRS 15.35(c), IAS 37",
+        "en": "IFRS 15.35(c), IAS 37"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1100",
+            "side": "debit",
+            "amount": 48000000
+          },
+          {
+            "account": "1010",
+            "side": "credit",
+            "amount": 48000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: شراء معدات نقداً. الحسابات: معدات مدين؛ الصندوق دائن",
+        "en": "Transaction: Purchase equipment for cash. Equipment debit; Cash credit"
+      },
+      "documentId": "construction-doc-2"
+    },
+    {
+      "id": "construction-doc-3",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 3 قبل القيد",
+        "en": "Inspect voucher 3 before posting"
+      },
+      "rule": {
+        "ar": "IFRS 15.35(c), IAS 37",
+        "en": "IFRS 15.35(c), IAS 37"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "construction-doc-3"
+    },
+    {
+      "id": "construction-entry-3",
+      "stage": "journal",
+      "prompt": {
+        "ar": "استلام مقدم عقد من العميل — مبلغ/مبالغ العملية (د.ل): 50,000.000",
+        "en": "Receive customer advance — transaction amount(s) LYD: 50,000.000"
+      },
+      "rule": {
+        "ar": "IFRS 15.35(c), IAS 37",
+        "en": "IFRS 15.35(c), IAS 37"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1010",
+            "side": "debit",
+            "amount": 50000000
+          },
+          {
+            "account": "2100",
+            "side": "credit",
+            "amount": 50000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: استلام مقدم عقد من العميل. الحسابات: الصندوق مدين؛ التزامات العقد دائن",
+        "en": "Transaction: Receive customer advance. Cash debit; Contract liability credit"
+      },
+      "documentId": "construction-doc-3"
+    },
+    {
+      "id": "construction-doc-4",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 4 قبل القيد",
+        "en": "Inspect voucher 4 before posting"
+      },
+      "rule": {
+        "ar": "IFRS 15.35(c), IAS 37",
+        "en": "IFRS 15.35(c), IAS 37"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "construction-doc-4"
+    },
+    {
+      "id": "construction-entry-4",
+      "stage": "journal",
+      "prompt": {
+        "ar": "شراء مواد بالأجل — مبلغ/مبالغ العملية (د.ل): 90,000.000",
+        "en": "Purchase materials on credit — transaction amount(s) LYD: 90,000.000"
+      },
+      "rule": {
+        "ar": "IFRS 15.35(c), IAS 37",
+        "en": "IFRS 15.35(c), IAS 37"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1110",
+            "side": "debit",
+            "amount": 90000000
+          },
+          {
+            "account": "2110",
+            "side": "credit",
+            "amount": 90000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: شراء مواد بالأجل. الحسابات: المخزون مدين؛ الموردون دائن",
+        "en": "Transaction: Purchase materials on credit. Inventory debit; Payables credit"
+      },
+      "documentId": "construction-doc-4"
+    },
+    {
+      "id": "construction-doc-5",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 5 قبل القيد",
+        "en": "Inspect voucher 5 before posting"
+      },
+      "rule": {
+        "ar": "IFRS 15.35(c), IAS 37",
+        "en": "IFRS 15.35(c), IAS 37"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "construction-doc-5"
+    },
+    {
+      "id": "construction-entry-5",
+      "stage": "journal",
+      "prompt": {
+        "ar": "صرف مواد للمشروع — مبلغ/مبالغ العملية (د.ل): 70,000.000",
+        "en": "Consume materials on contract — transaction amount(s) LYD: 70,000.000"
+      },
+      "rule": {
+        "ar": "IFRS 15.35(c), IAS 37",
+        "en": "IFRS 15.35(c), IAS 37"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "5100",
+            "side": "debit",
+            "amount": 70000000
+          },
+          {
+            "account": "1110",
+            "side": "credit",
+            "amount": 70000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: صرف مواد للمشروع. الحسابات: مصروف المواد مدين؛ المخزون دائن",
+        "en": "Transaction: Consume materials on contract. Materials expense debit; Inventory credit"
+      },
+      "documentId": "construction-doc-5"
+    },
+    {
+      "id": "construction-doc-6",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 6 قبل القيد",
+        "en": "Inspect voucher 6 before posting"
+      },
+      "rule": {
+        "ar": "IFRS 15.35(c), IAS 37",
+        "en": "IFRS 15.35(c), IAS 37"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "construction-doc-6"
+    },
+    {
+      "id": "construction-entry-6",
+      "stage": "journal",
+      "prompt": {
+        "ar": "دفع أجور نقداً — مبلغ/مبالغ العملية (د.ل): 37,600.000",
+        "en": "Pay wages in cash — transaction amount(s) LYD: 37,600.000"
+      },
+      "rule": {
+        "ar": "IFRS 15.35(c), IAS 37",
+        "en": "IFRS 15.35(c), IAS 37"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "5110",
+            "side": "debit",
+            "amount": 37600000
+          },
+          {
+            "account": "1010",
+            "side": "credit",
+            "amount": 37600000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: دفع أجور نقداً. الحسابات: مصروف الأجور مدين؛ الصندوق دائن",
+        "en": "Transaction: Pay wages in cash. Wages expense debit; Cash credit"
+      },
+      "documentId": "construction-doc-6"
+    },
+    {
+      "id": "construction-doc-7",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 7 قبل القيد",
+        "en": "Inspect voucher 7 before posting"
+      },
+      "rule": {
+        "ar": "IFRS 15.35(c), IAS 37",
+        "en": "IFRS 15.35(c), IAS 37"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "construction-doc-7"
+    },
+    {
+      "id": "construction-entry-7",
+      "stage": "journal",
+      "prompt": {
+        "ar": "مصاريف مقاولين بالأجل — مبلغ/مبالغ العملية (د.ل): 30,000.000",
+        "en": "Accrue subcontractor costs — transaction amount(s) LYD: 30,000.000"
+      },
+      "rule": {
+        "ar": "IFRS 15.35(c), IAS 37",
+        "en": "IFRS 15.35(c), IAS 37"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "5120",
+            "side": "debit",
+            "amount": 30000000
+          },
+          {
+            "account": "2110",
+            "side": "credit",
+            "amount": 30000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: مصاريف مقاولين بالأجل. الحسابات: مصروف المقاولين مدين؛ الموردون دائن",
+        "en": "Transaction: Accrue subcontractor costs. Subcontractor expense debit; Payables credit"
+      },
+      "documentId": "construction-doc-7"
+    },
+    {
+      "id": "construction-doc-8",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 8 قبل القيد",
+        "en": "Inspect voucher 8 before posting"
+      },
+      "rule": {
+        "ar": "IFRS 15.35(c), IAS 37",
+        "en": "IFRS 15.35(c), IAS 37"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "construction-doc-8"
+    },
+    {
+      "id": "construction-entry-8",
+      "stage": "journal",
+      "prompt": {
+        "ar": "تحقق شرط IFRS 15.35(c)، الإيراد 175,000، مستخلص 150,000، محتجزات 7,500، تسوية مقدم 15,000، والفرق أصل عقد 25,000 — مبلغ/مبالغ العملية (د.ل): 127,500.000, 7,500.000, 15,000.000, 25,000.000",
+        "en": "IFRS 15.35(c) met; revenue 175,000, certified 150,000, retention 7,500, advance applied 15,000 and contract asset 25,000 — transaction amount(s) LYD: 127,500.000, 7,500.000, 15,000.000, 25,000.000"
+      },
+      "rule": {
+        "ar": "IFRS 15.35(c), IAS 37",
+        "en": "IFRS 15.35(c), IAS 37"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1120",
+            "side": "debit",
+            "amount": 127500000
+          },
+          {
+            "account": "1130",
+            "side": "debit",
+            "amount": 7500000
+          },
+          {
+            "account": "2100",
+            "side": "debit",
+            "amount": 15000000
+          },
+          {
+            "account": "1140",
+            "side": "debit",
+            "amount": 25000000
+          },
+          {
+            "account": "4100",
+            "side": "credit",
+            "amount": 175000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: تحقق شرط IFRS 15.35(c)، الإيراد 175,000، مستخلص 150,000، محتجزات 7,500، تسوية مقدم 15,000، والفرق أصل عقد 25,000. الحسابات: العملاء مدين؛ محتجزات العملاء مدين؛ التزامات العقد مدين؛ أصل العقد مدين؛ إيراد العقود دائن",
+        "en": "Transaction: IFRS 15.35(c) met; revenue 175,000, certified 150,000, retention 7,500, advance applied 15,000 and contract asset 25,000. Receivables debit; Retention receivables debit; Contract liability debit; Contract asset debit; Contract revenue credit"
+      },
+      "documentId": "construction-doc-8"
+    },
+    {
+      "id": "construction-doc-9",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 9 قبل القيد",
+        "en": "Inspect voucher 9 before posting"
+      },
+      "rule": {
+        "ar": "IFRS 15.35(c), IAS 37",
+        "en": "IFRS 15.35(c), IAS 37"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "construction-doc-9"
+    },
+    {
+      "id": "construction-entry-9",
+      "stage": "journal",
+      "prompt": {
+        "ar": "تحصيل ذمم العملاء — مبلغ/مبالغ العملية (د.ل): 100,000.000",
+        "en": "Collect receivables — transaction amount(s) LYD: 100,000.000"
+      },
+      "rule": {
+        "ar": "IFRS 15.35(c), IAS 37",
+        "en": "IFRS 15.35(c), IAS 37"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "1010",
+            "side": "debit",
+            "amount": 100000000
+          },
+          {
+            "account": "1120",
+            "side": "credit",
+            "amount": 100000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: تحصيل ذمم العملاء. الحسابات: الصندوق مدين؛ العملاء دائن",
+        "en": "Transaction: Collect receivables. Cash debit; Receivables credit"
+      },
+      "documentId": "construction-doc-9"
+    },
+    {
+      "id": "construction-doc-10",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 10 قبل القيد",
+        "en": "Inspect voucher 10 before posting"
+      },
+      "rule": {
+        "ar": "IFRS 15.35(c), IAS 37",
+        "en": "IFRS 15.35(c), IAS 37"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "construction-doc-10"
+    },
+    {
+      "id": "construction-entry-10",
+      "stage": "journal",
+      "prompt": {
+        "ar": "دفع مصروف إدارة — مبلغ/مبالغ العملية (د.ل): 9,000.000",
+        "en": "Pay administration expenses — transaction amount(s) LYD: 9,000.000"
+      },
+      "rule": {
+        "ar": "IFRS 15.35(c), IAS 37",
+        "en": "IFRS 15.35(c), IAS 37"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "5130",
+            "side": "debit",
+            "amount": 9000000
+          },
+          {
+            "account": "1010",
+            "side": "credit",
+            "amount": 9000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: دفع مصروف إدارة. الحسابات: مصروف الإدارة مدين؛ الصندوق دائن",
+        "en": "Transaction: Pay administration expenses. Administrative expense debit; Cash credit"
+      },
+      "documentId": "construction-doc-10"
+    },
+    {
+      "id": "construction-doc-11",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 11 قبل القيد",
+        "en": "Inspect voucher 11 before posting"
+      },
+      "rule": {
+        "ar": "IFRS 15.35(c), IAS 37",
+        "en": "IFRS 15.35(c), IAS 37"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "construction-doc-11"
+    },
+    {
+      "id": "construction-entry-11",
+      "stage": "journal",
+      "prompt": {
+        "ar": "سداد الموردين — مبلغ/مبالغ العملية (د.ل): 60,000.000",
+        "en": "Pay suppliers — transaction amount(s) LYD: 60,000.000"
+      },
+      "rule": {
+        "ar": "IFRS 15.35(c), IAS 37",
+        "en": "IFRS 15.35(c), IAS 37"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "2110",
+            "side": "debit",
+            "amount": 60000000
+          },
+          {
+            "account": "1010",
+            "side": "credit",
+            "amount": 60000000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: سداد الموردين. الحسابات: الموردون مدين؛ الصندوق دائن",
+        "en": "Transaction: Pay suppliers. Payables debit; Cash credit"
+      },
+      "documentId": "construction-doc-11"
+    },
+    {
+      "id": "construction-doc-12",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند 12 قبل القيد",
+        "en": "Inspect voucher 12 before posting"
+      },
+      "rule": {
+        "ar": "IFRS 15.35(c), IAS 37",
+        "en": "IFRS 15.35(c), IAS 37"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "construction-doc-12"
+    },
+    {
+      "id": "construction-entry-12",
+      "stage": "adjustment",
+      "prompt": {
+        "ar": "إهلاك المعدات — مبلغ/مبالغ العملية (د.ل): 2,400.000",
+        "en": "Depreciate equipment — transaction amount(s) LYD: 2,400.000"
+      },
+      "rule": {
+        "ar": "IFRS 15.35(c), IAS 37",
+        "en": "IFRS 15.35(c), IAS 37"
+      },
+      "expected": {
+        "lines": [
+          {
+            "account": "5140",
+            "side": "debit",
+            "amount": 2400000
+          },
+          {
+            "account": "1150",
+            "side": "credit",
+            "amount": 2400000
+          }
+        ]
+      },
+      "accept": [],
+      "why": {
+        "ar": "العملية: إهلاك المعدات. الحسابات: مصروف الإهلاك مدين؛ مجمع الإهلاك دائن",
+        "en": "Transaction: Depreciate equipment. Depreciation expense debit; Accumulated depreciation credit"
+      },
+      "documentId": "construction-doc-12"
+    },
+    {
+      "id": "construction-reject",
+      "stage": "document",
+      "prompt": {
+        "ar": "افحص السند غير المكتمل",
+        "en": "Inspect the incomplete document"
+      },
+      "rule": {
+        "ar": "IFRS 15.35(c), IAS 37",
+        "en": "IFRS 15.35(c), IAS 37"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      },
+      "documentId": "construction-doc-rejected"
+    },
+    {
+      "id": "construction-close",
+      "stage": "statements",
+      "prompt": {
+        "ar": "صنّف القوائم وأقفل الحسابات المؤقتة",
+        "en": "Classify statements and close temporary accounts"
+      },
+      "rule": {
+        "ar": "IFRS 15.35(c), IAS 37",
+        "en": "IFRS 15.35(c), IAS 37"
+      },
+      "expected": {
+        "lines": []
+      },
+      "accept": [],
+      "why": {
+        "ar": "افحص طبيعة العملية ووقت الاعتراف وفق المستند والمعيار.",
+        "en": "Identify the transaction substance and recognition date from documentation and the standard."
+      }
+    }
+  ]
+}

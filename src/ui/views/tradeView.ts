@@ -1,3 +1,4 @@
+import { safeHtml } from '../safeHtml.js';
 import { discountBill } from '../../domain/banking.js';
 import { settleForeignCurrencyPart } from '../../domain/fx.js';
 import { calculateGuaranteeCost } from '../../domain/guarantees.js';
@@ -54,7 +55,7 @@ export async function renderTradeView(lang: Lang, onBack: () => void): Promise<H
   );
   const card = document.createElement('section');
   card.className = 'card';
-  card.innerHTML = `
+  card.innerHTML = safeHtml(`
     <h3>${ar ? 'تكلفة الاعتماد المستندي (دون رسوم التمويل والتعديل)' : 'Letter of credit inventory cost (excluding financing and correction fees)'}</h3>
     <p>${ar ? 'تكلفة المخزون' : 'Inventory cost'}: ${lc.inventoryCostMinor} • ${ar ? 'للوحدة' : 'per unit'}: ${lc.unitCostMinor}</p>
     <h3>IAS 21</h3>
@@ -68,7 +69,7 @@ export async function renderTradeView(lang: Lang, onBack: () => void): Promise<H
     <h3>${ar ? 'الضريبة المؤجلة (افتراضية)' : 'Deferred tax (assumed)'}</h3>
     <p>${ar ? 'التزام الضريبة المؤجلة' : 'Deferred tax liability'}: ${deferredTax.deferredTaxLiabilityMinor}</p>
     <small>${ar ? 'فتح الاعتماد وحده لا يثبت المخزون أو التزام المورد. الهامش النقدي أصل مقيد افتراضي للتدريب.' : 'Opening an LC alone does not recognize inventory or supplier liability. Cash margin is a training-assumed restricted asset.'}</small>
-  `;
+  `);
   const response = await fetch('./content/trade-banking.json');
   if (!response.ok) {
     throw new Error(`Failed to load trade and banking content (${response.status}).`);

@@ -1,3 +1,4 @@
+import { safeHtml } from '../safeHtml.js';
 import type { Lang } from '../../domain/types.js';
 import { calculateCustomsOutcome } from '../../domain/sectors/customs.js';
 import { formatMoney } from '../../i18n/strings.js';
@@ -13,7 +14,7 @@ export function renderCustomsDeclarationForm(lang: Lang): HTMLElement {
   };
   const card = document.createElement('section');
   card.className = 'card';
-  card.innerHTML = `<h3 style="margin:0;color:var(--primary)">${ar ? 'نموذج الإقرار الجمركي التفاعلي (IFRS 15)' : 'Interactive Customs Declaration (IFRS 15)'}</h3><p style="font-size:.85rem;color:var(--muted)">${ar ? 'أداة تعليمية وليست إقراراً رسمياً. المكتب وكيل في الرسوم (تُخصم من العهدة) والأتعاب فقط إيراد.' : 'Educational tool only. Office is an agent for duties (deducted from advance); fees only are revenue.'}</p>`;
+  card.innerHTML = safeHtml(`<h3 style="margin:0;color:var(--primary)">${ar ? 'نموذج الإقرار الجمركي التفاعلي (IFRS 15)' : 'Interactive Customs Declaration (IFRS 15)'}</h3><p style="font-size:.85rem;color:var(--muted)">${ar ? 'أداة تعليمية وليست إقراراً رسمياً. المكتب وكيل في الرسوم (تُخصم من العهدة) والأتعاب فقط إيراد.' : 'Educational tool only. Office is an agent for duties (deducted from advance); fees only are revenue.'}</p>`);
   const grid = document.createElement('div');
   grid.className = 'grid-2';
   const fields: [string, string, string, string][] = [
@@ -27,7 +28,7 @@ export function renderCustomsDeclarationForm(lang: Lang): HTMLElement {
   ];
   for (const [k, lAr, lEn, t] of fields) {
     const b = document.createElement('div');
-    b.innerHTML = `<label style="display:block;font-weight:600;font-size:.83rem">${ar ? lAr : lEn}</label>`;
+    b.innerHTML = safeHtml(`<label style="display:block;font-weight:600;font-size:.83rem">${ar ? lAr : lEn}</label>`);
     const i = document.createElement('input');
     i.type = t; i.value = vals[k]!; i.style.minHeight = '44px';
     if (t === 'number') { i.inputMode = 'decimal'; i.step = 'any'; }
@@ -53,7 +54,7 @@ export function renderCustomsDeclarationForm(lang: Lang): HTMLElement {
       portStorageMinor: stor, clientAdvanceMinor: adv, brokerageFeeMinor: fee
     });
     const remLbl = r.remainingAdvanceMinor >= 0 ? (ar ? 'يُرد للعميل:' : 'Refundable to Client:') : (ar ? 'ذمة على العميل:' : 'Due from Client:');
-    out.innerHTML = `<div class="doc-box"><table class="journal-table"><tbody>
+    out.innerHTML = safeHtml(`<div class="doc-box"><table class="journal-table"><tbody>
       <tr><td>CIF</td><td>${formatMoney(cif, 3, 'LYD', lang)}</td></tr>
       <tr><td>${ar ? 'الرسم الجمركي' : 'Customs Duty'}</td><td>${formatMoney(r.customsDutyMinor, 3, 'LYD', lang)}</td></tr>
       <tr><td>${ar ? 'رسم الخدمات' : 'Service Fee'}</td><td>${formatMoney(r.serviceFeeMinor, 3, 'LYD', lang)}</td></tr>
@@ -61,7 +62,7 @@ export function renderCustomsDeclarationForm(lang: Lang): HTMLElement {
       <tr><td><strong>${ar ? 'إجمالي المسدد عن العميل' : 'Total Paid on Behalf'}</strong></td><td><strong>${formatMoney(r.totalDisbursementsMinor, 3, 'LYD', lang)}</strong></td></tr>
       <tr><td><strong>${ar ? 'أتعاب المكتب (إيراد)' : 'Office Fee (Revenue)'}</strong></td><td><strong>${formatMoney(r.netBrokerRevenueMinor, 3, 'LYD', lang)}</strong></td></tr>
       <tr><td><strong>${remLbl}</strong></td><td><strong>${formatMoney(Math.abs(r.remainingAdvanceMinor), 3, 'LYD', lang)}</strong></td></tr>
-    </tbody></table></div>`;
+    </tbody></table></div>`);
   }
   draw(); wrap.appendChild(card); return wrap;
 }
